@@ -1499,9 +1499,9 @@
       ],
       "hashes": {
         "typeSurface": "18aa2238fe3750e7",
-        "outline": "6e9f916a8167951c",
+        "outline": "1683f2cb9af07e35",
         "snapshot": "1fbf52f6178108d9",
-        "outputMd": "f06b0b09559fcdcc",
+        "outputMd": "bf6ae3d6d4874eba",
         "examples": "71940ac6845de695"
       }
     },
@@ -2016,7 +2016,7 @@
     "packages/core/skills/app-shell-patterns/references/components/sidebar-layout.md": "872a4d374bdf1923",
     "packages/core/skills/app-shell-patterns/references/components/sidebar-section.md": "281cfa2dcbff14be",
     "packages/core/skills/app-shell-patterns/references/components/spinner.md": "eec440408611a233",
-    "packages/core/skills/app-shell-patterns/references/components/stepper.md": "f06b0b09559fcdcc",
+    "packages/core/skills/app-shell-patterns/references/components/stepper.md": "bf6ae3d6d4874eba",
     "packages/core/skills/app-shell-patterns/references/components/table.md": "c5933b640a78c3bf",
     "packages/core/skills/app-shell-patterns/references/components/tabs.md": "a94b016f0c9709b7",
     "packages/core/skills/app-shell-patterns/references/components/text.md": "e5311b1891f3ff7b",

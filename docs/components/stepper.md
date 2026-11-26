@@ -7,7 +7,7 @@ description: Shows progress through a fixed sequence of steps — wizard steps, 
 
 # Stepper
 
-`Stepper` shows how far something has progressed through a fixed sequence of steps: the steps of a [wizard form](../patterns/form-wizard.md), the stages of an approval flow, the quality gates of a project. You give it the steps and one `progress` value containing the results of the steps already passed, in order; it derives the current step and completion from that prefix.
+`Stepper` shows how far something has progressed through a fixed sequence of steps: the steps of a [multi-step form](../patterns/forms.md#steps), the stages of an approval flow, the quality gates of a project. You give it the steps and one `progress` value containing the results of the steps already passed, in order; it derives the current step and completion from that prefix.
 
 It only displays progress. The page owns `progress` and decides what happens when a step is clicked. For local wizard navigation, `useStepper` manages that state; for server-owned approval stages or quality gates, keep passing `progress` directly.
 
@@ -97,7 +97,7 @@ The hook always returns `progress.state: "started"`, with `passedSteps` containi
 
 The hook requires non-empty steps with unique ids and throws for unknown initial or destination ids. Step ids and their order must stay fixed for the hook's lifetime; labels, badges, and descriptions can change. `initialStepId` is read only on mount. Remount the owner (for example with a React `key`) to reset the flow or change its sequence.
 
-Navigation does not validate forms or submit data. Call the actions only after page-level validation succeeds, as in the [wizard form pattern](../patterns/form-wizard.md).
+Navigation does not validate forms or submit data. Call the actions only after page-level validation succeeds, as in the [Steps section of the forms pattern](../patterns/forms.md#steps).
 
 ## Props
 

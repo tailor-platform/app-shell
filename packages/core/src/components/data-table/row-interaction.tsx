@@ -64,7 +64,11 @@ export function DataTableRowPrimaryAction<TRow extends Record<string, unknown>>(
         variant="ghost"
         size="sm"
         disabled={!enabled}
-        onClick={() => interaction.onClick(row)}
+        onClick={(event) => {
+          // Safari doesn't focus buttons on click; an overlay still needs a return target.
+          event.currentTarget.focus({ preventScroll: true });
+          interaction.onClick(row);
+        }}
       >
         {interaction.label}
       </Button>

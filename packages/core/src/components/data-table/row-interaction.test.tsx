@@ -585,7 +585,7 @@ describe("DataTable row interaction", () => {
     expect(onClick).toHaveBeenLastCalledWith(testData.rows[1]);
   });
 
-  it.each(["row background", "keyboard"] as const)(
+  it.each(["row background", "keyboard", "a click that doesn't focus the button"] as const)(
     "returns focus to the row's primary button after dismissing a Sheet opened from %s",
     async (source) => {
       const user = userEvent.setup();
@@ -596,10 +596,13 @@ describe("DataTable row interaction", () => {
 
       if (source === "row background") {
         await user.click(screen.getByText("Bob"));
-      } else {
+      } else if (source === "keyboard") {
         await user.tab();
         expect(document.activeElement).toBe(primary);
         await user.keyboard("{Enter}");
+      } else {
+        // Unlike user.click(), fireEvent.click() does not move focus, matching Safari.
+        fireEvent.click(primary);
       }
 
       const sheet = await screen.findByRole("dialog", { name: "Details: Bob" });

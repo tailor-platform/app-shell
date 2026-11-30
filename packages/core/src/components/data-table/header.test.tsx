@@ -135,8 +135,7 @@ describe("DataTable", () => {
       expect(name.hasAttribute("aria-sort")).toBe(false);
       expect(container.querySelectorAll("[aria-sort]")).toHaveLength(1);
       expect(sortDirectionOf(statusButton)).toBe("asc");
-      // Secondary keys show no direction in the header.
-      expect(sortDirectionOf(nameButton)).toBeNull();
+      expect(sortDirectionOf(nameButton)).toBe("desc");
 
       fireEvent.click(statusButton);
       fireEvent.click(statusButton);
@@ -584,7 +583,7 @@ describe("DataTable header sort indicator", () => {
     expect(indicatorIn("Name")?.getAttribute("class")).not.toContain("astw:opacity-40");
   });
 
-  it("shows a direction only on the primary sort key", () => {
+  it("dims the direction on secondary sort keys", () => {
     function MultiHarness() {
       const table = useDataTable<TestRow>({
         columns: [
@@ -608,8 +607,18 @@ describe("DataTable header sort indicator", () => {
     }
 
     render(<MultiHarness />, { wrapper });
-    expect(indicatorIn("Status")?.getAttribute("data-direction")).toBe("desc");
-    expect(indicatorIn("Name")?.getAttribute("data-direction")).toBeNull();
-    expect(indicatorIn("Name")?.getAttribute("class")).toContain("astw:opacity-40");
+    const primary = indicatorIn("Status");
+    const secondary = indicatorIn("Name");
+    expect(primary?.getAttribute("data-direction")).toBe("desc");
+    expect(primary?.hasAttribute("data-secondary")).toBe(false);
+    expect(primary?.querySelectorAll("path")[1]?.getAttribute("class")).toContain(
+      "astw:fill-foreground",
+    );
+    expect(secondary?.getAttribute("data-direction")).toBe("asc");
+    expect(secondary?.hasAttribute("data-secondary")).toBe(true);
+    expect(secondary?.querySelectorAll("path")[0]?.getAttribute("class")).toBe(
+      "astw:fill-muted-foreground",
+    );
+    expect(secondary?.getAttribute("class")).not.toContain("astw:opacity-40");
   });
 });

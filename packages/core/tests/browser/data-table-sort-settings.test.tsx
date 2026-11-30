@@ -103,7 +103,7 @@ const caretVisibility = (header: HTMLElement) =>
     (path) => getComputedStyle(path).visibility,
   );
 
-it("shows only the primary sort's active caret in forced colors", async () => {
+it("shows only the active sort caret in forced colors", async () => {
   const session = cdp();
   await session.send("Emulation.setEmulatedMedia", {
     features: [{ name: "forced-colors", value: "active" }],
@@ -114,8 +114,8 @@ it("shows only the primary sort's active caret in forced colors", async () => {
     const primary = await screen.findByRole("columnheader", { name: "Status" });
     const secondary = screen.getByRole("columnheader", { name: longLabel });
     expect(caretVisibility(primary)).toEqual(["hidden", "visible"]);
-    // Secondary keys keep the unsorted marker: both carets, no direction.
-    expect(caretVisibility(secondary)).toEqual(["visible", "visible"]);
+    // Secondary keys are dimmed in regular colors, but still show direction.
+    expect(caretVisibility(secondary)).toEqual(["visible", "hidden"]);
   } finally {
     await session.send("Emulation.setEmulatedMedia", { features: [] });
   }

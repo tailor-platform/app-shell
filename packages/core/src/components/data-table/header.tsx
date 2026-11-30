@@ -53,9 +53,12 @@ function renderDefaultHeader(
     >
       {content}
       {/* Always rendered on sortable headers so applying a sort doesn't widen
-          the column. Only the primary key shows a direction; secondary keys
-          are listed in DataTable.SortSettings. */}
-      <SortIndicator direction={ctx.sortIndex === 1 ? ctx.sortDirection : undefined} />
+          the column. Secondary keys are dimmed; their order is listed in
+          DataTable.SortSettings. */}
+      <SortIndicator
+        direction={ctx.sortDirection}
+        secondary={ctx.sortIndex !== undefined && ctx.sortIndex > 1}
+      />
     </button>
   );
 }
@@ -275,16 +278,22 @@ DataTableHeaders.displayName = "DataTable.Headers";
 /**
  * Stacked up/down carets beside a sortable header label. Unsorted, both are
  * faint and strengthen on hover or focus, marking the column as sortable.
- * Sorted, the active direction is drawn in the foreground color; the other is
- * muted in regular colors and hidden in forced colors, where the fills may look
- * identical.
+ * Sorted, the active direction is drawn in the foreground color (muted for
+ * secondary keys, so the primary stands out); the other is faint in regular
+ * colors and hidden in forced colors, where the fills may look identical.
  *
  * @internal
  */
-function SortIndicator({ direction }: { direction?: "Asc" | "Desc" }) {
+function SortIndicator({
+  direction,
+  secondary,
+}: {
+  direction?: "Asc" | "Desc";
+  secondary?: boolean;
+}) {
   // Fill-only triangles with the corners rounded in the path itself (a stroke
   // would leave a visible outline on the translucent inactive caret).
-  const active = "astw:fill-foreground";
+  const active = secondary ? "astw:fill-muted-foreground" : "astw:fill-foreground";
   const inactive = direction
     ? "astw:fill-muted-foreground/30 astw:forced-colors:invisible"
     : "astw:fill-muted-foreground";
@@ -292,6 +301,7 @@ function SortIndicator({ direction }: { direction?: "Asc" | "Desc" }) {
     <svg
       data-slot="data-table-sort-indicator"
       data-direction={direction?.toLowerCase()}
+      data-secondary={direction && secondary ? "" : undefined}
       viewBox="0 0 8 14"
       className={cn(
         "astw:ml-0.5 astw:h-3.5 astw:w-2 astw:shrink-0",

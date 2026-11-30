@@ -60,7 +60,6 @@ it("demonstrates committed values, equality, net cancellation, clears, removals,
   const { user, edit } = await setup();
   const discard = screen.getByRole("button", { name: "Discard changes" });
   expect(preview("getChanges()")).toEqual(empty);
-  expect(screen.queryByRole("button", { name: /Reorder line/ })).toBeNull();
   expect(screen.queryByRole("textbox", { name: "Unit price, Row 1" })).toBeNull();
 
   await edit("Item", "NOTEBOOK");
@@ -112,6 +111,31 @@ it("demonstrates committed values, equality, net cancellation, clears, removals,
   await user.click(screen.getByRole("tab", { name: "Readonly" }));
   expect(preview("getChanges()")).toEqual(empty);
   expect(screen.queryByRole("button", { name: "Add line" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Reorder line/ })).toBeNull();
+});
+
+it("saves manual row order as the new baseline and disables reordering while saving", async () => {
+  const { user } = await setup();
+  const handle = (row: number) => screen.getByRole("button", { name: `Reorder line ${row}` });
+  const order = ["line-2", "line-1", "line-3", "line-4", "line-5"];
+
+  await user.click(handle(1));
+  await user.keyboard("{ArrowDown}");
+  expect(preview("getChanges()")).toEqual({ ...empty, order });
+
+  await user.click(screen.getByRole("button", { name: "Save" }));
+  expect(handle(1).getAttribute("aria-disabled")).toBe("true");
+  expect(handle(1).draggable).toBe(false);
+  await waitForSave("Saved. Confirmed data is the new baseline.");
+  expect(handle(1).draggable).toBe(true);
+  expect(preview("getChanges()")).toEqual(empty);
+
+  await user.click(handle(1));
+  await user.keyboard("{ArrowDown}");
+  expect(preview("getChanges()").order).not.toBeNull();
+  await user.click(screen.getByRole("button", { name: "Discard changes" }));
+  expect(preview("Committed lines").map((line: { id: string }) => line.id)).toEqual(order);
+  expect(preview("getChanges()")).toEqual(empty);
 });
 
 it("saves focused input after async validation, locks consumer controls, and adopts a new baseline", async () => {

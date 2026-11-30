@@ -87,7 +87,7 @@ const LineItemsPage = () => {
   const nextServerId = useRef(1);
   const canEdit = useCallback(() => editable, [editable]);
   const lineItems = useLineItems<OrderLine>({
-    orderer: false,
+    orderer: editable,
     defaultLines: initialLines,
     columns: [
       {
@@ -227,8 +227,8 @@ const LineItemsPage = () => {
           <Text variant="body-sm" className="text-muted-foreground">
             Press Enter to commit a cell, or Save while still typing. Quantity uses asynchronous
             validation and must be a positive safe integer. Rejected input stays out of committed
-            changes. Unit price is readonly: precision-sensitive decimal editing and manual ordering
-            are outside this initial-release example.
+            changes. Unit price is readonly. To reorder rows, drag a row handle or focus it and
+            press the Up or Down arrow key.
           </Text>
         )}
         <LineItems.Root value={lineItems}>
@@ -313,9 +313,8 @@ const LineItemsPage = () => {
             </li>
             <li>
               <Text variant="body-sm">
-                Order contains the complete final line-key sequence when added or removed membership
-                changes; null means unchanged. Manual ordering is disabled in this initial-release
-                example.
+                After reordering, adding, or removing lines, order contains the complete final
+                line-key sequence; null means the sequence is unchanged.
               </Text>
             </li>
           </ul>

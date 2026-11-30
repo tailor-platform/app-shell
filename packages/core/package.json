@@ -41,7 +41,8 @@
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public"
@@ -79,7 +80,7 @@
     "@tailor-platform/eslint-plugin-app-shell": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@testing-library/react": "16.3.3",
-    "@testing-library/user-event": "14.6.10",
+    "@testing-library/user-event": "14.6.13",
     "@types/encoding-japanese": "2.2.1",
     "@types/node": "catalog:",
     "@types/papaparse": "5.5.2",
@@ -90,7 +91,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "happy-dom": "21.0.4",
     "playwright": "1.63.0",
-    "postcss": "8.5.32",
+    "postcss": "8.5.33",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "7.71.2",

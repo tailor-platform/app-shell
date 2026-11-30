@@ -135,13 +135,15 @@ describe("DataTable", () => {
       expect(name.hasAttribute("aria-sort")).toBe(false);
       expect(container.querySelectorAll("[aria-sort]")).toHaveLength(1);
       expect(sortDirectionOf(statusButton)).toBe("asc");
-      expect(sortDirectionOf(nameButton)).toBe("desc");
+      // Secondary keys show no direction in the header.
+      expect(sortDirectionOf(nameButton)).toBeNull();
 
       fireEvent.click(statusButton);
       fireEvent.click(statusButton);
       expect(name.getAttribute("aria-sort")).toBe("descending");
       expect(status.hasAttribute("aria-sort")).toBe(false);
       expect(sortDirectionOf(statusButton)).toBeNull();
+      expect(sortDirectionOf(nameButton)).toBe("desc");
       expect(container.querySelectorAll("[aria-sort]")).toHaveLength(1);
     });
 
@@ -551,13 +553,17 @@ describe("DataTable header sort indicator", () => {
   const indicatorIn = (label: string) =>
     headByText(document.body, label)?.querySelector('[data-slot="data-table-sort-indicator"]');
 
-  it("reserves the indicator slot on unsorted sortable headers so sorting doesn't resize them", () => {
+  it("shows a faint marker on unsorted sortable headers that strengthens on hover and focus", () => {
     render(<IndicatorHarness control={makeControl()} />, { wrapper });
     const indicator = indicatorIn("Name");
     expect(indicator).not.toBeNull();
     expect(indicator?.getAttribute("data-direction")).toBeNull();
-    expect(indicator?.getAttribute("class")).toContain("astw:invisible");
-    // Non-sortable headers get no slot.
+    const cls = indicator?.getAttribute("class") ?? "";
+    expect(cls).not.toContain("astw:invisible");
+    expect(cls).toContain("astw:opacity-40");
+    expect(cls).toContain("astw:group-hover/sort:opacity-100");
+    expect(cls).toContain("astw:group-focus-visible/sort:opacity-100");
+    // Non-sortable headers get no marker.
     expect(indicatorIn("Status")).toBeNull();
   });
 
@@ -575,6 +581,35 @@ describe("DataTable header sort indicator", () => {
       />,
     );
     expect(indicatorIn("Name")?.getAttribute("data-direction")).toBe("desc");
-    expect(indicatorIn("Name")?.getAttribute("class")).not.toContain("astw:invisible");
+    expect(indicatorIn("Name")?.getAttribute("class")).not.toContain("astw:opacity-40");
+  });
+
+  it("shows a direction only on the primary sort key", () => {
+    function MultiHarness() {
+      const table = useDataTable<TestRow>({
+        columns: [
+          { label: "Name", sort: { field: "name", type: "string" }, render: (r) => r.name },
+          { label: "Status", sort: { field: "status", type: "string" }, render: (r) => r.status },
+        ],
+        data: testData,
+        control: makeControl({
+          sortStates: [
+            { field: "status", direction: "Desc" },
+            { field: "name", direction: "Asc" },
+          ],
+        }),
+        sort: { multiple: true },
+      });
+      return (
+        <DataTable.Root value={table}>
+          <DataTable.Table />
+        </DataTable.Root>
+      );
+    }
+
+    render(<MultiHarness />, { wrapper });
+    expect(indicatorIn("Status")?.getAttribute("data-direction")).toBe("desc");
+    expect(indicatorIn("Name")?.getAttribute("data-direction")).toBeNull();
+    expect(indicatorIn("Name")?.getAttribute("class")).toContain("astw:opacity-40");
   });
 });

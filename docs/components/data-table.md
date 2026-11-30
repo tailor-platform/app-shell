@@ -580,7 +580,7 @@ function ColumnLayout() {
 
 ## Sorting
 
-A column is sortable when it has `sort: { field, type }` and `useDataTable` receives `control`. Clicking a sortable header cycles ascending → descending → off; the header context menu offers the same choices. Sorted headers show stacked up/down carets with the active direction highlighted. In forced-colors mode, only the active caret is visible. The caret slot is reserved on every sortable header, so applying a sort doesn't change the header's width.
+A column is sortable when it has `sort: { field, type }` and `useDataTable` receives `control`. Clicking a sortable header cycles ascending → descending → off; the header context menu offers the same choices. Every sortable header shows stacked up/down carets, so sortable columns can be told apart from non-sortable ones before clicking. Unsorted, the carets are faint and strengthen on hover and keyboard focus. The primary sort column highlights its active direction; in forced-colors mode, only that active caret is visible. Secondary keys of a multi-sort keep the unsorted look in the header, and their order is shown in `DataTable.SortSettings`. Applying a sort doesn't change the header's width.
 
 `DataTable.SortSettings` is a "Sort" toolbar button whose popover lists the active sort keys in priority order. Each key has an Ascending / Descending select and a remove button; **Add sort** opens a searchable list of the sortable columns that aren't sorted yet (the first match is highlighted; Arrow Up / Arrow Down move the highlight and Enter adds it), and **Clear** removes every key. The trigger shows how many keys are active.
 

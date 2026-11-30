@@ -51,7 +51,7 @@ afterEach(() => {
 });
 
 describe("ActionPanel confirmation", () => {
-  it("opens without executing, uses the action label and destructive variant, and focuses cancel", async () => {
+  it("opens without executing, uses the action label and destructive variant, and focuses the title", async () => {
     const user = userEvent.setup();
     const action = makeAction();
     render(panel(action));
@@ -61,8 +61,8 @@ describe("ActionPanel confirmation", () => {
     expect(within(dialog).getByText("This removes the order and cannot be undone.")).toBeDefined();
     const confirm = within(dialog).getByRole("button", { name: "Delete order" });
     expect(confirm.className).toContain("astw:bg-danger-solid");
-    const cancel = within(dialog).getByRole("button", { name: "Cancel" });
-    await waitFor(() => expect(document.activeElement).toBe(cancel));
+    const title = within(dialog).getByRole("heading", { name: "Delete order ORD-123?" });
+    await waitFor(() => expect(document.activeElement).toBe(title));
     expect(dialog.outerHTML).toMatchSnapshot();
   });
 
@@ -129,7 +129,6 @@ describe("ActionPanel confirmation", () => {
         ),
         confirmLabel: "Remove this order",
         cancelLabel: "Keep order",
-        busyLabel: "Removing…",
       },
     });
     render(panel(action));
@@ -138,11 +137,12 @@ describe("ActionPanel confirmation", () => {
     expect(confirm.className).toContain("astw:bg-primary");
     expect(within(dialog).getByRole("button", { name: "Keep order" })).toBeDefined();
 
+    expect(confirm.querySelector('[data-slot="spinner"]')).toBeNull();
     await user.click(confirm);
-    expect(within(dialog).getByRole("button", { name: "Removing…" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(within(dialog).getByRole("button", { name: "Remove this order" })).toBe(confirm);
+    expect(confirm).toHaveProperty("disabled", true);
+    expect(confirm.firstElementChild?.getAttribute("data-slot")).toBe("spinner");
+    expect(confirm.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
     await act(async () => operation.resolve());
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
@@ -163,10 +163,9 @@ describe("ActionPanel confirmation", () => {
     expect(trigger).toHaveProperty("disabled", true);
     expect(trigger.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByTestId("action-panel-spinner")).toBeDefined();
-    expect(within(dialog).getByRole("button", { name: "Working..." })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(within(dialog).getByRole("button", { name: "Delete order" })).toBe(confirm);
+    expect(confirm).toHaveProperty("disabled", true);
+    expect(dialog.getAttribute("aria-busy")).toBe("true");
     const cancel = within(dialog).getByRole("button", { name: "Cancel" });
     const close = within(dialog).getByRole("button", { name: "Close" });
     expect(cancel).toHaveProperty("disabled", true);
@@ -236,12 +235,12 @@ describe("ActionPanel confirmation", () => {
   );
 
   it.each([
-    ["en", "Cancel", "Working...", "The action could not be completed."],
-    ["ja", "キャンセル", "処理中…", "操作を完了できませんでした。"],
-    ["fr", "Cancel", "Working...", "The action could not be completed."],
+    ["en", "Cancel", "The action could not be completed."],
+    ["ja", "キャンセル", "操作を完了できませんでした。"],
+    ["fr", "Cancel", "The action could not be completed."],
   ])(
-    "localizes default labels and unknown failures for %s",
-    async (locale, cancelLabel, busyLabel, errorMessage) => {
+    "localizes the default cancel label and unknown failures for %s",
+    async (locale, cancelLabel, errorMessage) => {
       const user = userEvent.setup();
       const operation = deferred();
       render(panel(makeAction({ onClick: () => operation.promise }), locale));
@@ -249,10 +248,6 @@ describe("ActionPanel confirmation", () => {
       expect(within(dialog).getByRole("button", { name: cancelLabel })).toBeDefined();
 
       await user.click(within(dialog).getByRole("button", { name: "Delete order" }));
-      expect(within(dialog).getByRole("button", { name: busyLabel })).toHaveProperty(
-        "disabled",
-        true,
-      );
       await act(async () => operation.reject({ internal: "Do not display this object" }));
       expect((await within(dialog).findByRole("alert")).textContent).toBe(errorMessage);
     },
@@ -348,7 +343,7 @@ describe("ActionPanel confirmation", () => {
     expect(screen.getByRole("dialog")).toBe(dialog);
     rerender(panel({ ...action, loading: false }));
     expect(screen.getByRole("dialog")).toBe(dialog);
-    expect(within(dialog).getByRole("button", { name: "Working..." })).toHaveProperty(
+    expect(within(dialog).getByRole("button", { name: "Delete order" })).toHaveProperty(
       "disabled",
       true,
     );

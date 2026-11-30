@@ -2,10 +2,11 @@ import { useId, useRef, useState, type ReactElement } from "react";
 import { useT } from "@/i18n-labels";
 import { Button } from "../button";
 import { Dialog, DialogContent } from "../dialog/dialog";
+import { Spinner } from "../spinner";
 import { Text } from "../text";
 import type { ActionItem } from "./types";
 
-export function ActionConfirmation({
+export function ConfirmationDialog({
   action,
   pending,
   onPendingChange,
@@ -21,7 +22,7 @@ export function ActionConfirmation({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlightRef = useRef(false);
-  const cancelRef = useRef<HTMLButtonElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const errorId = useId();
   const isLoading = Boolean(loading) || pending;
   const isDisabled = Boolean(disabled) || isLoading;
@@ -45,7 +46,7 @@ export function ActionConfirmation({
       setError(
         failure instanceof Error && failure.message
           ? failure.message
-          : t("actionPanelActionFailed"),
+          : t("confirmationDialogFailed"),
       );
     } finally {
       inFlightRef.current = false;
@@ -68,9 +69,11 @@ export function ActionConfirmation({
       }}
     >
       <Dialog.Trigger disabled={isDisabled} render={trigger} />
-      <DialogContent initialFocus={cancelRef} closeDisabled={isLoading} aria-busy={isLoading}>
+      <DialogContent initialFocus={titleRef} closeDisabled={isLoading} aria-busy={isLoading}>
         <Dialog.Header>
-          <Dialog.Title>{confirmation.title}</Dialog.Title>
+          <Dialog.Title ref={titleRef} tabIndex={-1}>
+            {confirmation.title}
+          </Dialog.Title>
           <Dialog.Description>{confirmation.description}</Dialog.Description>
         </Dialog.Header>
         {error && (
@@ -79,8 +82,8 @@ export function ActionConfirmation({
           </Text.div>
         )}
         <Dialog.Footer>
-          <Dialog.Close disabled={isLoading} render={<Button ref={cancelRef} variant="outline" />}>
-            {confirmation.cancelLabel ?? t("actionPanelCancel")}
+          <Dialog.Close disabled={isLoading} render={<Button variant="outline" />}>
+            {confirmation.cancelLabel ?? t("confirmationDialogCancel")}
           </Dialog.Close>
           <Button
             type="button"
@@ -89,9 +92,8 @@ export function ActionConfirmation({
             aria-describedby={error ? errorId : undefined}
             onClick={handleConfirm}
           >
-            {isLoading
-              ? (confirmation.busyLabel ?? t("actionPanelWorking"))
-              : (confirmation.confirmLabel ?? label)}
+            {isLoading && <Spinner />}
+            {confirmation.confirmLabel ?? label}
           </Button>
         </Dialog.Footer>
       </DialogContent>

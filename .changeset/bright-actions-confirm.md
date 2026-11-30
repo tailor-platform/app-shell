@@ -27,4 +27,4 @@ Confirmed callbacks are awaited, with duplicate-execution and dismissal guards w
 />
 ```
 
-`title` and `description` are required. `confirmLabel` defaults to the action label; `cancelLabel` and `busyLabel` have localized defaults. Actions without confirmation retain their existing click behavior. Confirmation applies only to the panel row, not to callbacks registered independently with the CommandPalette.
+The exported `ConfirmationDialogOptions` type requires `title` and `description`. `confirmLabel` defaults to the action label and stays visible beside a spinner while pending. `cancelLabel` defaults to localized “Cancel”. Actions without confirmation retain their existing click behavior. Confirmation applies only to the panel row, not to callbacks registered independently with the CommandPalette.

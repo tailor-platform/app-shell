@@ -9,13 +9,13 @@
       "examples": "docs-src/components/action-panel.docs.examples.tsx",
       "sources": ["packages/core/src/components/action-panel/**"],
       "claims": [],
-      "symbols": ["ActionPanel", "ActionPanelProps"],
+      "symbols": ["ActionPanel", "ActionPanelProps", "ConfirmationDialogOptions"],
       "hashes": {
-        "typeSurface": "f497e4e3021d029a",
-        "outline": "e6be548d991a8b70",
-        "snapshot": "edd766c1f0dd3afb",
-        "outputMd": "ccc1400da2d0d28b",
-        "examples": "0e618ed83a3c120b"
+        "typeSurface": "550438251e1e59ae",
+        "outline": "e6f244df05741bee",
+        "snapshot": "e600d389e909b974",
+        "outputMd": "3c88338ed7ad3237",
+        "examples": "a3d1e46d1686d02f"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/action-panel.md"]

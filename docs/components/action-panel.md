@@ -62,19 +62,20 @@ _Generated from the type surface — first-party props only._
 
 - `ActionPanel` — function
 - `ActionPanelProps` — interface
+- `ConfirmationDialogOptions` — interface
 
 ### ActionItem
 
-| Property       | Type                                                              | Default      | Description                                                           |
-| -------------- | ----------------------------------------------------------------- | ------------ | --------------------------------------------------------------------- |
-| `key`          | `string`                                                          | **Required** | Unique key for stable rendering                                       |
-| `label`        | `string`                                                          | **Required** | Action label shown to users                                           |
-| `icon`         | `ReactNode`                                                       | **Required** | Icon rendered in a fixed 16px slot                                    |
-| `onClick`      | `() => void \| Promise<void>`                                     | -            | Runs immediately, or after confirmation when configured               |
-| `confirmation` | `{ title; description; confirmLabel?; cancelLabel?; busyLabel? }` | -            | Optional confirmation before executing `onClick`                      |
-| `disabled`     | `boolean`                                                         | `false`      | Disables interaction and applies disabled styling                     |
-| `loading`      | `boolean`                                                         | `false`      | Shows spinner, disables interaction, sets busy UI                     |
-| `variant`      | `"default" \| "destructive"`                                      | `"default"`  | Visual variant; use `"destructive"` for dangerous actions like delete |
+| Property       | Type                          | Default      | Description                                                           |
+| -------------- | ----------------------------- | ------------ | --------------------------------------------------------------------- |
+| `key`          | `string`                      | **Required** | Unique key for stable rendering                                       |
+| `label`        | `string`                      | **Required** | Action label shown to users                                           |
+| `icon`         | `ReactNode`                   | **Required** | Icon rendered in a fixed 16px slot                                    |
+| `onClick`      | `() => void \| Promise<void>` | -            | Runs immediately, or after confirmation when configured               |
+| `confirmation` | `ConfirmationDialogOptions`   | -            | Optional confirmation before executing `onClick`                      |
+| `disabled`     | `boolean`                     | `false`      | Disables interaction and applies disabled styling                     |
+| `loading`      | `boolean`                     | `false`      | Shows spinner, disables interaction, sets busy UI                     |
+| `variant`      | `"default" \| "destructive"`  | `"default"`  | Visual variant; use `"destructive"` for dangerous actions like delete |
 
 ## Behavior
 
@@ -189,7 +190,6 @@ function Confirmation() {
                   description:
                     "This removes the order and all its line items. This cannot be undone.",
                   cancelLabel: "Keep order",
-                  busyLabel: "Deleting…",
                 },
                 onClick: async () => {
                   // Simulate a rejected request once so the example also demonstrates retry.
@@ -207,22 +207,21 @@ function Confirmation() {
 }
 ```
 
-| Option         | Type        | Default                            | Description                                        |
-| -------------- | ----------- | ---------------------------------- | -------------------------------------------------- |
-| `title`        | `string`    | **Required**                       | Question identifying the action and target         |
-| `description`  | `ReactNode` | **Required**                       | Consequences of the action; use text or inline JSX |
-| `confirmLabel` | `string`    | `action.label`                     | Confirm button label                               |
-| `cancelLabel`  | `string`    | Localized `Cancel` / `キャンセル`  | Dismiss button label                               |
-| `busyLabel`    | `string`    | Localized `Working...` / `処理中…` | Confirm button label during execution              |
+| Option         | Type        | Default                           | Description                                        |
+| -------------- | ----------- | --------------------------------- | -------------------------------------------------- |
+| `title`        | `string`    | **Required**                      | Question identifying the action and target         |
+| `description`  | `ReactNode` | **Required**                      | Consequences of the action; use text or inline JSX |
+| `confirmLabel` | `string`    | `action.label`                    | Confirm button label                               |
+| `cancelLabel`  | `string`    | Localized `Cancel` / `キャンセル` | Dismiss button label                               |
 
 Use a specific title and consequence, not a generic "Are you sure?". For an action called "Cancel order", use `cancelLabel: "Keep order"` so the two buttons do not mean opposite things under the same label.
 
 ### Execution and failure
 
 - Clicking the row only opens confirmation. Dismissing it never calls `onClick`.
-- The cancel button receives initial focus; closing returns focus to the row when it still exists and is enabled.
+- The dialog title receives initial focus so users can read from the top, even when the description scrolls. Closing returns focus to the row when it still exists and is enabled.
 - Synchronous completion or a fulfilled Promise closes the dialog.
-- While execution is pending, the row shows a spinner, all dialog buttons are disabled, and Escape and outside clicks cannot dismiss the dialog. Immediate repeated confirmation does not dispatch twice.
+- While execution is pending, both the row and the confirm button show a spinner alongside their labels. All dialog buttons are disabled, and Escape and outside clicks cannot dismiss the dialog. Immediate repeated confirmation does not dispatch twice.
 - A synchronous throw or rejected Promise keeps the dialog open, announces an inline error, and permits retry. Retrying or dismissing clears the error.
 - `Error.message` is shown directly: throw an Error containing a safe, user-facing message. Other thrown values (or an empty Error message) use the localized fallback `The action could not be completed.` / `操作を完了できませんでした。`. Success toasts, error normalization, and backend authorization remain application responsibilities.
 
@@ -293,7 +292,7 @@ This keeps `ActionPanel` simple and reusable across entity types.
 - Buttons are keyboard accessible and include focus-visible states.
 - Loading rows set `aria-busy="true"`.
 - Disabled rows set `aria-disabled="true"` and native `disabled`.
-- Confirmed rows expose dialog state, trap focus while open, and focus the safe dismissal button first.
+- Confirmed rows expose dialog state and trap focus while the dialog is open. The title receives focus on open but is not part of the Tab order.
 - Confirmation errors use `role="alert"` and are associated with the retry button through `aria-describedby`.
 
 ## Styling

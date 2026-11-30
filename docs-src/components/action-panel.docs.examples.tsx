@@ -51,7 +51,6 @@ export function Confirmation() {
                   description:
                     "This removes the order and all its line items. This cannot be undone.",
                   cancelLabel: "Keep order",
-                  busyLabel: "Deleting…",
                 },
                 onClick: async () => {
                   // Simulate a rejected request once so the example also demonstrates retry.

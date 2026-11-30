@@ -23,24 +23,25 @@ export interface ActionItem {
    */
   onClick?: () => void | Promise<void>;
   /** Optional confirmation before executing onClick. Ignored when onClick is absent. */
-  confirmation?: {
-    /** Question identifying the action and its target. */
-    title: string;
-    /** Consequences of confirming; use text or inline JSX, not form controls. */
-    description: ReactNode;
-    /** Confirm button label; defaults to this action's label. */
-    confirmLabel?: string;
-    /** Dismiss button label; defaults to localized "Cancel". */
-    cancelLabel?: string;
-    /** Confirm button label during execution; defaults to localized "Working...". */
-    busyLabel?: string;
-  };
+  confirmation?: ConfirmationDialogOptions;
   /** Optional; disable the row */
   disabled?: boolean;
   /** When true, show loading indicator in the row and make it non-interactive */
   loading?: boolean;
   /** Visual variant. Use "destructive" for dangerous actions like delete. */
   variant?: "default" | "destructive";
+}
+
+/** Options for a confirmation dialog. */
+export interface ConfirmationDialogOptions {
+  /** Question identifying the action and its target. */
+  title: string;
+  /** Consequences of confirming; use text or inline JSX, not form controls. */
+  description: ReactNode;
+  /** Confirm button label; defaults to the action's label. */
+  confirmLabel?: string;
+  /** Dismiss button label; defaults to localized "Cancel". */
+  cancelLabel?: string;
 }
 
 // ============================================================================

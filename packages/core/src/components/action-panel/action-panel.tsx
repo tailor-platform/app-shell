@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 import { Card } from "../card";
 import { Spinner } from "../spinner";
 import type { ActionPanelProps, ActionItem } from "./types";
-import { ActionConfirmation } from "./action-confirmation";
+import { ConfirmationDialog } from "./confirmation-dialog";
 import { Text } from "../text";
 
 const iconSlotClasses = "astw:flex astw:size-4 astw:items-center astw:justify-center";
@@ -65,7 +65,7 @@ function ActionRow({ action }: { action: ActionItem }) {
 
   // Keep the controller mounted until execution settles, even if the action's confirmation is removed.
   return (confirmation && onClick) || pending ? (
-    <ActionConfirmation
+    <ConfirmationDialog
       action={action}
       pending={pending}
       onPendingChange={setPending}

@@ -206,7 +206,11 @@ export {
   type ActivityCardItemsProps,
   type ActivityCardItemProps,
 } from "./components/activity-card";
-export { ActionPanel, type ActionPanelProps } from "./components/action-panel";
+export {
+  ActionPanel,
+  type ActionPanelProps,
+  type ConfirmationDialogOptions,
+} from "./components/action-panel";
 export {
   Attachment,
   useAttachment,

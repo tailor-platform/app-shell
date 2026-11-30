@@ -103,7 +103,7 @@ const caretVisibility = (header: HTMLElement) =>
     (path) => getComputedStyle(path).visibility,
   );
 
-it("shows only the active sort caret in forced colors", async () => {
+it("shows only the primary sort's active caret in forced colors", async () => {
   const session = cdp();
   await session.send("Emulation.setEmulatedMedia", {
     features: [{ name: "forced-colors", value: "active" }],
@@ -111,10 +111,11 @@ it("shows only the active sort caret in forced colors", async () => {
   try {
     expect(matchMedia("(forced-colors: active)").matches).toBe(true);
     render(<SortPage />, { wrapper });
-    const descending = await screen.findByRole("columnheader", { name: "Status" });
-    const ascending = screen.getByRole("columnheader", { name: longLabel });
-    expect(caretVisibility(ascending)).toEqual(["visible", "hidden"]);
-    expect(caretVisibility(descending)).toEqual(["hidden", "visible"]);
+    const primary = await screen.findByRole("columnheader", { name: "Status" });
+    const secondary = screen.getByRole("columnheader", { name: longLabel });
+    expect(caretVisibility(primary)).toEqual(["hidden", "visible"]);
+    // Secondary keys keep the unsorted marker: both carets, no direction.
+    expect(caretVisibility(secondary)).toEqual(["visible", "visible"]);
   } finally {
     await session.send("Emulation.setEmulatedMedia", { features: [] });
   }

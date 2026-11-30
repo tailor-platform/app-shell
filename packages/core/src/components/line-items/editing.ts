@@ -4,7 +4,7 @@ import type { LineItemsColumn } from "./types";
 
 type Store<T extends Record<string, unknown>> = ReturnType<typeof createLineItemsDocumentStore<T>>;
 type Session = ReturnType<typeof createCellEditSession<unknown>>;
-type Cell = { property: string; session: Session };
+type Cell = { property: string; session: Session; adoptedRevision?: number };
 const columnId = <T extends Record<string, unknown>>(column: LineItemsColumn<T>) =>
   (column.id ?? column.accessorKey)!;
 
@@ -155,9 +155,10 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
     commitField(key: string, id: string, value: unknown) {
       const row = getCurrentRow(key);
       const column = columnFor(id);
-      const source = cells.get(key)?.get(id)?.session;
-      if (!active || !row || !column?.edit || column.accessorKey === undefined || !source)
+      const cell = cells.get(key)?.get(id);
+      if (!active || !row || !column?.edit || column.accessorKey === undefined || !cell)
         throw new Error("The edited cell no longer exists");
+      const source = cell.session;
       if (phase === "locked") throw new Error("LineItems is locked for saving");
       if (!(column.edit.canEdit?.(row) ?? true)) throw new Error("The cell is not editable");
       const revision = source.getRevision();
@@ -189,7 +190,10 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         if (phase === "locked") throw new Error("LineItems is locked for saving");
         if (!(currentColumn.edit.canEdit?.(current) ?? true))
           throw new Error("The cell is not editable");
-        store.updateField(key, column.accessorKey!, value as T[keyof T & string]);
+        store.updateField(key, column.accessorKey!, value as T[keyof T & string], () => {
+          // Reconciliation can run on publication, before confirmation settles.
+          cell.adoptedRevision = revision;
+        });
         cancelProperty(key, column.accessorKey!, source);
       };
       const result = check?.(row, value);
@@ -236,7 +240,12 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
             cell.session.reset();
           }
           const row = getCurrentRow(key);
-          if (row && !(after.edit.canEdit?.(row) ?? true)) cell.session.reset();
+          if (
+            row &&
+            !(after.edit.canEdit?.(row) ?? true) &&
+            cell.adoptedRevision !== cell.session.getRevision()
+          )
+            cell.session.reset();
           if (active) cell.session.activate(true);
         }
         if (rowCells.size === 0) cells.delete(key);

@@ -39,6 +39,7 @@ export function createLineItemsDocumentStore<T extends Record<string, unknown>>(
     getSnapshot: document.getRows,
     getLineKey: document.getLineKey,
     assertColumns: document.assertColumns,
+    getChanges: document.getChanges,
     isDirty: document.isDirty,
     /**
      * Registers a payload-free listener without invoking it immediately. Notifications run
@@ -51,9 +52,17 @@ export function createLineItemsDocumentStore<T extends Record<string, unknown>>(
         listeners.delete(listener);
       };
     },
-    /** Delegates the typed field update to the model, then notifies if a row view was adopted. */
-    updateField<K extends keyof T & string>(lineKey: string, property: K, value: T[K]) {
-      mutate(() => document.updateField(lineKey, property, value));
+    /** Runs onAdopt after a valid field write, before publishing any resulting row view. */
+    updateField<K extends keyof T & string>(
+      lineKey: string,
+      property: K,
+      value: T[K],
+      onAdopt?: () => void,
+    ) {
+      mutate(() => {
+        document.updateField(lineKey, property, value);
+        onAdopt?.();
+      });
     },
     /** Appends a model-owned creation and returns its key after notifying subscribers. */
     addLine(input: T): string {
@@ -66,6 +75,14 @@ export function createLineItemsDocumentStore<T extends Record<string, unknown>>(
     /** Publishes a valid model move; movement permission remains the caller's responsibility. */
     reorderLine(lineKey: string, afterLineKey: string | null) {
       mutate(() => document.reorderLine(lineKey, afterLineKey));
+    },
+    /** Publishes confirmed rows only after replacing both current state and saved baseline. */
+    replaceLines(lines: readonly T[], onAdopt?: () => void) {
+      mutate(() => {
+        document.replaceLines(lines);
+        // Retire drafts after successful validation, but before publishing the new document.
+        onAdopt?.();
+      });
     },
     /** Restores the model baseline and notifies even if the document was already clean. */
     revert() {

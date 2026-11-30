@@ -127,6 +127,50 @@ describe("document-owned cell editing", () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
+  it.each(["before", "after"] as const)(
+    "handles permission loss %s row adoption during save preparation",
+    async (timing) => {
+      const request = deferred();
+      const check = () => request.promise;
+      const { columns, editing, store, session, confirm } = setup(check);
+      let allowed = true;
+      const editable: LineItemsColumn<Row>[] = [
+        {
+          accessorKey: "name",
+          edit: {
+            editorType: "text",
+            onValueCommitted: check,
+            canEdit: (row) => allowed && row.name !== "Closed",
+          },
+        },
+        columns[1],
+      ];
+      editing.reconcileColumns(editable);
+      // Reconcile on publication, before the async confirmation can settle.
+      store.subscribe(() => editing.reconcileColumns(editable));
+      confirm("Closed");
+      const pending = editing.commitChanges();
+      expect(session.getState().status).toBe("confirming");
+      if (timing === "before") {
+        allowed = false;
+        editing.reconcileColumns(editable);
+      }
+      request.resolve();
+      const changes = await pending;
+
+      if (timing === "after") {
+        expect(changes?.updated).toEqual([{ lineKey: "A", changes: { name: "Closed" } }]);
+        expect(store.getSnapshot()[0].name).toBe("Closed");
+        expect(editing.isSaveLocked()).toBe(true);
+      } else {
+        expect(changes).toBeNull();
+        expect(store.getSnapshot()[0].name).toBe("First");
+        expect(editing.isSaveLocked()).toBe(false);
+      }
+      expect(session.getState()).toEqual({ status: "idle" });
+    },
+  );
+
   it.each([
     "update",
     "noop-update",

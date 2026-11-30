@@ -588,10 +588,10 @@
       ],
       "hashes": {
         "typeSurface": "633381d79c4c4da0",
-        "outline": "21a384a2b8b8b36b",
+        "outline": "ff4d1ee686a452a8",
         "snapshot": "086508560262377e",
-        "outputMd": "19590701f6326f75",
-        "examples": "8adc119ac0d7152c"
+        "outputMd": "eb44d809db34b1b3",
+        "examples": "ac4f428db740836f"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-table.md"]
@@ -768,9 +768,9 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "114ca11b5431342c",
+        "outline": "74f1b19e0e2a020b",
         "snapshot": null,
-        "outputMd": "8930a410d7d45f89",
+        "outputMd": "44adc5ae25a27246",
         "examples": "a5eb77c04d06ab08"
       },
       "skillReferences": {

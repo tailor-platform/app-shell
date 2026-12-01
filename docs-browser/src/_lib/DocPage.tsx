@@ -1,11 +1,32 @@
-import { type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  memo,
+  type ComponentProps,
+  startTransition,
+  useCallback,
+  useContext,
+  useId,
+  useOptimistic,
+  useRef,
+} from "react";
+import { MaximizeIcon, MinimizeIcon } from "lucide-react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 
-import { Layout, Link, Table, Tabs } from "@tailor-platform/app-shell";
+import {
+  Button,
+  Combobox,
+  Layout,
+  Link,
+  Table,
+  Tabs,
+  useLocation,
+  useNavigate,
+} from "@tailor-platform/app-shell";
 
-import { units } from "../docs";
+import { type DocUnit, units } from "../docs";
+import { ALL_EXAMPLES, type Example, selectedExample } from "../document-examples";
 
 /** Rewrite a relative `*.md` doc link to its docs-browser route. Links are
  * authored against the generated tree (`docs/…`), which is not the route shape
@@ -26,120 +47,38 @@ function mdHrefToRoute(href: string, output: string): string | null {
   return hash ? `${route}#${hash}` : route;
 }
 
-function pascalCase(key: string): string {
-  return key
-    .split(/[-_]/)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join("");
+const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
+
+const OpenExampleContext = createContext<((example: Example) => void) | null>(null);
+
+function OpenExampleButton({ example, paneId }: { example: Example; paneId: string }) {
+  const openExample = useContext(OpenExampleContext);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      aria-controls={paneId}
+      onClick={() => openExample?.(example)}
+    >
+      Open example: {example.label}
+    </Button>
+  );
 }
 
-interface HastNode {
-  type: string;
-  tagName?: string;
-  value?: string;
-  children?: HastNode[];
-}
-
-const isBlank = (n: HastNode | undefined): boolean =>
-  !!n && n.type === "text" && !(n.value ?? "").trim();
-
-/** An `<example-preview>` element, either bare or as the sole child of a `<p>`
- * (react-markdown parses the custom tag as INLINE html, so it lands inside a
- * paragraph). */
-function anchorIn(node: HastNode): HastNode | null {
-  if (node.type === "element" && node.tagName === "example-preview") return node;
-  if (node.type === "element" && node.tagName === "p") {
-    const inner = (node.children ?? []).filter((n) => !isBlank(n));
-    if (inner.length === 1 && inner[0].tagName === "example-preview") return inner[0];
-  }
-  return null;
-}
-
-// The assembler emits an `<example-preview>` anchor immediately followed by the
-// example's ```tsx``` fence (two separate blocks, so GitHub/raw-md still shows
-// the fence as ordinary code). In the browser we tie them together: unwrap the
-// paragraph react-markdown parses the inline custom tag into, then nest the
-// following `<pre>` INTO the anchor — so a single `example-preview` component
-// receives both the example name and its rendered code and can tab between
-// them (and its <div> is no longer illegally nested in a <p>). Runs after
-// rehype-raw, which turns the raw anchor into an element.
-function rehypePairExamples() {
-  return (tree: HastNode) => {
-    const walk = (node: HastNode): void => {
-      const kids = node.children;
-      if (!kids) return;
-      for (let i = 0; i < kids.length; i++) {
-        const anchor = anchorIn(kids[i]);
-        if (anchor) {
-          let j = i + 1;
-          while (j < kids.length && isBlank(kids[j])) j++;
-          const next = kids[j] as HastNode | undefined;
-          if (next && next.type === "element" && next.tagName === "pre") {
-            anchor.children = [next];
-            kids.splice(i + 1, j - i); // drop the whitespace + the now-nested <pre>
-          }
-          kids[i] = anchor; // hoist out of the wrapping <p> if there was one
-        }
-        walk(kids[i]);
-      }
-    };
-    walk(tree);
-  };
-}
-
-const rehypePlugins = [rehypeRaw, rehypePairExamples] as ComponentProps<
-  typeof ReactMarkdown
->["rehypePlugins"];
-
-// Shared renderer for a single documented unit: prose (markdown) with each live
-// example rendered IN PLACE — as a Preview/Code tab pair — at the
-// `<example-preview>` anchor, and every markdown table rendered via the AppShell
-// Table. Mounted per unit by the declarative route tree in App.tsx.
-export function DocPage({ slug }: { slug: string }) {
-  const unit = units.find((u) => u.slug === slug);
-
-  if (!unit) {
-    return (
-      <Layout>
-        <Layout.Header title="Not found" />
-        <Layout.Column>Unknown doc unit: {slug}</Layout.Column>
-      </Layout>
-    );
-  }
-
-  const byExportName = new Map(unit.examples.map((example) => [example.name, example]));
+const DocArticle = memo(function DocArticle({ unit, paneId }: { unit: DocUnit; paneId: string }) {
+  const byId = new Map(unit.examples.map((example) => [example.id, example]));
 
   const components = {
-    // A tabbed Preview / Code pair. `children` is the `<pre>` the rehype plugin
-    // nested into the anchor; the live component comes from the examples module.
     "example-preview": ({
       name,
       node,
-      children,
     }: {
       name?: string;
       node?: { properties?: { name?: string } };
-      children?: ReactNode;
     }) => {
-      const exampleKey = name ?? node?.properties?.name;
-      const example = exampleKey ? byExportName.get(pascalCase(String(exampleKey))) : undefined;
-      if (!example) return null;
-      return (
-        <div className="my-5 overflow-hidden rounded-lg border border-border">
-          <Tabs.Root defaultValue="preview" variant="line">
-            <Tabs.List className="border-b border-border px-4">
-              <Tabs.Tab value="preview">Preview</Tabs.Tab>
-              <Tabs.Tab value="code">Code</Tabs.Tab>
-            </Tabs.List>
-            <Tabs.Panel value="preview" className="p-6">
-              <example.Component />
-            </Tabs.Panel>
-            <Tabs.Panel value="code" className="[&>pre]:my-0 [&>pre]:rounded-none">
-              {children}
-            </Tabs.Panel>
-          </Tabs.Root>
-        </div>
-      );
+      const example = byId.get(name ?? node?.properties?.name ?? "");
+      return example ? <OpenExampleButton example={example} paneId={paneId} /> : null;
     },
 
     // Headings — no app-shell typography primitive yet, so give the docs a
@@ -166,7 +105,7 @@ export function DocPage({ slug }: { slug: string }) {
     // its child. Inline `code` (in prose, tables, headings) keeps the chip.
     pre: ({ node, ...props }: ComponentProps<"pre"> & { node?: unknown }) => (
       <pre
-        className="bg-muted text-foreground my-4 overflow-x-auto rounded-lg p-4 font-mono text-sm [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-sm"
+        className={`${codeBlockClass} my-4 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-sm`}
         {...props}
       />
     ),
@@ -236,19 +175,225 @@ export function DocPage({ slug }: { slug: string }) {
   } as Components;
 
   return (
-    <Layout>
-      <Layout.Header title={unit.title ?? unit.slug} />
-      <Layout.Column>
-        <article className="flex max-w-3xl flex-col gap-4 leading-relaxed">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            rehypePlugins={rehypePlugins}
-            components={components}
+    <article className="flex min-w-0 max-w-3xl flex-col gap-4 leading-relaxed">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw]}
+        components={components}
+      >
+        {unit.markdown}
+      </ReactMarkdown>
+    </article>
+  );
+});
+
+function searchWithParam(search: string, name: string, value: string | null): string {
+  const params = new URLSearchParams(search);
+  if (params.get(name) === value) return search;
+  if (value === null) params.delete(name);
+  else params.set(name, value);
+  return params.size ? `?${params}` : "";
+}
+
+function DocContent({ unit }: { unit: DocUnit }) {
+  const { examples } = unit;
+  const { search, hash, state } = useLocation();
+  const navigate = useNavigate();
+  const params = new URLSearchParams(search);
+  const selection = selectedExample(examples, params.get("example"));
+  const [comboboxSelection, setComboboxSelection] = useOptimistic(selection);
+  const selected = selection && "Component" in selection ? selection : null;
+  const expanded = params.get("full") === "1";
+  const paneId = useId();
+  const documentId = `${paneId}-document`;
+  const grid = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLElement>(null);
+
+  const setQueryParam = useCallback(
+    (name: string, value: string | null) => {
+      const next = searchWithParam(search, name, value);
+      if (next === search) return;
+      return navigate({ search: next, hash }, { replace: true, preventScrollReset: true, state });
+    },
+    [search, hash, state, navigate],
+  );
+
+  const selectExample = useCallback(
+    (example: Pick<Example, "id"> | null) => setQueryParam("example", example?.id ?? ""),
+    [setQueryParam],
+  );
+
+  const openExample = useCallback(
+    (example: Example) => {
+      void selectExample(example);
+      if (grid.current && !getComputedStyle(grid.current).getPropertyValue("--docs-split")) {
+        pane.current?.focus({ preventScroll: true });
+        pane.current?.scrollIntoView({ block: "start" });
+      }
+    },
+    [selectExample],
+  );
+
+  const header = <Layout.Header title={unit.title ?? unit.slug} />;
+  const article = (
+    <OpenExampleContext value={openExample}>
+      <DocArticle unit={unit} paneId={paneId} />
+    </OpenExampleContext>
+  );
+  if (examples.length === 0) {
+    return (
+      <Layout className="px-4 md:px-8">
+        {header}
+        <Layout.Column>{article}</Layout.Column>
+      </Layout>
+    );
+  }
+
+  return (
+    <div className="@container flex grow shrink-0 flex-col">
+      <div
+        ref={grid}
+        className={`grid grid-cols-1 items-start gap-y-6 @min-[52rem]:grow ${expanded ? "" : "@min-[52rem]:h-[calc(100svh-var(--appshell-topbar-h))] @min-[52rem]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] @min-[52rem]:grid-rows-[minmax(0,1fr)] @min-[52rem]:[--docs-split:1]"}`}
+      >
+        <div
+          id={documentId}
+          hidden={expanded}
+          role="region"
+          aria-label="Document"
+          tabIndex={0}
+          className="min-w-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring @min-[52rem]:min-h-0 @min-[52rem]:self-stretch @min-[52rem]:overflow-y-auto"
+        >
+          <div className="flex flex-col gap-4 px-4 pb-4 md:px-8">
+            {header}
+            {article}
+          </div>
+        </div>
+        <div
+          hidden={expanded}
+          aria-hidden="true"
+          className="h-px self-stretch bg-border @min-[52rem]:h-auto"
+        />
+        <aside
+          id={paneId}
+          ref={pane}
+          aria-label="Example"
+          tabIndex={-1}
+          data-doc-example-pane=""
+          className="min-w-0 @min-[52rem]:min-h-0 @min-[52rem]:self-stretch"
+        >
+          <Tabs.Root
+            defaultValue="preview"
+            variant="line"
+            className={`flex min-w-0 flex-col ${expanded ? "max-h-[calc(100svh-var(--appshell-topbar-h))]" : "@min-[52rem]:max-h-full"}`}
           >
-            {unit.markdown}
-          </ReactMarkdown>
-        </article>
-      </Layout.Column>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border p-2">
+              <Combobox
+                aria-label="Choose an example"
+                placeholder="Choose an example"
+                className="min-w-0 flex-1 basis-44"
+                items={[ALL_EXAMPLES, ...examples]}
+                mapItem={({ id, label }) => ({ key: id, label })}
+                value={comboboxSelection}
+                onValueChange={(option) => {
+                  // Keep the new label visible while the URL update is pending.
+                  startTransition(async () => {
+                    setComboboxSelection(option);
+                    await selectExample(option);
+                  });
+                }}
+              />
+              <div className="ml-auto flex items-center gap-2">
+                {selected && (
+                  <div className="border-b border-border">
+                    <Tabs.List aria-label="Example view">
+                      <Tabs.Tab value="preview">Preview</Tabs.Tab>
+                      <Tabs.Tab value="code">Code</Tabs.Tab>
+                    </Tabs.List>
+                  </div>
+                )}
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  title={expanded ? "Show document" : "Expand example"}
+                  aria-label={expanded ? "Show document" : "Expand example"}
+                  aria-controls={documentId}
+                  aria-expanded={!expanded}
+                  onClick={() => void setQueryParam("full", expanded ? null : "1")}
+                >
+                  {expanded ? (
+                    <MinimizeIcon aria-hidden="true" />
+                  ) : (
+                    <MaximizeIcon aria-hidden="true" />
+                  )}
+                </Button>
+              </div>
+            </div>
+            {/* Position hidden form controls inside the preview's scroll area. */}
+            {selection === ALL_EXAMPLES ? (
+              <div
+                role="region"
+                aria-label="All examples"
+                tabIndex={0}
+                className="relative min-h-0 divide-y divide-border overflow-auto p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              >
+                {examples.map((example) => (
+                  <section key={example.id} className="space-y-3 py-6 first:pt-0">
+                    <h2 className="text-foreground text-lg font-semibold">
+                      <Link
+                        to={{ search: searchWithParam(search, "example", example.id), hash }}
+                        replace
+                        preventScrollReset
+                        state={state}
+                        className="no-underline underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                        onClick={(event) => {
+                          if (
+                            event.button === 0 &&
+                            !event.metaKey &&
+                            !event.ctrlKey &&
+                            !event.shiftKey &&
+                            !event.altKey
+                          ) {
+                            pane.current?.focus({ preventScroll: true });
+                          }
+                        }}
+                      >
+                        {example.label}
+                      </Link>
+                    </h2>
+                    <example.Component />
+                  </section>
+                ))}
+              </div>
+            ) : selected ? (
+              <>
+                <Tabs.Panel value="preview" className="relative mt-0! min-h-0 overflow-auto p-3">
+                  <selected.Component key={selected.id} />
+                </Tabs.Panel>
+                <Tabs.Panel value="code" className="mt-0! min-h-0 overflow-auto p-2">
+                  <pre className={codeBlockClass}>
+                    <code>{selected.code}</code>
+                  </pre>
+                </Tabs.Panel>
+              </>
+            ) : (
+              <p className="text-muted-foreground p-2 text-sm">Select an example to get started.</p>
+            )}
+          </Tabs.Root>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export function DocPage({ slug }: { slug: string }) {
+  const unit = units.find((u) => u.slug === slug);
+  if (unit) return <DocContent key={unit.route} unit={unit} />;
+
+  return (
+    <Layout className="px-4 md:px-8">
+      <Layout.Header title="Not found" />
+      <Layout.Column>Unknown doc unit: {slug}</Layout.Column>
     </Layout>
   );
 }

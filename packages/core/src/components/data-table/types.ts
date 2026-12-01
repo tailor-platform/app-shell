@@ -733,7 +733,7 @@ export type RowInteraction<TRow extends Record<string, unknown>> = {
 } & (
   | {
       type: "link";
-      /** Destination shared by the real link and the row's plain-click shortcut. */
+      /** Destination shared by the primary link, row shortcuts, and the cell context menu. */
       href: (row: TRow) => string;
       onClick?: never;
     }
@@ -752,7 +752,7 @@ type DataTableRowInteractionOptions<TRow extends Record<string, unknown>> =
        * Creates a visible primary link/button in the right-pinned actions column.
        * Plain row clicks activate the same control. Built-in controls and columns
        * with `edit` stop propagation; custom interactive renderers must do the same.
-       * Modified clicks and browser link operations are supported on the link itself.
+       * Link rows also support Cmd/Ctrl-click, Shift-click, middle-click, and a cell menu item to open the link in a new tab.
        * The primary control is independent of data-column visibility and rendering.
        */
       rowInteraction?: RowInteraction<TRow>;

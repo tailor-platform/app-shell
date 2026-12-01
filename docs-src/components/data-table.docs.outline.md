@@ -412,7 +412,7 @@ These APIs use “footer” at different scopes:
 `DataTable.Table` adds right-click context menus to both headers and cells:
 
 - **Headers** can copy the label, pin/unpin, sort, reset sort, and hide the column.
-- **Cells** can copy the value, copy `"[header] [value]"`, and add a filter from that cell's value.
+- **Cells** can copy the value, copy `"[header] [value]"`, and add a filter from that cell's value. On enabled [link rows](#row-interaction), they can also open the row's destination in a new tab.
 
 Try the header and cell menus in the runnable [sorting](#reading-sort-state) and [filtering](#datatablefilters-props) examples. The [custom-renderer example](#overriding-a-built-in-renderer) also retains a raw accessor, so its custom JSX does not disable value-copy actions.
 
@@ -464,7 +464,7 @@ Pass `rowInteraction` to define the row's primary action. DataTable generates a 
 
 ### Navigate with a link
 
-Use `type: "link"` for navigation. The primary link has the same ghost-button appearance as a click-type action, but remains a native anchor with browser link behavior. `href(row)` is the single destination for the real link and the row's plain-click shortcut. It must return a string; use `canApply` rather than a null destination to disable a row. This example keeps the destination in the current page's query string so it can also be opened in another tab or reloaded.
+Use `type: "link"` for navigation. The primary link has the same ghost-button appearance as a click-type action, but remains a native anchor with browser link behavior. `href(row)` supplies the destination for the real link, the row shortcuts, and the data-cell context menu. It must return a string; use `canApply` rather than a null destination to disable a row. This example keeps the destination in the current page's query string so it can also be opened in another tab or reloaded.
 
 <!-- example: row-link-interaction | Generate native primary links independently of data columns, identify each order with getLabel, and disable an archived order with canApply. -->
 
@@ -479,17 +479,17 @@ Use `type: "click"` for a non-navigation action, such as opening a detail drawer
 - **`label` is required.** Supply the visible, localized action text, such as `"Open"` or `"Edit"`. Optional `getLabel(row)` returns a bare record identity, such as `"ORD-1001"`; the accessible name becomes `"Open: ORD-1001"`. Without an identity, it is the visible label alone.
 - **`canApply(row)` defaults to `true`.** Returning `false` disables both the primary control and the row shortcut. Link mode then renders a non-navigable element with `role="link"`, `aria-disabled="true"`, and the same accessible name, without an `href` or Tab stop; click mode renders a disabled button. Independent row controls and secondary actions remain available.
 - **One definition provides row clicks and the explicit control.** An unmodified primary-button click in the same DOM row activates its generated primary link/button. Ordinary built-in and custom display content use normal React event bubbling; no column opt-in or DOM-role classification is required. Selecting row text does not activate the shortcut. Nested rows and portaled content do not activate their parent row.
-- **Browser link operations belong to the real link.** Cmd/Ctrl-click, middle-click, URL preview, and the browser's link context menu are available on the generated link, not promised on row whitespace. The dedicated actions cell does not install the data-cell copy/filter context menu.
-- **Keep table semantics.** Rows do not become links, buttons, or extra Tab stops. The generated control is keyboard-reachable, has a visible focus indication, and is focused before a row-background shortcut activates it. The primary button also takes focus before its callback runs on direct click, giving a drawer or dialog a target to return focus to. Consumer-owned drawers and dialogs still own their overlay focus behavior.
+- **Open link rows in a new tab.** Cmd/Ctrl-click, Shift-click, or middle-click ordinary row content to open the same destination in a new tab. The browser controls whether the new tab takes focus. The data-cell context menu also offers **Open row in new tab** for enabled link rows, alongside the copy and filter actions. The generated link keeps native behavior, including URL preview and the browser's link context menu. Click-type rows ignore modified clicks and middle-clicks.
+- **Keep table semantics.** Rows do not become links, buttons, or extra Tab stops. The generated control is keyboard-reachable and has a visible focus indication. A plain click on the row focuses the generated control before activating it. The primary button also takes focus before its callback runs on direct click, giving a drawer or dialog a target to return focus to. Consumer-owned drawers and dialogs still own their overlay focus behavior.
 - **Native Tab order with row interactions.** Tab / Shift+Tab follow the browser's normal order through editors, related links, primary actions, menus, and selection controls. Editors still confirm and validate drafts before leaving; invalid drafts can prevent movement. Tables without `rowInteraction` retain their existing editor-to-editor navigation.
 
 ### Cell controls and event propagation
 
-`rowInteraction` adds an explicit, keyboard-accessible primary control to the familiar row-click model. It does not inspect arbitrary renderer DOM or introduce a column interaction flag.
+`rowInteraction` adds an explicit, keyboard-accessible primary control to the familiar row-click model. Plain row clicks use normal event propagation rather than inferring which custom content is interactive.
 
 - DataTable's selection, expansion, hierarchy controls, primary action, and secondary menu stop click propagation. With `rowInteraction`, DataTable also stops propagation from built-in cell links and badge overflow controls; their surrounding ordinary cell content can still activate the row. These additional boundaries do not apply to deprecated `onClickRow` or badge rendering outside row-interaction tables.
 - **Every column with `edit` stops propagation**, including read-only rows where `edit.canEdit` returns `false`. A cell's click never changes from editing to the row's primary action as eligibility changes.
-- **Custom interactive renderers own their event boundary**, as with legacy row clicks. Call `event.stopPropagation()` on custom links, buttons, inputs, or a suitable enclosing boundary when they must not also activate the row. This is normal React event handling, not automatic detection or sanitization.
+- **Custom interactive renderers own their event boundary**, as with legacy row clicks. Call `event.stopPropagation()` in `onClick` when a custom control must not also activate the row. On link rows, do the same in `onAuxClick` for custom widgets whose middle-clicks should stay local; native links and form controls already keep their own middle-click behavior.
 
 ```tsx
 column({

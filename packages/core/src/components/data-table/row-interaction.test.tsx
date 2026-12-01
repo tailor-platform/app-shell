@@ -44,6 +44,17 @@ function wrapper({ children }: { children: ReactNode }) {
   );
 }
 
+function basenameWrapper({ children }: { children: ReactNode }) {
+  return (
+    <MemoryRouter basename="/app" initialEntries={["/app"]}>
+      <AppShellWrapper>{children}</AppShellWrapper>
+    </MemoryRouter>
+  );
+}
+
+const auxClick = (element: HTMLElement, button = 1) =>
+  fireEvent(element, new MouseEvent("auxclick", { button, bubbles: true, cancelable: true }));
+
 function Harness({
   options,
   hideColumns = false,
@@ -190,7 +201,7 @@ describe("DataTable row interaction", () => {
     }
   });
 
-  it("activates the identified primary action even when its cell is not last", () => {
+  it("activates the row's primary action even when its cell is not last", () => {
     const onClick = vi.fn();
     const { container } = render(
       <Harness options={{ ...base, rowInteraction: { type: "click", label: "Edit", onClick } }} />,
@@ -204,39 +215,38 @@ describe("DataTable row interaction", () => {
     expect(onClick).toHaveBeenCalledExactlyOnceWith(testData.rows[0]);
   });
 
-  it("keeps internal action IDs unique across tables with the same record IDs", () => {
+  it("focuses the same row's primary button after reordering rows", () => {
+    const onClick = vi.fn();
+    const options: UseDataTableOptions<TestRow> = {
+      ...base,
+      rowInteraction: { type: "click", label: "Edit", getLabel: (row) => row.name, onClick },
+    };
+    const { container, rerender } = render(<Harness options={options} />, { wrapper });
+    const bobAction = screen.getByRole("button", { name: "Edit: Bob" });
+    rerender(<Harness options={{ ...options, data: { rows: testData.rows.toReversed() } }} />);
+    fireEvent.click(within(dataRows(container)[0]).getByText("Bob"));
+    expect(document.activeElement).toBe(bobAction);
+    expect(onClick).toHaveBeenCalledExactlyOnceWith(testData.rows[1]);
+  });
+
+  it("focuses and activates the primary button in the clicked table when record IDs are shared", () => {
     const first = vi.fn();
     const second = vi.fn();
-    const data = {
-      rows: [
-        { ...testData.rows[0], id: "record one" },
-        { ...testData.rows[1], id: "record_one" },
-      ],
-    };
     const { container } = render(
       <>
         <Harness
-          options={{
-            ...base,
-            data,
-            rowInteraction: { type: "click", label: "Edit", onClick: first },
-          }}
+          options={{ ...base, rowInteraction: { type: "click", label: "Edit", onClick: first } }}
         />
         <Harness
-          options={{
-            ...base,
-            data,
-            rowInteraction: { type: "click", label: "Edit", onClick: second },
-          }}
+          options={{ ...base, rowInteraction: { type: "click", label: "Edit", onClick: second } }}
         />
       </>,
       { wrapper },
     );
-    const ids = primaryActions(container).map((action) => action.id);
-    expect(ids.every(Boolean)).toBe(true);
-    expect(new Set(ids).size).toBe(4);
-    fireEvent.click(dataRows(container)[2].cells[0]);
-    expect(second).toHaveBeenCalledExactlyOnceWith(data.rows[0]);
+    const row = within(dataRows(container)[testData.rows.length]);
+    fireEvent.click(row.getByText("Alice"));
+    expect(document.activeElement).toBe(row.getByRole("button", { name: "Edit" }));
+    expect(second).toHaveBeenCalledExactlyOnceWith(testData.rows[0]);
     expect(first).not.toHaveBeenCalled();
   });
 
@@ -255,10 +265,102 @@ describe("DataTable row interaction", () => {
 
   it("preserves the primary link's native context menu and modified-click behavior", () => {
     render(<Harness options={{ ...base, rowInteraction: linkInteraction }} />, { wrapper });
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
     const link = screen.getByRole("link", { name: "Details: Alice" });
     expect(fireEvent.contextMenu(link)).toBe(true);
     expect(screen.queryByRole("menu")).toBeNull();
     expect(fireEvent.click(link, { metaKey: true })).toBe(true);
+    expect(auxClick(link)).toBe(true);
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.getByTestId("location").textContent).toBe("/");
+  });
+
+  it.each(["metaKey", "ctrlKey", "shiftKey", "middle"] as const)(
+    "opens a link row's resolved URL from its data cell via %s without navigating the current tab",
+    (gesture) => {
+      const open = vi.spyOn(window, "open").mockReturnValue(null);
+      render(<Harness options={{ ...base, rowInteraction: linkInteraction }} />, {
+        wrapper: basenameWrapper,
+      });
+      const link = screen.getByRole<HTMLAnchorElement>("link", { name: "Details: Alice" });
+      expect(link.getAttribute("href")).toBe("/app/records/1");
+      const cell = screen.getByText("Alice");
+      if (gesture === "middle") auxClick(cell);
+      else fireEvent.click(cell, { [gesture]: true });
+      expect(open).toHaveBeenCalledExactlyOnceWith(link.href, "_blank", "noopener");
+      expect(screen.getByTestId("location").textContent).toBe("/");
+    },
+  );
+
+  it("keeps new-tab shortcuts out of edit cells and off related links and disabled rows", () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(
+      <Harness
+        options={{
+          ...base,
+          columns: [
+            testColumns[0],
+            {
+              id: "status",
+              type: "text",
+              edit: { canEdit: () => false, onValueCommitted: vi.fn() },
+            },
+            { id: "related", render: () => <Link to="/related">Related record</Link> },
+          ],
+          rowInteraction: { ...linkInteraction, canApply: (row) => row.id === "1" },
+        }}
+      />,
+      { wrapper },
+    );
+    const related = screen.getAllByRole("link", { name: "Related record" })[0];
+    const readOnly = screen.getByText(testData.rows[0].status);
+    expect(fireEvent.click(related, { metaKey: true })).toBe(true);
+    expect(auxClick(related)).toBe(true);
+    fireEvent.click(readOnly, { ctrlKey: true });
+    auxClick(readOnly);
+    fireEvent.click(screen.getByText("Bob"), { ctrlKey: true });
+    auxClick(screen.getByText("Bob"));
+    auxClick(screen.getByText("Alice"), 2);
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.getByTestId("location").textContent).toBe("/");
+  });
+
+  it("offers a native new-tab item beside copy for enabled link rows only", async () => {
+    const user = userEvent.setup();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(
+      <Harness
+        options={{
+          ...base,
+          rowInteraction: { ...linkInteraction, canApply: (row) => row.id === "1" },
+        }}
+      />,
+      { wrapper: basenameWrapper },
+    );
+    fireEvent.contextMenu(screen.getByText("Bob"));
+    expect(screen.getByRole("menuitem", { name: "Copy value" })).toBeDefined();
+    expect(screen.queryByRole("menuitem", { name: "Open row in new tab" })).toBeNull();
+    await user.keyboard("{Escape}");
+
+    fireEvent.contextMenu(screen.getByText("Alice"));
+    const item = screen.getByRole("menuitem", { name: "Open row in new tab" });
+    expect(item.tagName).toBe("A");
+    expect(item.getAttribute("href")).toBe("/app/records/1");
+    expect(item.getAttribute("target")).toBe("_blank");
+    expect(item.getAttribute("rel")).toBe("noopener");
+    expect(screen.getByRole("menuitem", { name: "Copy value" })).toBeDefined();
+    await user.keyboard("{Home}");
+    expect(document.activeElement).toBe(item);
+    // Assert native activation without letting Happy DOM make a network request.
+    const nativeClick = vi.fn((event: Event) => {
+      expect(event.defaultPrevented).toBe(false);
+      event.preventDefault();
+    });
+    document.addEventListener("click", nativeClick, { once: true });
+    await user.keyboard("{Enter}");
+    expect(nativeClick).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(open).not.toHaveBeenCalled();
     expect(screen.getByTestId("location").textContent).toBe("/");
   });
 
@@ -537,7 +639,9 @@ describe("DataTable row interaction", () => {
       <Harness options={{ ...base, rowInteraction: { type: "click", label: "Edit", onClick } }} />,
       { wrapper },
     );
-    fireEvent.click(screen.getByText("Alice"), event);
+    const cell = screen.getByText("Alice");
+    fireEvent.click(cell, event);
+    if (event.button === 1) auxClick(cell);
     expect(onClick).not.toHaveBeenCalled();
   });
 

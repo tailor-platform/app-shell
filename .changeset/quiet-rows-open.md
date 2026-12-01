@@ -13,4 +13,6 @@ rowInteraction: {
 }
 ```
 
+For link rows, Cmd/Ctrl-click, Shift-click, and middle-click on ordinary row content open the primary destination in a new tab. The data-cell context menu also offers **Open row in new tab** for enabled link rows.
+
 The existing `onClickRow` remains supported with its previous propagation behavior, including built-in links and badge overflow, but is deprecated and cannot be combined with `rowInteraction`.

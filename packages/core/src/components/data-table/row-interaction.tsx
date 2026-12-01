@@ -1,21 +1,31 @@
-import type { MouseEvent } from "react";
+import {
+  useCallback,
+  useRef,
+  type ComponentProps,
+  type MouseEvent,
+  type ReactNode,
+  type RefCallback,
+} from "react";
 import { Link } from "react-router";
 import { Button, buttonVariants } from "@/components/button";
+import { Table } from "@/components/table";
 import { cn } from "@/lib/utils";
 import type { RowInteraction } from "./types";
 
-/** Activate the real control so routing and drawer focus return have one source of truth. */
-export function activateRowPrimaryAction(
+type PrimaryActionElement = HTMLAnchorElement | HTMLButtonElement;
+
+type PrimaryActionRef = RefCallback<PrimaryActionElement>;
+
+/** Use the real control for navigation and drawer focus return. */
+function activateRowPrimaryAction(
   event: MouseEvent<HTMLTableRowElement>,
-  primaryActionId: string,
+  action: PrimaryActionElement | null,
 ) {
   const { currentTarget, target } = event;
+  const middleClick = event.type === "auxclick";
   if (
     event.defaultPrevented ||
-    event.button !== 0 ||
-    event.metaKey ||
-    event.ctrlKey ||
-    event.shiftKey ||
+    event.button !== (middleClick ? 1 : 0) ||
     event.altKey ||
     !(target instanceof Element) ||
     !currentTarget.contains(target) ||
@@ -31,27 +41,67 @@ export function activateRowPrimaryAction(
   )
     return;
 
-  const action = currentTarget.ownerDocument.getElementById(primaryActionId);
   if (!action?.matches("a[href], button:not(:disabled)") || !currentTarget.contains(action)) return;
+
+  if (middleClick || event.metaKey || event.ctrlKey || event.shiftKey) {
+    // Real links keep their native behavior, and native controls do not bubble a click boundary on auxclick.
+    const control = middleClick ? "a[href], button, input, select, textarea" : "a[href]";
+    if (!(action instanceof HTMLAnchorElement) || target.closest(control)) return;
+    event.preventDefault();
+    currentTarget.ownerDocument.defaultView?.open(action.href, "_blank", "noopener");
+    return;
+  }
+
   action.focus({ preventScroll: true });
   action.click();
 }
 
+/** Keeps the row shortcut tied to the mounted control, independent of row or column order. */
+export function DataTableInteractionRow({
+  shortcut,
+  renderActions,
+  children,
+  onClick,
+  ...props
+}: ComponentProps<typeof Table.Row> & {
+  shortcut?: "link" | "click";
+  renderActions?: (ref: PrimaryActionRef) => ReactNode;
+}) {
+  const actionRef = useRef<PrimaryActionElement>(null);
+  const setActionRef: PrimaryActionRef = useCallback((action) => {
+    actionRef.current = action;
+  }, []);
+  const activate = (event: MouseEvent<HTMLTableRowElement>) =>
+    activateRowPrimaryAction(event, actionRef.current);
+
+  return (
+    <Table.Row
+      {...props}
+      onClick={shortcut ? activate : onClick}
+      onAuxClick={shortcut === "link" ? activate : undefined}
+    >
+      {children}
+      {renderActions?.(setActionRef)}
+    </Table.Row>
+  );
+}
+
 export function DataTableRowPrimaryAction<TRow extends Record<string, unknown>>({
-  id,
+  actionRef,
   interaction,
   row,
   enabled,
+  linkTo,
 }: {
-  id: string;
+  actionRef: PrimaryActionRef;
   interaction: RowInteraction<TRow>;
   row: TRow;
   enabled: boolean;
+  linkTo?: string;
 }) {
   const identity = interaction.getLabel?.(row);
   const accessibleName = identity ? `${interaction.label}: ${identity}` : interaction.label;
   const props = {
-    id,
     "data-slot": "data-table-row-primary-action",
     "aria-label": accessibleName,
   };
@@ -60,6 +110,7 @@ export function DataTableRowPrimaryAction<TRow extends Record<string, unknown>>(
     return (
       <Button
         {...props}
+        ref={actionRef}
         type="button"
         variant="ghost"
         size="sm"
@@ -76,8 +127,8 @@ export function DataTableRowPrimaryAction<TRow extends Record<string, unknown>>(
   }
 
   const className = buttonVariants({ variant: "ghost", size: "sm" });
-  return enabled ? (
-    <Link {...props} to={interaction.href(row)} className={className}>
+  return linkTo !== undefined ? (
+    <Link {...props} ref={actionRef} to={linkTo} className={className}>
       {interaction.label}
     </Link>
   ) : (

@@ -205,13 +205,14 @@ export function RowInteractionDemo() {
         <Text.p variant="body-sm" className="max-w-3xl text-muted-foreground">
           Row clicks and Open come from one rowInteraction definition. Order, Access, and Note all
           activate the same primary action without column-specific configuration. Total has edit
-          configured: neither editable nor read-only totals open the record. Open is a real link
-          styled as a button; Cmd/Ctrl-click, middle-click, and the browser link menu work on Open
-          itself. Built-in related links, checkboxes, and the secondary menu keep their clicks
-          independent. The +2 overflow and custom Inspect button also stay independent. Inspect
-          demonstrates event.stopPropagation() in a custom renderer, without column opt-ins.
-          Independent controls stop bubbling to the React parent as well. Tab / Shift+Tab follow
-          native order through every control.
+          configured: neither editable nor read-only totals open the record. Cmd/Ctrl-click,
+          Shift-click, or middle-click ordinary row content to open the order in a new tab, or
+          choose Open row in new tab from the cell's context menu. The Open link still has the
+          browser's native link menu. Built-in related links, checkboxes, and the secondary menu
+          keep their clicks independent. The +2 overflow and custom Inspect button also stay
+          independent. Inspect demonstrates event.stopPropagation() in a custom renderer, without
+          column opt-ins. Independent controls stop bubbling to the React parent as well. Tab /
+          Shift+Tab follow native order through every control.
         </Text.p>
         <Text
           variant="body-sm"

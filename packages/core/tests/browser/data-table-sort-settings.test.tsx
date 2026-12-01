@@ -111,10 +111,11 @@ it("shows only the active sort caret in forced colors", async () => {
   try {
     expect(matchMedia("(forced-colors: active)").matches).toBe(true);
     render(<SortPage />, { wrapper });
-    const descending = await screen.findByRole("columnheader", { name: "Status" });
-    const ascending = screen.getByRole("columnheader", { name: longLabel });
-    expect(caretVisibility(ascending)).toEqual(["visible", "hidden"]);
-    expect(caretVisibility(descending)).toEqual(["hidden", "visible"]);
+    const primary = await screen.findByRole("columnheader", { name: "Status" });
+    const secondary = screen.getByRole("columnheader", { name: longLabel });
+    expect(caretVisibility(primary)).toEqual(["hidden", "visible"]);
+    // Secondary keys are dimmed in regular colors, but still show direction.
+    expect(caretVisibility(secondary)).toEqual(["visible", "hidden"]);
   } finally {
     await session.send("Emulation.setEmulatedMedia", { features: [] });
   }

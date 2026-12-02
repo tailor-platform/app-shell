@@ -6,9 +6,10 @@ import {
   DescriptionCard,
   Layout,
   useNavigate,
+  useToast,
   type AppShellPageProps,
 } from "@tailor-platform/app-shell";
-import { ExternalLink, FileText, Receipt } from "lucide-react";
+import { ExternalLink, FileText, Receipt, Trash2 } from "lucide-react";
 
 const mockPurchaseOrder = {
   docNumber: "PO-10000041",
@@ -129,6 +130,7 @@ const layoutHeaderActions = [
 
 const LayoutsPage = () => {
   const navigate = useNavigate();
+  const toast = useToast();
   const [loadingKey, setLoadingKey] = React.useState<string | null>(null);
 
   return (
@@ -180,6 +182,31 @@ const LayoutsPage = () => {
                 label: "Open Vite order detail",
                 icon: <ExternalLink />,
                 onClick: () => navigate("/dashboard/orders/INV-1000"),
+              },
+              {
+                key: "delete-demo-order",
+                label: "Delete demo order",
+                icon: <Trash2 />,
+                variant: "destructive",
+                confirmation: {
+                  title: `Delete order ${mockPurchaseOrder.docNumber}?`,
+                  description: (
+                    <>
+                      This would delete the order and all line items below. No data is changed in
+                      this demo.
+                      {Array.from({ length: 40 }, (_, index) => (
+                        <span className="mt-1 block" key={index}>
+                          Line item {index + 1} — Warehouse supplies
+                        </span>
+                      ))}
+                    </>
+                  ),
+                  cancelLabel: "Keep order",
+                },
+                onClick: async () => {
+                  await new Promise((resolve) => setTimeout(resolve, 1500));
+                  toast.success("Demo deletion completed. No order was deleted.");
+                },
               },
             ]}
           />

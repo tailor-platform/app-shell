@@ -112,7 +112,7 @@ jobs:
         run: |
           set -euo pipefail
           marker='<!-- app-shell-docs-browser-preview -->'
-          body=$(printf '%s\n**Docs browser preview:** %s\n\nPR head: `%s`. This site is deleted when the PR closes.' "$marker" "$URL" "$HEAD_SHA")
+          body=$(printf '%s\n**Docs browser preview:** %s\n\nPR head: %s. This site is deleted when the PR closes.' "$marker" "$URL" "$HEAD_SHA")
           comments="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
           id=$(gh api "$comments" --paginate --slurp | jq -r --arg marker "$marker" \
             'first(.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker))) | .id)')

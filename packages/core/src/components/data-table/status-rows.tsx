@@ -24,7 +24,7 @@ interface DataTableLoaderRowsProps<TRow extends Record<string, unknown>> {
   /** The hierarchy column follows the selection column, which narrows to match. */
   besideTree?: boolean;
   hasExpand: boolean;
-  hasRowActions: boolean;
+  hasActionsColumn: boolean;
 }
 
 // Skeleton cell widths (%) — varied per row+col to look natural
@@ -37,7 +37,7 @@ function DataTableLoaderRows<TRow extends Record<string, unknown>>({
   hasSelection,
   besideTree = false,
   hasExpand,
-  hasRowActions,
+  hasActionsColumn,
 }: DataTableLoaderRowsProps<TRow>) {
   const { ordered: columns, keys, placements, selection, expand, actions } = pinLayout;
   // No fixed row height: each cell's placeholder matches the height of the
@@ -103,7 +103,7 @@ function DataTableLoaderRows<TRow extends Record<string, unknown>>({
               </Table.Cell>
             );
           })}
-          {hasRowActions &&
+          {hasActionsColumn &&
             (() => {
               const { style, className } = pinCellProps(
                 actions,

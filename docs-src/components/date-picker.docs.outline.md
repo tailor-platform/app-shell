@@ -145,13 +145,23 @@ The standalone controlled example keeps real `DateRange` values (`DateValue` end
 
 <!-- example: standalone-date-range -->
 
+Use `minValue` for ranges that start no earlier than tomorrow, or `isDateUnavailable` to keep a continuous range from crossing a weekend. Try selecting a Friday and the following Monday in the second picker.
+
+<!-- example: constrained-date-ranges -->
+
 Inside `Form`, the field owns the input value. Try submitting an empty range or only its start, then type an end date earlier than the start to see the built-in reversed-range error. Calendar selections normalize the endpoint order instead. Complete an ordered range to submit successfully.
 
-`onChange` exposes a `DateRange`, while `Form.onFormSubmit` receives the combined serialized string, for example `{ "period": "2026-04-09/2026-04-12" }`. The example displays that actual form payload without duplicating the input in string state.
+`onChange` exposes a `DateRange`, while `Form.onFormSubmit` receives the combined serialized string, for example `{ "period": "2026-04-09/2026-04-12" }`. The example also shows the individual `start` and `end` fields read from native `FormData`.
 
 <!-- example: date-range-with-field -->
 
 A single combined proxy input is registered as the one Field control — its value is empty until **both** ends are complete, so `isRequired` blocks a partial range. Give that combined input a `name` for a single `start/end` native-POST field (a wrapping `Field.Root` name wins), or use `startName` / `endName` to emit two plain hidden inputs for classic form-POST.
+
+### Pickers inside a dialog
+
+Both picker popovers can open above `Dialog.Content`. Open **Schedule delivery**, then use either calendar without closing the dialog.
+
+<!-- example: pickers-in-dialog -->
 
 ## RangeCalendar
 

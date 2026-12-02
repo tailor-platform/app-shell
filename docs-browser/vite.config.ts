@@ -7,13 +7,14 @@ import { defineConfig, type Plugin } from "vite";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const appRoot = fileURLToPath(new URL(".", import.meta.url));
-// The authored examples (`*.docs.examples.tsx`) live in src/ (outside this app),
+// The authored examples (`*.docs.examples.tsx`) live in docs-src/ (outside this app),
 // so their bare imports don't resolve against this app's node_modules. Resolve
 // them as if imported from this app — SCOPED to example files by suffix so it
 // never touches App.tsx (which builds the route tree declaratively from the
 // manifest; see App.tsx).
 function resolveExampleDeps(): Plugin {
-  const EXAMPLE_DEPS = /^(@tailor-platform\/app-shell|react|react-dom|lucide-react)(\/|$)/;
+  const EXAMPLE_DEPS =
+    /^(@tailor-platform\/app-shell|react|react-dom|lucide-react|@hookform\/resolvers|react-hook-form|zod)(\/|$)/;
   return {
     name: "docs-app:resolve-example-deps",
     enforce: "pre",

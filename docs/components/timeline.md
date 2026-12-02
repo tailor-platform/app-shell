@@ -414,6 +414,85 @@ function DependencyLinks() {
 }
 ```
 
+### Branching dependencies
+
+Connect one interval to multiple successors, then link each branch to the final milestone. Use the same row height and axis offset for the timeline and its external task labels.
+
+<example-preview name="branching-dependencies"></example-preview>
+
+```tsx
+function BranchingDependencies() {
+  const rows = [
+    { id: "design", label: "Design", start: 4, end: 22 },
+    { id: "docs", label: "Documentation", start: 32, end: 57 },
+    { id: "qa", label: "QA", start: 36, end: 68 },
+    { id: "release", label: "Release", start: 80, end: 96 },
+  ];
+  const dependencies = [
+    ["design", "docs"],
+    ["design", "qa"],
+    ["docs", "release"],
+    ["qa", "release"],
+  ];
+  const axisHeight = 28;
+  const rowHeight = 36;
+
+  return (
+    <figure className="space-y-2">
+      <figcaption className="text-sm">
+        Design unblocks Documentation and QA. Both must finish before Release.
+      </figcaption>
+      <div
+        role="region"
+        aria-label="Project schedule"
+        tabIndex={0}
+        className="overflow-x-auto rounded-md border border-border"
+      >
+        <div className="grid min-w-[32rem] grid-cols-[7rem_minmax(0,1fr)]">
+          <ul className="border-r border-border" style={{ paddingTop: axisHeight }}>
+            {rows.map(({ id, label }) => (
+              <li key={id} className="flex items-center px-2 text-sm" style={{ height: rowHeight }}>
+                {label}
+              </li>
+            ))}
+          </ul>
+          <Timeline.Root start={0} end={100}>
+            <Timeline.Viewport
+              axis={{
+                guides: [25, 50, 75].map((at) => ({ at, bodyClassName: "bg-border" })),
+                levels: [
+                  {
+                    kind: "spans",
+                    height: axisHeight,
+                    items: [0, 25, 50, 75].map((start, index) => ({
+                      start,
+                      end: start + 25,
+                      label: `Week ${index + 1}`,
+                    })),
+                  },
+                ],
+              }}
+              linkDefaults={{ style: { color: "var(--muted-foreground)" }, arrow: true }}
+            >
+              {rows.map(({ id, start, end }) => (
+                <Timeline.Row key={id} height={rowHeight} className="border-t border-border">
+                  <Timeline.Interval id={id} start={start} end={end} insetY={7}>
+                    <div aria-hidden className="h-full rounded bg-primary/80" />
+                  </Timeline.Interval>
+                </Timeline.Row>
+              ))}
+              {dependencies.map(([from, to]) => (
+                <Timeline.Link key={`${from}-${to}`} from={from} to={to} />
+              ))}
+            </Timeline.Viewport>
+          </Timeline.Root>
+        </div>
+      </div>
+    </figure>
+  );
+}
+```
+
 ### Background Bands and Markers
 
 Use `decorations` to add background highlights and vertical marker lines. The release-freeze interval is named in the axis as well as shaded, and the Today marker is labelled in both the axis and body, so the meaning is not conveyed by colour alone:

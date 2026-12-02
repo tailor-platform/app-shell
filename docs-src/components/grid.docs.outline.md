@@ -93,7 +93,19 @@ There are three ways to size columns; pick whichever fits.
 
 > **Note:** `justify` only has a visible effect when the tracks do not fill the container. With fluid `columns={n}` (which uses `1fr` tracks) the columns always fill the width, so `justify` is a no-op — use fixed-width tracks to distribute columns. Likewise, `flow="…-dense"` only differs from the default when items span multiple cells and leave gaps to backfill.
 
+### Auto-placement
+
+Compare row-wise and column-wise placement, then see `row-dense` move tile 3 into the gap left by the two wide tiles. Dense packing can change the visual order, but not the DOM order.
+
+<!-- example: auto-placement -->
+
 ## Examples
+
+### Grid playground
+
+Switch to Auto-fit to try `minChildWidth`, or Fixed width to see `justify` distribute the tracks. The code preview reflects the current settings.
+
+<!-- example: grid-playground -->
 
 ### Responsive KPI grid
 

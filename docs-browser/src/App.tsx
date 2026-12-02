@@ -197,7 +197,8 @@ function DocsLayout() {
 
 const App = () => {
   return (
-    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage}>
+    // Keep sample dates stable across browsers, including runners without a local time zone.
+    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage} timeZone="UTC">
       <DocsLayout />
     </AppShell>
   );

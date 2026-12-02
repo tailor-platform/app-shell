@@ -17,9 +17,10 @@ AppShell is an opinionated React application framework for creating applications
 
 ## Examples
 
-| Example                           | Description                                                        |
-| --------------------------------- | ------------------------------------------------------------------ |
-| [`vite-app`](./examples/vite-app) | Vite app with file-based routing plus the consolidated UI showcase |
+| Example                           | Description                                                 |
+| --------------------------------- | ----------------------------------------------------------- |
+| [`vite-app`](./examples/vite-app) | Vite reference app with file-based routing                  |
+| [`docs-browser`](./docs-browser)  | Documentation and interactive UI examples (`pnpm docs:dev`) |
 
 Next.js App Router compatibility is covered by the minimal smoke fixture under [`e2e/tests/nextjs-smoke`](./e2e/tests/nextjs-smoke).
 

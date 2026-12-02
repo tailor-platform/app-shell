@@ -190,7 +190,146 @@ function Alignment() {
 
 > **Note:** `justify` only has a visible effect when the tracks do not fill the container. With fluid `columns={n}` (which uses `1fr` tracks) the columns always fill the width, so `justify` is a no-op — use fixed-width tracks to distribute columns. Likewise, `flow="…-dense"` only differs from the default when items span multiple cells and leave gaps to backfill.
 
+### Auto-placement
+
+Compare row-wise and column-wise placement, then see `row-dense` move tile 3 into the gap left by the two wide tiles. Dense packing can change the visual order, but not the DOM order.
+
+<example-preview name="auto-placement"></example-preview>
+
+```tsx
+function AutoPlacement() {
+  const flows = ["row", "column", "row-dense"] as const;
+
+  return (
+    <div className="space-y-4">
+      {flows.map((flow) => (
+        <div key={flow}>
+          <p className="mb-1 font-mono text-sm">{`flow="${flow}"`}</p>
+          <Grid columns={3} rows={2} gap={2} flow={flow}>
+            {[1, 2, 3, 4].map((n) => (
+              <Grid.Item
+                key={n}
+                colSpan={n <= 2 ? 2 : 1}
+                className={
+                  n <= 2
+                    ? "rounded bg-primary p-2 text-center text-primary-foreground"
+                    : "rounded bg-muted p-2 text-center"
+                }
+              >
+                {n}
+              </Grid.Item>
+            ))}
+          </Grid>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
 ## Examples
+
+### Grid playground
+
+Switch to Auto-fit to try `minChildWidth`, or Fixed width to see `justify` distribute the tracks. The code preview reflects the current settings.
+
+<example-preview name="grid-playground"></example-preview>
+
+```tsx
+function GridPlayground() {
+  const modes = ["Equal columns", "Auto-fit", "Fixed width"] as const;
+  const [mode, setMode] = useState<(typeof modes)[number]>("Equal columns");
+  const [columns, setColumns] = useState(3);
+  const [minWidth, setMinWidth] = useState(120);
+  const [gap, setGap] = useState(3);
+  const [align, setAlign] = useState<NonNullable<GridProps["align"]>>("stretch");
+  const [justify, setJustify] = useState<NonNullable<GridProps["justify"]>>("start");
+  const tracks = mode === "Fixed width" ? `repeat(${columns}, 3rem)` : columns;
+  const sizing = mode === "Auto-fit" ? { minChildWidth: minWidth } : { columns: tracks };
+  const sizingJsx =
+    mode === "Auto-fit"
+      ? `minChildWidth={${minWidth}}`
+      : typeof tracks === "number"
+        ? `columns={${tracks}}`
+        : `columns="${tracks}"`;
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3">
+        <Select
+          aria-label="Track sizing"
+          items={[...modes]}
+          value={mode}
+          onValueChange={(value) => value && setMode(value)}
+        />
+        <label className="grid text-sm">
+          Columns: {columns}
+          <input
+            type="range"
+            min={1}
+            max={4}
+            value={columns}
+            onChange={(event) => setColumns(event.currentTarget.valueAsNumber)}
+            disabled={mode === "Auto-fit"}
+          />
+        </label>
+        <label className="grid text-sm">
+          Min child width: {minWidth}px
+          <input
+            type="range"
+            min={60}
+            max={200}
+            step={10}
+            value={minWidth}
+            onChange={(event) => setMinWidth(event.currentTarget.valueAsNumber)}
+            disabled={mode !== "Auto-fit"}
+          />
+        </label>
+        <label className="grid text-sm">
+          Gap: {gap}
+          <input
+            type="range"
+            min={0}
+            max={8}
+            value={gap}
+            onChange={(event) => setGap(event.currentTarget.valueAsNumber)}
+          />
+        </label>
+        <Select<NonNullable<GridProps["align"]>>
+          aria-label="Align items"
+          items={["stretch", "start", "center", "end", "baseline"]}
+          value={align}
+          onValueChange={(value) => value && setAlign(value)}
+        />
+        <Select<NonNullable<GridProps["justify"]>>
+          aria-label="Justify columns"
+          items={["start", "center", "end", "between", "around", "evenly"]}
+          value={justify}
+          onValueChange={(value) => value && setJustify(value)}
+          disabled={mode !== "Fixed width"}
+        />
+      </div>
+      <Grid
+        {...sizing}
+        gap={gap}
+        align={align}
+        justify={justify}
+        style={{ gridAutoRows: "3.5rem" }}
+        className="overflow-x-auto"
+      >
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <div key={n} className="grid min-h-8 place-items-center rounded bg-muted text-sm">
+            {n}
+          </div>
+        ))}
+      </Grid>
+      <pre className="overflow-x-auto rounded bg-muted p-3 text-xs">
+        <code>{`<Grid ${sizingJsx} gap={${gap}} align="${align}" justify="${justify}">\n  {/* Grid items */}\n</Grid>`}</code>
+      </pre>
+    </div>
+  );
+}
+```
 
 ### Responsive KPI grid
 

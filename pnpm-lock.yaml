@@ -249,6 +249,9 @@ importers:
 
   docs-browser:
     dependencies:
+      '@hookform/resolvers':
+        specifier: ^5.2.2
+        version: 5.4.0(react-hook-form@7.71.2(react@19.2.8))
       '@tailor-platform/app-shell':
         specifier: workspace:*
         version: link:../packages/core
@@ -261,6 +264,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.2.8(react@19.2.8)
+      react-hook-form:
+        specifier: ^7.71.2
+        version: 7.71.2(react@19.2.8)
       react-markdown:
         specifier: ^9.1.0
         version: 9.1.0(@types/react@19.2.13)(react@19.2.8)(supports-color@8.1.1)
@@ -273,6 +279,9 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/vite':
         specifier: 4.3.5
@@ -346,9 +355,6 @@ importers:
 
   examples/vite-app:
     dependencies:
-      '@hookform/resolvers':
-        specifier: ^5.2.2
-        version: 5.4.0(react-hook-form@7.71.2(react@19.2.8))
       '@tailor-platform/app-shell':
         specifier: workspace:*
         version: link:../../packages/core
@@ -361,15 +367,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.2.8(react@19.2.8)
-      react-hook-form:
-        specifier: ^7.71.2
-        version: 7.71.2(react@19.2.8)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
-      zod:
-        specifier: 'catalog:'
-        version: 4.6.7
     devDependencies:
       '@tailwindcss/vite':
         specifier: 4.3.5

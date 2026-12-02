@@ -1,6 +1,6 @@
 # Vite Example
 
-Example AppShell application using Vite with file-based routing and the consolidated UI showcase.
+Example AppShell application using Vite with file-based routing. For interactive UI examples, run `pnpm docs:dev` from the repository root.
 
 ## Run
 
@@ -8,4 +8,4 @@ Example AppShell application using Vite with file-based routing and the consolid
 pnpm dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) to see the result.
+Open [http://localhost:3030](http://localhost:3030) to see the result.

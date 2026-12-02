@@ -97,7 +97,7 @@ Theme tokens live in `packages/core/src/assets/themes/`. Copy `_template.css` to
 
 A palette is selected by CSS import, not by an AppShell prop. Import exactly one theme file after `@tailor-platform/app-shell/styles`; if you import none, the default palette from `styles` is used.
 
-Preview token values at `/showcase/colors` in the Vite example app.
+Preview token values in the **Color Swatches** Example on the **Styling & Theming** page of the docs browser (`pnpm docs:dev`).
 
 Or skip the local setup: **[theme.tailor.tech](https://theme.tailor.tech/playground)**
 takes a primary color, previews it on real AppShell components, and exports a
@@ -148,6 +148,57 @@ Everything below is verified present in the shipped CSS. **Use the token, never 
 
 Colors follow shadcn-style semantic naming: a surface token and its matching `-foreground` pair. Pick by **intent**, not by visual taste. Pair a background with its own foreground — `bg-card` goes with `text-card-foreground`.
 
+Use the appearance switcher to compare these swatches across palettes and color modes. The shell gradient inputs are specific to Cream and Bloom; the swatches fall back to `--background` when those tokens are absent.
+
+<example-preview name="color-swatches"></example-preview>
+
+```tsx
+function ColorSwatches() {
+  const groups = [
+    { name: "Brand", tokens: ["primary", "secondary", "accent"] },
+    {
+      name: "Surfaces and outlines",
+      tokens: ["background", "card", "popover", "muted", "border", "input", "ring", "backdrop"],
+    },
+    {
+      name: "Sidebar",
+      tokens: ["sidebar", "sidebar-primary", "sidebar-accent", "sidebar-border", "sidebar-ring"],
+    },
+    {
+      name: "Status",
+      tokens: ["neutral-indicator", "info-solid", "success-solid", "warning-solid", "danger-solid"],
+    },
+    { name: "Charts", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] },
+    {
+      name: "Shell gradient (Cream and Bloom)",
+      tokens: ["shell-gradient-base", "shell-gradient-tint"],
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {groups.map(({ name, tokens }) => (
+        <section key={name} className="space-y-2">
+          <Text.p className="font-medium">{name}</Text.p>
+          <ul className="grid list-none grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-2">
+            {tokens.map((token) => (
+              <li key={token}>
+                <div
+                  aria-hidden="true"
+                  className="h-8 rounded border border-border"
+                  style={{ backgroundColor: `var(--${token}, var(--background))` }}
+                />
+                <code className="text-xs break-all">--{token}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+```
+
 #### Surface & chrome
 
 | Token                                | Use                           | Tailwind                                 |
@@ -161,7 +212,51 @@ Colors follow shadcn-style semantic naming: a surface token and its matching `-f
 | `--ring`                             | focus rings                   | `ring-ring` / `outline-ring`             |
 | `--backdrop`                         | dim layer behind a modal      | `bg-backdrop`                            |
 
-Surfaces are named by **role**, not by depth — there is no numbered `surface-1/2/3` ladder, and no third tier of body text below `muted-foreground`. Stack depth with `background` → `card` → `muted` plus a border or shadow, and reach for `popover` when the surface actually floats.
+Surfaces are named by **role**, not by depth — there is no numbered `surface-1/2/3` ladder, and no third tier of body text below `muted-foreground`. Stack depth with `background` → `card` → `muted` plus a border or shadow, and reach for `popover` when the surface actually floats. Compare a popover highlight with the separate sidebar selection tokens:
+
+<example-preview name="layered-surfaces"></example-preview>
+
+```tsx
+function LayeredSurfaces() {
+  return (
+    <div className="space-y-4 rounded-lg border border-border bg-background p-3 text-foreground">
+      Page background
+      <div className="space-y-3 rounded-md border border-border bg-card p-3 text-card-foreground">
+        <Text.p>Card surface</Text.p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button">Primary</Button>
+          <Button type="button" variant="secondary">
+            Secondary
+          </Button>
+          <Menu.Root>
+            <Menu.Trigger render={<Button variant="outline" />}>Preview popover</Menu.Trigger>
+            <Menu.Content>
+              <Menu.Item>Move the pointer here</Menu.Item>
+              <Menu.Item>Or focus an item with the arrow keys</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        </div>
+        <div className="space-y-2 rounded-md border border-border bg-popover p-3 text-popover-foreground">
+          <Text.p>Popover surface</Text.p>
+          <div className="rounded bg-accent px-2 py-1 text-accent-foreground">Highlight</div>
+        </div>
+      </div>
+      <div
+        className="space-y-2 rounded-md border border-sidebar-border p-3 text-sidebar-foreground"
+        style={{
+          background:
+            "linear-gradient(var(--shell-gradient-base, var(--sidebar)), var(--shell-gradient-tint, var(--sidebar)))",
+        }}
+      >
+        <Text.p>Sidebar over shell gradient</Text.p>
+        <div className="rounded bg-sidebar-accent px-2 py-1 text-sidebar-accent-foreground">
+          Selected item
+        </div>
+      </div>
+    </div>
+  );
+}
+```
 
 `--backdrop` is the dim layer behind `Dialog` and `Sheet` (black at 50% in both modes). Use `bg-backdrop` for your own modal layers instead of `bg-black/50`. Palettes inherit it; override it on `:root` to change every backdrop at once.
 

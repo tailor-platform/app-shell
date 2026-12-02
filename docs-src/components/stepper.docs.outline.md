@@ -27,6 +27,8 @@ import { Stepper, useStepper } from "@tailor-platform/app-shell";
 
 `useStepper({ steps, initialStepId? })` returns `steps` and `progress` to pass to `Stepper`, plus navigation actions. It starts at the first step unless `initialStepId` is supplied. Inline definitions preserve literal ids without `as const`: both `initialStepId` and `moveStep` only accept ids from `steps`.
 
+This wizard resumes at Delivery with `initialStepId`. The preceding Supplier step is marked complete and can be reopened.
+
 <!-- example: wizard-navigation -->
 
 | Action                            | Behaviour                                                                                                 |
@@ -141,3 +143,7 @@ The Stepper adapts to the width of its container, not the viewport:
 - When the steps don't fit side by side, the row scrolls sideways rather than squeezing the labels.
 - Below 400px it shows only the markers and lines, with "Step 2 of 4" and the current step's label underneath. This is what a wizard needs in a dialog on a phone.
 - Each marker then names its step in a tooltip on hover, and the marker of a passed step becomes the button that goes back to it, so keyboard users still have one visible place to focus.
+
+Compare the same approval steps and progress in a wide panel and a narrow one. On smaller screens the wide panel scrolls horizontally so the two states remain distinct.
+
+<!-- example: narrow-containers -->

@@ -56,10 +56,10 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     hasPrevPage: value.hasPrevPage,
     hasNextPage: value.hasNextPage,
     rowActivation,
-    hasRowActions:
+    hasActionsColumn:
       (rowActivation !== undefined && rowActivation.type !== "legacy") ||
       !!value.rowActions?.length,
-    // Keep the legacy callback available through useDataTableContext().
+    // Preserve the deprecated onClickRow field for useDataTableContext() consumers.
     onClickRow: rowActivation?.type === "legacy" ? rowActivation.onClick : undefined,
     rowActions: value.rowActions,
     rowSelection: value.rowSelection,

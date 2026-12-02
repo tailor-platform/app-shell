@@ -171,7 +171,7 @@ export function selectionInTreeColumn(
 export type DataTableRenderContextValue<TRow extends Record<string, unknown>> =
   DataTableContextValue<TRow> & {
     rowActivation?: RowActivation<TRow>;
-    hasRowActions: boolean;
+    hasActionsColumn: boolean;
   };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

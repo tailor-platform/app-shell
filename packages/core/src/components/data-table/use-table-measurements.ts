@@ -21,13 +21,13 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
     pinnedColumns,
     hasSelection,
     hasExpand,
-    hasRowActions,
+    hasActionsColumn,
   }: {
     visibleColumns: Column<TRow>[] | undefined;
     pinnedColumns: Record<string, "left" | "right" | "none"> | undefined;
     hasSelection: boolean;
     hasExpand: boolean;
-    hasRowActions: boolean;
+    hasActionsColumn: boolean;
   },
 ): ColumnWidths {
   const [widths, setWidths] = useState<ColumnWidths>({});
@@ -82,7 +82,7 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
     observer.observe(el);
     cells.forEach((cell) => observer.observe(cell));
     return () => observer.disconnect();
-  }, [containerRef, visibleColumns, pinnedColumns, hasSelection, hasExpand, hasRowActions]);
+  }, [containerRef, visibleColumns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn]);
 
   // Reflect horizontal scroll position onto the container as data attributes so
   // the pinned-column freeze shadows show only while there is content scrolled

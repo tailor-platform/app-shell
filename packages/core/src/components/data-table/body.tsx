@@ -38,7 +38,7 @@ function DataTableBody({
     error,
     rowActivation,
     rowActions,
-    hasRowActions,
+    hasActionsColumn,
     isRowSelected,
     toggleRowSelection,
     pageSize,
@@ -57,7 +57,10 @@ function DataTableBody({
   const besideTree = hasTreeColumn(ctx);
   const hasExpand = !!rowExpansion;
   const totalColSpan =
-    (columns?.length ?? 1) + (hasRowActions ? 1 : 0) + (hasSelection ? 1 : 0) + (hasExpand ? 1 : 0);
+    (columns?.length ?? 1) +
+    (hasActionsColumn ? 1 : 0) +
+    (hasSelection ? 1 : 0) +
+    (hasExpand ? 1 : 0);
   const rowCount = pageSize > 0 ? pageSize : DEFAULT_ROWS;
   const columnKeys = useMemo(
     () => buildColumnKeys(allColumns, hierarchyColumn),
@@ -68,11 +71,11 @@ function DataTableBody({
       computePinLayout(columns, pinnedColumns, {
         hasSelection,
         hasExpand,
-        hasRowActions,
+        hasActionsColumn,
         widths,
         columnKeys,
       }),
-    [columns, pinnedColumns, hasSelection, hasExpand, hasRowActions, widths, columnKeys],
+    [columns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn, widths, columnKeys],
   );
   const tableBodyProps = {
     "data-slot": "data-table-body",
@@ -87,7 +90,7 @@ function DataTableBody({
           hasSelection={hasSelection}
           besideTree={besideTree}
           hasExpand={hasExpand}
-          hasRowActions={hasRowActions}
+          hasActionsColumn={hasActionsColumn}
         />
       </Table.Body>
     );
@@ -130,7 +133,7 @@ function DataTableBody({
         rows={rows}
         pinLayout={pinLayout}
         hasSelection={hasSelection}
-        hasRowActions={hasRowActions}
+        hasActionsColumn={hasActionsColumn}
         isRowSelected={isRowSelected}
         toggleRowSelection={toggleRowSelection}
         rowActions={rowActions}

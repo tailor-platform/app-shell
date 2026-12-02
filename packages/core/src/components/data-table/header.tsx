@@ -78,7 +78,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
     sortStates,
     sortMultiple,
     onSortStatesChange,
-    hasRowActions,
+    hasActionsColumn,
     setPin,
     toggleRowSelection,
     selectAllRows,
@@ -122,11 +122,11 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
       computePinLayout(columns, pinnedColumns, {
         hasSelection,
         hasExpand,
-        hasRowActions,
+        hasActionsColumn,
         widths,
         columnKeys,
       }),
-    [columns, pinnedColumns, hasSelection, hasExpand, hasRowActions, widths, columnKeys],
+    [columns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn, widths, columnKeys],
   );
   const sortCount = sortStates.length;
   const primarySortColumn = ordered.find((col) => col.sort?.field === sortStates[0]?.field);
@@ -215,7 +215,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
             ? col.header(headerContext)
             : renderDefaultHeader(label, headerContext, align, {
                 bleedLeft: !hasSelection && !hasExpand && !isTreeColumn && index === 0,
-                bleedRight: !hasRowActions && index === ordered.length - 1,
+                bleedRight: !hasActionsColumn && index === ordered.length - 1,
               });
 
           const { style, className } = pinCellProps(
@@ -267,7 +267,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
             </Table.Head>
           );
         })}
-        {hasRowActions &&
+        {hasActionsColumn &&
           (() => {
             const { style, className } = pinCellProps(
               actions,

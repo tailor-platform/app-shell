@@ -35,7 +35,7 @@ function DataTableColumnFooter() {
     error,
     toggleRowSelection,
     rowExpansion,
-    hasRowActions,
+    hasActionsColumn,
   } = ctx;
   const widths = useContext(PinMeasureContext);
   const hasSelection = !!toggleRowSelection && !selectionInTreeColumn(ctx);
@@ -50,11 +50,11 @@ function DataTableColumnFooter() {
       computePinLayout(columns, pinnedColumns, {
         hasSelection,
         hasExpand,
-        hasRowActions,
+        hasActionsColumn,
         widths,
         columnKeys,
       }),
-    [columns, pinnedColumns, hasSelection, hasExpand, hasRowActions, widths, columnKeys],
+    [columns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn, widths, columnKeys],
   );
 
   if (error || !ordered.some((col) => col.footer !== undefined)) return null;
@@ -126,7 +126,7 @@ function DataTableColumnFooter() {
             </Table.Cell>
           );
         })}
-        {hasRowActions && (
+        {hasActionsColumn && (
           <Table.Cell
             data-slot="data-table-column-footer-cell"
             data-col-key={ACTIONS_KEY}

@@ -49,7 +49,7 @@ interface DataTableRowsProps<TRow extends Record<string, unknown>> {
   rows: TRow[];
   pinLayout: PinLayout<TRow>;
   hasSelection: boolean;
-  hasRowActions: boolean;
+  hasActionsColumn: boolean;
   isRowSelected: (row: TRow) => boolean;
   toggleRowSelection?: (row: TRow) => void;
   rowActions?: RowAction<TRow>[];
@@ -74,7 +74,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
   rows,
   pinLayout,
   hasSelection,
-  hasRowActions,
+  hasActionsColumn,
   isRowSelected,
   toggleRowSelection,
   rowActions,
@@ -178,7 +178,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
             onClick={onLegacyClick ? () => onLegacyClick(row) : undefined}
             shortcut={primaryEnabled && !cellContextMenuOpen ? rowInteraction?.type : undefined}
             renderActions={
-              hasRowActions
+              hasActionsColumn
                 ? (actionRef) => (
                     <RowActionsCell
                       placement={actions}

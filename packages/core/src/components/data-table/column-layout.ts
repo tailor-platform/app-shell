@@ -137,12 +137,12 @@ function computePinLayout<TRow extends Record<string, unknown>>(
   opts: {
     hasSelection: boolean;
     hasExpand: boolean;
-    hasRowActions: boolean;
+    hasActionsColumn: boolean;
     widths: ColumnWidths;
     columnKeys: Map<Column<TRow>, string>;
   },
 ): PinLayout<TRow> {
-  const { hasSelection, hasExpand, hasRowActions, widths, columnKeys } = opts;
+  const { hasSelection, hasExpand, hasActionsColumn, widths, columnKeys } = opts;
 
   const keyOf = (col: Column<TRow>): string => columnKeys.get(col) as string;
 
@@ -185,7 +185,7 @@ function computePinLayout<TRow extends Record<string, unknown>>(
   // Right group, visually [...right, actions?]; offsets accumulate leftward.
   let rightOffset = 0;
   let actions: PinPlacement | undefined;
-  if (hasRowActions) {
+  if (hasActionsColumn) {
     actions = { side: "right", offset: 0, isBoundary: right.length === 0 };
     rightOffset = resolveWidth(ACTIONS_KEY, ACTIONS_WIDTH, widths);
   }

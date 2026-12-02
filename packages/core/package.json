@@ -70,7 +70,7 @@
     "lucide-react": "catalog:",
     "openai": "6.45.0",
     "papaparse": "^5.5.3",
-    "react-router": "^8.3.0",
+    "react-router": "^8.5.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0"
   },

@@ -1,21 +1,11 @@
-import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DataTable, useCollectionVariables, useDataTable } from "@tailor-platform/app-shell";
-import { AppShell } from "@tailor-platform/app-shell/testing";
 import { beforeEach, describe, expect, it } from "vitest";
 import { cdp, page } from "vitest/browser";
 import { applyPalette } from "./theme-utils";
 
 const longLabel = "Customer display name with a very long column label";
-
-function wrapper({ children }: { children: ReactNode }) {
-  return (
-    <AppShell memory modules={[]} locale="en">
-      {children}
-    </AppShell>
-  );
-}
 
 function SortPage() {
   const { variables, control } = useCollectionVariables({
@@ -110,7 +100,7 @@ it("shows only the active sort caret in forced colors", async () => {
   });
   try {
     expect(matchMedia("(forced-colors: active)").matches).toBe(true);
-    render(<SortPage />, { wrapper });
+    render(<SortPage />);
     const primary = await screen.findByRole("columnheader", { name: "Status" });
     const secondary = screen.getByRole("columnheader", { name: longLabel });
     expect(caretVisibility(primary)).toEqual(["hidden", "visible"]);
@@ -126,7 +116,7 @@ describe.each(["light", "dark"] as const)("DataTable.SortSettings / %s", (mode) 
 
   it("keeps long labels and controls inside the popup", async () => {
     const user = userEvent.setup();
-    render(<SortPage />, { wrapper });
+    render(<SortPage />);
     await user.click(await screen.findByRole("button", { name: /^Sort/ }));
     const group = screen.getByRole("group", { name: "Sort settings" });
     const popup = group.closest<HTMLElement>('[data-slot="data-table-sort-settings-popup"]')!;
@@ -151,7 +141,7 @@ describe.each(["light", "dark"] as const)("DataTable.SortSettings / %s", (mode) 
     await page.viewport(420, 360);
     try {
       const user = userEvent.setup();
-      render(<ManySortsPage />, { wrapper });
+      render(<ManySortsPage />);
       await user.click(await screen.findByRole("button", { name: /^Sort/ }));
       const group = within(screen.getByRole("group", { name: "Sort settings" }));
       const list = group.getByRole("list");
@@ -190,7 +180,7 @@ describe.each(["light", "dark"] as const)("DataTable.SortSettings / %s", (mode) 
 
   it("reorders priority with a real DataTransfer drag and updates aria-sort", async () => {
     const user = userEvent.setup();
-    render(<SortPage />, { wrapper });
+    render(<SortPage />);
     expect(
       (await screen.findByRole("columnheader", { name: "Status" })).getAttribute("aria-sort"),
     ).toBe("descending");
@@ -221,7 +211,7 @@ describe.each(["light", "dark"] as const)("DataTable.SortSettings / %s", (mode) 
 
   it("highlights the first search match and follows the pointer", async () => {
     const user = userEvent.setup();
-    render(<UnsortedPage />, { wrapper });
+    render(<UnsortedPage />);
     await user.click(await screen.findByRole("button", { name: /^Sort/ }));
     await user.click(screen.getByRole("button", { name: "Add sort" }));
     const highlighted = () =>

@@ -200,7 +200,7 @@ function JournalsPage() {
 | `children`  | `ReactNode`                | Sub-components to render inside the root.    |
 | `className` | `string`                   | Additional CSS class for the root container. |
 
-Pass the `useDataTable()` result directly to `DataTable.Root`. If you inspect or construct the `UseDataTableReturn` value yourself, row activation lives in `value.rowActivation`: use `{ type: "legacy", onClick }` for a legacy callback, a `RowInteraction` object for `"link"` or `"click"` mode, or `undefined` when neither is configured. The `useDataTable` option names and the fields returned by `useDataTableContext()` are unchanged.
+Pass the `useDataTable()` result directly to `DataTable.Root`. If you inspect or construct the `UseDataTableReturn` value yourself, row activation lives in `value.rowActivation`: use `{ type: "legacy", onClick }` for a legacy callback, a `RowInteraction` object for `"link"` or `"click"` mode, or `undefined` when neither is configured. The legacy `onClickRow` option and `useDataTableContext().onClickRow` still work.
 
 ### `DataTable.Table` Props
 

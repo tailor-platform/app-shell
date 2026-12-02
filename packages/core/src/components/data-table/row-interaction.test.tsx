@@ -178,7 +178,7 @@ describe("DataTable row interaction", () => {
     expect(result.current.rowActivation?.type).toBe("click");
   });
 
-  it("returns one legacy activation while preserving the original context fields", () => {
+  it("returns one legacy activation while preserving the legacy context callback", () => {
     const onClickRow = vi.fn();
     const { result } = renderHook(() => useDataTable({ ...base, onClickRow }), { wrapper });
     expect(result.current.rowActivation).toEqual({ type: "legacy", onClick: onClickRow });
@@ -187,7 +187,6 @@ describe("DataTable row interaction", () => {
       wrapper: ({ children }) => <DataTable.Root value={result.current}>{children}</DataTable.Root>,
     });
     expect(context.current.onClickRow).toBe(onClickRow);
-    expect(context.current.rowInteraction).toBeUndefined();
   });
 
   it("generates icon-only native links in one pinned actions column without a menu", () => {

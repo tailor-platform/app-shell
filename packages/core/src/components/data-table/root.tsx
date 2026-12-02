@@ -25,7 +25,6 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     [hierarchyColumn, userVisibleColumns],
   );
   const { rowActivation } = value;
-  const rowInteraction = rowActivation?.type === "legacy" ? undefined : rowActivation;
   const dataTableValue: DataTableRenderContextValue<TRow> = {
     columns: value.columns,
     rows: value.rows,
@@ -57,9 +56,10 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     hasPrevPage: value.hasPrevPage,
     hasNextPage: value.hasNextPage,
     rowActivation,
-    hasRowActions: !!rowInteraction || !!value.rowActions?.length,
-    // Keep the existing fields for consumers of useDataTableContext().
-    rowInteraction,
+    hasRowActions:
+      (rowActivation !== undefined && rowActivation.type !== "legacy") ||
+      !!value.rowActions?.length,
+    // Keep the legacy callback available through useDataTableContext().
     onClickRow: rowActivation?.type === "legacy" ? rowActivation.onClick : undefined,
     rowActions: value.rowActions,
     rowSelection: value.rowSelection,

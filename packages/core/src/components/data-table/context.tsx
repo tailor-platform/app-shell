@@ -5,7 +5,6 @@ import type {
   RowAction,
   RowActivation,
   RowExpansionOptions,
-  RowInteraction,
   RowSelectionOptions,
   SubRowsOptions,
 } from "./types";
@@ -71,8 +70,7 @@ export interface DataTableContextValue<TRow extends Record<string, unknown>> {
   setPin: (key: string, side: "left" | "right" | "none" | null) => void;
 
   // Row interaction
-  rowInteraction?: RowInteraction<TRow>;
-  /** @deprecated Use `rowInteraction` instead. */
+  /** @deprecated Configure `rowInteraction` on `useDataTable()` instead. */
   onClickRow?: (row: TRow) => void;
   rowActions?: RowAction<TRow>[];
 

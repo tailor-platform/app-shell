@@ -2,18 +2,9 @@ import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { DataTable, Text, Toolbar, useDataTable } from "@tailor-platform/app-shell";
-import { AppShell } from "@tailor-platform/app-shell/testing";
 import { describe, expect, it, vi } from "vitest";
 
 type Row = { id: string; name: string };
-
-function wrapper({ children }: { children: ReactNode }) {
-  return (
-    <AppShell memory modules={[]} locale="en">
-      {children}
-    </AppShell>
-  );
-}
 
 function TestTable({
   height = "fixed",
@@ -99,7 +90,7 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
   it.each(["fixed", "flex"] as const)(
     "fills the body of a %s-height table without growing its header",
     async (height) => {
-      render(<TestTable height={height} error={error} />, { wrapper });
+      render(<TestTable height={height} error={error} />);
 
       await waitFor(() => {
         expect(rect(root()).height).toBe(400);
@@ -122,7 +113,6 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
       <div style={{ width: 600 }}>
         <TestTable wide error={error} />
       </div>,
-      { wrapper },
     );
     await screen.findByText("Table footer");
     const container = scrollContainer();
@@ -169,7 +159,6 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
       <div style={{ width: 600 }}>
         <TestTable wide error={error} emptyContent={content} errorContent={content} />
       </div>,
-      { wrapper },
     );
     const action = await screen.findByRole("button", { name: "Last status action" });
     const container = scrollContainer();
@@ -204,7 +193,6 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
       <div style={{ width: 600 }}>
         <TestTable wide error={error} emptyContent={content} errorContent={content} />
       </div>,
-      { wrapper },
     );
     const first = await screen.findByRole("button", { name: "First status action" });
     const last = screen.getByRole("button", { name: "Last status action" });
@@ -228,7 +216,7 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
   });
 
   it("keeps the existing three-row minimum when height is not constrained", async () => {
-    render(<TestTable height="natural" error={error} />, { wrapper });
+    render(<TestTable height="natural" error={error} />);
     await screen.findByText("Table footer");
 
     expect(rect(body()).height).toBe(159);
@@ -237,7 +225,7 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
   });
 
   it("preserves column-footer visibility and keeps the table footer at its natural height", async () => {
-    render(<TestTable columnFooter error={error} />, { wrapper });
+    render(<TestTable columnFooter error={error} />);
     await screen.findByText("Table footer");
 
     const columnFooter = element("tfoot");
@@ -255,7 +243,7 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
 
   it("scrolls tall custom content without pushing the table footer out of its frame", async () => {
     const content = <div style={{ height: 600 }}>Tall status content</div>;
-    render(<TestTable error={error} emptyContent={content} errorContent={content} />, { wrapper });
+    render(<TestTable error={error} emptyContent={content} errorContent={content} />);
     await screen.findByText("Table footer");
 
     expect(scrollContainer().scrollHeight).toBeGreaterThan(scrollContainer().clientHeight);
@@ -267,7 +255,7 @@ describe.each(["empty", "error"] as const)("DataTable %s layout", (state) => {
     "keeps the footer pinned in a %s-height table when switching between data, status, and loading",
     async (height) => {
       const rows = [{ id: "1", name: "Alice" }];
-      const { rerender } = render(<TestTable height={height} rows={rows} />, { wrapper });
+      const { rerender } = render(<TestTable height={height} rows={rows} />);
       await screen.findByText("Table footer");
       const dataHeight = rect(body()).height;
       const footerHeight = rect(footer()).height;
@@ -308,7 +296,6 @@ it.each(["data", "loading"] as const)(
         rows={[{ id: "1", name: "Alice" }]}
         loading={state === "loading"}
       />,
-      { wrapper },
     );
     await screen.findByText("Table footer");
 

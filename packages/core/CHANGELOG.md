@@ -1,5 +1,40 @@
 # @tailor-platform/app-shell
 
+## 1.23.0
+
+### Minor Changes
+
+- 994a699: Add optional per-action confirmation dialogs to `ActionPanel`. Configure `confirmation` and keep the operation in `onClick`; `variant: "destructive"` also styles the confirm button.
+  Confirmed callbacks are awaited, with duplicate-execution and dismissal guards while pending. Fulfillment closes the dialog; throwing or rejecting keeps it open with an inline error for retry. Return the Promise and throw a safe, user-facing Error on failure.
+  
+  ```tsx
+  <ActionPanel
+    title="Order Actions"
+    actions={[
+      {
+        key: "delete",
+        label: "Delete order",
+        icon: <Trash2 />,
+        variant: "destructive",
+        confirmation: {
+          title: "Delete order ORD-1024?",
+          description: "This removes the order and cannot be undone.",
+          cancelLabel: "Keep order",
+        },
+        onClick: async () => {
+          await deleteOrder(orderId);
+        },
+      },
+    ]}
+  />
+  ```
+  
+  The exported `ConfirmationDialogOptions` type requires `title` and `description`. `confirmLabel` defaults to the action label and stays visible beside a spinner while pending. `cancelLabel` defaults to localized “Cancel”. Actions without confirmation retain their existing click behavior. Confirmation applies only to the panel row, not to callbacks registered independently with the CommandPalette.
+
+### Patch Changes
+
+- 41d9a6b: Raise the minimum React Router version to 8.5.1 to address three high-severity vulnerabilities.
+
 ## 1.22.0
 
 ### Minor Changes

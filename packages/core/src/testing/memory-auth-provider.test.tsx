@@ -2,8 +2,9 @@ import { StrictMode, Suspense } from "react";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AppShell, createMemoryAuthClient, MemoryAuthProvider } from "@/testing";
+import { AppShellTestingProvider, createMemoryAuthClient, MemoryAuthProvider } from "@/testing";
 import {
+  AppShell,
   Button,
   defineModule,
   defineResource,
@@ -274,7 +275,7 @@ describe("MemoryAuthProvider", () => {
     expect(auth.getState()).toEqual(signedOut);
   });
 
-  it("composes authentication with the test AppShell's routed pages without changing the URL", async () => {
+  it("composes authentication with AppShell's memory-routed pages without changing the URL", async () => {
     const before = window.location.href;
     const modules = [
       defineModule({
@@ -291,9 +292,11 @@ describe("MemoryAuthProvider", () => {
     const user = userEvent.setup();
     render(
       <MemoryAuthProvider guardComponent={SignInGuard}>
-        <AppShell memory initialEntries={["/orders/A42"]} modules={modules}>
-          <SidebarLayout />
-        </AppShell>
+        <AppShellTestingProvider initialEntries={["/orders/A42"]}>
+          <AppShell modules={modules}>
+            <SidebarLayout />
+          </AppShell>
+        </AppShellTestingProvider>
       </MemoryAuthProvider>,
     );
     expect(screen.queryByRole("heading", { name: "Order A42" })).toBeNull();

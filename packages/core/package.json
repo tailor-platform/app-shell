@@ -1,6 +1,6 @@
 {
   "name": "@tailor-platform/app-shell",
-  "version": "1.21.0",
+  "version": "1.23.0",
   "description": "An opinionated React application framework for building ERP applications on Tailor Platform",
   "keywords": [
     "app-shell",
@@ -70,7 +70,7 @@
     "lucide-react": "catalog:",
     "openai": "6.45.0",
     "papaparse": "^5.5.3",
-    "react-router": "^8.3.0",
+    "react-router": "^8.5.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.6.0"
   },

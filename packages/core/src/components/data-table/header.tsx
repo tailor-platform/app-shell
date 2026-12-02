@@ -275,12 +275,16 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
 }
 DataTableHeaders.displayName = "DataTable.Headers";
 
+const SORTED_CARET = {
+  Asc: "M4.1 4.4Q5 3.1 5.9 4.4L9 9Q9.7 10.2 8.4 10.2H1.6Q.3 10.2 1 9Z",
+  Desc: "M4.1 9.6Q5 10.9 5.9 9.6L9 5Q9.7 3.8 8.4 3.8H1.6Q.3 3.8 1 5Z",
+} as const;
+
 /**
- * Stacked up/down carets beside a sortable header label. Unsorted, both are
- * faint and strengthen on hover or focus, marking the column as sortable.
- * Sorted, the active direction is drawn in the foreground color (muted for
- * secondary keys, so the primary stands out); the other is faint in regular
- * colors and hidden in forced colors, where the fills may look identical.
+ * Sort marker beside a sortable header label. Unsorted, stacked up/down carets
+ * in a faint gray that strengthen on hover or focus, marking the column as
+ * sortable. Sorted, a single larger caret pointing in the sort direction: the
+ * foreground color for the primary key, the unsorted gray for secondary keys.
  *
  * @internal
  */
@@ -291,33 +295,31 @@ function SortIndicator({
   direction?: "Asc" | "Desc";
   secondary?: boolean;
 }) {
-  // Fill-only triangles with the corners rounded in the path itself (a stroke
-  // would leave a visible outline on the translucent inactive caret).
-  const active = secondary ? "astw:fill-muted-foreground" : "astw:fill-foreground";
-  const inactive = direction
-    ? "astw:fill-muted-foreground/30 astw:forced-colors:invisible"
-    : "astw:fill-muted-foreground";
+  // Fill-only triangles with the corners rounded in the path itself. Every
+  // state shares one box so sorting doesn't change the header's width.
   return (
     <svg
       data-slot="data-table-sort-indicator"
       data-direction={direction?.toLowerCase()}
       data-secondary={direction && secondary ? "" : undefined}
-      viewBox="0 0 8 14"
+      viewBox="0 0 10 14"
       className={cn(
-        "astw:ml-0.5 astw:h-3.5 astw:w-2 astw:shrink-0",
+        "astw:ml-0.5 astw:h-3.5 astw:w-2.5 astw:shrink-0",
+        direction && !secondary ? "astw:fill-foreground" : "astw:fill-muted-foreground",
+        (!direction || secondary) && "astw:opacity-40",
         !direction &&
-          "astw:opacity-40 astw:transition-opacity astw:group-hover/sort:opacity-100 astw:group-focus-visible/sort:opacity-100",
+          "astw:transition-opacity astw:group-hover/sort:opacity-100 astw:group-focus-visible/sort:opacity-100",
       )}
       aria-hidden
     >
-      <path
-        d="M3.2 1.4Q4 .3 4.8 1.4L7.1 4.6Q7.7 5.5 6.6 5.5H1.4Q.3 5.5.9 4.6Z"
-        className={direction === "Asc" ? active : inactive}
-      />
-      <path
-        d="M3.2 12.6Q4 13.7 4.8 12.6L7.1 9.4Q7.7 8.5 6.6 8.5H1.4Q.3 8.5.9 9.4Z"
-        className={direction === "Desc" ? active : inactive}
-      />
+      {direction ? (
+        <path d={SORTED_CARET[direction]} />
+      ) : (
+        <>
+          <path d="M4.2 1.4Q5 .3 5.8 1.4L8.1 4.6Q8.7 5.5 7.6 5.5H2.4Q1.3 5.5 1.9 4.6Z" />
+          <path d="M4.2 12.6Q5 13.7 5.8 12.6L8.1 9.4Q8.7 8.5 7.6 8.5H2.4Q1.3 8.5 1.9 9.4Z" />
+        </>
+      )}
     </svg>
   );
 }

@@ -557,8 +557,9 @@ describe("DataTable header sort indicator", () => {
     const indicator = indicatorIn("Name");
     expect(indicator).not.toBeNull();
     expect(indicator?.getAttribute("data-direction")).toBeNull();
+    expect(indicator?.querySelectorAll("path")).toHaveLength(2);
     const cls = indicator?.getAttribute("class") ?? "";
-    expect(cls).not.toContain("astw:invisible");
+    expect(cls).toContain("astw:fill-muted-foreground");
     expect(cls).toContain("astw:opacity-40");
     expect(cls).toContain("astw:group-hover/sort:opacity-100");
     expect(cls).toContain("astw:group-focus-visible/sort:opacity-100");
@@ -566,7 +567,7 @@ describe("DataTable header sort indicator", () => {
     expect(indicatorIn("Status")).toBeNull();
   });
 
-  it("marks the active direction when sorted", () => {
+  it("swaps to a single caret in the foreground color when sorted", () => {
     const { rerender } = render(
       <IndicatorHarness
         control={makeControl({ sortStates: [{ field: "name", direction: "Asc" }] })}
@@ -574,13 +575,19 @@ describe("DataTable header sort indicator", () => {
       { wrapper },
     );
     expect(indicatorIn("Name")?.getAttribute("data-direction")).toBe("asc");
+    const ascPath = indicatorIn("Name")?.querySelector("path")?.getAttribute("d");
     rerender(
       <IndicatorHarness
         control={makeControl({ sortStates: [{ field: "name", direction: "Desc" }] })}
       />,
     );
-    expect(indicatorIn("Name")?.getAttribute("data-direction")).toBe("desc");
-    expect(indicatorIn("Name")?.getAttribute("class")).not.toContain("astw:opacity-40");
+    const indicator = indicatorIn("Name");
+    expect(indicator?.getAttribute("data-direction")).toBe("desc");
+    expect(indicator?.querySelectorAll("path")).toHaveLength(1);
+    expect(indicator?.querySelector("path")?.getAttribute("d")).not.toBe(ascPath);
+    const cls = indicator?.getAttribute("class") ?? "";
+    expect(cls).toContain("astw:fill-foreground");
+    expect(cls).not.toContain("astw:opacity-40");
   });
 
   it("dims the direction on secondary sort keys", () => {
@@ -611,14 +618,14 @@ describe("DataTable header sort indicator", () => {
     const secondary = indicatorIn("Name");
     expect(primary?.getAttribute("data-direction")).toBe("desc");
     expect(primary?.hasAttribute("data-secondary")).toBe(false);
-    expect(primary?.querySelectorAll("path")[1]?.getAttribute("class")).toContain(
-      "astw:fill-foreground",
-    );
+    expect(primary?.getAttribute("class")).toContain("astw:fill-foreground");
     expect(secondary?.getAttribute("data-direction")).toBe("asc");
     expect(secondary?.hasAttribute("data-secondary")).toBe(true);
-    expect(secondary?.querySelectorAll("path")[0]?.getAttribute("class")).toBe(
-      "astw:fill-muted-foreground",
-    );
-    expect(secondary?.getAttribute("class")).not.toContain("astw:opacity-40");
+    expect(secondary?.querySelectorAll("path")).toHaveLength(1);
+    // Same gray as the unsorted marker, without its hover strengthening.
+    const cls = secondary?.getAttribute("class") ?? "";
+    expect(cls).toContain("astw:fill-muted-foreground");
+    expect(cls).toContain("astw:opacity-40");
+    expect(cls).not.toContain("astw:group-hover/sort:opacity-100");
   });
 });

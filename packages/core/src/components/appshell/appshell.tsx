@@ -370,19 +370,9 @@ const AppShellRoot = (props: AppShellProps) => {
             basePath: props.basePath,
             errorBoundary: props.errorBoundary,
             locale: props.locale,
-            timeZone: props.timeZone,
-            toastDefaults,
           })
         : null,
-    [
-      modules,
-      props.settingsResources,
-      props.basePath,
-      props.errorBoundary,
-      props.locale,
-      props.timeZone,
-      toastDefaults,
-    ],
+    [modules, props.settingsResources, props.basePath, props.errorBoundary, props.locale],
   );
 
   // Memoize context values to prevent unnecessary re-renders
@@ -394,10 +384,18 @@ const AppShellRoot = (props: AppShellProps) => {
             icon: props.icon,
             favicon: props.favicon,
             appInfo: props.appInfo,
-            configurations,
+            configurations: { ...configurations, timeZone: props.timeZone, toastDefaults },
           }
         : null,
-    [props.title, props.icon, props.favicon, props.appInfo, configurations],
+    [
+      props.title,
+      props.icon,
+      props.favicon,
+      props.appInfo,
+      configurations,
+      props.timeZone,
+      toastDefaults,
+    ],
   );
 
   const dataValue = useMemo(

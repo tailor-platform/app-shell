@@ -80,6 +80,14 @@ Add `onCreateItem` to let users create new items on-the-fly. `T` must be an obje
 
 <!-- example: creatable-items -->
 
+To confirm before creating, have `onCreateItem` return a promise. Resolve it with the new item if the user confirms, or `false` on every dismissal path. Type a tag that is not listed and choose the create option.
+
+<!-- example: confirm-creation -->
+
+With `multiple`, a created item is added to the current selection. The example simulates waiting for a save before returning the new tag.
+
+<!-- example: async-multiple-creation -->
+
 `onCreateItem` may return:
 
 - `T` — accept the item and add it to the selection
@@ -93,6 +101,10 @@ Use `Combobox.Async` to load items from an API. The fetcher is called on each ke
 This example uses local data with a short delay so you can try loading, searching, and empty results without a backend. For a real API, replace the mock fetcher with `fetch(url, { signal })` and parse the response, forwarding the supplied `AbortSignal` to cancel superseded requests.
 
 <!-- example: async-loading -->
+
+`Combobox.Async` supports multiple selection and a built-in error and retry action. Open the picker or start a search, wait for the simulated first failure, and choose **Retry search**.
+
+<!-- example: async-multiple-with-retry -->
 
 `Combobox.Async` also supports `onCreateItem` for creatable async comboboxes.
 

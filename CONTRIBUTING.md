@@ -55,7 +55,7 @@ This is a **pnpm + turbo monorepo**.
 
 ```bash
 pnpm install     # also wires up git hooks via the `prepare` → lefthook script
-pnpm dev         # turbo watch on examples/* → example app at http://localhost:3000
+pnpm dev         # turbo watch on examples/* → example app at http://localhost:3030
 ```
 
 Other common commands: `pnpm build` (production build), plus the quality checks in §5. This
@@ -68,11 +68,11 @@ repo publishes via changesets (§6) — you won't run `changeset:publish` by han
 | `packages/core`        | `@tailor-platform/app-shell` — the published library (components, hooks, layouts)                 |
 | `packages/vite-plugin` | `@tailor-platform/vite-plugin-app-shell` — file-based routing                                     |
 | `packages/sdk-plugin`  | `@tailor-platform/sdk-plugin-app-shell` — Tailor SDK plugin                                       |
-| `examples/`            | `vite-app` reference app and consolidated showcase (what `pnpm dev` runs)                         |
+| `examples/`            | `vite-app` reference app with file-based routing (what `pnpm dev` runs)                           |
 | `e2e/`                 | Playwright suite + a real Tailor backend definition                                               |
 | `docs-src/`            | Authored doc sources — outlines (incl. `guides/`) + runnable examples (the only hand-edited docs) |
 | `docs/`                | **Generated** user-facing documentation — never hand-edited (`pnpm docs:sync`)                    |
-| `docs-browser/`        | AppShell app that renders `docs/` with live examples                                              |
+| `docs-browser/`        | AppShell app that renders `docs/` with live examples (`pnpm docs:dev`)                            |
 | `.agents/skills/`      | **Contributor procedures** — the source of truth for how to do the work                           |
 | `.github/`             | CI workflows and repository configuration                                                         |
 

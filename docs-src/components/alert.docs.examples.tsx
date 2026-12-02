@@ -102,6 +102,51 @@ export function WarningWithAction() {
   );
 }
 
+export function LegacyTokenComparison() {
+  const legacyClasses = {
+    neutral: [
+      "bg-alert-neutral-background text-alert-neutral-foreground border-alert-neutral-border",
+      "text-alert-neutral-foreground-muted",
+    ],
+    info: [
+      "bg-alert-info-background text-alert-info-foreground border-alert-info-border",
+      "text-alert-info-foreground-muted",
+    ],
+    success: [
+      "bg-alert-success-background text-alert-success-foreground border-alert-success-border",
+      "text-alert-success-foreground-muted",
+    ],
+    warning: [
+      "bg-alert-warning-background text-alert-warning-foreground border-alert-warning-border",
+      "text-alert-warning-foreground-muted",
+    ],
+    error: [
+      "bg-alert-error-background text-alert-error-foreground border-alert-error-border",
+      "text-alert-error-foreground-muted",
+    ],
+  } as const;
+
+  return (
+    <div className="space-y-3">
+      {(["neutral", "info", "success", "warning", "error"] as const).map((variant) => {
+        const [surface, description] = legacyClasses[variant];
+        return (
+          <div key={variant} className="grid gap-2 sm:grid-cols-2">
+            <div className={`rounded-lg border p-3 ${surface}`}>
+              <Text.p className="font-medium capitalize">{variant}</Text.p>
+              <Text.p className={`text-sm ${description}`}>Legacy utilities (deprecated)</Text.p>
+            </div>
+            <Alert.Root variant={variant}>
+              <Alert.Title className="capitalize">{variant}</Alert.Title>
+              <Alert.Description>Alert using semantic color roles</Alert.Description>
+            </Alert.Root>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function StylingUtility() {
   return (
     <div role="alert" className={`${alertVariants({ variant: "info" })} my-4`}>

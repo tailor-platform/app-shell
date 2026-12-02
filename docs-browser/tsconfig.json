@@ -22,9 +22,12 @@
       "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
       "react-dom": ["./node_modules/@types/react-dom"],
       "react-dom/client": ["./node_modules/@types/react-dom/client"],
-      "lucide-react": ["./node_modules/lucide-react"]
+      "lucide-react": ["./node_modules/lucide-react"],
+      "@hookform/resolvers/zod": ["./node_modules/@hookform/resolvers/zod"],
+      "react-hook-form": ["./node_modules/react-hook-form"],
+      "zod": ["./node_modules/zod"]
     }
   },
-  "comment": "The authored examples (*.docs.examples.tsx) live in src/ (outside this package) and are imported in place. baseUrl/paths make their bare imports resolve to this app's deps so tsc can type-check them against core — the CI 'examples compile against core' gate.",
+  "comment": "The authored examples (*.docs.examples.tsx) live in docs-src/ (outside this package) and are imported in place. baseUrl/paths make their bare imports resolve to this app's deps so tsc can type-check them against core — the CI 'examples compile against core' gate.",
   "include": ["src", "vite.config.ts", "../docs-src/**/*.docs.examples.tsx"]
 }

@@ -1,10 +1,11 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import {
   Button,
   Calendar,
   DateField,
   DatePicker,
   DateRangePicker,
+  Dialog,
   Field,
   Form,
   RangeCalendar,
@@ -281,13 +282,32 @@ export function StandaloneDateRange() {
 }
 
 export function DateRangeWithField() {
-  const [submitted, setSubmitted] = useState<{ period: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [submitted, setSubmitted] = useState<Record<string, string> | null>(null);
 
   return (
-    <Form<{ period: string }> noValidate className="max-w-md space-y-3" onFormSubmit={setSubmitted}>
+    <Form<{ period: string }>
+      ref={formRef}
+      noValidate
+      className="max-w-md space-y-3"
+      onFormSubmit={({ period }) => {
+        if (!formRef.current) return;
+        const formData = new FormData(formRef.current);
+        setSubmitted({
+          period,
+          start: String(formData.get("start") ?? ""),
+          end: String(formData.get("end") ?? ""),
+        });
+      }}
+    >
       <Field.Root name="period">
         <Field.Label>Billing period</Field.Label>
-        <DateRangePicker isRequired placeholderValue={parseDate("2026-04-09")} />
+        <DateRangePicker
+          isRequired
+          startName="start"
+          endName="end"
+          placeholderValue={parseDate("2026-04-09")}
+        />
         <Field.Description>
           Both dates are required. Type an end before the start to try the reversed-range error.
         </Field.Description>
@@ -299,5 +319,54 @@ export function DateRangeWithField() {
         {submitted ? JSON.stringify(submitted, null, 2) : "No range submitted yet."}
       </pre>
     </Form>
+  );
+}
+
+export function ConstrainedDateRanges() {
+  const timeZone = useTimeZone();
+  const tomorrow = timeZone.today().add({ days: 1 });
+
+  return (
+    <div className="max-w-md space-y-3">
+      <DateRangePicker
+        aria-label="Future dates only"
+        minValue={tomorrow}
+        placeholderValue={tomorrow}
+      />
+      <DateRangePicker
+        aria-label="Weekday range"
+        isDateUnavailable={(date) => {
+          const day = date.toDate(timeZone.value).getDay();
+          return day === 0 || day === 6;
+        }}
+      />
+    </div>
+  );
+}
+
+export function PickersInDialog() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger render={<Button variant="outline" />}>Schedule delivery</Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Header>
+          <Dialog.Title>Schedule delivery</Dialog.Title>
+          <Dialog.Description>Open either calendar without leaving this dialog.</Dialog.Description>
+        </Dialog.Header>
+        <div className="space-y-3">
+          <Field.Root>
+            <Field.Label>Dispatch date</Field.Label>
+            <DatePicker />
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>Delivery window</Field.Label>
+            <DateRangePicker />
+          </Field.Root>
+        </div>
+        <Dialog.Footer>
+          <Dialog.Close render={<Button />}>Done</Dialog.Close>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 }

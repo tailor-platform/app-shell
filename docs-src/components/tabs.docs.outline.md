@@ -132,6 +132,18 @@ icons default to `16px`, so the square is consistent regardless of the icon.
 
 <!-- example: icon-tabs -->
 
+### Variants and badges
+
+Compare `default`, `line`, and `capsule` with the same labels and count badge.
+
+<!-- example: variants-and-badge -->
+
+### Capsule sizes
+
+Compare text and icon-only capsule tabs at all four sizes. Each track matches the height of the corresponding Button size.
+
+<!-- example: capsule-sizes -->
+
 ### Sizing the capsule variant
 
 `size` mirrors `Button`'s height tiers, so a capsule can sit flush next to a

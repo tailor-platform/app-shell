@@ -47,6 +47,10 @@ Typed as `Category[]`, the item type is just `Category`, and `children: category
 
 A `key` is the item's identity across the whole tree. The same key in two places is one item, so a product listed in two collections ticks in both places at once.
 
+Expand both categories and tick the embroidered cap in either one. Both rows update, but only one SKU is selected.
+
+<!-- example: shared-selection-keys -->
+
 When codes repeat with different meanings, like bin `A1` in two warehouses, compose a unique key. `mapItem` receives the item's `parents` for exactly this.
 
 A key can't be a parent in one place and a leaf in another. One key is one item, and an item can't both have children and not, so those rows can't tick consistently. The tree logs a console warning naming any such keys.
@@ -68,6 +72,8 @@ A key can't be a parent in one place and a leaf in another. One key is one item,
 Enter runs `onAction(item, key)` on any enabled row, in every mode. The props are a union on `selectionMode`, so `value` or `name` without `selectionMode="checkbox"` is a type error rather than silently ignored.
 
 ### Single
+
+Use `selectedKey` to drive a detail pane without putting extra actions inside the tree row.
 
 <!-- example: single-selection -->
 
@@ -167,6 +173,8 @@ How a parent behaves next to disabled children depends on whether it's a contain
 ## TreePicker
 
 A checkbox tree in a dialog, with search. It takes the same item, row and ticking props as `Tree`, plus the search and commit props. Each open starts empty, and `onCommit` receives the value's items in tree order. Ticking a group while searching ticks its matching items, as described under [Filtering](#filtering).
+
+Search by SKU, category ID, or name. `renderItem` adds the price to product rows while `mapItem` still supplies the label.
 
 <!-- example: picker -->
 

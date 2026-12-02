@@ -111,7 +111,15 @@ Choose an alignment from **Align text**. Only one radio item is selected, and th
 
 ## Nested Sub-menus
 
+Pass `position` to the nested `Menu.Content` to set the submenu's preferred direction and alignment.
+
 <!-- example: nested-submenus -->
+
+### Popup placement
+
+Set `position.side` for the preferred side of the trigger. The popup can flip when it would otherwise run offscreen. Try each trigger, then select an item or try the disabled action.
+
+<!-- example: placement -->
 
 ## Examples
 

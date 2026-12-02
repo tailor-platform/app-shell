@@ -31,7 +31,8 @@ function activateRowPrimaryAction(
     event.altKey ||
     !(target instanceof Element) ||
     !currentTarget.contains(target) ||
-    target.closest("tr") !== currentTarget
+    target.closest("tr") !== currentTarget ||
+    currentTarget.contains(target.closest("td[data-skip-row-click]"))
   )
     return;
 

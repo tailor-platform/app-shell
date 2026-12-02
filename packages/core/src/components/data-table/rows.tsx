@@ -374,15 +374,19 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                 filterConfig: col.filter,
                 rowLinkTo: primaryLinkTo,
               });
+              const skipRowClick = rowInteraction !== undefined && col.skipRowClick === true;
               const cellProps = {
                 "data-slot": "data-table-cell" as const,
+                "data-skip-row-click": skipRowClick ? "" : undefined,
                 onClick: col.edit !== undefined ? onControlClick : undefined,
                 onAuxClick: col.edit !== undefined ? onControlAuxClick : undefined,
                 title: customCellProps?.title,
                 style: { ...cellStyle, WebkitTouchCallout: "none" } satisfies CSSProperties,
                 className: cn(
                   cellClassName,
-                  rowInteraction && col.edit !== undefined && !editable && "astw:cursor-default",
+                  !editable &&
+                    (skipRowClick || (rowInteraction && col.edit !== undefined)) &&
+                    "astw:cursor-default",
                   blockReadOnlyCells && !editable && "astw:cursor-not-allowed",
                   customCellProps?.className,
                 ),

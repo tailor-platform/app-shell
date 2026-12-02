@@ -295,6 +295,53 @@ describe("DataTable row interaction", () => {
     },
   );
 
+  it("skips row navigation from the whole configured cell without blocking its events", () => {
+    const inspect = vi.fn();
+    const onParentClick = vi.fn();
+    const onParentAuxClick = vi.fn();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const { container } = render(
+      <div role="presentation" onClick={onParentClick} onAuxClick={onParentAuxClick}>
+        <Harness
+          options={{
+            ...base,
+            columns: [
+              testColumns[0],
+              {
+                id: "status",
+                skipRowClick: true,
+                render: (row) => (
+                  <button type="button" onClick={() => inspect(row)}>
+                    Inspect {row.name}
+                  </button>
+                ),
+              },
+            ],
+            rowInteraction: linkInteraction,
+          }}
+        />
+      </div>,
+      { wrapper },
+    );
+    const cell = dataRows(container)[0].cells[1];
+    fireEvent.click(screen.getByRole("button", { name: "Inspect Alice" }));
+    fireEvent.click(cell);
+    for (const modifier of ["metaKey", "ctrlKey", "shiftKey"] as const) {
+      expect(fireEvent.click(cell, { [modifier]: true })).toBe(true);
+    }
+    expect(auxClick(cell)).toBe(true);
+    expect(inspect).toHaveBeenCalledExactlyOnceWith(testData.rows[0]);
+    expect(onParentClick).toHaveBeenCalledTimes(5);
+    expect(onParentAuxClick).toHaveBeenCalledOnce();
+    expect(open).not.toHaveBeenCalled();
+    expect(screen.getByTestId("location").textContent).toBe("/");
+
+    fireEvent.click(screen.getByText("Alice"));
+    expect(screen.getByTestId("location").textContent).toBe("/records/1");
+    fireEvent.contextMenu(cell);
+    expect(screen.getByRole("menuitem", { name: "Open row in new tab" })).toBeDefined();
+  });
+
   it("keeps new-tab shortcuts out of edit cells and off related links and disabled rows", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     render(
@@ -683,11 +730,14 @@ describe("DataTable row interaction", () => {
       <Harness
         options={{
           ...base,
+          columns: [testColumns[0], { ...testColumns[1], skipRowClick: true }],
           rowInteraction: { type: "click", label: "Edit", getLabel: (row) => row.name, onClick },
         }}
       />,
       { wrapper },
     );
+    await user.click(screen.getByText(testData.rows[0].status));
+    expect(onClick).not.toHaveBeenCalled();
     const button = screen.getByRole("button", { name: "Edit: Alice" });
     expect(button.className).toContain("astw:hover:bg-accent");
     expect(button.classList.contains("astw:border")).toBe(false);
@@ -1206,13 +1256,16 @@ describe("DataTable row interaction", () => {
     },
   );
 
-  it("preserves the legacy callback without generating a primary action", () => {
+  it("preserves the legacy callback even with skipRowClick and does not generate a primary action", () => {
     const onClickRow = vi.fn();
     const { container } = render(
       <Harness
         options={{
           ...base,
-          columns: [{ ...testColumns[0], render: (row) => row.name }, testColumns[1]],
+          columns: [
+            { ...testColumns[0], skipRowClick: true, render: (row) => row.name },
+            testColumns[1],
+          ],
           onClickRow,
         }}
       />,

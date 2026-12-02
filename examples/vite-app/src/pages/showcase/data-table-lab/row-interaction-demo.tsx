@@ -96,15 +96,9 @@ export function RowInteractionDemo() {
       id: "custom-action",
       label: "Custom action",
       width: 180,
+      skipRowClick: true,
       render: (row) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={(event) => {
-            event.stopPropagation();
-            setFeedback(`Inspected ${row.id} (custom action only).`);
-          }}
-        >
+        <Button variant="ghost" size="sm" onClick={() => setFeedback(`Inspected ${row.id}.`)}>
           Inspect {row.id}
         </Button>
       ),
@@ -209,11 +203,10 @@ export function RowInteractionDemo() {
           nor read-only totals open the record. Cmd/Ctrl-click, Shift-click, or middle-click
           ordinary row content to open the order in a new tab, or choose Open row in new tab from
           the cell's context menu. The Open link still has the browser's native link menu. Built-in
-          related links, checkboxes, and the secondary menu keep their clicks independent. The +2
-          overflow and custom Inspect button also stay independent. Inspect demonstrates
-          event.stopPropagation() in a custom renderer, without column opt-ins. Independent controls
-          stop bubbling to the React parent as well. Tab / Shift+Tab follow native order through
-          every control.
+          related links, checkboxes, +2 overflow, and the secondary menu keep their clicks
+          independent. The Inspect column uses skipRowClick: neither its button nor its padding
+          opens the row, but clicks still bubble to the React parent. Tab / Shift+Tab follow native
+          order through every control.
         </Text.p>
         <Text
           variant="body-sm"
@@ -243,10 +236,10 @@ export function RowInteractionDemo() {
           The chevron is a real button labeled Edit: Tab to it and press Enter or Space, or click
           Order, Access, or Note. Only ORD-1001's total can be edited; all Total cells stay outside
           row activation, including read-only ones. Total drafts are reported below, not saved. The
-          restricted row cannot open the drawer. No renderer opt-in or DOM marker is required. Watch
-          the counters: a background click invokes Edit and bubbles to the parent; Edit itself
-          invokes its callback but stops bubbling. Related links, +2, Inspect, selection, and the
-          menu invoke neither Edit nor the parent's onClick.
+          restricted row cannot open the drawer. Watch the counters: a normal cell click invokes
+          Edit and bubbles to the parent; the chevron invokes Edit without bubbling. The Inspect
+          cell bubbles to the parent without opening the drawer. Related links, +2, selection, and
+          the menu invoke neither Edit nor the parent's onClick.
         </Text.p>
         <Text
           variant="body-sm"
@@ -266,9 +259,9 @@ export function RowInteractionDemo() {
           Legacy onClickRow — unchanged behavior
         </Text.h3>
         <Text.p variant="body-sm" className="max-w-3xl text-muted-foreground">
-          This deprecated API intentionally keeps its previous behavior: Customer and +2 perform
-          their own operation, also call onClickRow, and bubble to the parent. This demonstrates the
-          legacy limitation, not recommended usage. The new API above separates those operations.
+          This deprecated API intentionally keeps its previous behavior: Customer, +2, and Inspect
+          perform their own operation, also call onClickRow, and bubble to the parent. The legacy
+          callback ignores skipRowClick; the new API above separates those operations.
         </Text.p>
         <Text
           variant="body-sm"

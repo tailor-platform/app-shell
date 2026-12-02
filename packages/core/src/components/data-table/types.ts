@@ -331,10 +331,20 @@ export interface ColumnBase<TRow extends Record<string, unknown>> {
    * to the return value of `render(row)` only if it is a primitive
    * (`string`/`number`/`boolean`/`bigint`).
    *
+   * With `rowInteraction`, use `skipRowClick` to exclude the whole cell, or call
+   * `event.stopPropagation()` on just the custom control to keep the rest of the
+   * cell clickable.
+   *
    * Kept on the base (not per-branch) so callback contextual typing works
    * across spread-then-override patterns like `column({ ...inferred, render })`.
    */
   render?: (row: TRow) => ReactNode;
+  /**
+   * Exclude this column's entire cell, including padding, from `rowInteraction`
+   * activation by plain, modified, or middle click. Defaults to `false`.
+   * Does not stop event propagation or affect context menus or legacy `onClickRow`.
+   */
+  skipRowClick?: boolean;
   /**
    * Sets `className`, `style`, and `title` on the data cell's `<td>`, including
    * its padding, based on the row. Return `undefined` to keep the defaults.

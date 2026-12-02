@@ -188,6 +188,9 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                       >
                         {rowInteraction ? (
                           <div className="astw:inline-flex astw:items-center astw:gap-1 astw:whitespace-nowrap">
+                            {!!rowActions?.length && (
+                              <RowActionsMenu actions={rowActions} row={row} />
+                            )}
                             <DataTableRowPrimaryAction
                               actionRef={actionRef}
                               interaction={rowInteraction}
@@ -195,9 +198,6 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                               enabled={primaryEnabled}
                               linkTo={primaryLinkTo}
                             />
-                            {!!rowActions?.length && (
-                              <RowActionsMenu actions={rowActions} row={row} />
-                            )}
                           </div>
                         ) : (
                           rowActions && <RowActionsMenu actions={rowActions} row={row} />

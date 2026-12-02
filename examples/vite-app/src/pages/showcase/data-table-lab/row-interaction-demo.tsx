@@ -203,16 +203,17 @@ export function RowInteractionDemo() {
           Link — open order details
         </Text.h3>
         <Text.p variant="body-sm" className="max-w-3xl text-muted-foreground">
-          Row clicks and Open come from one rowInteraction definition. Order, Access, and Note all
-          activate the same primary action without column-specific configuration. Total has edit
-          configured: neither editable nor read-only totals open the record. Cmd/Ctrl-click,
-          Shift-click, or middle-click ordinary row content to open the order in a new tab, or
-          choose Open row in new tab from the cell's context menu. The Open link still has the
-          browser's native link menu. Built-in related links, checkboxes, and the secondary menu
-          keep their clicks independent. The +2 overflow and custom Inspect button also stay
-          independent. Inspect demonstrates event.stopPropagation() in a custom renderer, without
-          column opt-ins. Independent controls stop bubbling to the React parent as well. Tab /
-          Shift+Tab follow native order through every control.
+          Row clicks and the chevron link come from one rowInteraction definition. Hover or focus
+          the chevron to see its Open label. Order, Access, and Note all activate the same primary
+          action without column-specific configuration. Total has edit configured: neither editable
+          nor read-only totals open the record. Cmd/Ctrl-click, Shift-click, or middle-click
+          ordinary row content to open the order in a new tab, or choose Open row in new tab from
+          the cell's context menu. The Open link still has the browser's native link menu. Built-in
+          related links, checkboxes, and the secondary menu keep their clicks independent. The +2
+          overflow and custom Inspect button also stay independent. Inspect demonstrates
+          event.stopPropagation() in a custom renderer, without column opt-ins. Independent controls
+          stop bubbling to the React parent as well. Tab / Shift+Tab follow native order through
+          every control.
         </Text.p>
         <Text
           variant="body-sm"
@@ -239,13 +240,13 @@ export function RowInteractionDemo() {
           Click — open an edit drawer
         </Text.h3>
         <Text.p variant="body-sm" className="max-w-3xl text-muted-foreground">
-          Edit is a real button: Tab to it and press Enter or Space, or click Order, Access, or
-          Note. Only ORD-1001's total can be edited; all Total cells stay outside row activation,
-          including read-only ones. Total drafts are reported below, not saved. The restricted row
-          cannot open the drawer. No renderer opt-in or DOM marker is required. Watch the counters:
-          a background click invokes Edit and bubbles to the parent; Edit itself invokes its
-          callback but stops bubbling. Related links, +2, Inspect, selection, and the menu invoke
-          neither Edit nor the parent's onClick.
+          The chevron is a real button labeled Edit: Tab to it and press Enter or Space, or click
+          Order, Access, or Note. Only ORD-1001's total can be edited; all Total cells stay outside
+          row activation, including read-only ones. Total drafts are reported below, not saved. The
+          restricted row cannot open the drawer. No renderer opt-in or DOM marker is required. Watch
+          the counters: a background click invokes Edit and bubbles to the parent; Edit itself
+          invokes its callback but stops bubbling. Related links, +2, Inspect, selection, and the
+          menu invoke neither Edit nor the parent's onClick.
         </Text.p>
         <Text
           variant="body-sm"

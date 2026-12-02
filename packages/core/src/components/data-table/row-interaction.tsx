@@ -6,9 +6,11 @@ import {
   type ReactNode,
   type RefCallback,
 } from "react";
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import { Button, buttonVariants } from "@/components/button";
 import { Table } from "@/components/table";
+import { Tooltip } from "@/components/tooltip";
 import { cn } from "@/lib/utils";
 import type { RowInteraction } from "./types";
 
@@ -106,14 +108,16 @@ export function DataTableRowPrimaryAction<TRow extends Record<string, unknown>>(
     "aria-label": accessibleName,
   };
 
+  const icon = <ChevronRight aria-hidden="true" />;
+  let trigger;
   if (interaction.type === "click") {
-    return (
+    const button = (
       <Button
         {...props}
         ref={actionRef}
         type="button"
         variant="ghost"
-        size="sm"
+        size="icon"
         disabled={!enabled}
         onClick={(event) => {
           // Safari doesn't focus buttons on click; an overlay still needs a return target.
@@ -121,25 +125,39 @@ export function DataTableRowPrimaryAction<TRow extends Record<string, unknown>>(
           interaction.onClick(row);
         }}
       >
-        {interaction.label}
+        {icon}
       </Button>
     );
+    // Disabled buttons don't receive pointer events; let the wrapper show the tooltip.
+    trigger = enabled ? (
+      button
+    ) : (
+      <span className="astw:inline-flex astw:cursor-not-allowed">{button}</span>
+    );
+  } else {
+    const className = buttonVariants({ variant: "ghost", size: "icon" });
+    trigger =
+      linkTo !== undefined ? (
+        <Link {...props} ref={actionRef} to={linkTo} className={className}>
+          {icon}
+        </Link>
+      ) : (
+        <span
+          {...props}
+          // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- HTML has no native disabled link; keep its name and role without a destination.
+          role="link"
+          aria-disabled="true"
+          className={cn(className, "astw:cursor-not-allowed astw:opacity-50")}
+        >
+          {icon}
+        </span>
+      );
   }
 
-  const className = buttonVariants({ variant: "ghost", size: "sm" });
-  return linkTo !== undefined ? (
-    <Link {...props} ref={actionRef} to={linkTo} className={className}>
-      {interaction.label}
-    </Link>
-  ) : (
-    <span
-      {...props}
-      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- HTML has no native disabled link; keep its name and role without a destination.
-      role="link"
-      aria-disabled="true"
-      className={cn(className, "astw:cursor-not-allowed astw:opacity-50")}
-    >
-      {interaction.label}
-    </span>
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger render={trigger} />
+      <Tooltip.Content>{interaction.label}</Tooltip.Content>
+    </Tooltip.Root>
   );
 }

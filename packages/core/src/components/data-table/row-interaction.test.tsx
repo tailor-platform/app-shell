@@ -177,14 +177,17 @@ describe("DataTable row interaction", () => {
     expect(result.current.rowInteraction?.type).toBe("click");
   });
 
-  it("generates visible native links in one pinned actions column without a menu", () => {
+  it("generates icon-only native links in one pinned actions column without a menu", () => {
     const { container } = render(
       <Harness options={{ ...base, rowInteraction: linkInteraction }} />,
       { wrapper },
     );
     const link = screen.getByRole("link", { name: "Details: Alice" });
     expect(link.getAttribute("href")).toBe("/records/1");
-    expect(link.textContent).toContain("Details");
+    expect(link.textContent).toBe("");
+    expect(link.querySelector("svg.lucide-chevron-right")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
     expect(link.getAttribute("role")).toBeNull();
     expect(link.className).toContain("astw:hover:bg-accent");
     expect(link.classList.contains("astw:border")).toBe(false);
@@ -364,7 +367,7 @@ describe("DataTable row interaction", () => {
     expect(screen.getByTestId("location").textContent).toBe("/");
   });
 
-  it("preserves native Tab order through related links, primary actions, menus, and selection", async () => {
+  it("follows native Tab order through related links, menus, primary actions, and selection", async () => {
     const user = userEvent.setup();
     const commit = vi.fn();
     const { container } = render(
@@ -398,8 +401,13 @@ describe("DataTable row interaction", () => {
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Customer Bob" }));
     expect(commit).toHaveBeenCalledWith(testData.rows[1], "Bob updated");
+    const secondMenu = within(secondRow).getByRole("button", { name: "Row actions" });
+    await user.tab();
+    expect(document.activeElement).toBe(secondMenu);
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Details: Bob" }));
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(secondMenu);
     await user.tab({ shift: true });
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Customer Bob" }));
     await user.click(secondEditor);
@@ -408,11 +416,11 @@ describe("DataTable row interaction", () => {
       within(secondRow).getByRole("checkbox", { name: "Select row" }),
     );
     await user.tab({ shift: true });
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Details: Alice" }));
+    await user.tab({ shift: true });
     expect(document.activeElement).toBe(
       within(firstRow).getByRole("button", { name: "Row actions" }),
     );
-    await user.tab({ shift: true });
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Details: Alice" }));
     await user.tab({ shift: true });
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Customer Alice" }));
     await user.tab({ shift: true });
@@ -617,11 +625,12 @@ describe("DataTable row interaction", () => {
     expect(screen.getByTestId("location").textContent).toBe("/records/1");
   });
 
-  it("exposes the primary action to native keyboard navigation", async () => {
+  it("shows the action label on keyboard focus and preserves native link activation", async () => {
     const user = userEvent.setup();
     render(<Harness options={{ ...base, rowInteraction: linkInteraction }} />, { wrapper });
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("link", { name: "Details: Alice" }));
+    expect(await screen.findByText("Details")).toBeDefined();
     await user.keyboard("{Enter}");
     expect(screen.getByTestId("location").textContent).toBe("/records/1");
   });
@@ -682,6 +691,12 @@ describe("DataTable row interaction", () => {
     const button = screen.getByRole("button", { name: "Edit: Alice" });
     expect(button.className).toContain("astw:hover:bg-accent");
     expect(button.classList.contains("astw:border")).toBe(false);
+    expect(button.textContent).toBe("");
+    expect(button.querySelector("svg.lucide-chevron-right")?.getAttribute("aria-hidden")).toBe(
+      "true",
+    );
+    await user.hover(button);
+    expect(await screen.findByText("Edit")).toBeDefined();
     await user.click(button);
     expect(onClick).toHaveBeenCalledExactlyOnceWith(testData.rows[0]);
     await user.click(screen.getByText("Bob"));

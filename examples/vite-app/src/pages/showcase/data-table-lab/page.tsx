@@ -555,9 +555,9 @@ const DataTableLabPage = () => {
           title="Row interaction — prototype"
           description={
             <>
-              A single <code>rowInteraction</code> definition generates the visible primary link or
-              button in the right-pinned actions column, beside the optional secondary menu. No data
-              column is promoted to a primary cell: column visibility and rendering remain
+              A single <code>rowInteraction</code> definition generates a right chevron link or
+              button to the right of the optional secondary menu in the pinned actions column. No
+              data column is promoted to a primary cell: column visibility and rendering remain
               independent. Ordinary row clicks activate the same action through normal React event
               bubbling. Custom interactive renderers keep their own event boundaries.
             </>

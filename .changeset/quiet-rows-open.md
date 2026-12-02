@@ -2,7 +2,7 @@
 "@tailor-platform/app-shell": minor
 ---
 
-Add `useDataTable({ rowInteraction })` to render a visible primary link or button in the pinned actions column, alongside optional secondary row actions. Ordinary row clicks activate the same control using normal React event bubbling, without extra column interaction settings. Built-in controls and `edit` columns keep their clicks independent; custom interactive renderers should stop propagation. Primary controls remain independent of data-column layout. Tables using `rowInteraction` follow native Tab order while retaining editor confirmation and validation. Configure `label`, optional `getLabel`, and `canApply` for accessible, per-row actions.
+Add `useDataTable({ rowInteraction })` to render a primary link or button as a right chevron in the pinned actions column, to the right of the optional secondary actions menu. Ordinary row clicks activate the same control using normal React event bubbling, without extra column interaction settings. Built-in controls and `edit` columns keep their clicks independent; custom interactive renderers should stop propagation. Primary controls remain independent of data-column layout. Tables using `rowInteraction` follow native Tab order while retaining editor confirmation and validation. Set `label` for the icon's tooltip and accessible name, with optional `getLabel` and `canApply` for per-row naming and eligibility.
 
 ```tsx
 rowInteraction: {

@@ -724,7 +724,7 @@ export interface DataTableTreeRow<TRow extends Record<string, unknown>> {
 
 /** A primary row action, rendered in the pinned actions column rather than a data column. */
 export type RowInteraction<TRow extends Record<string, unknown>> = {
-  /** Visible, consumer-localized action text, such as "Open" or "Edit". */
+  /** Localized action text for the icon's tooltip and accessible name, such as "Open" or "Edit". */
   label: string;
   /** Bare record identity appended to the action's accessible name, e.g. "ORD-123". */
   getLabel?: (row: TRow) => string;
@@ -749,7 +749,7 @@ export type RowInteraction<TRow extends Record<string, unknown>> = {
 type DataTableRowInteractionOptions<TRow extends Record<string, unknown>> =
   | {
       /**
-       * Creates a visible primary link/button in the right-pinned actions column.
+       * Creates a right chevron link/button after the optional menu in the right-pinned actions column.
        * Plain row clicks activate the same control. Built-in controls and columns
        * with `edit` stop propagation; custom interactive renderers must do the same.
        * Link rows also support Cmd/Ctrl-click, Shift-click, middle-click, and a cell menu item to open the link in a new tab.

@@ -755,6 +755,10 @@ export type RowInteraction<TRow extends Record<string, unknown>> = {
     }
 );
 
+export type RowActivation<TRow extends Record<string, unknown>> =
+  | RowInteraction<TRow>
+  | { type: "legacy"; onClick: (row: TRow) => void };
+
 /** Legacy and explicit row interactions cannot be configured together, including through spreads. */
 type DataTableRowInteractionOptions<TRow extends Record<string, unknown>> =
   | {
@@ -1018,10 +1022,9 @@ export interface UseDataTableReturn<TRow extends Record<string, unknown>> {
    */
   control: CollectionControl | undefined;
 
-  // Row interaction (passthrough for DataTable.Root)
-  rowInteraction?: RowInteraction<TRow>;
-  /** @deprecated Use `rowInteraction` instead. */
-  onClickRow?: (row: TRow) => void;
+  // Row interaction (for DataTable.Root)
+  /** The configured row activation mode, or `undefined` when no action is configured. */
+  rowActivation?: RowActivation<TRow>;
   rowActions?: RowAction<TRow>[];
 
   // Row selection

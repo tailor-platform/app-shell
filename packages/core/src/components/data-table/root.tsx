@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { CollectionControlProvider } from "@/contexts/collection-control-context";
 import { Tooltip } from "@/components/tooltip";
 import type { UseDataTableReturn } from "./types";
-import { DataTableContext, type DataTableContextValue } from "./context";
+import { DataTableContext, type DataTableRenderContextValue } from "./context";
 
 export interface DataTableRootProps<TRow extends Record<string, unknown>> {
   value: UseDataTableReturn<TRow>;
@@ -24,7 +24,9 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     () => (hierarchyColumn ? [hierarchyColumn, ...userVisibleColumns] : userVisibleColumns),
     [hierarchyColumn, userVisibleColumns],
   );
-  const dataTableValue: DataTableContextValue<TRow> = {
+  const { rowActivation } = value;
+  const rowInteraction = rowActivation?.type === "legacy" ? undefined : rowActivation;
+  const dataTableValue: DataTableRenderContextValue<TRow> = {
     columns: value.columns,
     rows: value.rows,
     loading: value.loading,
@@ -54,8 +56,11 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     goToLastPage: value.goToLastPage,
     hasPrevPage: value.hasPrevPage,
     hasNextPage: value.hasNextPage,
-    rowInteraction: value.rowInteraction,
-    onClickRow: value.onClickRow,
+    rowActivation,
+    hasRowActions: !!rowInteraction || !!value.rowActions?.length,
+    // Keep the existing fields for consumers of useDataTableContext().
+    rowInteraction,
+    onClickRow: rowActivation?.type === "legacy" ? rowActivation.onClick : undefined,
     rowActions: value.rowActions,
     rowSelection: value.rowSelection,
     selectedIds: value.selectedIds,

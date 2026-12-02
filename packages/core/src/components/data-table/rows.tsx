@@ -3,6 +3,7 @@ import {
   useId,
   useMemo,
   useRef,
+  type ComponentProps,
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
@@ -15,7 +16,13 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Menu } from "@/components/menu";
 import { Tooltip } from "@/components/tooltip";
-import type { DataTableTreeRow, RowAction, RowExpansionOptions, RowInteraction } from "./types";
+import type {
+  DataTableTreeRow,
+  RowAction,
+  RowActivation,
+  RowExpansionOptions,
+  RowInteraction,
+} from "./types";
 import { DataTableInteractionRow, DataTableRowPrimaryAction } from "./row-interaction";
 import { SubRowsCellContent } from "./sub-rows-cell";
 import { getCellValue, createTypedCellRenderer } from "./cell-renderers";
@@ -46,8 +53,7 @@ interface DataTableRowsProps<TRow extends Record<string, unknown>> {
   isRowSelected: (row: TRow) => boolean;
   toggleRowSelection?: (row: TRow) => void;
   rowActions?: RowAction<TRow>[];
-  onClickRow?: (row: TRow) => void;
-  rowInteraction?: RowInteraction<TRow>;
+  rowActivation?: RowActivation<TRow>;
   totalColSpan: number;
   rowExpansion?: RowExpansionOptions<TRow>;
   /** Optional — `DataTableContextValue` may be hand-constructed without it. */
@@ -72,8 +78,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
   isRowSelected,
   toggleRowSelection,
   rowActions,
-  onClickRow,
-  rowInteraction,
+  rowActivation,
   totalColSpan,
   rowExpansion,
   isRowExpanded,
@@ -90,6 +95,8 @@ function DataTableRows<TRow extends Record<string, unknown>>({
   const { value: timeZone } = useTimeZone();
   const hasExpand = !!rowExpansion;
   const { ordered, keys, placements, selection, expand, actions } = pinLayout;
+  const rowInteraction = rowActivation?.type === "legacy" ? undefined : rowActivation;
+  const onLegacyClick = rowActivation?.type === "legacy" ? rowActivation.onClick : undefined;
   const onControlClick = rowInteraction ? stopClickPropagation : undefined;
   const onControlAuxClick = rowInteraction?.type === "link" ? stopClickPropagation : undefined;
   // Intl formatter construction is costly; avoid repeating it for every cell render.
@@ -132,8 +139,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
   // In a table people edit, every data cell says what a click does: editors
   // show a text or pointer cursor, and the rest show "not allowed". Skipped when
   // rows are clickable, where the row click is what the cursor should promise.
-  const blockReadOnlyCells =
-    !onClickRow && !rowInteraction && (ordered?.some(isEditableColumn) ?? false);
+  const blockReadOnlyCells = !rowActivation && ordered.some(isEditableColumn);
   const warnedMissingIdRef = useRef(false);
 
   return (
@@ -168,43 +174,22 @@ function DataTableRows<TRow extends Record<string, unknown>>({
             // their own `group-aria-selected:bg-muted`) tint on selection, leaving
             // the scrollable cells un-highlighted. `aria-selected` stays for a11y.
             data-state={selectionEnabled && selected ? "selected" : undefined}
-            className={cn("astw:group", (onClickRow || primaryEnabled) && "astw:cursor-pointer")}
-            onClick={!rowInteraction && onClickRow ? () => onClickRow(row) : undefined}
+            className={cn("astw:group", (onLegacyClick || primaryEnabled) && "astw:cursor-pointer")}
+            onClick={onLegacyClick ? () => onLegacyClick(row) : undefined}
             shortcut={primaryEnabled && !cellContextMenuOpen ? rowInteraction?.type : undefined}
             renderActions={
               hasRowActions
-                ? (actionRef) => {
-                    const { style, className } = pinCellProps(
-                      actions,
-                      { style: { width: ACTIONS_WIDTH }, className: "astw:pr-2!" },
-                      "body",
-                    );
-                    return (
-                      <Table.Cell
-                        style={style}
-                        className={className}
-                        onClick={stopClickPropagation}
-                        onAuxClick={onControlAuxClick}
-                      >
-                        {rowInteraction ? (
-                          <div className="astw:inline-flex astw:items-center astw:gap-1 astw:whitespace-nowrap">
-                            {!!rowActions?.length && (
-                              <RowActionsMenu actions={rowActions} row={row} />
-                            )}
-                            <DataTableRowPrimaryAction
-                              actionRef={actionRef}
-                              interaction={rowInteraction}
-                              row={row}
-                              enabled={primaryEnabled}
-                              linkTo={primaryLinkTo}
-                            />
-                          </div>
-                        ) : (
-                          rowActions && <RowActionsMenu actions={rowActions} row={row} />
-                        )}
-                      </Table.Cell>
-                    );
-                  }
+                ? (actionRef) => (
+                    <RowActionsCell
+                      placement={actions}
+                      row={row}
+                      rowActions={rowActions}
+                      interaction={rowInteraction}
+                      actionRef={actionRef}
+                      enabled={primaryEnabled}
+                      linkTo={primaryLinkTo}
+                    />
+                  )
                 : undefined
             }
           >
@@ -458,6 +443,53 @@ function DataTableRows<TRow extends Record<string, unknown>>({
         onCloseComplete={handleCellContextMenuCloseComplete}
       />
     </>
+  );
+}
+
+function RowActionsCell<TRow extends Record<string, unknown>>({
+  placement,
+  row,
+  rowActions,
+  interaction,
+  actionRef,
+  enabled,
+  linkTo,
+}: {
+  placement: PinLayout<TRow>["actions"];
+  row: TRow;
+  rowActions?: RowAction<TRow>[];
+  interaction?: RowInteraction<TRow>;
+  actionRef: ComponentProps<typeof DataTableRowPrimaryAction>["actionRef"];
+  enabled: boolean;
+  linkTo?: string;
+}) {
+  const menu = rowActions?.length ? <RowActionsMenu actions={rowActions} row={row} /> : null;
+
+  return (
+    <Table.Cell
+      {...pinCellProps(
+        placement,
+        { style: { width: ACTIONS_WIDTH }, className: "astw:pr-2!" },
+        "body",
+      )}
+      onClick={stopClickPropagation}
+      onAuxClick={interaction?.type === "link" ? stopClickPropagation : undefined}
+    >
+      {interaction ? (
+        <div className="astw:inline-flex astw:items-center astw:gap-1 astw:whitespace-nowrap">
+          {menu}
+          <DataTableRowPrimaryAction
+            actionRef={actionRef}
+            interaction={interaction}
+            row={row}
+            enabled={enabled}
+            linkTo={linkTo}
+          />
+        </div>
+      ) : (
+        menu
+      )}
+    </Table.Cell>
   );
 }
 

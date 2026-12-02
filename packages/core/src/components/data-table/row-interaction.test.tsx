@@ -15,6 +15,7 @@ import { Link, MemoryRouter, useLocation } from "react-router";
 import type { Column, RowInteraction, UseDataTableOptions } from "@/index";
 import { Sheet } from "@/components/sheet";
 import { testData, wrapper as AppShellWrapper, type TestRow } from "./test-utils";
+import { useDataTableContext } from "./context";
 import { DataTable } from "./data-table";
 import { useDataTable } from "./use-data-table";
 
@@ -174,7 +175,19 @@ describe("DataTable row interaction", () => {
         }),
       { wrapper },
     );
-    expect(result.current.rowInteraction?.type).toBe("click");
+    expect(result.current.rowActivation?.type).toBe("click");
+  });
+
+  it("returns one legacy activation while preserving the original context fields", () => {
+    const onClickRow = vi.fn();
+    const { result } = renderHook(() => useDataTable({ ...base, onClickRow }), { wrapper });
+    expect(result.current.rowActivation).toEqual({ type: "legacy", onClick: onClickRow });
+
+    const { result: context } = renderHook(() => useDataTableContext<TestRow>(), {
+      wrapper: ({ children }) => <DataTable.Root value={result.current}>{children}</DataTable.Root>,
+    });
+    expect(context.current.onClickRow).toBe(onClickRow);
+    expect(context.current.rowInteraction).toBeUndefined();
   });
 
   it("generates icon-only native links in one pinned actions column without a menu", () => {

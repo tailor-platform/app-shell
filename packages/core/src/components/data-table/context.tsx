@@ -3,6 +3,7 @@ import type {
   Column,
   DataTableTreeRow,
   RowAction,
+  RowActivation,
   RowExpansionOptions,
   RowInteraction,
   RowSelectionOptions,
@@ -169,8 +170,14 @@ export function selectionInTreeColumn(
   );
 }
 
+export type DataTableRenderContextValue<TRow extends Record<string, unknown>> =
+  DataTableContextValue<TRow> & {
+    rowActivation?: RowActivation<TRow>;
+    hasRowActions: boolean;
+  };
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const DataTableContext = createContext<DataTableContextValue<any> | null>(null);
+const DataTableContext = createContext<DataTableRenderContextValue<any> | null>(null);
 
 export { DataTableContext };
 

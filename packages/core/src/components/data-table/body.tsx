@@ -36,9 +36,9 @@ function DataTableBody({
     rows,
     loading,
     error,
-    onClickRow,
-    rowInteraction,
+    rowActivation,
     rowActions,
+    hasRowActions,
     isRowSelected,
     toggleRowSelection,
     pageSize,
@@ -52,7 +52,6 @@ function DataTableBody({
   } = ctx;
   const t = useDataTableT();
   const widths = useContext(PinMeasureContext);
-  const hasRowActions = !!rowInteraction || !!rowActions?.length;
   // The selection column; with propagating sub-rows the checkboxes move into the tree column.
   const hasSelection = !!toggleRowSelection && !selectionInTreeColumn(ctx);
   const besideTree = hasTreeColumn(ctx);
@@ -135,8 +134,7 @@ function DataTableBody({
         isRowSelected={isRowSelected}
         toggleRowSelection={toggleRowSelection}
         rowActions={rowActions}
-        onClickRow={onClickRow}
-        rowInteraction={rowInteraction}
+        rowActivation={rowActivation}
         totalColSpan={totalColSpan}
         rowExpansion={rowExpansion}
         isRowExpanded={isRowExpanded}

@@ -35,14 +35,12 @@ function DataTableColumnFooter() {
     error,
     toggleRowSelection,
     rowExpansion,
-    rowActions,
-    rowInteraction,
+    hasRowActions,
   } = ctx;
   const widths = useContext(PinMeasureContext);
   const hasSelection = !!toggleRowSelection && !selectionInTreeColumn(ctx);
   const besideTree = hasTreeColumn(ctx);
   const hasExpand = !!rowExpansion;
-  const hasRowActions = !!rowInteraction || !!rowActions?.length;
   const columnKeys = useMemo(
     () => buildColumnKeys(allColumns, hierarchyColumn),
     [allColumns, hierarchyColumn],

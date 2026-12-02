@@ -78,8 +78,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
     sortStates,
     sortMultiple,
     onSortStatesChange,
-    rowActions,
-    rowInteraction,
+    hasRowActions,
     setPin,
     toggleRowSelection,
     selectAllRows,
@@ -95,7 +94,6 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
   const hasSelection = !!toggleRowSelection && !selectionInTreeColumn(ctx);
   const besideTree = hasTreeColumn(ctx);
   const hasExpand = !!rowExpansion;
-  const hasRowActions = !!rowInteraction || !!rowActions?.length;
   // With propagating sub-rows, select-all sits in the tree column's header,
   // lined up with the rows' checkboxes.
   const selectAllInTree = selectionInTreeColumn(ctx);

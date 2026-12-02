@@ -240,8 +240,8 @@ export function useDataTable<
     pinnedColumns,
     setPin,
     control: control as CollectionControl | undefined,
-    rowInteraction,
-    onClickRow,
+    rowActivation:
+      rowInteraction ?? (onClickRow ? { type: "legacy", onClick: onClickRow } : undefined),
     rowActions,
     rowSelection,
     selectedIds,

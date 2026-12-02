@@ -1,16 +1,15 @@
 import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { DataTable, Text, Toolbar, useDataTable, type Modules } from "@tailor-platform/app-shell";
+import { DataTable, Text, Toolbar, useDataTable } from "@tailor-platform/app-shell";
 import { AppShell } from "@tailor-platform/app-shell/testing";
 import { describe, expect, it, vi } from "vitest";
 
 type Row = { id: string; name: string };
-const modules: Modules = [];
 
 function wrapper({ children }: { children: ReactNode }) {
   return (
-    <AppShell memory modules={modules} locale="en">
+    <AppShell memory modules={[]} locale="en">
       {children}
     </AppShell>
   );

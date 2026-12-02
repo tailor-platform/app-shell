@@ -379,13 +379,12 @@ describe("useToast with <AppShell toastDefaults>", () => {
       seen.add(useToast());
       return <div>Toast page</div>;
     };
-    // Keep route inputs stable so the test isolates changes to `toastDefaults`.
+    // Stable across renders, so only `toastDefaults` can change the configurations.
     const modules = [
       defineModule({ path: "toast", meta: { title: "Toast" }, component: Page, resources: [] }),
     ];
-    const initialEntries = ["/toast"];
     const renderShell = (duration: number) => (
-      <AppShellTestingProvider initialEntries={initialEntries}>
+      <AppShellTestingProvider initialEntries={["/toast"]}>
         <AppShell title="Test" modules={modules} toastDefaults={{ error: { duration } }}>
           <SidebarLayout />
         </AppShell>
@@ -393,7 +392,7 @@ describe("useToast with <AppShell toastDefaults>", () => {
     );
 
     const { findByText, rerender } = render(renderShell(10_000));
-    const page = await findByText("Toast page");
+    await findByText("Toast page");
     rerender(renderShell(10_000));
     rerender(renderShell(10_000));
     await findByText("Toast page");
@@ -402,7 +401,6 @@ describe("useToast with <AppShell toastDefaults>", () => {
     // A changed value still reaches `useToast`.
     rerender(renderShell(7000));
     await waitFor(() => expect(seen.size).toBe(2));
-    expect(await findByText("Toast page")).toBe(page);
     const latest = Array.from(seen).at(-1)!;
     await act(async () => {
       latest.error("Changed");

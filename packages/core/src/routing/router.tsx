@@ -1,4 +1,4 @@
-import { createContext, type PropsWithChildren, type ReactNode, useContext, useMemo } from "react";
+import { type PropsWithChildren, type ReactNode, useMemo } from "react";
 import { Outlet, createMemoryRouter, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import type { RouteObject } from "react-router";
@@ -11,36 +11,31 @@ import { DocumentHead } from "./document-head";
 // Root Route
 // ============================================================================
 
-const RouterLayoutContext = createContext<ReactNode>(null);
-
-const RouterLayout = () => useContext(RouterLayoutContext);
-
 /**
  * Create the root route that combines navigation loading and error boundary
  * into a single RouteObject.
  */
-const createRootRoute = ({
-  modules,
-  locale,
-  basePath,
-  errorBoundary,
-  contentRoutes,
-}: Pick<RootConfiguration, "modules" | "locale" | "basePath" | "errorBoundary"> & {
-  contentRoutes: RouteObject[];
+const createRootRoute = (params: {
+  configurations: RootConfiguration;
+  contentRoutes: Array<RouteObject>;
+  children: ReactNode;
 }): RouteObject => {
+  const { configurations, contentRoutes, children } = params;
+
   // The root loader supplies sidebar items to every page. It must stay separate
   // from pathname-sensitive palette routes so navigation does not rerun all guards.
   const { loaderID: navItemsLoaderID, loader: navItemsLoader } = createNavItemsLoader({
-    modules,
-    locale,
-    basePath,
+    modules: configurations.modules,
+    locale: configurations.locale,
+    basePath: configurations.basePath,
   });
   // --- Children: wrap with error boundary when configured ---
-  const routeChildren = errorBoundary
+  const globalErrorBoundary = configurations.errorBoundary;
+  const routeChildren = globalErrorBoundary
     ? [
         {
           element: <Outlet />,
-          ErrorBoundary: wrapErrorBoundary(errorBoundary),
+          ErrorBoundary: wrapErrorBoundary(globalErrorBoundary),
           children: contentRoutes,
         },
       ]
@@ -52,7 +47,7 @@ const createRootRoute = ({
     element: (
       <>
         <DocumentHead />
-        <RouterLayout />
+        {children}
       </>
     ),
     children: routeChildren,
@@ -84,23 +79,28 @@ export const routerFactories = {
 
 export const RouterContainer = (props: PropsWithChildren<RouterContainerProps>) => {
   const { children } = props;
-  const {
-    configurations: { modules, settingsResources, locale, basePath, errorBoundary },
-  } = useAppShellConfig();
-  const routes = useMemo(
-    () => [
-      createRootRoute({
-        modules,
-        locale,
-        basePath,
-        errorBoundary,
-        contentRoutes: createContentRoutes({ modules, settingsResources }),
+  const { configurations } = useAppShellConfig();
+  const contentRoutes = useMemo(
+    () =>
+      createContentRoutes({
+        modules: configurations.modules,
+        settingsResources: configurations.settingsResources,
       }),
-    ],
-    [modules, settingsResources, locale, basePath, errorBoundary],
+    [configurations.modules, configurations.settingsResources],
+  );
+  const routes = useMemo(
+    () =>
+      [
+        createRootRoute({
+          configurations,
+          contentRoutes,
+          children,
+        }),
+      ] satisfies Array<RouteObject>,
+    [configurations, contentRoutes, children],
   );
 
-  const basename = basePath ? "/" + basePath : undefined;
+  const basename = configurations.basePath ? "/" + configurations.basePath : undefined;
   const initialEntries = props.memory ? props.initialEntries : undefined;
 
   // Keep the router instance stable across auth-driven rerenders. Recreating the
@@ -120,10 +120,5 @@ export const RouterContainer = (props: PropsWithChildren<RouterContainerProps>) 
     [basename, initialEntries, props.memory, routes],
   );
 
-  // Let the mounted route receive layout updates without resetting the router.
-  return (
-    <RouterLayoutContext.Provider value={children}>
-      <RouterProvider router={router} />
-    </RouterLayoutContext.Provider>
-  );
+  return <RouterProvider router={router} />;
 };

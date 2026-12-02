@@ -1,0 +1,168 @@
+name: Docs browser preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions: {}
+
+concurrency:
+  group: docs-browser-preview-${{ github.event.pull_request.number }}
+  # Let an in-flight publish finish before a close run deletes the site.
+  cancel-in-progress: false
+
+env:
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+  SITE_NAME: app-shell-pr-${{ github.event.pull_request.number }}
+  SDK_VERSION: 2.49.0
+
+jobs:
+  build:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build docs browser
+        run: |
+          pnpm exec turbo run build --filter=./docs-browser
+          test -s docs-browser/dist/index.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-browser-preview
+          path: docs-browser/dist
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write
+    environment:
+      name: preview
+      url: ${{ steps.host.outputs.url }}
+    steps:
+      - name: Check that the run is still current
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          current=$(jq -r --arg head "$HEAD_SHA" '.state == "open" and .head.sha == $head' <<< "$pr")
+          echo "run=$current" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.current.outputs.run == 'true'
+        with:
+          name: docs-browser-preview
+          path: preview-dist
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.current.outputs.run == 'true'
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Deploy the Tailor static website
+        id: host
+        if: steps.current.outputs.run == 'true'
+        env:
+          TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID }}
+          TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET }}
+          TAILOR_PLATFORM_WORKSPACE_ID: ${{ vars.TAILOR_PLATFORM_WORKSPACE_ID }}
+          npm_config_ignore_scripts: "true"
+        run: |
+          set -euo pipefail
+          : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID:?Missing preview client ID}"
+          : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET:?Missing preview client secret}"
+          : "${TAILOR_PLATFORM_WORKSPACE_ID:?Missing preview workspace ID}"
+          tailor() { npm exec --yes --package="@tailor-platform/sdk@$SDK_VERSION" -- tailor "$@"; }
+          tailor login --machine-user >/dev/null
+          unset TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET
+
+          exists=$(tailor staticwebsite list --json | jq -r --arg name "$SITE_NAME" 'any(.[]; .name == $name)')
+          if [[ "$exists" == false ]]; then
+            tailor api CreateStaticWebsite -f "staticwebsite.name=$SITE_NAME" >/dev/null
+          fi
+          url=$(tailor staticwebsite deploy -n "$SITE_NAME" -d preview-dist --json \
+            | jq -er '.url | select(type == "string" and test("^https://[^[:space:]]+$"))')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Post or update the preview link
+        if: steps.host.outputs.url != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          URL: ${{ steps.host.outputs.url }}
+        run: |
+          set -euo pipefail
+          marker='<!-- app-shell-docs-browser-preview -->'
+          body=$(printf '%s\n**Docs browser preview:** %s\n\nPR head: `%s`. This site is deleted when the PR closes.' "$marker" "$URL" "$HEAD_SHA")
+          comments="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
+          id=$(gh api "$comments" --paginate --slurp | jq -r --arg marker "$marker" \
+            'first(.[][] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker))) | .id)')
+          if [[ -n "$id" ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api "$comments" -f body="$body" >/dev/null
+          fi
+
+  cleanup:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pull-requests: read
+    environment: preview
+    steps:
+      - name: Check that the PR is still closed
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          state=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.state')
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.pr.outputs.state == 'closed'
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Delete the Tailor static website
+        if: steps.pr.outputs.state == 'closed'
+        env:
+          TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID }}
+          TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET }}
+          TAILOR_PLATFORM_WORKSPACE_ID: ${{ vars.TAILOR_PLATFORM_WORKSPACE_ID }}
+          npm_config_ignore_scripts: "true"
+        run: |
+          set -euo pipefail
+          : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID:?Missing preview client ID}"
+          : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET:?Missing preview client secret}"
+          : "${TAILOR_PLATFORM_WORKSPACE_ID:?Missing preview workspace ID}"
+          tailor() { npm exec --yes --package="@tailor-platform/sdk@$SDK_VERSION" -- tailor "$@"; }
+          tailor login --machine-user >/dev/null
+          unset TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET
+
+          exists=$(tailor staticwebsite list --json | jq -r --arg name "$SITE_NAME" 'any(.[]; .name == $name)')
+          if [[ "$exists" == true ]]; then
+            tailor api DeleteStaticWebsite -f "name=$SITE_NAME" >/dev/null
+          fi

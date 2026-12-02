@@ -9,13 +9,13 @@
       "examples": "docs-src/components/action-panel.docs.examples.tsx",
       "sources": ["packages/core/src/components/action-panel/**"],
       "claims": [],
-      "symbols": ["ActionPanel", "ActionPanelProps"],
+      "symbols": ["ActionPanel", "ActionPanelProps", "ConfirmationDialogOptions"],
       "hashes": {
-        "typeSurface": "f497e4e3021d029a",
-        "outline": "7beb83365b36eaff",
-        "snapshot": null,
-        "outputMd": "a01ce6025c3885db",
-        "examples": "b404f54486b4c3fd"
+        "typeSurface": "550438251e1e59ae",
+        "outline": "e6f244df05741bee",
+        "snapshot": "e600d389e909b974",
+        "outputMd": "3c88338ed7ad3237",
+        "examples": "a3d1e46d1686d02f"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/action-panel.md"]
@@ -398,9 +398,9 @@
       ],
       "hashes": {
         "typeSurface": "177de62baffe68dd",
-        "outline": "76dace863ddf7bd4",
+        "outline": "3bb95781393908d0",
         "snapshot": null,
-        "outputMd": "65313ac7b2979f45",
+        "outputMd": "71ff4fea9d90f32c",
         "examples": "ccfa08e05ef0f056"
       },
       "skillReferences": {
@@ -1394,9 +1394,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "1064b3d6572f1a33",
+        "outline": "7384e087da11e1ca",
         "snapshot": null,
-        "outputMd": "9162bfeacb626c57",
+        "outputMd": "d0d974a28f469674",
         "examples": null
       },
       "skillReferences": {

@@ -2452,7 +2452,7 @@ The `filter` property on a column accepts the same base shape as `FilterConfig`,
 `DataTable.Filters` renders active filters as segmented chips followed by an **Add filter** button:
 
 - **Add filter panel** — a single popover laid out in up to three columns: **field ▸ condition ▸ value**. The condition column appears for fields with more than one operator (number, date/time, string); single-operator fields (enum, uuid) go straight to the value. Enter a value and click **Apply**; the panel stays open so several filters can be added in a row.
-- **Segmented chip** — each active filter shows `field │ operator │ value │ ✕`. The operator segment opens a searchable dropdown to change the condition; the value segment reopens the type-specific editor; `✕` removes the filter. Multi-select enum values are summarized as "N items" (e.g. "2 statuses").
+- **Segmented chip** — each active filter shows `field │ operator │ value │ ✕`. The operator segment opens a searchable dropdown to change the condition; the value segment reopens the type-specific editor; `✕` removes the filter. Multi-select enum values are summarized as "N items" (e.g. "2 statuses"). Enum option lists with 8 or more options show a search box that narrows the options by label; selections hidden by the search stay selected.
 
 ### Filter Types and Operators
 

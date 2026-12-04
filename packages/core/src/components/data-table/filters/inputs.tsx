@@ -4,6 +4,9 @@ import { isComposing } from "@/lib/is-composing";
 import { Text } from "../../text";
 import type { SelectOption } from "@/types/collection";
 import { Checkbox } from "@/components/checkbox";
+import { useState } from "react";
+import { Search } from "lucide-react";
+import { useDataTableT } from "../i18n";
 
 // =============================================================================
 // BetweenInputGroup — shared UI for "between" filter inputs
@@ -77,9 +80,20 @@ function BetweenInputGroup({
 }
 
 /**
+ * Minimum number of enum options at which the option list shows a search box.
+ * Shorter lists render as a plain checkbox list, unchanged.
+ */
+const ENUM_SEARCH_THRESHOLD = 8;
+
+/**
  * Multi-select option list for enum filters. Rendered identically in the
  * add-filter panel and the chip's value editor so the checkbox style is
  * consistent in both places.
+ *
+ * With {@link ENUM_SEARCH_THRESHOLD} or more options, a search box is pinned
+ * above a scrollable list and narrows the options by label (case-insensitive
+ * substring). The query only affects what is shown: selected values hidden by
+ * the query stay selected.
  */
 function EnumOptionList({
   options,
@@ -90,9 +104,21 @@ function EnumOptionList({
   selected: string[];
   onToggle: (value: string) => void;
 }) {
-  return (
-    <div data-slot="data-table-filter-enum" className="astw:p-1">
-      {options.map((option) => (
+  const t = useDataTableT();
+  const [query, setQuery] = useState("");
+  const searchable = options.length >= ENUM_SEARCH_THRESHOLD;
+
+  const q = searchable ? query.trim().toLowerCase() : "";
+  const visibleOptions = q
+    ? options.filter((option) => option.label.toLowerCase().includes(q))
+    : options;
+
+  const list = (
+    <div
+      data-slot="data-table-filter-enum"
+      className={cn("astw:p-1", searchable && "astw:max-h-64 astw:overflow-y-auto")}
+    >
+      {visibleOptions.map((option) => (
         <label
           key={option.value}
           className={cn(
@@ -107,6 +133,36 @@ function EnumOptionList({
           {option.label}
         </label>
       ))}
+      {visibleOptions.length === 0 && (
+        <output className="astw:block astw:px-2 astw:py-1.5 astw:text-body-md astw:text-muted-foreground">
+          {t("filterOperatorNoResults")}
+        </output>
+      )}
+    </div>
+  );
+
+  if (!searchable) return list;
+
+  return (
+    <div className="astw:flex astw:flex-col">
+      <div className="astw:relative astw:px-1 astw:pt-1">
+        <Search className="astw:pointer-events-none astw:absolute astw:top-[calc(50%+0.125rem)] astw:left-3.5 astw:size-3.5 astw:-translate-y-1/2 astw:text-muted-foreground" />
+        <Input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            // Searching never applies the filter: swallow a plain Enter so it
+            // doesn't reach surrounding handlers, and leave an IME-confirming
+            // Enter alone.
+            if (e.key === "Enter" && !isComposing(e.nativeEvent)) e.preventDefault();
+          }}
+          placeholder={t("filterEnumSearchOptions")}
+          aria-label={t("filterEnumSearchOptions")}
+          className="astw:h-8 astw:pl-8 astw:text-body-md"
+        />
+      </div>
+      {list}
     </div>
   );
 }
@@ -130,4 +186,4 @@ function getTemporalInputProps(type: "datetime" | "date" | "time") {
   }
 }
 
-export { EnumOptionList, BetweenInputGroup, getTemporalInputProps };
+export { ENUM_SEARCH_THRESHOLD, EnumOptionList, BetweenInputGroup, getTemporalInputProps };

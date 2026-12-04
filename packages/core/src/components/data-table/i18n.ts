@@ -106,6 +106,7 @@ export const dataTableLabels = defineI18nLabels({
     chooseTime: "Choose time",
     filterOperatorSearchPlaceholder: "Search...",
     filterOperatorNoResults: "No results",
+    filterEnumSearchOptions: "Search options",
     filterValuePlaceholder: (props: { field: string }) => `Enter ${props.field.toLowerCase()}`,
     // Multi-select enum chip summary, e.g. "2 Status(s)". Uses a simple "(s)"
     // suffix rather than owning English pluralization rules.
@@ -249,6 +250,7 @@ export const dataTableLabels = defineI18nLabels({
     chooseTime: "時刻を選択",
     filterOperatorSearchPlaceholder: "検索...",
     filterOperatorNoResults: "該当なし",
+    filterEnumSearchOptions: "選択肢を検索",
     filterValuePlaceholder: (props: { field: string }) => `${props.field}を入力`,
     // Multi-select enum chip summary, e.g. "ステータス2件".
     filterEnumCount: (props: { count: number; noun: string }) => `${props.noun}${props.count}件`,

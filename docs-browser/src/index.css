@@ -12,3 +12,19 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* Pages and panes own their padding, so the shell's scrollbar breakout is unnecessary. */
+.docs-content {
+  padding: 0;
+}
+
+.docs-content > [data-appshell-scroll-container] {
+  margin-right: 0;
+  padding-right: 0;
+}
+
+/* Let the example pane reach the viewport edge without fading its controls. */
+.docs-content > [data-appshell-scroll-container]:has([data-doc-example-pane]) {
+  animation: none;
+  scrollbar-gutter: auto;
+}

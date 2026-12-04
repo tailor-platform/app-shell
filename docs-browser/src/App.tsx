@@ -139,6 +139,11 @@ function DocsLayout() {
 
   return (
     <GlobalHeaderLayout
+      body={
+        <GlobalHeaderLayout.ContentContainer className="docs-content">
+          <GlobalHeaderLayout.Outlet />
+        </GlobalHeaderLayout.ContentContainer>
+      }
       header={
         <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-4">
           <Link

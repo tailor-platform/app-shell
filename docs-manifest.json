@@ -665,9 +665,9 @@
       "symbols": ["DefaultHeader", "DefaultHeaderProps"],
       "hashes": {
         "typeSurface": "dfc505929b8ef505",
-        "outline": "efdd10f3fe946e62",
+        "outline": "bfe0749a841cef02",
         "snapshot": null,
-        "outputMd": "375e55f4b12fa2be",
+        "outputMd": "e12bad2199a487d4",
         "examples": null
       },
       "skillReferences": {
@@ -1057,9 +1057,9 @@
       ],
       "hashes": {
         "typeSurface": "1e8c3a931efa81dd",
-        "outline": "bea325cb238fa1cc",
+        "outline": "98455b1f8db0a0b9",
         "snapshot": null,
-        "outputMd": "fe86450720c4d586",
+        "outputMd": "16fa26b5097b3b35",
         "examples": null
       },
       "skillReferences": {

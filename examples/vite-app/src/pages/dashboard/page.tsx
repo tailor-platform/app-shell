@@ -1,62 +1,70 @@
 import {
-  Link,
   Button,
+  Grid,
   Layout,
-  Badge,
-  Tooltip,
+  Link,
+  MetricCard,
   type AppShellPageProps,
 } from "@tailor-platform/app-shell";
+import { CircleAlert, ClipboardCheck, LayoutDashboard, PackageCheck } from "lucide-react";
+import { labels, useT } from "../../i18n-labels";
+import { useOrders } from "../../mocks/order-store";
+import { orderStatus, type OrderStatus } from "../../mocks/purchasing";
+import { ReceivingSchedule } from "../../receiving-schedule";
 import { paths } from "../../routes.generated";
-import { labels } from "../../i18n-labels";
-
-const ZapIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M4 14a1 1 0 0 1-.8-1.6l9-11A1 1 0 0 1 14 2v7h6a1 1 0 0 1 .8 1.6l-9 11A1 1 0 0 1 10 22v-7z" />
-  </svg>
-);
 
 const DashboardPage = () => {
+  const t = useT();
+  const { orders, demoDate } = useOrders();
+  const statuses = orders.map((order) => orderStatus(order, demoDate));
+  const metrics = [
+    { status: "pending", icon: <ClipboardCheck /> },
+    { status: "overdue", icon: <CircleAlert /> },
+    { status: "received", icon: <PackageCheck /> },
+  ] as const satisfies readonly { status: OrderStatus; icon: React.ReactNode }[];
+
   return (
     <Layout>
       <Layout.Header
-        title="Dashboard"
+        title={t("dashboardTitle")}
         actions={[
-          <Tooltip.Root key="tooltip">
-            <Tooltip.Trigger render={<Badge variant="outline-success" />}>
-              System Online
-            </Tooltip.Trigger>
-            <Tooltip.Content>All services are operational</Tooltip.Content>
-          </Tooltip.Root>,
+          <Button
+            key="orders"
+            variant="outline"
+            render={<Link to={paths.for("/dashboard/orders")} />}
+          >
+            {t("viewOrders")}
+          </Button>,
         ]}
       />
       <Layout.Column>
-        <p className="mb-4">
-          Welcome to the file-based routing demo! This page is located at{" "}
-          <code className="bg-muted px-2 py-0.5 rounded">src/pages/dashboard/page.tsx</code>
-        </p>
-        <div className="flex gap-3">
-          <Button render={<Link to={paths.for("/dashboard/orders")} />}>View Orders</Button>
-        </div>
+        <Grid minChildWidth={175} gap={4}>
+          {metrics.map(({ status, icon }) => (
+            <Link
+              key={status}
+              to={{
+                pathname: paths.for("/dashboard/orders"),
+                search: new URLSearchParams({ "f.status:in": JSON.stringify([status]) }).toString(),
+              }}
+              className="block rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <MetricCard
+                title={t(status)}
+                value={statuses.filter((value) => value === status).length}
+                icon={icon}
+                className="hover:border-ring"
+              />
+            </Link>
+          ))}
+        </Grid>
+        <ReceivingSchedule />
       </Layout.Column>
     </Layout>
   );
 };
 
 DashboardPage.appShellPageProps = {
-  meta: {
-    title: labels.t("dashboardTitle"),
-    icon: <ZapIcon />,
-  },
+  meta: { title: labels.t("dashboardTitle"), icon: <LayoutDashboard /> },
 } satisfies AppShellPageProps;
 
 export default DashboardPage;

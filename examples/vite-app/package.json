@@ -7,6 +7,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint -c .oxlintrc.jsonc",
     "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
     "type-check": "tsc -b"
   },
   "dependencies": {

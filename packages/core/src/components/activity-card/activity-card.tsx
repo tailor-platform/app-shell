@@ -228,7 +228,7 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
-          className="astw:cursor-pointer astw:w-full astw:border-t astw:border-border astw:py-4 astw:text-label-md astw:text-center astw:text-foreground astw:opacity-60 astw:transition-colors astw:hover:opacity-100 astw:hover:bg-secondary/50 astw:focus:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-inset"
+          className="astw:cursor-pointer astw:w-full astw:border-t astw:border-border astw:py-4 astw:text-label-md astw:text-center astw:text-foreground astw:opacity-60 astw:transition-colors astw:hover:opacity-100 astw:hover:bg-accent astw:focus:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-inset"
         >
           {overflowLabel === "count" ? `+${overflowCount}` : `${overflowCount} more activities`}
         </button>

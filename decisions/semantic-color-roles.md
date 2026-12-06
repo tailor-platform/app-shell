@@ -163,3 +163,15 @@ AppShell's thresholds are 4.5:1 for text (WCAG 1.4.3) and 3:1 for non-text (WCAG
 This supersedes "The `cream` and `bloom` palettes and their tinted shell backgrounds" under "Not guaranteed".
 
 **How the checks run.** The contrast checks run in Chromium with Vitest Browser Mode (#652). The browser resolves the built stylesheet, including aliases, palette overrides, inheritance and alpha, so the tests check the colours that consumers get, and the tests no longer need their own CSS parser. Structural checks (bridge completeness, alias chains and the typography role declarations) stay in the Node suite, because they are fast and do not need a browser. CI installs Chromium and runs `vitest.browser.config.ts` after the unit tests. `pnpm test` does not run the browser tests; run `pnpm --filter @tailor-platform/app-shell test:browser` locally.
+
+## Update 2026-12-06: `--secondary` is for the secondary Button only
+
+[platform-planning#2455](https://github.com/tailor-inc/platform-planning/issues/2455) reported that `--secondary` fills four things with different roles: the secondary Button, the `neutral` Badge, the selected Combobox chip and the ActivityCard hover. A theme could not change one without the others.
+
+- The `neutral` Badge reads `--neutral-solid` and `--neutral-contrast`. Its hover stays at 80% of the fill. This replaces "`default` and `neutral` are unchanged" under "Badge".
+- The Combobox chip reads the same two roles. Its remove button hover reads `--neutral-contrast` at 20%.
+- Badge has `data-slot="badge"` and `data-variant`.
+- The ActivityCard "show more" hover reads `--accent`, like other hovers.
+- The DataTable filter input label reads `--foreground`.
+
+The neutral roles still default to `--secondary` and `--secondary-foreground`, so the Badge and the chip look the same as before in every palette. Two colours change: the ActivityCard hover (`#ededed` instead of about `#fafafa` in default light) and the filter label (`#0a0a0a` instead of `#171717`). The default values of the neutral solid roles are not changed here; changing them would change the look of `cream` and `bloom`.

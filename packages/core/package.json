@@ -76,7 +76,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/noto-sans-jp": "5.3.0",
-    "@microsoft/api-extractor": "7.60.1",
+    "@microsoft/api-extractor": "7.60.2",
     "@tailor-platform/eslint-plugin-app-shell": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@testing-library/react": "16.3.3",

@@ -7,8 +7,10 @@ title: Forms
 category: pattern
 subcategory: form
 description: Create and Edit forms in a dialog, sheet or page — pick the container, then lay out fields with Card, Fieldset and Grid maxColumns
-requiredImports: [Form, Field, Fieldset, Grid, Card, Dialog, Sheet, Layout, Button]
-tags: [form, create, edit, modal, dialog, sheet, page, sections, fieldset, grid, steps, wizard]
+requiredImports:
+  [Form, Field, Fieldset, Grid, Card, Dialog, Sheet, Layout, Button, Stepper, useStepper]
+tags:
+  [form, create, edit, modal, dialog, sheet, page, sections, fieldset, grid, steps, wizard, stepper]
 do:
   - Any Create or Edit form for a record, in a dialog, a sheet or a routed page
   - Quick changes from another screen (rename, change status, add an address)
@@ -170,8 +172,12 @@ flow with 3–7 steps. Keep it simple.
   progress is gated without a manual check.
 - **Values build up in a `draft`** above the `Form`, and every field reads its value back through
   `defaultValue`. That is what makes Back keep the user's input.
-- **Show where the user is.** Name the steps (badges, or plain text) and say "Step 2 of 4". On
-  narrow screens, "Step 2 of 4" alone is enough.
+- **Show where the user is with [`Stepper`](../components/stepper.md)**, not badges or hand-built
+  dots. `useStepper` tracks the current step and gives you `next`, `back` and `moveStep`; pass
+  its `steps` and `progress` to `Stepper`. It collapses to "Step 2 of 4" in a narrow container by
+  itself.
+- **The page owns submission.** On the last step, submit, then call `next()` once it succeeds.
+  `hasNext` stays true on the last step and turns false when the flow is complete.
 - **End on a review step** that lists what will be created.
 - 3–7 steps. More than 7, split the flow or cut scope.
 

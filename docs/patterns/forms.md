@@ -535,108 +535,111 @@ flow with 3–7 steps. Keep it simple.
 
 ```tsx
 function StepsForm() {
-  const [step, setStep] = useState(0);
+  const flow = useStepper({ steps: STEPS });
+  const step = flow.currentStepIndex;
   const [draft, setDraft] = useState<TaskDraft>(INITIAL);
-  const isLastStep = step === STEPS.length - 1;
 
   const handleStepSubmit = (values: Record<string, unknown>) => {
+    if (!flow.hasNext) return;
     const merged = { ...draft, ...(values as Partial<TaskDraft>) };
     setDraft(merged);
-    if (isLastStep) {
+    if (flow.currentStepId === "review") {
       window.alert(`Creating ${merged.title}`);
-      return;
     }
-    setStep(step + 1);
+    flow.next();
   };
 
   return (
     <Layout maxWidth="lg">
       <Layout.Header title="Create task" />
       <Layout.Column>
-        <Form key={step} noValidate className="flex flex-col gap-4" onFormSubmit={handleStepSubmit}>
-          <Card.Root>
-            <Card.Content>
-              <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-2">
-                  {/* Step indicator: the steps by name, then the current one as the legend. */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    {STEPS.map((label, i) => (
-                      <Badge
-                        key={label}
-                        variant={i === step ? "default" : i < step ? "success" : "neutral"}
-                      >
-                        {i + 1}. {label}
-                      </Badge>
-                    ))}
-                  </div>
+        {/* Completed steps go back on click; it collapses to "Step 2 of 3" when narrow. */}
+        <Stepper
+          aria-label="Create task"
+          steps={flow.steps}
+          progress={flow.progress}
+          onStepClick={flow.moveStep}
+        />
+
+        {flow.hasNext ? (
+          <Form
+            key={step}
+            noValidate
+            className="flex flex-col gap-4"
+            onFormSubmit={handleStepSubmit}
+          >
+            <Card.Root>
+              <Card.Content>
+                <Fieldset.Root className="flex flex-col gap-4">
                   <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{STEPS[step]}</Text.h3>
+                    <Text.h3 variant="heading-md">{STEPS[step].label}</Text.h3>
                   </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">
-                    Step {step + 1} of {STEPS.length}
-                  </Text.p>
-                </div>
 
-                {step === 0 && (
-                  <Grid maxColumns={2} gapX={6} gapY={4}>
-                    <Field.Root name="title">
-                      <Field.Label required>Title</Field.Label>
-                      <Field.Control required defaultValue={draft.title} />
-                      <Field.Error match="valueMissing">Title is required.</Field.Error>
-                    </Field.Root>
-                    <Grid.Item colSpan="full">
-                      <Field.Root name="description">
-                        <Field.Label>Description</Field.Label>
-                        <Textarea defaultValue={draft.description} />
+                  {flow.currentStepId === "basic" && (
+                    <Grid maxColumns={2} gapX={6} gapY={4}>
+                      <Field.Root name="title">
+                        <Field.Label required>Title</Field.Label>
+                        <Field.Control required defaultValue={draft.title} />
+                        <Field.Error match="valueMissing">Title is required.</Field.Error>
                       </Field.Root>
-                    </Grid.Item>
-                  </Grid>
-                )}
+                      <Grid.Item colSpan="full">
+                        <Field.Root name="description">
+                          <Field.Label>Description</Field.Label>
+                          <Textarea defaultValue={draft.description} />
+                        </Field.Root>
+                      </Grid.Item>
+                    </Grid>
+                  )}
 
-                {step === 1 && (
-                  <Grid maxColumns={2} gapX={6} gapY={4}>
-                    <Field.Root name="owner">
-                      <Field.Label>Owner</Field.Label>
-                      <Select
-                        items={BUYERS}
-                        defaultValue={draft.owner || null}
-                        placeholder="Assign owner"
-                      />
-                    </Field.Root>
-                    <Field.Root name="startDate">
-                      <Field.Label required>Start date</Field.Label>
-                      <Field.Control type="date" required defaultValue={draft.startDate} />
-                      <Field.Error match="valueMissing">Start date is required.</Field.Error>
-                    </Field.Root>
-                  </Grid>
-                )}
+                  {flow.currentStepId === "assignment" && (
+                    <Grid maxColumns={2} gapX={6} gapY={4}>
+                      <Field.Root name="owner">
+                        <Field.Label>Owner</Field.Label>
+                        <Select
+                          items={BUYERS}
+                          defaultValue={draft.owner || null}
+                          placeholder="Assign owner"
+                        />
+                      </Field.Root>
+                      <Field.Root name="startDate">
+                        <Field.Label required>Start date</Field.Label>
+                        <Field.Control type="date" required defaultValue={draft.startDate} />
+                        <Field.Error match="valueMissing">Start date is required.</Field.Error>
+                      </Field.Root>
+                    </Grid>
+                  )}
 
-                {step === 2 && (
-                  <dl className="grid grid-cols-2 gap-2 text-body-md">
-                    <dt className="text-muted-foreground">Title</dt>
-                    <dd>{draft.title}</dd>
-                    <dt className="text-muted-foreground">Owner</dt>
-                    <dd>{draft.owner || "—"}</dd>
-                    <dt className="text-muted-foreground">Start date</dt>
-                    <dd>{draft.startDate || "—"}</dd>
-                  </dl>
-                )}
-              </Fieldset.Root>
-            </Card.Content>
+                  {flow.currentStepId === "review" && (
+                    <dl className="grid grid-cols-2 gap-2 text-body-md">
+                      <dt className="text-muted-foreground">Title</dt>
+                      <dd>{draft.title}</dd>
+                      <dt className="text-muted-foreground">Owner</dt>
+                      <dd>{draft.owner || "—"}</dd>
+                      <dt className="text-muted-foreground">Start date</dt>
+                      <dd>{draft.startDate || "—"}</dd>
+                    </dl>
+                  )}
+                </Fieldset.Root>
+              </Card.Content>
+            </Card.Root>
+
+            <div className="flex justify-between">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!flow.hasPrevious}
+                onClick={flow.back}
+              >
+                Back
+              </Button>
+              <Button type="submit">{flow.currentStepId === "review" ? "Create" : "Next"}</Button>
+            </div>
+          </Form>
+        ) : (
+          <Card.Root>
+            <Card.Header title="Task created" />
           </Card.Root>
-
-          <div className="flex justify-between">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={step === 0}
-              onClick={() => setStep(step - 1)}
-            >
-              Back
-            </Button>
-            <Button type="submit">{isLastStep ? "Create" : "Next"}</Button>
-          </div>
-        </Form>
+        )}
       </Layout.Column>
     </Layout>
   );
@@ -648,8 +651,12 @@ function StepsForm() {
   progress is gated without a manual check.
 - **Values build up in a `draft`** above the `Form`, and every field reads its value back through
   `defaultValue`. That is what makes Back keep the user's input.
-- **Show where the user is.** Name the steps (badges, or plain text) and say "Step 2 of 4". On
-  narrow screens, "Step 2 of 4" alone is enough.
+- **Show where the user is with [`Stepper`](../components/stepper.md)**, not badges or hand-built
+  dots. `useStepper` tracks the current step and gives you `next`, `back` and `moveStep`; pass
+  its `steps` and `progress` to `Stepper`. It collapses to "Step 2 of 4" in a narrow container by
+  itself.
+- **The page owns submission.** On the last step, submit, then call `next()` once it succeeds.
+  `hasNext` stays true on the last step and turns false when the flow is complete.
 - **End on a review step** that lists what will be created.
 - 3–7 steps. More than 7, split the flow or cut scope.
 

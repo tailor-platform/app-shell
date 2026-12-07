@@ -11,6 +11,7 @@ import {
 } from "./context";
 import { DataTableHeaderContextMenu } from "./context-menu";
 import { useDataTableT } from "./i18n";
+import { updateSortStates } from "./sort-state";
 import {
   selectionCellBase,
   treeCellPadding,
@@ -44,14 +45,20 @@ function renderDefaultHeader(
       type="button"
       onClick={ctx.activateSort}
       className={cn(
-        "astw:flex astw:h-10 astw:w-full astw:cursor-pointer astw:select-none astw:items-center astw:gap-1 astw:border-0 astw:bg-transparent astw:-mx-2 astw:p-0 astw:px-2 astw:text-inherit astw:outline-none astw:focus-visible:ring-ring/50 astw:focus-visible:ring-[3px]",
+        "astw:group/sort astw:flex astw:h-10 astw:w-full astw:cursor-pointer astw:select-none astw:items-center astw:gap-1 astw:border-0 astw:bg-transparent astw:-mx-2 astw:p-0 astw:px-2 astw:text-inherit astw:outline-none astw:focus-visible:ring-ring/50 astw:focus-visible:ring-[3px]",
         edges?.bleedLeft && "astw:-ml-6 astw:pl-6",
         edges?.bleedRight && "astw:-mr-6 astw:pr-6",
         align === "right" ? "astw:justify-end astw:text-right" : "astw:text-left",
       )}
     >
       {content}
-      {ctx.sortDirection && <SortIndicator direction={ctx.sortDirection} />}
+      {/* Always rendered on sortable headers so applying a sort doesn't widen
+          the column. Secondary keys are dimmed; their order is listed in
+          DataTable.SortSettings. */}
+      <SortIndicator
+        direction={ctx.sortDirection}
+        secondary={ctx.sortIndex !== undefined && ctx.sortIndex > 1}
+      />
     </button>
   );
 }
@@ -68,7 +75,8 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
     hierarchyColumn,
     pinnedColumns,
     sortStates,
-    onSort,
+    sortMultiple,
+    onSortStatesChange,
     rowActions,
     setPin,
     toggleRowSelection,
@@ -170,14 +178,15 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
           const sortField = col.sort?.field;
           const sortStateIndex = sortStates.findIndex((s) => s.field === sortField);
           const currentSort = sortStates[sortStateIndex];
-          const isSortable = !!sortField && !!onSort;
+          const isSortable = !!sortField && !!onSortStatesChange;
           const ariaSort =
             currentSort && (currentSort.direction === "Asc" ? "ascending" : "descending");
 
-          const activateSort = () => {
-            if (!sortField || !onSort) return;
-            onSort(sortField, nextSortDirection(currentSort?.direction));
+          const changeSortDirection = (direction: "Asc" | "Desc" | undefined) => {
+            if (!sortField || !onSortStatesChange) return;
+            onSortStatesChange(updateSortStates(sortStates, sortField, direction, sortMultiple));
           };
+          const activateSort = () => changeSortDirection(nextSortDirection(currentSort?.direction));
 
           const headerContext: HeaderRenderContext = isSortable
             ? {
@@ -239,9 +248,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
                   pinnedColumns={pinnedColumns}
                   setPin={setPin}
                   sortDirection={currentSort?.direction}
-                  onSortDirectionChange={
-                    isSortable ? (direction) => onSort(sortField, direction) : undefined
-                  }
+                  onSortDirectionChange={isSortable ? changeSortDirection : undefined}
                 >
                   {content}
                 </DataTableHeaderContextMenu>
@@ -268,16 +275,50 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
 }
 DataTableHeaders.displayName = "DataTable.Headers";
 
-/** @internal */
-function SortIndicator({ direction }: { direction: "Asc" | "Desc" }) {
+/**
+ * Stacked up/down carets beside a sortable header label. Unsorted, both are
+ * faint and strengthen on hover or focus, marking the column as sortable.
+ * Sorted, the active direction is drawn in the foreground color (muted for
+ * secondary keys, so the primary stands out); the other is faint in regular
+ * colors and hidden in forced colors, where the fills may look identical.
+ *
+ * @internal
+ */
+function SortIndicator({
+  direction,
+  secondary,
+}: {
+  direction?: "Asc" | "Desc";
+  secondary?: boolean;
+}) {
+  // Fill-only triangles with the corners rounded in the path itself (a stroke
+  // would leave a visible outline on the translucent inactive caret).
+  const active = secondary ? "astw:fill-muted-foreground" : "astw:fill-foreground";
+  const inactive = direction
+    ? "astw:fill-muted-foreground/30 astw:forced-colors:invisible"
+    : "astw:fill-muted-foreground";
   return (
-    <span
+    <svg
       data-slot="data-table-sort-indicator"
-      className="astw:text-muted-foreground astw:text-label-sm"
+      data-direction={direction?.toLowerCase()}
+      data-secondary={direction && secondary ? "" : undefined}
+      viewBox="0 0 8 14"
+      className={cn(
+        "astw:ml-0.5 astw:h-3.5 astw:w-2 astw:shrink-0",
+        !direction &&
+          "astw:opacity-40 astw:transition-opacity astw:group-hover/sort:opacity-100 astw:group-focus-visible/sort:opacity-100",
+      )}
       aria-hidden
     >
-      {direction === "Asc" ? "▲" : "▼"}
-    </span>
+      <path
+        d="M3.2 1.4Q4 .3 4.8 1.4L7.1 4.6Q7.7 5.5 6.6 5.5H1.4Q.3 5.5.9 4.6Z"
+        className={direction === "Asc" ? active : inactive}
+      />
+      <path
+        d="M3.2 12.6Q4 13.7 4.8 12.6L7.1 9.4Q7.7 8.5 6.6 8.5H1.4Q.3 8.5.9 9.4Z"
+        className={direction === "Desc" ? active : inactive}
+      />
+    </svg>
   );
 }
 

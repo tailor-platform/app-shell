@@ -15,9 +15,10 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
+| 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                 |
 | 1.22.0        | [ActionPanel no longer registers CommandPalette actions](#1220-actionpanel-no-longer-registers-commandpalette-actions)       |
-| 1.22.0        | [Scroll a dialog's content in `Dialog.Body`](#1220-scroll-a-dialogs-content-in-dialogbody)                                   |
-| 1.21.0        | [Error and action toasts stay until the user closes them](#1210-error-and-action-toasts-stay-until-the-user-closes-them)     |
+| 1.22.0        | [Error and action toasts stay until the user closes them](#1220-error-and-action-toasts-stay-until-the-user-closes-them)     |
 | 1.21.0        | [Testing helpers deprecated in favour of TestingProvider](#1210-testing-helpers-deprecated-in-favour-of-testingprovider)     |
 | 1.20.0        | [z-index tokens renamed; old names are aliases](#1200-z-index-tokens-renamed-old-names-are-aliases)                          |
 | 1.18.0        | [Destructive colours now resolve to the danger roles](#1180-destructive-colours-now-resolve-to-the-danger-roles)             |
@@ -32,6 +33,73 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+
+## 1.24.0: scroll a dialog's content in `Dialog.Body`
+
+**Applies to:** dialogs that made `Dialog.Content` a flex column themselves (for example `className="flex flex-col max-h-[85vh]"`) and gave a direct child its own scroll area (`min-h-0 flex-1 overflow-y-auto`) to keep the header and footer in view.
+
+`Dialog.Content` is now a flex column by default, and only `Dialog.Body` shrinks in it: every other direct child keeps its full height. A hand-made scroll area therefore grows to fit its content, and the whole dialog scrolls instead, header and footer included. Nothing errors.
+
+To find these, search for `Dialog.Content` with `flex-col` in its `className`, or for `overflow-y-auto` on a direct child of `Dialog.Content`.
+
+Before:
+
+```tsx
+<Dialog.Content className="flex max-h-[85vh] flex-col">
+  <Dialog.Header>…</Dialog.Header>
+  <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
+</Dialog.Content>
+```
+
+After:
+
+```tsx
+<Dialog.Content className="max-h-[85vh]">
+  <Dialog.Header>…</Dialog.Header>
+  <Dialog.Body>{list}</Dialog.Body>
+</Dialog.Content>
+```
+
+## 1.22.0: DataTable sorting uses one ordered-state callback
+
+**Applies to:** apps upgrading to 1.22.0 or later that call `useDataTable().onSort`, supply hand-built `DataTable.Root` values or contexts with `onSort`, or implement custom `CollectionControl` objects.
+
+`onSort(field, direction)` has been removed from `UseDataTableReturn` and `DataTableContextValue`. All sorting actions now use `onSortStatesChange(nextStates)`, passing the complete ordered list once. This is an update request, not a notification fired when sorting changes elsewhere. Apps that only pass `control` from `useCollectionVariables` to `useDataTable` need no wiring changes.
+
+How to detect it: search for `onSort`, custom `CollectionControl` implementations, and manually constructed `DataTable.Root` values. Old callback accesses and typed values fail TypeScript checks; an untyped hand-built root with only `onSort` no longer enables sortable headers or the Sort control.
+
+For direct calls, build the desired next list explicitly:
+
+```ts
+// Before: set a field's sort direction.
+table.onSort?.("name", "Desc");
+
+// After: update it in place if present, or add it according to the sort mode.
+const existing = table.sortStates.some((sort) => sort.field === "name");
+const next = existing
+  ? table.sortStates.map((sort) =>
+      sort.field === "name" ? { ...sort, direction: "Desc" as const } : sort,
+    )
+  : table.sortMultiple
+    ? [...table.sortStates, { field: "name", direction: "Desc" as const }]
+    : [{ field: "name", direction: "Desc" as const }];
+table.onSortStatesChange?.(next);
+```
+
+For a hand-built root, replace the field-level callback with an ordered-list setter:
+
+```tsx
+<DataTable.Root
+  value={{ ...table, sortStates, sortMultiple: true, onSortStatesChange: setSortStates }}
+>
+  <DataTable.Table />
+  <DataTable.SortSettings />
+</DataTable.Root>
+```
+
+`CollectionControl.setSortStates` is now required. Custom controls must replace their sort list and reset pagination in the same operation, for example `setSortStates(next) { setSortStatesState(next); resetPage(); }`. DataTable invokes it on the control, so methods may use `this`. The collection's existing `setSort` and `clearSort` remain available for non-DataTable callers; there is no fallback to those methods.
+
+There is also a behavior change in single-sort mode: only adding a new field replaces the existing keys. Changing direction or removing an existing field preserves all other keys and their priority, even if multiple keys were restored from persisted state. Previously a header direction change cleared the other keys. Headers and SortSettings now share the same rules. To enforce exactly one key on every update in application code, explicitly pass only that key.
 
 ## 1.22.0: ActionPanel no longer registers CommandPalette actions
 
@@ -60,7 +128,7 @@ function OrderActions({ actions }: { actions: ActionPanelProps["actions"] }) {
   useRegisterCommandPaletteActions(
     "Order Actions",
     actions.flatMap((action) =>
-      !action.disabled && !action.loading && action.onClick
+      !action.disabled && !action.loading && !action.confirmation && action.onClick
         ? [{ key: action.key, label: action.label, icon: action.icon, onSelect: action.onClick }]
         : [],
     ),
@@ -76,37 +144,11 @@ The filter preserves the old eligibility rules and maps `onClick` to the hook's 
 
 Test `ActionPanel` or a presentation-only component directly without `AppShell`; a screen that calls the registration hook still needs `AppShell` in its tests. If you extract registration logic for reuse, use a custom hook and test it with `renderHook` and an `AppShell` + `AppShellTestingProvider` wrapper; see the [Testing guide](./concepts/testing.md#test-commandpalette-actions).
 
-## 1.22.0: scroll a dialog's content in `Dialog.Body`
-
-**Applies to:** dialogs that made `Dialog.Content` a flex column themselves (for example `className="flex flex-col max-h-[85vh]"`) and gave a direct child its own scroll area (`min-h-0 flex-1 overflow-y-auto`) to keep the header and footer in view.
-
-`Dialog.Content` is now a flex column by default, and only `Dialog.Body` shrinks in it: every other direct child keeps its full height. A hand-made scroll area therefore grows to fit its content, and the whole dialog scrolls instead, header and footer included. Nothing errors.
-
-To find these, search for `Dialog.Content` with `flex-col` in its `className`, or for `overflow-y-auto` on a direct child of `Dialog.Content`.
-
-Before:
-
-```tsx
-<Dialog.Content className="flex max-h-[85vh] flex-col">
-  <Dialog.Header>…</Dialog.Header>
-  <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
-</Dialog.Content>
-```
-
-After:
-
-```tsx
-<Dialog.Content className="max-h-[85vh]">
-  <Dialog.Header>…</Dialog.Header>
-  <Dialog.Body>{list}</Dialog.Body>
-</Dialog.Content>
-```
-
-## 1.21.0: error and action toasts stay until the user closes them
+## 1.22.0: error and action toasts stay until the user closes them
 
 **Applies to:** apps that show toasts through `useToast`.
 
-Before 1.21.0, every toast closed after 4 seconds and had no close button, because AppShell passed no options and Sonner's defaults applied. From 1.21.0, `toast.error(...)`, the error state of `toast.promise(...)`, and any toast with an `action` get `duration: Infinity` and `closeButton: true`: they stay until the user closes them. Success, info, warning and plain toasts without an `action` are unchanged. Nothing errors; the change is only visible on screen.
+Before 1.22.0, every toast closed after 4 seconds and had no close button, because AppShell passed no options and Sonner's defaults applied. From 1.22.0, `toast.error(...)`, the error state of `toast.promise(...)`, and any toast with an `action` get `duration: Infinity` and `closeButton: true`: they stay until the user closes them. Success, info, warning and plain toasts without an `action` are unchanged. Nothing errors; the change is only visible on screen.
 
 How to detect it: search the app for `toast.error(`, `toast.promise(` and toasts with `action:`. Look for places that show many errors in a row (for example, one per rejected edit): up to 3 toasts are visible, and with sticky errors they now stay until closed. Also check code that relied on an error toast closing by itself.
 

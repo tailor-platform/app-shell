@@ -5,6 +5,7 @@ import { Combobox } from "../combobox";
 import { DatePicker } from "../date-field";
 import { Field } from "../field";
 import { Textarea } from "../textarea";
+import { useDataCardT } from "./i18n";
 import type { DataCardOption } from "./types";
 import type { EditableFieldView } from "./use-data-card";
 
@@ -43,6 +44,7 @@ function toDateValue(value: unknown): DateValue | null {
  * `Field.Root`, so `Field.Label` names it.
  */
 export function FieldEditor({ field, value, onChange, disabled, invalid }: FieldEditorProps) {
+  const t = useDataCardT();
   const options = (field.edit.editorOptions ?? {}) as EditorOptions;
   const ariaRequired = options.required || undefined;
 
@@ -94,6 +96,7 @@ export function FieldEditor({ field, value, onChange, disabled, invalid }: Field
           mapItem={mapOption}
           value={choices.find((option) => option.value === value) ?? null}
           placeholder={options.placeholder}
+          emptyText={t("noOptions")}
           disabled={disabled}
           required={options.required}
           onValueChange={(next) => onChange(next?.value ?? null)}

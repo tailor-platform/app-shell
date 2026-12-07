@@ -6,17 +6,18 @@ import type { FieldDefinition, FieldDivider } from "../description-card/types";
 // ============================================================================
 
 /** A choice offered by a `combobox` editor. */
-export interface DataCardOption {
-  value: string;
+export interface DataCardOption<TValue extends string = string> {
+  value: TValue;
   label: string;
 }
 
 /** Settings shared by every editor kind. */
 interface EditorBase<TData, TValue> {
   /**
-   * Whether the field can be edited for this record. Default: always. When it
-   * returns `false` the field keeps its display rendering in edit mode and is
-   * left out of validation and of the changes.
+   * Whether the field can be edited for this record, checked against the
+   * saved record (not unsaved edits). Default: always. When it returns
+   * `false` the field keeps its display rendering in edit mode and is left out
+   * of validation and of the changes.
    */
   canEdit?: (data: TData) => boolean;
   /**
@@ -32,6 +33,14 @@ interface RequiredOption {
   required?: boolean;
 }
 
+/**
+ * Editors that can be emptied (number, date, combobox) produce `null`. On a
+ * property that can't hold `null` they must set `required: true`, so an
+ * empty value never reaches the changes.
+ */
+type ClearableOptions<TValue> = null extends TValue ? RequiredOption : { required: true };
+
+/** Free text. Emptied, it produces `""`. */
 interface TextEditor<TData, TValue> extends EditorBase<TData, TValue> {
   editorType: "text";
   editorOptions?: RequiredOption & { placeholder?: string };
@@ -44,44 +53,53 @@ interface TextareaEditor<TData, TValue> extends EditorBase<TData, TValue> {
 }
 
 /** Date-only values, stored as `"YYYY-MM-DD"`. */
-interface DateEditor<TData, TValue> extends EditorBase<TData, TValue> {
+type DateEditor<TData, TValue> = EditorBase<TData, TValue> & {
   editorType: "date";
-  editorOptions?: RequiredOption;
-}
+} & (null extends TValue
+    ? { editorOptions?: RequiredOption }
+    : { editorOptions: ClearableOptions<TValue> });
 
 /** A fixed list of choices; the value is the chosen option's `value`. */
-interface ComboboxEditor<TData, TValue> extends EditorBase<TData, TValue> {
+type ComboboxEditor<TData, TValue> = EditorBase<TData, TValue> & {
   editorType: "combobox";
-  editorOptions: RequiredOption & {
-    options: readonly DataCardOption[];
+  editorOptions: ClearableOptions<TValue> & {
+    options: readonly DataCardOption<Extract<NonNullable<TValue>, string>>[];
     placeholder?: string;
   };
-}
+};
 
-interface NumberEditor<TData, TValue> extends EditorBase<TData, TValue> {
+type NumberEditor<TData, TValue> = EditorBase<TData, TValue> & {
   editorType: "number";
-  editorOptions?: RequiredOption & { min?: number; max?: number; step?: number };
+} & (null extends TValue
+    ? { editorOptions?: RequiredOption & NumberOptions }
+    : { editorOptions: ClearableOptions<TValue> & NumberOptions });
+
+interface NumberOptions {
+  min?: number;
+  max?: number;
+  step?: number;
 }
 
 /**
  * How a field is edited. The editor kinds a field accepts follow its value
- * type: string values take `text`, `textarea`, `date` or `combobox`, number
- * values take `number`. Names follow LineItems' `edit` config.
+ * type: `string` takes `text`, `textarea`, `date` or `combobox`; a union of
+ * string literals takes `combobox` (its options use those values); `number`
+ * takes `number`. Editors that can be emptied need `required: true` on a
+ * property that can't hold `null`.
  */
 export type DataCardEditor<TData, TValue> = [NonNullable<TValue>] extends [never]
   ? never
   : [NonNullable<TValue>] extends [string]
-    ?
-        | TextEditor<TData, TValue>
-        | TextareaEditor<TData, TValue>
-        | DateEditor<TData, TValue>
-        | ComboboxEditor<TData, TValue>
+    ? string extends NonNullable<TValue>
+      ?
+          | TextEditor<TData, TValue>
+          | TextareaEditor<TData, TValue>
+          | DateEditor<TData, TValue>
+          | ComboboxEditor<TData, TValue>
+      : ComboboxEditor<TData, TValue>
     : [NonNullable<TValue>] extends [number]
       ? NumberEditor<TData, TValue>
       : never;
-
-/** All editor kinds. */
-export type DataCardEditorType = DataCardEditor<unknown, string | number>["editorType"];
 
 /**
  * A field label. Use the object form to add a hint (shown in a tooltip in
@@ -149,18 +167,23 @@ export interface UseDataCardOptions<TData extends Record<string, unknown>> {
 }
 
 /**
- * State and lifecycle of one `DataCard`, following `useLineItems`: the hook
- * owns the record and its unsaved changes, consumers own persistence.
+ * State and lifecycle of one `DataCard`: the hook owns the record and its
+ * unsaved changes, consumers own persistence.
  */
 export interface UseDataCardReturn<TData extends Record<string, unknown>> {
   readonly fields: readonly DataCardFieldConfig<TData>[];
-  /** The saved record with the unsaved changes applied. */
+  /**
+   * The saved record with the unsaved changes applied. While editing, an
+   * emptied field may hold `null` or `""` until `commitChanges()` checks it.
+   */
   readonly data: TData;
+  /** The saved record: the baseline that changes are measured against. */
+  readonly savedData: TData;
   /** Whether the card shows editors. */
   readonly isEditing: boolean;
   /** Switches between view and edit mode. Leaving edit mode keeps unsaved changes; call `revert()` to drop them. */
   setEditing: (editing: boolean) => void;
-  /** Whether any editable field differs from the saved record. */
+  /** Whether any field that can be edited now differs from the saved record. */
   readonly isDirty: boolean;
   /** The changed properties only. Side-effect free: no validation, no lock. */
   getChanges: () => Partial<TData>;
@@ -200,13 +223,15 @@ export interface DataCardProps<TData extends Record<string, unknown>> {
   /**
    * Saves this card on its own. When set, the card shows Edit / Save /
    * Cancel and handles Escape; Save calls `commitChanges()`, then `onSave`
-   * with the changes. A returned promise keeps the card in edit mode until it
-   * settles; a rejection keeps the user's changes so they can retry.
+   * with the changes and the saved record with them applied. A returned
+   * promise keeps the card in edit mode until it settles; a rejection keeps
+   * the user's changes so they can retry. Return the record as saved (for
+   * example normalised by the server) to make it the card's saved record.
    *
    * Leave it out when the page saves the whole document: the card shows no
    * buttons and the page drives `setEditing` and `commitChanges`.
    */
-  onSave?: (changes: Partial<TData>, data: TData) => void | Promise<void>;
+  onSave?: (changes: Partial<TData>, data: TData) => void | TData | Promise<void | TData>;
   /** Disables the Edit button, e.g. while another card is being edited. */
   editDisabled?: boolean;
   /** Additional CSS classes */

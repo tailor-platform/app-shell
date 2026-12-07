@@ -11,7 +11,7 @@ sources:
 
 `DataCard` shows the fields of one record and lets the user edit them in place. Fields are described once: the same display settings as [`DescriptionCard`](./description-card.md), plus an optional `edit` config. Both modes use the same grid, so pressing Edit swaps values for editors without moving any field.
 
-`DataTable` presents many records; `DataCard` presents one. Its state lives in `useDataCard`, passed in as `value` — the same split as `useDataTable` and `useLineItems`.
+`DataTable` presents many records; `DataCard` presents one. Its state lives in `useDataCard`, passed in as `value` — the same split as `useDataTable`.
 
 ## Import
 
@@ -23,13 +23,15 @@ import { DataCard, useDataCard } from "@tailor-platform/app-shell";
 
 <!-- example: basic-usage -->
 
-With `onSave`, the card shows Edit / Save / Cancel and saves only its own changes. Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry.
+With `onSave`, the card shows Edit / Save / Cancel and saves only its own changes. Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry. Return the record as the server saved it (trimmed, recalculated) to make it the card's saved record.
 
 ## Saving the whole document
 
 <!-- example: document-save -->
 
-Leave `onSave` out when the page saves several cards — and LineItems — together. The card then shows no buttons. The page calls `setEditing` on each hook, and on Save calls `commitChanges()` on each one: it validates, locks the card and returns the changed properties (or `null` when a field is invalid, releasing the lock). After persisting, call `replaceData` with the confirmed record and `finishSave()` to release the lock.
+Leave `onSave` out when the page saves several cards — and its line items — together. The card then shows no buttons. The page calls `setEditing` on each hook, and on Save calls `commitChanges()` on each one: it validates, locks the card and returns the changed properties (or `null` when a field is invalid, releasing the lock). After persisting, call `replaceData` with the confirmed record and `finishSave()` to release the lock.
+
+Each card holds the whole record, but only its own fields change, so build the confirmed record from `savedData` plus every card's changes — not by spreading the cards' `data`, which would put other cards' old values back.
 
 <!-- api -->
 
@@ -49,14 +51,14 @@ A field takes `DescriptionCard`'s settings — `key`, `label`, `type`, `meta`, `
 
 ### `edit`
 
-The names follow LineItems' `edit` config. The editor kinds a field accepts follow its value type: string values take `text`, `textarea`, `date` (`"YYYY-MM-DD"`) or `combobox`; number values take `number`.
+The editor kinds a field accepts follow its value type: `string` takes `text`, `textarea`, `date` (`"YYYY-MM-DD"`) or `combobox`; a union of string literals takes `combobox`, whose options must use those values; `number` takes `number`. Emptied, `text` and `textarea` give `""`, and `number`, `date` and `combobox` give `null` — so on a property that can't hold `null` those three need `editorOptions.required: true`.
 
-| Setting            | Type                                                       | Description                                                                                                           |
-| ------------------ | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `editorType`       | `"text" \| "textarea" \| "number" \| "date" \| "combobox"` | The editor                                                                                                            |
-| `editorOptions`    | depends on `editorType`                                    | `required` for all; `placeholder`; `rows` (textarea); `min` / `max` / `step` (number); `options` (combobox, required) |
-| `canEdit`          | `(data) => boolean`                                        | Whether the field can be edited for this record. When `false` it keeps its value and is left out of validation        |
-| `onValueCommitted` | `(data, value) => void \| Promise<void>`                   | Checks a changed value during `commitChanges()`. Throw to keep the draft and show the message under the field         |
+| Setting            | Type                                                       | Description                                                                                                                                                                                          |
+| ------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `editorType`       | `"text" \| "textarea" \| "number" \| "date" \| "combobox"` | The editor                                                                                                                                                                                           |
+| `editorOptions`    | depends on `editorType`                                    | `required` for all; `placeholder`; `rows` (textarea); `min` / `max` / `step` (number); `options` (combobox, required)                                                                                |
+| `canEdit`          | `(data) => boolean`                                        | Whether the field can be edited, checked against the saved record so an unsaved edit never adds or removes editors. When `false` it keeps its value and is left out of validation and of the changes |
+| `onValueCommitted` | `(data, value) => void \| Promise<void>`                   | Checks a changed value during `commitChanges()`. Throw to keep the draft and show the message under the field                                                                                        |
 
 When no field can be edited, the card has no Edit button.
 

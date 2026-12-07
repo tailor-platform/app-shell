@@ -28,7 +28,10 @@ export function isDivider(field: DataCardFieldConfig<never>): field is FieldDivi
 
 const isEmptyValue = (value: unknown) => value === null || value === undefined || value === "";
 
-/** Fields with an `edit` config whose `canEdit` allows editing this record. */
+/**
+ * Fields with an `edit` config whose `canEdit` allows editing. Pass the saved
+ * record, so an unsaved edit can't make other fields appear or disappear.
+ */
 export function getEditableFields<TData extends Record<string, unknown>>(
   fields: readonly DataCardFieldConfig<TData>[],
   data: TData,
@@ -48,9 +51,8 @@ function errorMessage(error: unknown, fallback: string) {
 
 /**
  * useDataCard — owns one record's values, unsaved changes and save lock for
- * a `DataCard`, following `useLineItems`. Consumers own persistence: either
- * the card's `onSave`, or a page that commits several cards (and LineItems)
- * in one handler.
+ * a `DataCard`. Consumers own persistence: either the card's `onSave`, or a
+ * page that commits several cards (and its line items) in one handler.
  *
  * @example
  * ```tsx
@@ -61,8 +63,15 @@ function errorMessage(error: unknown, fallback: string) {
  *
  * // Or the page saves the whole document
  * const save = async () => {
- *   const [header, lineChanges] = await Promise.all([details.commitChanges(), lines.commitChanges()]);
- *   ...
+ *   const changes = await details.commitChanges();
+ *   if (!changes) return; // a field is invalid; the card shows why
+ *   try {
+ *     const saved = await saveOrder(changes);
+ *     details.replaceData(saved);
+ *     details.setEditing(false);
+ *   } finally {
+ *     details.finishSave();
+ *   }
  * };
  * ```
  */
@@ -81,10 +90,14 @@ export function useDataCard<TData extends Record<string, unknown>>({
 
   const data = React.useMemo(() => ({ ...baseline, ...draft }), [baseline, draft]);
 
+  const editable = getEditableFields(fields, baseline);
+
+  // Only fields that are editable now count: a draft left on a field that
+  // `canEdit` no longer allows is neither validated nor saved.
   const getChanges = (): Partial<TData> => {
     const changes: Partial<TData> = {};
-    for (const key of Object.keys(draft) as (keyof TData & string)[]) {
-      if (!Object.is(draft[key], baseline[key])) changes[key] = draft[key];
+    for (const { key } of editable as { key: keyof TData & string }[]) {
+      if (key in draft && !Object.is(draft[key], baseline[key])) changes[key] = draft[key];
     }
     return changes;
   };
@@ -112,29 +125,35 @@ export function useDataCard<TData extends Record<string, unknown>>({
     if (lockRef.current) throw new Error("[useDataCard] commitChanges is already running.");
     lock(true);
 
-    const changes = getChanges();
-    const nextErrors: DataCardErrors = {};
-    for (const field of getEditableFields(fields, data)) {
-      const value = data[field.key];
-      if (field.edit.editorOptions?.required && isEmptyValue(value)) {
-        nextErrors[field.key] = t("required");
-        continue;
+    try {
+      const changes = getChanges();
+      const nextErrors: DataCardErrors = {};
+      for (const field of editable) {
+        const value = data[field.key];
+        if (field.edit.editorOptions?.required && isEmptyValue(value)) {
+          nextErrors[field.key] = t("required");
+          continue;
+        }
+        if (!(field.key in changes) || !field.edit.onValueCommitted) continue;
+        try {
+          await (field.edit.onValueCommitted as (d: TData, v: unknown) => unknown)(data, value);
+        } catch (error) {
+          nextErrors[field.key] = errorMessage(error, t("invalid"));
+        }
       }
-      if (!(field.key in changes) || !field.edit.onValueCommitted) continue;
-      try {
-        await (field.edit.onValueCommitted as (d: TData, v: unknown) => unknown)(data, value);
-      } catch (error) {
-        nextErrors[field.key] = errorMessage(error, t("invalid"));
-      }
-    }
 
-    if (Object.keys(nextErrors).length > 0) {
-      setErrorsState(nextErrors);
+      if (Object.keys(nextErrors).length > 0) {
+        setErrorsState(nextErrors);
+        lock(false);
+        return null;
+      }
+      setErrorsState({});
+      return changes;
+    } catch (error) {
+      // Anything unexpected (a throwing `canEdit`) must not leave the card locked.
       lock(false);
-      return null;
+      throw error;
     }
-    setErrorsState({});
-    return changes;
   };
 
   const replaceData = (next: TData) => {
@@ -152,6 +171,7 @@ export function useDataCard<TData extends Record<string, unknown>>({
   return {
     fields,
     data,
+    savedData: baseline,
     isEditing,
     setEditing: setIsEditing,
     isDirty: Object.keys(getChanges()).length > 0,

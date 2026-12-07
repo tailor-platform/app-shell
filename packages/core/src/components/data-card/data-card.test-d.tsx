@@ -12,6 +12,9 @@ type Order = {
   shipTo: string;
   quantity: number | null;
   approved: boolean;
+  lines: number;
+  stage: "draft" | "confirmed";
+  dueDate: string | null;
   address: { city: string };
 };
 
@@ -54,6 +57,65 @@ describe("DataCard types", () => {
       { key: "shipTo", label: "Ship to", edit: { editorType: "number" } },
       // @ts-expect-error — booleans have no editor yet
       { key: "approved", label: "Approved", edit: { editorType: "text" } },
+    ];
+    expectTypeOf(fields).toBeArray();
+  });
+
+  it("makes emptiable editors required on properties that can't hold null", () => {
+    const fields: DataCardFieldConfig<Order>[] = [
+      // @ts-expect-error — `lines` is a number, so an emptied editor needs required: true
+      { key: "lines", label: "Lines", edit: { editorType: "number" } },
+      {
+        key: "lines",
+        label: "Lines",
+        edit: { editorType: "number", editorOptions: { required: true } },
+      },
+      // @ts-expect-error — `shipTo` can't be null, so the combobox needs required: true
+      {
+        key: "shipTo",
+        label: "Ship to",
+        edit: { editorType: "combobox", editorOptions: { options: [] } },
+      },
+      // @ts-expect-error — `shipTo` can't be null, so the date editor needs required: true
+      { key: "shipTo", label: "Ship to", edit: { editorType: "date" } },
+      // Nullable properties may be emptied
+      { key: "dueDate", label: "Due", edit: { editorType: "date" } },
+      { key: "quantity", label: "Quantity", edit: { editorType: "number" } },
+      {
+        key: "dueDate",
+        label: "Due",
+        edit: {
+          editorType: "date",
+          onValueCommitted: (_data, value) => {
+            expectTypeOf(value).toEqualTypeOf<string | null>();
+          },
+        },
+      },
+    ];
+    expectTypeOf(fields).toBeArray();
+  });
+
+  it("offers only a combobox with matching options for a literal union", () => {
+    const fields: DataCardFieldConfig<Order>[] = [
+      {
+        key: "stage",
+        label: "Stage",
+        edit: {
+          editorType: "combobox",
+          editorOptions: { required: true, options: [{ value: "draft", label: "Draft" }] },
+        },
+      },
+      // @ts-expect-error — free text could produce any string
+      { key: "stage", label: "Stage", edit: { editorType: "text" } },
+      // @ts-expect-error — "archived" isn't a stage
+      {
+        key: "stage",
+        label: "Stage",
+        edit: {
+          editorType: "combobox",
+          editorOptions: { required: true, options: [{ value: "archived", label: "Archived" }] },
+        },
+      },
     ];
     expectTypeOf(fields).toBeArray();
   });

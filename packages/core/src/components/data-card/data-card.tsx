@@ -1,6 +1,5 @@
 import * as React from "react";
 import { InfoIcon } from "lucide-react";
-import { useLabelableContext } from "@base-ui/react/internals/labelable-provider";
 
 import { cn } from "@/lib/utils";
 import { Button } from "../button";
@@ -72,12 +71,12 @@ const labelText = (label: DataCardFieldLabel) => (typeof label === "string" ? la
  * values line up with editors beside them, and is a `group` named by the
  * field's label so screen readers read label and value together.
  */
-function ValueSlot({ children }: { children: React.ReactNode }) {
-  const { labelId } = useLabelableContext();
+function ValueSlot({ labelId, children }: { labelId: string; children: React.ReactNode }) {
   return (
     <div
       data-slot="data-card-value"
-      role={labelId ? "group" : undefined}
+      // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- A fieldset would add a legend and border; this only names a value by its label.
+      role="group"
       aria-labelledby={labelId}
       className="astw:flex astw:min-h-9 astw:w-full astw:min-w-0 astw:items-center astw:text-body-md astw:text-foreground"
     >
@@ -122,11 +121,13 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
   const showEditor = editing && editor != null;
   const value = getNestedValue(data, field.key);
   const { render } = field;
+  const labelId = React.useId();
 
   return (
     <Field.Root invalid={showEditor && error != null} data-data-card-field="">
       <div className={LABEL_ROW}>
         <Field.Label
+          id={labelId}
           required={showEditor && Boolean(editor.edit.editorOptions?.required)}
           className="astw:truncate astw:text-muted-foreground"
         >
@@ -154,7 +155,7 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
           {error != null && <Field.Error match>{error}</Field.Error>}
         </>
       ) : (
-        <ValueSlot>
+        <ValueSlot labelId={labelId}>
           {renderField({
             id: field.key,
             label,
@@ -186,7 +187,7 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
  * - With `onSave`, the card shows Edit / Save / Cancel and saves only itself.
  *   It has no Edit button when no field can be edited.
  * - Without `onSave`, the card shows no buttons: the page drives
- *   `setEditing` and `commitChanges`, so header cards and LineItems can be
+ *   `setEditing` and `commitChanges`, so header cards and line items can be
  *   saved together.
  *
  * Edit moves focus to the first editor; Cancel, Escape and a successful
@@ -221,7 +222,7 @@ export function DataCard<TData extends Record<string, unknown>>({
   const t = useDataCardT();
   const { data, isEditing: editing, isSaveLocked: locked, errors } = card;
   const record = data as Record<string, unknown>;
-  const editable = getEditableFields(card.fields, data);
+  const editable = getEditableFields(card.fields, card.savedData);
   const editorFor = new Map(editable.map((field) => [field.key, field]));
   const hasActions = onSave != null && (editing || editable.length > 0);
 
@@ -267,16 +268,24 @@ export function DataCard<TData extends Record<string, unknown>>({
       switchMode(false);
       return;
     }
-    const snapshot = card.data;
     // Set before committing: the failed commit's render may land before
     // `commitChanges` resolves here. The effect waits while the card is locked.
     focusAfterSwitch.current = "error";
-    const changes = await card.commitChanges();
+    let changes: Partial<TData> | null;
+    try {
+      changes = await card.commitChanges();
+    } catch (error) {
+      focusAfterSwitch.current = null;
+      reportSaveFailure(error);
+      return;
+    }
     if (changes == null) return;
     focusAfterSwitch.current = null;
+    const next = { ...card.savedData, ...changes };
     try {
-      await onSave(changes, snapshot);
-      card.replaceData(snapshot);
+      const saved = await onSave(changes, next);
+      // A returned record (normalised by the server) becomes the saved one
+      card.replaceData(saved ?? next);
       switchMode(false);
     } catch (error) {
       focusAfterSwitch.current = "save";

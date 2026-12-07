@@ -66,7 +66,9 @@ export function DocumentSave() {
     }
     try {
       await saveOrder(Object.assign({}, ...results));
-      const confirmed = { ...details.data, ...extra.data };
+      // Each card holds the whole record, but only its own fields are edited:
+      // build the saved record from the saved one plus every card's changes.
+      const confirmed = { ...details.savedData, ...Object.assign({}, ...results) };
       cards.forEach((card) => {
         card.replaceData(confirmed);
         card.setEditing(false);

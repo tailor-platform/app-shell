@@ -418,3 +418,159 @@ describe("useDataCard", () => {
     expect(cardRef.current!.errors).toEqual({});
   });
 });
+
+// ============================================================================
+// Editors and edit rules
+// ============================================================================
+
+const CARRIERS = [
+  { value: "yamato", label: "Yamato" },
+  { value: "sagawa", label: "Sagawa" },
+];
+
+const CARRIER_FIELDS: DataCardFieldConfig<Order>[] = [
+  {
+    key: "carrier",
+    label: "Carrier",
+    edit: { editorType: "combobox", editorOptions: { options: CARRIERS } },
+  },
+  { key: "notes", label: "Notes", edit: { editorType: "text" } },
+];
+
+describe("DataCard editors", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("saves the value of the picked combobox option", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    renderCard(<OrderCard fields={CARRIER_FIELDS} onSave={onSave} />);
+    await user.click(button("Edit"));
+
+    await user.click(screen.getByRole("combobox"));
+    await user.type(screen.getByRole("combobox"), "Saga");
+    await user.click(await screen.findByRole("option", { name: "Sagawa" }));
+    await user.click(button("Save"));
+
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith({ carrier: "sagawa" }, expect.anything()),
+    );
+    await waitFor(() => expect(cell("Carrier").textContent).toContain("sagawa"));
+  });
+
+  it("closes an open combobox list on Escape without cancelling the card", async () => {
+    const user = userEvent.setup();
+    renderCard(<OrderCard fields={CARRIER_FIELDS} onSave={() => {}} />);
+    await user.click(button("Edit"));
+    await user.click(screen.getByRole("combobox"));
+    await user.type(screen.getByRole("combobox"), "Ya");
+    await screen.findByRole("option", { name: "Yamato" });
+
+    await user.keyboard("{Escape}");
+
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull());
+    expect(button("Save")).toBeDefined();
+  });
+
+  it("shows the combobox's empty text in the card's locale", async () => {
+    const user = userEvent.setup();
+    renderCard(<OrderCard fields={CARRIER_FIELDS} onSave={() => {}} />, "ja");
+    await user.click(button("編集"));
+    await user.click(screen.getByRole("combobox"));
+    await user.type(screen.getByRole("combobox"), "zzz");
+    await waitFor(() => expect(screen.getByText("該当する項目がありません。")).toBeDefined());
+  });
+
+  it("shows a date value in the date editor", async () => {
+    const user = userEvent.setup();
+    type Dated = { due: string | null };
+    function DatedCard() {
+      const card = useDataCard<Dated>({
+        defaultData: { due: "2026-11-04" },
+        fields: [{ key: "due", label: "Due", edit: { editorType: "date" } }],
+      });
+      return <DataCard value={card} title="Dates" onSave={() => {}} />;
+    }
+    renderCard(<DatedCard />);
+    await user.click(button("Edit"));
+    const group = cell("Due");
+    expect(group.textContent).toContain("2026");
+    expect(group.textContent).toContain("11");
+  });
+
+  it("adopts the record that onSave returns", async () => {
+    const user = userEvent.setup();
+    renderCard(
+      <OrderCard
+        fields={CARRIER_FIELDS}
+        onSave={(_changes, data) => ({ ...data, notes: data.notes.trim().toUpperCase() })}
+      />,
+    );
+    await user.click(button("Edit"));
+    await user.clear(control("Notes"));
+    await user.type(control("Notes"), " dock 4 ");
+    await user.click(button("Save"));
+    await waitFor(() => expect(screen.getByText("DOCK 4")).toBeDefined());
+  });
+});
+
+describe("useDataCard edit rules", () => {
+  type Draftable = { status: string; shipTo: string };
+  const FIELDS_WITH_RULE: DataCardFieldConfig<Draftable>[] = [
+    {
+      key: "status",
+      label: "Status",
+      edit: {
+        editorType: "combobox",
+        editorOptions: {
+          required: true,
+          options: [
+            { value: "draft", label: "Draft" },
+            { value: "confirmed", label: "Confirmed" },
+          ],
+        },
+      },
+    },
+    {
+      key: "shipTo",
+      label: "Ship to",
+      edit: { editorType: "text", canEdit: (data) => data.status === "draft" },
+    },
+  ];
+
+  function RuleCard({
+    cardRef,
+  }: {
+    cardRef: React.RefObject<UseDataCardReturn<Draftable> | null>;
+  }) {
+    const card = useDataCard({
+      defaultData: { status: "draft", shipTo: "Osaka" },
+      fields: FIELDS_WITH_RULE,
+    });
+    cardRef.current = card;
+    return <DataCard value={card} title="Rules" />;
+  }
+
+  it("checks canEdit against the saved record, not unsaved edits", () => {
+    const cardRef = React.createRef<UseDataCardReturn<Draftable>>();
+    renderCard(<RuleCard cardRef={cardRef} />);
+    act(() => cardRef.current!.setEditing(true));
+    act(() => cardRef.current!.updateField("status", "confirmed"));
+    // Ship to stays editable until the confirmed status is saved
+    expect(control("Ship to")).toBeDefined();
+  });
+
+  it("leaves drafts on fields that are no longer editable out of the changes", () => {
+    const cardRef = React.createRef<UseDataCardReturn<Draftable>>();
+    renderCard(<RuleCard cardRef={cardRef} />);
+    act(() => {
+      cardRef.current!.updateField("shipTo", "Kobe");
+      cardRef.current!.updateField("status", "confirmed");
+    });
+    act(() => cardRef.current!.replaceData({ status: "confirmed", shipTo: "Osaka" }));
+    act(() => cardRef.current!.updateField("shipTo", "Kobe"));
+    expect(cardRef.current!.getChanges()).toEqual({});
+    expect(cardRef.current!.isDirty).toBe(false);
+  });
+});

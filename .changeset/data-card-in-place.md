@@ -4,7 +4,7 @@
 
 Add `DataCard` and `useDataCard` for showing one record's fields and editing them in place. Fields are described once, with `DescriptionCard`'s display settings (`key`, `label`, `type`, `meta`, `render`, `{ type: "divider" }`) plus an optional `edit: { editorType, editorOptions, canEdit, onValueCommitted }` (`text`, `textarea`, `number`, `date`, `combobox`), and both modes share one grid, so nothing moves when editing starts. `label` also takes `{ value, hint, icon }`.
 
-The hook owns the record and its unsaved changes, following `useLineItems`: `isDirty`, `getChanges()`, `commitChanges()`, `isSaveLocked`, `replaceData()`, `finishSave()` and `revert()`. Pass `onSave` for a card that saves itself (Edit / Save / Cancel, Escape, focus handled), or leave it out and let the page commit several cards and line items in one Save.
+The hook owns the record and its unsaved changes: `isDirty`, `getChanges()`, `commitChanges()`, `isSaveLocked`, `savedData`, `replaceData()`, `finishSave()` and `revert()`. Pass `onSave` for a card that saves itself (Edit / Save / Cancel, Escape, focus handled), or leave it out and let the page commit several cards and line items in one Save.
 
 ```tsx
 const details = useDataCard({

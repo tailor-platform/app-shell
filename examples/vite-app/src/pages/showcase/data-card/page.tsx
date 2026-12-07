@@ -247,7 +247,7 @@ function DocumentExample() {
     setEditing(false);
   };
 
-  // One handler commits every card (and, on a real page, the LineItems too)
+  // One handler commits every card (and, on a real page, the line items too)
   const save = async () => {
     const results = await Promise.all(cards.map((card) => card.commitChanges()));
     if (results.some((result) => result == null)) {
@@ -259,7 +259,9 @@ function DocumentExample() {
       const changes = Object.assign({}, ...results);
       await wait(1000);
       setSaved(JSON.stringify(changes));
-      const confirmed = { ...details.data, ...shipping.data };
+      // Each card holds the whole record but edits only its own fields, so the
+      // saved record is the previous one plus every card's changes.
+      const confirmed = { ...details.savedData, ...changes };
       cards.forEach((card) => card.replaceData(confirmed));
       setEditing(false);
     } finally {

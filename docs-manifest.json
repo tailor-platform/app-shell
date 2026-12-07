@@ -311,7 +311,7 @@
       "hashes": {
         "typeSurface": "d454951a1c8028c5",
         "outline": "09ad75bebce6aa6a",
-        "snapshot": "a7cc8c2bbd00f1a8",
+        "snapshot": "5270ae2d5faf4a43",
         "outputMd": "dc3fe184d95e9669",
         "examples": "6548e4b180f79849"
       },
@@ -505,6 +505,33 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["concepts/custom-components.md"]
+      }
+    },
+    "data-card": {
+      "slug": "data-card",
+      "kind": "code-backed",
+      "outline": "docs-src/components/data-card.docs.outline.md",
+      "output": "docs/components/data-card.md",
+      "examples": "docs-src/components/data-card.docs.examples.tsx",
+      "sources": ["packages/core/src/components/data-card/**"],
+      "claims": [],
+      "symbols": [
+        "DataCard",
+        "DataCardFieldConfig",
+        "DataCardProps",
+        "UseDataCardOptions",
+        "UseDataCardReturn",
+        "useDataCard"
+      ],
+      "hashes": {
+        "typeSurface": "a30b1143c96a26fe",
+        "outline": "94ed2d71a0dee388",
+        "snapshot": "c6f76008bc242db9",
+        "outputMd": "fa5be2d2f0f94f62",
+        "examples": "1673d36a4c63dae1"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/data-card.md"]
       }
     },
     "data-table": {
@@ -2268,7 +2295,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "8a29dd59abfae99d"
+        "hash": "ccdee9a9389bad5f"
       }
     },
     "app-shell-upgrade": {

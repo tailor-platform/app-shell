@@ -1,10 +1,14 @@
 export const sections = [
-  { label: "Guide and Concepts", categories: ["guides", "concepts"] },
-  { label: "Components and APIs", categories: ["components", "api"] },
-  { label: "Patterns and Pages", categories: ["patterns", "pages"] },
+  { path: "guides", label: "Guides", categories: ["guides", "concepts"] },
+  { path: "components", label: "Components", categories: ["components", "api"] },
+  { path: "patterns", label: "Patterns", categories: ["patterns", "pages"] },
 ];
 
 export function sectionForPath(pathname: string) {
   const category = pathname.split("/")[1];
-  return sections.find((section) => section.categories.includes(category)) ?? sections[0];
+  return (
+    sections.find(
+      (section) => section.path === category || section.categories.includes(category),
+    ) ?? sections[0]
+  );
 }

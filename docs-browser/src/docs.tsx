@@ -33,6 +33,7 @@ export interface DocUnit {
   /** Browser route, e.g. `/api/guards/hidden`. */
   route: string;
   title: string | null;
+  intro: string | null;
   markdown: string;
   examples: Example[];
 }
@@ -47,11 +48,10 @@ function categoryOf(output: string): string {
   return segments.length > 2 ? segments[1] : "guides";
 }
 
-/** Pull the `title:` out of the generated frontmatter — shown in the page
- * header (the body's own H1 is stripped by cleanMarkdown to avoid duplication). */
-function frontmatterTitle(md: string): string | null {
+/** Read a single-line field from the generated frontmatter. */
+function frontmatterField(md: string, field: "title" | "description"): string | null {
   const block = md.match(/^---\n([\s\S]*?)\n---/);
-  const line = block?.[1].match(/^title:\s*(.+)$/m);
+  const line = block?.[1].match(new RegExp(`^${field}:[ \\t]*(.+)$`, "m"));
   return line ? line[1].trim() : null;
 }
 
@@ -81,6 +81,12 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
   const mod = entry.examples ? exampleModule[key(entry.examples)] : undefined;
   const raw = markdown[key(entry.output)] ?? "";
   const body = cleanMarkdown(raw);
+  const [opening] = body.split(/\r?\n[ \t]*\r?\n/, 1);
+  // shortcut: preview the leading prose block; use the summary instead of scanning past headings or lists.
+  const intro =
+    opening && !/^(?:#|`{3,}|~{3,}|>|<|[-+*]\s|\d+[.)]\s)/.test(opening)
+      ? opening
+      : frontmatterField(raw, "description");
   const content = mod ? prepareExamples(body, mod) : { markdown: body, examples: [] };
   return {
     slug: entry.slug,
@@ -88,7 +94,8 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
     output: entry.output,
     route: `/${categoryOf(entry.output)}/${entry.slug}`,
     category: categoryOf(entry.output),
-    title: frontmatterTitle(raw),
+    title: frontmatterField(raw, "title"),
+    intro,
     ...content,
   };
 });

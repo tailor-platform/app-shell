@@ -559,6 +559,7 @@
         "PageInfo",
         "PaginationVariables",
         "RowAction",
+        "RowInteraction",
         "RowSelectionOptions",
         "SelectOption",
         "SelectionAction",
@@ -587,11 +588,11 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "633381d79c4c4da0",
-        "outline": "291479e2f94bde3b",
+        "typeSurface": "bf53f7d8f09586cb",
+        "outline": "91e8f3599a9bdbbc",
         "snapshot": "086508560262377e",
-        "outputMd": "8967aff08a88c2d1",
-        "examples": "cb5ec3ca05f54603"
+        "outputMd": "3cc439c4663fc25b",
+        "examples": "60aee1d2a2fb2d36"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-table.md"]
@@ -1394,9 +1395,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "7384e087da11e1ca",
+        "outline": "2e81eb597a515254",
         "snapshot": null,
-        "outputMd": "d0d974a28f469674",
+        "outputMd": "8cdf2218bd109284",
         "examples": null
       },
       "skillReferences": {

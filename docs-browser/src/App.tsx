@@ -96,7 +96,7 @@ const CARD_GRID_COLUMNS = `repeat(auto-fill, minmax(min(100%, max(13rem, calc((1
 
 function SectionPage({ section }: { section: (typeof sections)[number] }) {
   return (
-    <Layout className="px-4 md:px-8">
+    <Layout className="mx-auto max-w-[88rem] px-4 md:px-8">
       <Layout.Header title={section.label} />
       <Layout.Column>
         <div className="space-y-6">

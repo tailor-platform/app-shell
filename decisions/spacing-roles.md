@@ -1,7 +1,7 @@
 # Decision: spacing roles
 
-> Status: **Proposed. The rule and the seven pillars are for discussion. Density is a separate axis that moves only the block inset of controls and rows (D1), 2px steps are allowed only inside a component (D2), and sibling spacing uses a `gap` prop on existing containers plus one `Inline` primitive (D3). Defaults, names and the variable groups are set in "Decided details". The density values and the order of changes are open.**
-> Scope: spacing inside and between AppShell components in `packages/core`: inset, sibling gaps, margins, control heights and density. Page breakpoints and touch target sizes are covered only where they meet these rules.
+> Status: **Proposed. The rule and the seven pillars are for discussion. Density is a separate axis that moves only the block inset of controls and rows (D1), 2px steps are allowed only inside a component (D2), sibling spacing uses a `gap` prop on existing containers plus one `Inline` primitive (D3), the shell's main region owns the page padding (D4), and each region of a box owns its own inset, so Dialog and Sheet follow Card (D5). Defaults, names and the variable groups are set in "Decided details". The density values and the order of changes are open.**
+> Scope: spacing inside and between AppShell components in `packages/core`, and between the regions of the shell: inset, sibling gaps, margins, control heights and density. Page breakpoints and touch target sizes are covered only where they meet these rules.
 
 ## Context
 
@@ -69,11 +69,38 @@ Box insets (`Card` 24px, `Dialog` 24px, `ActivityCard` 20px, `MetricCard` 16px) 
 
 ### D3: Role API
 
-- **Stack: a `gap` prop on the containers that have none today.** `Card.Content`, `Form`, `Fieldset.Root`, `Tabs.Panel`, `Dialog.Content` and `Sheet.Content` accept `gap="none" | "tight" | "normal" | "loose"` (0 / 8 / 16 / 24px). No `Stack` primitive is added.
+- **Stack: a `gap` prop on the containers that have none today.** `Card.Content`, `Form`, `Fieldset.Root`, `Tabs.Panel`, and the new `Dialog.Body` and `Sheet.Body` (D5) accept `gap="none" | "tight" | "normal" | "loose"` (0 / 8 / 16 / 24px). No `Stack` primitive is added.
 - **Inline: a new `Inline` primitive** for horizontal rows of siblings (buttons, badges, chips), with the same `gap` names, `align`, and `wrap`.
 - `Layout` and `Grid` keep their numeric `gap` props.
 
 ![Figure 4: Card.Content with a hand-written space-y-4. A default gap of 16 would add to the margin (32); a default of none changes nothing (16).](figures/spacing-roles/04-container-gap.png)
+
+### D4: Shell regions
+
+Who owns each space of the shell. This step decides only the owner; the values stay as they are.
+
+| Space                            | Owner                                                                  | Today                                                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Page inline padding              | The shell's main region                                                | `SidebarInset`: 16, and 32 from `md` (same owner)                                                                 |
+| Page block padding               | The shell's main region                                                | `Layout` (`py-4`), so a page without `Layout` gets none                                                           |
+| Header inset                     | Each header. Its inline inset follows the main region's at every width | `GlobalHeader` has a fixed 16. `DefaultHeader` borrows `SidebarInset`'s and pulls the trigger back with `-ml-2.5` |
+| Sidebar inset                    | The sidebar                                                            | The sidebar (same)                                                                                                |
+| Between sidebar, header and main | None. Regions meet at a border                                         | Same                                                                                                              |
+| Scrollbar gutter                 | The scroll area                                                        | A negative margin on the content area (see Consequences)                                                          |
+
+- This extends pillar 7: only the main region's padding changes with screen width, and the header follows it.
+- Measured in `GlobalHeaderLayout` at 1280px: the header actions end at 16 from the right edge, and the page content ends at 32. Below `md`, both are 16.
+
+![Figure 7: GlobalHeader inset 16 and main region inset 32 at 1280px, so the header actions end 16px to the right of the page content. Proposed (simulated): the header follows the main region's 32.](figures/spacing-roles/07-shell-header-edge.png)
+
+### D5: Regions of a box
+
+- A box with regions gives the inset to each region, not to the box. `Card` already works this way: `Card.Root` has no padding, and `Card.Header`, `Card.Content` and `Card.Footer` each own their inset.
+- A region that must reach the edge sets `padding="none"`. Its rows run from edge to edge, so their dividers and hover backgrounds reach the box's border. Each row owns its inline inset, and that inset equals the box's inset, so the row content lines up with the title. `Table` and `Tree` in `Card.Content padding="none"` already work this way.
+- A footer is a region of its own. It runs from edge to edge, owns its inset, and is separated from the body by a top border, like `Card.Footer`.
+- `Dialog` and `Sheet` follow the same model: `Header`, `Body` and `Footer` regions, each owning its inset, and the popup itself has no padding. `Body` takes the same `padding` prop and the `gap` prop from D3, and it is the part that scrolls, so the header and footer stay visible.
+- Today `Dialog.Content` puts `p-6` and `gap-4` on the whole popup, so neither an edge-to-edge list nor an edge-to-edge footer is possible without a negative margin. `Sheet` already gives its inset to `Sheet.Header` and `Sheet.Footer`, but has no body region.
+- Content placed directly in `Dialog.Content`, without a `Body`, keeps today's look until the next major.
 
 ### Decided details
 
@@ -110,6 +137,8 @@ Box insets (`Card` 24px, `Dialog` 24px, `ActivityCard` 20px, `MetricCard` 16px) 
 
 - **16 sibling gaps move to a 4px step:** `ai-chat/actions.tsx:14`, `ai-chat/chat-history.tsx:51`, `ai-chat/header.tsx:43`, `ai-chat/response.tsx:90` and `:94`, `ai-chat/suggestion.tsx:13`, `data-table/filters/editors.tsx:715`, `data-table/filters/inputs.tsx:40`, `filter-rail/controls.tsx:72` and `:184`, `internals/breadcrumb/breadcrumb.tsx:17` (two classes), `sidebar/primitives.tsx:609`, `sidebar/sidebar-group.tsx:201`, `tabs/tabs.tsx:12`, `toolbar/toolbar.tsx:171`. Six margins between siblings also move: `command-palette.tsx:586`, `data-table/column-settings.tsx:324`, `data-table/selection-bar.tsx:115` and `:163`, `filter-rail/internals.tsx:100` and `:247`.
 - **Controls get sizes instead of overrides.** The 18 `h-8` lines in DataTable and the `h-7` inputs in `FilterRail` use the input family's `size` prop. `FilterRail`'s `density` becomes the shared density axis. `FilterRail` also uses `compact` for its narrow-screen sheet; that name changes so that it does not mean two things.
+- **Shell (D4).** `Layout`'s `py-4` / `pb-4` moves to the main region, so a page without `Layout` gets the same block padding. `GlobalHeader`'s inline inset follows `SidebarInset` (16, and 32 from `md`), which moves its actions 16px left at `md` and wider. `DefaultHeader` owns its inset, and `SidebarTrigger` loses `-ml-2.5`.
+- **Dialog and Sheet (D5).** New `Dialog.Body` and `Sheet.Body` with `padding` and `gap`. `Dialog.Content` drops `p-6` and `gap-4` when a `Body` is used; `Dialog.Header` and `Dialog.Footer` own their inset, and `Dialog.Footer` gets a top border.
 - **Visual change.** With a default of `none`, the new `gap` props move nothing. Removing margins and 2px steps moves elements by 2 to 4px.
 - **Docs.** The "Spacing" section of `styling-theming` says AppShell defines no spacing tokens. The density variables are tokens, so the section is rewritten with the rule and the role ranges. The bundled skill gets the same rules.
 
@@ -127,10 +156,13 @@ Proposed, to be chosen when the first change lands:
 - Breakpoints for multi-column layouts (tailor-inc/platform-planning#2207).
 - Card family insets (`ActionPanel`, `ActivityCard`, `DocumentProgressCard` and `MetricCard` differ from 24px). They follow pillar 3 once this record is accepted.
 - `Grid`'s default gap of 12px, which is below `normal`.
+- How header actions collapse into a menu on narrow screens (tailor-inc/platform-planning#2593). Spacing does not decide how content changes with screen width.
+- The values of the shell's paddings (D4 decides only the owner).
 
 ## Open questions
 
 - **Density values.** The values of the control and row variables at each density level and under `pointer: coarse`.
+- **Row inset.** `Tree` rows use 16px and `Table` cells use 24px, so they do not line up with a 24px title in the same way. `Sheet`'s header and footer use 16px. Decide the row inset together with the card family insets (D5).
 - **Order of changes.** Which change lands first. Pillar 6 is a prerequisite for density; the 2px and margin fixes do not depend on anything.
 
 ## References

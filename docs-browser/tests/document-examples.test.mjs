@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { ALL_EXAMPLES, prepareExamples, selectedExample } from "../src/document-examples.ts";
+import { prepareExamples } from "../src/document-examples.ts";
 
 const anchor = (id) => `<example-preview name="${id}"></example-preview>`;
 const tsx = (code) => ["```tsx", code, "```"].join("\n");
@@ -10,23 +10,7 @@ const pair = (id, code) => `${anchor(id)}\n\n${tsx(code)}`;
 const BasicUsage = () => null;
 const IconButton = () => null;
 
-test("defaults to all examples without overriding a selection or an explicit clear", () => {
-  const { examples } = prepareExamples(
-    [pair("basic-usage", "<Button />"), pair("icon-button", "<Icon />")].join("\n\n"),
-    { BasicUsage, IconButton },
-  );
-
-  assert.equal(selectedExample(examples, "icon-button"), examples[1]);
-  assert.equal(selectedExample(examples, "*"), ALL_EXAMPLES);
-  assert.equal(selectedExample(examples, "stale-id"), ALL_EXAMPLES);
-  assert.equal(selectedExample(examples, null), ALL_EXAMPLES);
-  assert.equal(selectedExample([], null), null);
-  assert.equal(selectedExample(examples, ""), null);
-  assert.equal(selectedExample([], "icon-button"), null);
-  assert.equal(selectedExample([], "*"), null);
-});
-
-test("pairs buttons with their exact snippets and lists each example once in document order", () => {
+test("pairs previews with their exact snippets and keeps each example once in document order", () => {
   const code = "function BasicUsage() {\n  return <button />;\n}";
   const inline = tsx("<Button />");
   const input = [
@@ -35,7 +19,7 @@ test("pairs buttons with their exact snippets and lists each example once in doc
     pair("icon-button", "<Icon />"),
     pair("basic-usage", code),
   ].join("\n\n");
-  const result = prepareExamples(input, { IconButton, BasicUsage, Unlisted: () => null });
+  const result = prepareExamples(input, { BasicUsage, IconButton, Unlisted: () => null });
 
   assert.deepEqual(result.examples, [
     { id: "basic-usage", label: "Basic Usage", code, Component: BasicUsage },

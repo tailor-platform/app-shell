@@ -7,18 +7,6 @@ export interface Example {
   Component: ComponentType;
 }
 
-// Generated example IDs cannot contain `*`.
-export const ALL_EXAMPLES = { id: "*", label: "All examples" } as const;
-
-export function selectedExample(
-  examples: readonly Example[],
-  id: string | null,
-): Example | typeof ALL_EXAMPLES | null {
-  // An empty URL value records an explicit clear; an absent or stale ID uses the default.
-  if (id === "" || examples.length === 0) return null;
-  return examples.find((example) => example.id === id) ?? ALL_EXAMPLES;
-}
-
 const ANCHOR = /^<example-preview name="([\w-]+)"><\/example-preview>$/;
 
 // shortcut: read docs-kit's standalone marker + TSX fence format; use a Markdown AST if nested markers are supported.

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import {
   BookOpenIcon,
   CodeXmlIcon,
@@ -25,6 +25,7 @@ import {
   SidebarSeparator,
   Text,
   useAppShell,
+  useAppShellScrollContainer,
   useLocation,
 } from "@tailor-platform/app-shell";
 
@@ -182,6 +183,37 @@ function ResourceItems({ resources, basePath }: { resources: Res[]; basePath: st
   });
 }
 
+function DocsOutlet() {
+  const { pathname, hash } = useLocation();
+  const scrollRef = useAppShellScrollContainer();
+  const previousPathname = useRef<string | null>(null);
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const changedPage = previousPathname.current !== pathname;
+    previousPathname.current = pathname;
+
+    if (hash) {
+      let id = hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        // Keep the literal fragment if it is not valid percent encoding.
+      }
+      const target = document.getElementById(id);
+      if (target && scroller.contains(target)) {
+        target.scrollIntoView();
+        return;
+      }
+    }
+
+    if (changedPage) scroller.scrollTop = 0;
+  }, [pathname, hash, scrollRef]);
+
+  return <GlobalHeaderLayout.Outlet />;
+}
+
 function DocsLayout() {
   const { title } = useAppShell();
   const { pathname } = useLocation();
@@ -191,7 +223,7 @@ function DocsLayout() {
     <GlobalHeaderLayout
       body={
         <GlobalHeaderLayout.ContentContainer className="docs-content">
-          <GlobalHeaderLayout.Outlet />
+          <DocsOutlet />
         </GlobalHeaderLayout.ContentContainer>
       }
       header={

@@ -3,7 +3,16 @@ import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown"
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 
-import { ItemList, Layout, Link, Table, Tabs } from "@tailor-platform/app-shell";
+import {
+  ItemList,
+  Layout,
+  Link,
+  Table,
+  Tabs,
+  Text,
+  useLocation,
+  useNavigate,
+} from "@tailor-platform/app-shell";
 
 import { type DocUnit, units } from "../docs";
 import { type Example } from "../document-examples";
@@ -29,6 +38,7 @@ function mdHrefToRoute(href: string, output: string): string | null {
 }
 
 const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
+const previewClass = "relative overflow-x-auto p-4";
 
 function InlineExample({ example }: { example: Example }) {
   return (
@@ -38,7 +48,7 @@ function InlineExample({ example }: { example: Example }) {
           <Tabs.Tab value="preview">Preview</Tabs.Tab>
           <Tabs.Tab value="code">Code</Tabs.Tab>
         </Tabs.List>
-        <Tabs.Panel value="preview" className="relative mt-0! overflow-x-auto p-4">
+        <Tabs.Panel value="preview" className={`mt-0! ${previewClass}`}>
           <example.Component />
         </Tabs.Panel>
         <Tabs.Panel value="code" className="mt-0!">
@@ -54,54 +64,121 @@ function InlineExample({ example }: { example: Example }) {
 function DocumentBody({
   title,
   toc,
+  examples,
   children,
 }: {
   title: string;
   toc: TocEntry[];
+  examples: Example[];
   children: ReactNode;
 }) {
-  return (
-    <Layout className={`mx-auto px-4 md:px-8 ${toc.length ? "max-w-[88rem]" : "max-w-[66rem]"}`}>
-      <Layout.Header title={title} />
-      <Layout.Column className="@container">
-        <div
-          className={
-            toc.length
-              ? "grid min-w-0 items-start gap-6 @min-[48rem]:grid-cols-[minmax(0,1fr)_19rem] @min-[48rem]:gap-x-12"
-              : undefined
-          }
-        >
-          {toc.length > 0 && (
-            <nav
-              aria-label="On this page"
-              className="min-w-0 @min-[48rem]:sticky @min-[48rem]:top-9 @min-[48rem]:order-last"
+  const hasExamples = examples.length > 0;
+  const { search, hash, state } = useLocation();
+  const navigate = useNavigate();
+  const selectedView = new URLSearchParams(search).get("view") === "examples" ? "examples" : "docs";
+  const body = (
+    <div className="@container">
+      <div
+        className={
+          toc.length
+            ? "grid min-w-0 items-start gap-6 @min-[48rem]:grid-cols-[minmax(0,1fr)_19rem] @min-[48rem]:gap-x-12"
+            : undefined
+        }
+      >
+        {toc.length > 0 && (
+          <nav
+            aria-label="On this page"
+            className="min-w-0 @min-[48rem]:sticky @min-[48rem]:top-9 @min-[48rem]:order-last"
+          >
+            <div
+              aria-hidden="true"
+              className="text-muted-foreground mb-2 px-2 text-sm font-semibold"
             >
-              <div
-                aria-hidden="true"
-                className="text-muted-foreground mb-2 px-2 text-sm font-semibold"
-              >
-                On this page
-              </div>
-              <ItemList.Root className="max-h-48 overflow-y-auto p-1 @min-[48rem]:max-h-[calc(100svh-var(--appshell-topbar-h)-5rem)]">
-                {toc.map(({ id, label, depth }) => (
-                  <ItemList.Item
-                    key={id}
-                    render={<a href={`#${encodeURIComponent(id)}`} />}
-                    className="min-h-8 h-auto! [&_[data-slot=item-list-label]]:whitespace-normal! [&_[data-slot=item-list-label]]:wrap-anywhere"
-                    style={{ paddingInlineStart: `${0.5 + depth * 0.75}rem` }}
-                  >
-                    {label}
-                  </ItemList.Item>
-                ))}
-              </ItemList.Root>
-            </nav>
-          )}
-          <article className="doc-article flex min-w-0 flex-col gap-4 leading-relaxed">
-            {children}
-          </article>
-        </div>
+              On this page
+            </div>
+            <ItemList.Root className="max-h-48 overflow-y-auto p-1 @min-[48rem]:max-h-[calc(100svh-var(--appshell-topbar-h)-5rem)]">
+              {toc.map(({ id, label, depth }) => (
+                <ItemList.Item
+                  key={id}
+                  render={<a href={`#${encodeURIComponent(id)}`} />}
+                  className="min-h-8 h-auto! [&_[data-slot=item-list-label]]:whitespace-normal! [&_[data-slot=item-list-label]]:wrap-anywhere"
+                  style={{ paddingInlineStart: `${0.5 + depth * 0.75}rem` }}
+                >
+                  {label}
+                </ItemList.Item>
+              ))}
+            </ItemList.Root>
+          </nav>
+        )}
+        <article className="doc-article flex min-w-0 flex-col gap-4 leading-relaxed">
+          {children}
+        </article>
+      </div>
+    </div>
+  );
+
+  const layout = (
+    <Layout
+      className={`mx-auto px-4 md:px-8 [&>[data-layout-header]]:border-b [&>[data-layout-header]]:border-border [&>[data-layout-header]]:pb-3 ${toc.length ? "max-w-[88rem]" : "max-w-[66rem]"} ${hasExamples ? "[&>[data-layout-header]>div:first-child]:flex-wrap [&>[data-layout-header]>div:first-child]:gap-2" : ""}`}
+    >
+      <Layout.Header
+        title={title}
+        actions={
+          hasExamples
+            ? [
+                <Tabs.List key="view" aria-label="Page view">
+                  <Tabs.Tab value="docs">Docs</Tabs.Tab>
+                  <Tabs.Tab value="examples">Examples</Tabs.Tab>
+                </Tabs.List>,
+              ]
+            : undefined
+        }
+      />
+      <Layout.Column>
+        {hasExamples ? (
+          <>
+            <Tabs.Panel value="docs" className="mt-0!">
+              {body}
+            </Tabs.Panel>
+            <Tabs.Panel value="examples" className="mt-0! space-y-6">
+              {examples.map((example) => (
+                <section key={example.id} className="space-y-4">
+                  <Text.h2 variant="heading-sm">{example.label}</Text.h2>
+                  <div className={`${previewClass} rounded-lg border border-border`}>
+                    <example.Component />
+                  </div>
+                </section>
+              ))}
+            </Tabs.Panel>
+          </>
+        ) : (
+          body
+        )}
       </Layout.Column>
     </Layout>
+  );
+
+  return hasExamples ? (
+    <Tabs.Root
+      value={selectedView}
+      onValueChange={(view) => {
+        if (view === selectedView) return;
+        const params = new URLSearchParams(search);
+        if (view === "examples") params.set("view", "examples");
+        else params.delete("view");
+        const query = params.toString();
+        void navigate(
+          { search: query ? `?${query}` : "", hash },
+          { preventScrollReset: true, state },
+        );
+      }}
+      variant="capsule"
+      size="sm"
+    >
+      {layout}
+    </Tabs.Root>
+  ) : (
+    layout
   );
 }
 
@@ -112,7 +189,11 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
     "doc-body": ({ node, children }: ExtraProps & { children?: ReactNode }) => {
       const data = node?.data as { toc?: TocEntry[] } | undefined;
       return (
-        <DocumentBody title={unit.title ?? unit.slug} toc={data?.toc ?? []}>
+        <DocumentBody
+          title={unit.title ?? unit.slug}
+          toc={data?.toc ?? []}
+          examples={unit.examples}
+        >
           {children}
         </DocumentBody>
       );

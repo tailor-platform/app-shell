@@ -515,6 +515,9 @@
       "examples": "docs-src/components/data-table.docs.examples.tsx",
       "sources": [
         "packages/core/src/components/data-table/**",
+        "packages/core/src/components/internals/table-core/column-types.ts",
+        "packages/core/src/components/internals/table-core/cell-edit-error.ts",
+        "packages/core/src/components/internals/table-core/editing/date.tsx",
         "packages/core/src/hooks/use-collection-variables.ts",
         "packages/core/src/lib/collection-url-state.ts",
         "packages/core/src/contexts/collection-control-context.tsx",
@@ -588,10 +591,10 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "bf53f7d8f09586cb",
-        "outline": "174938b73555e4d7",
+        "typeSurface": "eed34a680e899bd1",
+        "outline": "06834df07ec57a6f",
         "snapshot": "086508560262377e",
-        "outputMd": "fa6adedf626b0055",
+        "outputMd": "5d1fac638b848927",
         "examples": "fd43a181f19dbdec"
       },
       "skillReferences": {

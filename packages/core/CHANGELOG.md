@@ -70,7 +70,7 @@
   );
   ```
   
-  `useDataTable` also returns `sortMultiple`. In single-sort mode, adding a new field replaces existing keys; changing direction or removing an existing field preserves the other keys, including persisted multiple keys. See the [migration guide](../docs/migrations.md#1220-datatable-sorting-uses-one-ordered-state-callback) for custom control and hand-built root migrations.
+  `useDataTable` also returns `sortMultiple`. In single-sort mode, adding a new field replaces existing keys; changing direction or removing an existing field preserves the other keys, including persisted multiple keys. See the [migration guide](../../docs/migrations.md#1220-datatable-sorting-uses-one-ordered-state-callback) for custom control and hand-built root migrations.
 - bcce0a6: Add `typeOptions.currencySign` to DataTable money columns and `meta.currencySign` to DescriptionCard money fields, accepting `"standard"` (the default) or `"accounting"`.
   For example, `typeOptions: { currency: "USD", currencySign: "accounting", locale: "en-US" }` displays negative amounts as `($12.35)` in DataTable. Use `meta: { currencySign: "accounting" }` in DescriptionCard for accounting notation in the environment's locale.
 - a878213: Breaking change: remove automatic CommandPalette registration from `ActionPanel`. Panel rows keep their existing behavior, and the panel can now render outside `AppShell`.

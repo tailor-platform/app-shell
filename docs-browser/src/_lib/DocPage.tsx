@@ -73,7 +73,7 @@ function ExpandedExamplePanes({
   return (
     <div
       ref={panes}
-      className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:overflow-hidden"
+      className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:overflow-hidden"
       style={{ "--preview-width": `${width}%` } as CSSProperties}
     >
       <section
@@ -186,9 +186,9 @@ function ExampleTabs({ example }: { example: Example }) {
         ref={popup}
         initialFocus={popup}
         finalFocus={trigger}
-        className="inset-0! flex! h-dvh max-h-none! max-w-none! translate-none! animate-none! flex-col gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
+        className="inset-0! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-child]:static! [&>button:last-child]:col-start-1 [&>button:last-child]:row-start-1 [&>button:last-child]:mr-3 [&>button:last-child]:[place-self:center_end]"
       >
-        <Dialog.Header className="shrink-0 border-b border-border px-4 py-3 pr-12 text-left!">
+        <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
           <Dialog.Title>{example.label}</Dialog.Title>
         </Dialog.Header>
         <ExpandedExamplePanes attachPreview={expandedSlot} code={example.code} />

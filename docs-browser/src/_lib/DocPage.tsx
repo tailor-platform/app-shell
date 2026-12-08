@@ -38,9 +38,8 @@ function mdHrefToRoute(href: string, output: string): string | null {
 }
 
 const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
-const previewClass = "relative overflow-x-auto p-4";
 
-function InlineExample({ example }: { example: Example }) {
+function ExampleTabs({ example }: { example: Example }) {
   return (
     <div className="min-w-0 rounded-lg border border-border">
       <Tabs.Root defaultValue="preview" variant="line">
@@ -48,7 +47,7 @@ function InlineExample({ example }: { example: Example }) {
           <Tabs.Tab value="preview">Preview</Tabs.Tab>
           <Tabs.Tab value="code">Code</Tabs.Tab>
         </Tabs.List>
-        <Tabs.Panel value="preview" className={`mt-0! ${previewClass}`}>
+        <Tabs.Panel value="preview" className="relative mt-0! overflow-x-auto p-4">
           <example.Component />
         </Tabs.Panel>
         <Tabs.Panel value="code" className="mt-0!">
@@ -144,9 +143,7 @@ function DocumentBody({
               {examples.map((example) => (
                 <section key={example.id} className="space-y-4">
                   <Text.h2 variant="heading-sm">{example.label}</Text.h2>
-                  <div className={`${previewClass} rounded-lg border border-border`}>
-                    <example.Component />
-                  </div>
+                  <ExampleTabs example={example} />
                 </section>
               ))}
             </Tabs.Panel>
@@ -200,7 +197,7 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
     },
     "example-preview": ({ node }: ExtraProps) => {
       const example = byId.get(String(node?.properties.name ?? ""));
-      return example ? <InlineExample example={example} /> : null;
+      return example ? <ExampleTabs example={example} /> : null;
     },
 
     h1: ({ node, ...props }: ComponentProps<"h1"> & ExtraProps) => (

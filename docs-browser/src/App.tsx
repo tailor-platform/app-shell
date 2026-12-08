@@ -30,7 +30,7 @@ import {
   useAppShellScrollContainer,
   useLocation,
 } from "@tailor-platform/app-shell";
-import { repository, version } from "@tailor-platform/app-shell/package.json";
+import { name, repository, version } from "@tailor-platform/app-shell/package.json";
 
 import { DocPage } from "./_lib/DocPage";
 import logo from "./assets/logo.svg";
@@ -221,7 +221,7 @@ function DocsOutlet() {
 
 const buildBadge = deploymentBadge(
   import.meta.env.DEV,
-  { version, repositoryUrl: repository.url },
+  { name, version, repositoryUrl: repository.url },
   import.meta.env.VITE_DOCS_PREVIEW_PR_NUMBER,
 );
 
@@ -273,14 +273,14 @@ function DocsLayout() {
               <a
                 href={buildBadge.href}
                 className={badgeVariants({
-                  variant: "subtle-warning",
+                  variant: buildBadge.variant,
                   className: "cursor-pointer! whitespace-nowrap hover:underline",
                 })}
               >
                 {buildBadge.label}
               </a>
             ) : (
-              <Badge variant="subtle-neutral">{buildBadge.label}</Badge>
+              <Badge variant={buildBadge.variant}>{buildBadge.label}</Badge>
             )}
             <AppearanceSwitcher />
           </div>

@@ -42,12 +42,14 @@ const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 
 function ExampleTabs({ example }: { example: Example }) {
   return (
     <div className="min-w-0 rounded-lg border border-border">
-      <Tabs.Root defaultValue="preview" variant="line">
-        <Tabs.List aria-label={`${example.label} example`} className="border-b border-border px-4">
-          <Tabs.Tab value="preview">Preview</Tabs.Tab>
-          <Tabs.Tab value="code">Code</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="preview" className="relative mt-0! overflow-x-auto p-4">
+      <Tabs.Root defaultValue="preview" variant="capsule" size="sm">
+        <div className="border-b border-border px-4 py-2">
+          <Tabs.List aria-label={`${example.label} example`}>
+            <Tabs.Tab value="preview">Preview</Tabs.Tab>
+            <Tabs.Tab value="code">Code</Tabs.Tab>
+          </Tabs.List>
+        </div>
+        <Tabs.Panel value="preview" className="relative mt-0! min-h-40 overflow-x-auto px-4 py-6">
           <example.Component />
         </Tabs.Panel>
         <Tabs.Panel value="code" className="mt-0!">

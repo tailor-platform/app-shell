@@ -89,9 +89,9 @@ Who owns each space of the shell. This step decides only the owner; the values s
 | Scrollbar gutter                 | The scroll area                                                        | A negative margin on the content area (see Consequences)                                                          |
 
 - This extends pillar 7: only the main region's padding changes with screen width, and the header follows it.
-- Measured in `GlobalHeaderLayout` at 1280px: the header actions end at 16 from the right edge, and the page content ends at 32. Below `md`, both are 16.
+- Measured in `GlobalHeaderLayout` at 1280px: the header actions end 16 from the right edge. The page content ends 32 + the scrollbar gutter from it, because the content scroll area reserves the gutter (`scrollbar-gutter: stable`). The gutter is 8 in the capture (classic scrollbars) and 0 with overlay scrollbars, the macOS default. So the gap is 24 in the capture and 16 with overlay scrollbars. Below `md`, the insets are both 16, and only the gutter differs.
 
-![Figure 7: GlobalHeader inset 16 and main region inset 32 at 1280px, so the header actions end 16px to the right of the page content. Proposed (simulated): the header follows the main region's 32.](figures/spacing-roles/07-shell-header-edge.png)
+![Figure 7: GlobalHeader inset 16; main region inset 32 plus a scrollbar gutter of 8 at 1280px, so the header actions end 24px to the right of the page content. Proposed (simulated): the header follows the main region's 32; the gutter remains with classic scrollbars.](figures/spacing-roles/07-shell-header-edge.png)
 
 ### D5: Regions of a box
 
@@ -162,6 +162,7 @@ Proposed, to be chosen when the first change lands:
 ## Open questions
 
 - **Density values.** The values of the control and row variables at each density level and under `pointer: coarse`.
+- **Scrollbar gutter.** With classic scrollbars, the content scroll area's gutter still separates the header from the page content by its width (8 in Figure 7). Whether the header reserves the same gutter is open.
 - **Row inset.** `Tree` rows use 16px and `Table` cells use 24px, so they do not line up with a 24px title in the same way. `Sheet`'s header and footer use 16px. Decide the row inset together with the card family insets (D5).
 - **Order of changes.** Which change lands first. Pillar 6 is a prerequisite for density; the 2px and margin fixes do not depend on anything.
 

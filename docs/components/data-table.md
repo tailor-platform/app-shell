@@ -25,6 +25,7 @@ import {
   type DataTablePaginationProps,
   type DataTableAction,
   type RowAction,
+  type RowInteraction,
   type RowSelectionOptions,
   type SelectionAction,
   type UseDataTableOptions,
@@ -179,6 +180,7 @@ function JournalsPage() {
             <DataTable.Filters />
           </Toolbar.Group>
           <Toolbar.Group>
+            <DataTable.SortSettings />
             <DataTable.ColumnSettings />
           </Toolbar.Group>
         </Toolbar.Row>
@@ -202,6 +204,7 @@ function JournalsPage() {
 | `DataTable.Table`          | Renders the `<table>` with headers, body, and an optional [column footer](#column-footers). Required.                                                                                                 |
 | `DataTable.Toolbar`        | DataTable-specific toolbar container. Optional; pass `columnSettings` for the built-in Columns control.                                                                                               |
 | `DataTable.ColumnSettings` | The placeable Columns control (show/hide + reorder + pin). Use it in a generic [`Toolbar`](./toolbar.md) for custom layouts.                                                                          |
+| `DataTable.SortSettings`   | The placeable Sort control: add, reorder, change direction, and remove sort keys. Renders nothing when sorting is disabled. See [Sorting](#sorting).                                                  |
 | `DataTable.Filters`        | Add-filter panel + active filter chips, auto-generated from column filter configs. Requires `control` from `useCollectionVariables`.                                                                  |
 | `DataTable.Footer`         | Container outside the `<table>` for pagination and other content, not the column footer. Optional. Becomes the bulk-action bar while rows are selected — see [Selection actions](#selection-actions). |
 | `DataTable.Pagination`     | Pre-built pagination controls with optional row count and selection info. Requires `control` from `useCollectionVariables`. Place inside `DataTable.Footer`.                                          |
@@ -213,6 +216,8 @@ function JournalsPage() {
 | `value`     | `UseDataTableReturn<TRow>` | Return value of `useDataTable()`. Required.  |
 | `children`  | `ReactNode`                | Sub-components to render inside the root.    |
 | `className` | `string`                   | Additional CSS class for the root container. |
+
+Pass the `useDataTable()` result directly to `DataTable.Root`. If you inspect or construct the `UseDataTableReturn` value yourself, row activation lives in `value.rowActivation`: use `{ type: "legacy", onClick }` for a legacy callback, a `RowInteraction` object for `"link"` or `"click"` mode, or `undefined` when neither is configured. The legacy `onClickRow` option and `useDataTableContext().onClickRow` still work.
 
 ### `DataTable.Table` Props
 
@@ -456,6 +461,8 @@ function Filtering() {
 
 Row selection is enabled by providing `rowSelection` or `onSelectionChange` to `useDataTable`. The `total` value comes from `DataTableData.total`. While the footer shows the bulk-action bar (see [Selection actions](#selection-actions)), the bar owns the selection count and this text is omitted.
 
+In a narrow footer (under 480px wide, such as on a phone), the controls wrap onto more lines instead of being clipped. The **Rows per page** label is hidden, and the page text is shortened to `1 / 5`. Both stay available to screen readers. This only works inside `DataTable.Footer`, because the footer's own width is measured, not the viewport's.
+
 When pagination changes page or page size, `DataTable.Table` resets its own scroll container to the top automatically. That applies whether navigation comes from the built-in `DataTable.Pagination` or from custom controls using the same table context.
 
 Try First, Previous, Next, Last, and the page-size selector. This example supplies a small local cursor-based data source, including backward requests; `DataTable` itself does not slice the rows.
@@ -574,6 +581,27 @@ function ColumnLayout() {
 }
 ```
 
+## Sorting
+
+A column is sortable when it has `sort: { field, type }` and `useDataTable` receives `control`. Clicking a sortable header cycles ascending → descending → off; the header context menu offers the same choices. Every sortable header shows stacked up/down carets, so sortable columns can be told apart from non-sortable ones before clicking. Unsorted, the carets are faint and strengthen on hover and keyboard focus. Sorted columns highlight their active direction; in forced-colors mode, only the active caret is visible. In a multi-sort, secondary keys draw their direction dimmed so the primary key stands out, and their order is shown in `DataTable.SortSettings`. Applying a sort doesn't change the header's width.
+
+`DataTable.SortSettings` is a "Sort" toolbar button whose popover lists the active sort keys in priority order. Each key has an Ascending / Descending select and a remove button; **Add sort** opens a searchable list of the sortable columns that aren't sorted yet (the first match is highlighted; Arrow Up / Arrow Down move the highlight and Enter adds it), and **Clear** removes every key. The trigger shows how many keys are active.
+
+- **Multi-column sort.** With `sort: { multiple: true }`, keys stack. Each row shows its priority; drag the handle, or focus it and press Arrow Up / Arrow Down, to change priority.
+- **Single-column sort** (the default) replaces existing keys when adding a new field. Once a key is set, the add menu hides; change its direction in place or remove it to pick another column. Editing or removing an existing key preserves other keys and their priority, including multiple keys restored from persisted state. The header and Sort control follow the same rules.
+- Sort keys whose column is hidden or missing stay listed, so they can still be seen and removed.
+
+```tsx
+<Toolbar.Group>
+  <DataTable.SortSettings />
+  <DataTable.ColumnSettings />
+</Toolbar.Group>
+```
+
+`onSortStatesChange(nextStates)` is the only DataTable sorting update callback. Every header and Sort control action submits the complete ordered list; it is an update request, not a notification of external state changes. `useDataTable` delegates it to the required `control.setSortStates` method supplied by `useCollectionVariables`, which replaces the keys and resets pagination. When table metadata is provided, `control.sortStates` and `control.setSortStates` use the same field names, so you can reorder the current list and pass it back without a cast.
+
+Custom collection controls must implement `setSortStates`. A hand-built `DataTable.Root` value can instead provide `sortStates` and `onSortStatesChange` directly, plus `sortMultiple: true` for multi-sort. Without `onSortStatesChange`, headers are non-sortable and `DataTable.SortSettings` renders nothing. The former `onSort(field, direction)` callback has been removed; see the [migration guide](../migrations.md#1220-datatable-sorting-uses-one-ordered-state-callback).
+
 ## Reading sort state
 
 The primary sorted column exposes `aria-sort="ascending"` or `"descending"` on its actual `<th>`, including when `header(ctx)` renders custom content. Following WAI-ARIA guidance, at most one header has the attribute. Unsorted and secondary sort columns omit it, as do all columns when no `control` is supplied or `sort: false` disables sorting. If the primary sort column is hidden or not represented by a column, no visible header receives `aria-sort`; a secondary key is not promoted just for accessibility. Tests can assert this attribute instead of relying on the internal sort-indicator markup.
@@ -587,7 +615,7 @@ Sortable `header(ctx)` and `headerProps(ctx)` callbacks also receive:
 | `sortIndex` | `number \| undefined` | This column's 1-based position in the active sort keys; `undefined` when unsorted.                                                           |
 | `sortCount` | `number`              | Total number of active sort keys, including hidden or unrepresented columns. `0` when no sort is active; not the number of sortable columns. |
 
-These properties are available after narrowing with `ctx.sortable`, alongside `sortDirection` and `activateSort()`. They let custom headers read priority without depending on the table context. Built-in header visuals are unchanged: sorted columns show only `▲` / `▼`, and unsorted columns show no indicator. No built-in priority badges, multi-sort announcements, or sort toolbar controls are added.
+These properties are available after narrowing with `ctx.sortable`, alongside `sortDirection` and `activateSort()`. They let custom headers read priority without depending on the table context. The built-in header shows direction only (see [Sorting](#sorting)); priority appears in `DataTable.SortSettings`, not as header badges.
 
 Click the column headers to cycle sorting, or enable multi-column sorting to combine keys. The example applies the active sort keys to its fixture rows and shows their priority order; a remote collection would send `variables.order` to its backend instead.
 
@@ -974,7 +1002,7 @@ These APIs use “footer” at different scopes:
 `DataTable.Table` adds right-click context menus to both headers and cells:
 
 - **Headers** can copy the label, pin/unpin, sort, reset sort, and hide the column.
-- **Cells** can copy the value, copy `"[header] [value]"`, and add a filter from that cell's value.
+- **Cells** can copy the value, copy `"[header] [value]"`, and add a filter from that cell's value. On enabled [link rows](#row-interaction), they can also open the row's destination in a new tab.
 
 Try the header and cell menus in the runnable [sorting](#reading-sort-state) and [filtering](#datatablefilters-props) examples. The [custom-renderer example](#overriding-a-built-in-renderer) also retains a raw accessor, so its custom JSX does not disable value-copy actions.
 
@@ -1020,6 +1048,172 @@ The submenu is intentionally narrower than the full filter editor:
 - multi-value operators such as `between` are excluded
 - enum filters use the **raw enum value**, not the rendered label
 
+## Row interaction
+
+Pass `rowInteraction` to define the row's primary action. DataTable generates a **native link or button with a right chevron** in the right-pinned actions column. When both options are present, the primary control sits to the right of the secondary `rowActions` menu in the same column. No data column is wrapped or repurposed, and there is no `primaryColumnId`: the primary action stays available when data columns are hidden, reordered, custom-rendered, or edited. The generated actions column is outside column settings and persisted column layout.
+
+### Navigate with a link
+
+Use `type: "link"` for navigation. The primary link has the same ghost-button appearance as a click-type action, but remains a native anchor with browser link behavior. `href(row)` supplies the destination for the real link, the row shortcuts, and the data-cell context menu. It must return a string; use `canApply` rather than a null destination to disable a row. This example keeps the destination in the current page's query string so it can also be opened in another tab or reloaded.
+
+<example-preview name="row-link-interaction"></example-preview>
+
+```tsx
+function RowLinkInteraction() {
+  type Order = { id: string; orderNumber: string; status: string };
+  const [searchParams] = useSearchParams();
+  const { column } = createColumnHelper<Order>();
+  const table = useDataTable({
+    data: {
+      rows: [
+        { id: "1", orderNumber: "ORD-1001", status: "Open" },
+        { id: "2", orderNumber: "ORD-1002", status: "Archived" },
+      ],
+    },
+    columns: [
+      column({
+        id: "orderNumber",
+        label: "Order",
+        type: "text",
+        render: (row) => <Text.span>{row.orderNumber}</Text.span>,
+      }),
+      column({ id: "status", label: "Status", type: "text" }),
+    ],
+    rowInteraction: {
+      type: "link",
+      label: "Open",
+      getLabel: (row) => row.orderNumber,
+      canApply: (row) => row.status !== "Archived",
+      href: (row) => `?order=${row.id}`,
+    },
+  });
+
+  return (
+    <div className="space-y-3">
+      <Text.p>Opened order: {searchParams.get("order") ?? "None"}</Text.p>
+      <DataTable.Root value={table}>
+        <DataTable.Table />
+      </DataTable.Root>
+    </div>
+  );
+}
+```
+
+### Open a drawer with a button
+
+Use `type: "click"` for a non-navigation action, such as opening a detail drawer. DataTable generates a native button and invokes `onClick(row)`. `href` and `onClick` are mutually exclusive in the type; do not model navigation as a click callback calling `navigate`.
+
+<example-preview name="row-click-interaction"></example-preview>
+
+```tsx
+function RowClickInteraction() {
+  type Order = { id: string; orderNumber: string; status: string };
+  const [selected, setSelected] = useState<Order | null>(null);
+  const { column } = createColumnHelper<Order>();
+  const table = useDataTable({
+    data: {
+      rows: [
+        { id: "1", orderNumber: "ORD-1001", status: "Open" },
+        { id: "2", orderNumber: "ORD-1002", status: "Ready" },
+      ],
+    },
+    columns: [
+      column({ id: "orderNumber", label: "Order", type: "text" }),
+      column({ id: "status", label: "Status", type: "text" }),
+    ],
+    rowInteraction: {
+      type: "click",
+      label: "Inspect",
+      getLabel: (row) => row.orderNumber,
+      onClick: setSelected,
+    },
+  });
+
+  return (
+    <>
+      <DataTable.Root value={table}>
+        <DataTable.Table />
+      </DataTable.Root>
+      <Sheet.Root
+        open={selected !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelected(null);
+        }}
+      >
+        <Sheet.Content>
+          <Sheet.Header>
+            <Sheet.Title>{selected?.orderNumber ?? "Order details"}</Sheet.Title>
+            <Sheet.Description>Inspect the selected order without navigating.</Sheet.Description>
+          </Sheet.Header>
+          <div className="p-4">
+            <Text.p>Status: {selected?.status}</Text.p>
+          </div>
+          <Sheet.Footer>
+            <Sheet.Close render={<Button variant="outline" />}>Close</Sheet.Close>
+          </Sheet.Footer>
+        </Sheet.Content>
+      </Sheet.Root>
+    </>
+  );
+}
+```
+
+### Labels, eligibility, and interaction rules
+
+- **`label` is required.** Supply localized action text, such as `"Open"` or `"Edit"`. The chevron shows this text in a tooltip on hover or keyboard focus (when enabled). Optional `getLabel(row)` returns a bare record identity, such as `"ORD-1001"`; the accessible name becomes `"Open: ORD-1001"`. Without an identity, the accessible name is `label` alone.
+- **`canApply(row)` defaults to `true`.** Returning `false` disables both the primary control and the row shortcut. Link mode then renders a non-navigable element with `role="link"`, `aria-disabled="true"`, and the same accessible name, without an `href` or Tab stop; click mode renders a disabled button. Independent row controls and secondary actions remain available.
+- **One definition provides row clicks and the explicit control.** An unmodified primary-button click in the same DOM row activates its generated primary link/button. Ordinary built-in and custom display content use normal React event bubbling; no column opt-in or DOM-role classification is required. Selecting row text does not activate the shortcut. Nested rows and portaled content do not activate their parent row.
+- **Open link rows in a new tab.** Cmd/Ctrl-click, Shift-click, or middle-click ordinary row content to open the same destination in a new tab. The browser controls whether the new tab takes focus. The data-cell context menu also offers **Open row in new tab** for enabled link rows, alongside the copy and filter actions. The generated link keeps native behavior, including URL preview and the browser's link context menu. Click-type rows ignore modified clicks and middle-clicks.
+- **Keep table semantics.** Rows do not become links, buttons, or extra Tab stops. The generated control is keyboard-reachable and has a visible focus indication. A plain click on the row focuses the generated control before activating it. The primary button also takes focus before its callback runs on direct click, giving a drawer or dialog a target to return focus to. Consumer-owned drawers and dialogs still own their overlay focus behavior.
+- **Native Tab order with row interactions.** Tab / Shift+Tab follow the browser's normal order through the row's controls. In the actions column, Tab reaches the secondary menu before the primary action. Editors still confirm and validate drafts before leaving; invalid drafts can prevent movement. Tables without `rowInteraction` retain their existing editor-to-editor navigation.
+
+### Cell controls and event propagation
+
+`rowInteraction` adds an explicit, keyboard-accessible primary control to the familiar row-click model. Plain row clicks use normal event propagation rather than inferring which custom content is interactive.
+
+- DataTable's selection, expansion, hierarchy controls, primary action, and secondary menu stop click propagation. With `rowInteraction`, DataTable also stops propagation from built-in cell links and badge overflow controls; their surrounding ordinary cell content can still activate the row. These additional boundaries do not apply to deprecated `onClickRow` or badge rendering outside row-interaction tables.
+- **Every column with `edit` stops propagation**, including read-only rows where `edit.canEdit` returns `false`. A cell's click never changes from editing to the row's primary action as eligibility changes.
+- **`skipRowClick: true` excludes the entire cell**, including its padding, from plain, modified, and middle-click activation of `rowInteraction`. The cell's controls still work and events still bubble. This does not affect the cell context menu (including **Open row in new tab**) or legacy `onClickRow`.
+- **To exclude only a custom control**, call `event.stopPropagation()` in the control's `onClick` and leave `skipRowClick` unset. The rest of the cell still activates the row. On link rows, do the same in `onAuxClick` for custom widgets whose middle-clicks should stay local; native links and form controls already keep their own middle-click behavior.
+
+Use `skipRowClick` when no part of the cell should open the row:
+
+```tsx
+column({
+  id: "inspect",
+  skipRowClick: true,
+  render: (row) => <Button onClick={() => inspect(row)}>Inspect</Button>,
+});
+```
+
+To keep the cell clickable outside its custom control, stop propagation on the control instead:
+
+```tsx
+column({
+  id: "customer",
+  render: (row) => (
+    <Button
+      onClick={(event) => {
+        event.stopPropagation();
+        openCustomer(row.customerId);
+      }}
+    >
+      Open customer
+    </Button>
+  ),
+});
+```
+
+Display-only custom renderers need no additional configuration. The generated Open/Edit control remains available independently of cell rendering and editing.
+
+`stopPropagation()` also prevents bubbling to React parents outside the table. Independent-control clicks are not guaranteed to reach a parent's `onClick`; the table does not introduce a separate event-identification mechanism to preserve that bubbling.
+
+### Migrating from `onClickRow`
+
+`onClickRow` remains supported with its legacy behavior, but is deprecated. Configure either `onClickRow` or `rowInteraction`; supplying both is a type error, including when options are spread from a variable.
+
+For navigation, move the destination from `onClickRow: (row) => navigate(...)` into `rowInteraction.href`, and provide `type: "link"` and a localized `label` for the tooltip and accessible name. Remove any custom identifier-cell `RowLink` wrapper that only duplicated this same primary action; keep its display formatting as ordinary cell content. Related-record links remain independent and should not be removed. For drawer-style actions, move the callback into `type: "click"` with `onClick`. Existing `rowActions` definitions do not change. Preserve the existing `stopPropagation()` boundaries on custom interactive renderers; ordinary custom display renderers need no opt-in.
+
 ## Expandable rows
 
 Pass `rowExpansion` to `useDataTable` and each row gets a chevron that reveals a detail panel beneath it. Providing the option is what enables the feature — a dedicated chevron column is added at the left edge (auto-pinned left, after the selection column) and the detail row renders automatically. There is nothing new to compose in JSX.
@@ -1059,7 +1253,7 @@ function ExpandableRows() {
 - **Rows must have an `id`.** Expansion is keyed by `row.id`, the same constraint as row selection. Rows without one render **no chevron** (not a disabled one) — a row must never be un-toggleable.
 - **`canExpand`** suppresses the chevron per row (e.g. an order with no line items). The cell is still rendered, empty, so the column count stays consistent. The predicate gates the panel in **both** directions: a row whose result flips to `false` while open closes immediately, and an id sitting in `expandedIds` never opens a panel for a row the predicate rejects. That matters when restoring `expandedIds` from a URL or storage — the excluded row may have no detail data to render at all. Its id stays in `expandedIds` but is inert; `collapseAllRows()` clears it.
 - **`getLabel`** returns a **bare identifier** — `"INV-1001"`, not `"Expand row INV-1001"`. The built-in i18n labels compose it into the trigger's accessible name (`"Expand row INV-1001"`) and the panel's (`"INV-1001 details"`), so English and Japanese word order both stay correct. Without it, the generic "Expand row" / "Row details" strings are used — set it on any table with more than a couple of rows.
-- **`onClickRow` is unaffected.** The chevron lives in its own column and stops click propagation, so row-level navigation keeps working.
+- **Primary row actions and legacy `onClickRow` are unaffected.** The chevron lives in its own column and stops click propagation, so expanding a row does not run its primary action.
 - **Expansion survives page changes.** Ids of rows that are no longer on the page simply don't render. Call `collapseAllRows()` to reset.
 - **Multiple rows can be open at once.** There is no accordion / single-open mode.
 
@@ -1882,7 +2076,7 @@ Confirmation, eligibility checks, and execution remain consumer-owned. A real ap
 - **Return the promise from `onClick`.** While it is pending, the bar disables every action and shows a spinner on the running one, so a slow request can't be fired twice. Neither success nor rejection changes selection; there is no `keepSelection` option. A rejection is logged as `[DataTable] Selection action "…" failed`; showing it to the user is up to your handler.
 - **Confirm dialogs can hand a later request back with `run`.** An `onClick` that only opens a dialog returns nothing. Keep the `run` helper and call it from the dialog's confirm button — `await run(deleteVendors(ids))` — to track that request in the bar. This only tracks pending state; it does not clear selection. Clear is disabled while a request is pending, and pending state survives the bar closing and reopening. Use controlled `rowSelection` to remove only successful ids, or call the explicit `clearSelection` helper if clearing every page is intentional.
 - **Selection spans pages.** The header checkbox adds or removes only the current page; **Clear** empties everything.
-- **Three actions stay inline.** The fourth onward collapse into a **More actions** menu, in array order. Put the most frequent first; a destructive action placed last sits safely in the menu.
+- **Three actions stay inline.** The fourth onward collapse into a **More actions** menu, in array order. Put the most frequent first; a destructive action placed last sits safely in the menu. When the footer is narrower than 480px (for example, on a phone), every action moves into the menu, so the bar keeps to one line and the table rows stay visible. The menu button then gets an outline, like the inline actions.
 - **Confirm destructive actions.** `variant: "destructive"` only styles the action. Open a confirm dialog from `onClick` before deleting — see the [confirm pattern](../patterns/interaction-confirm.md).
 - **The bar stays reachable.** In `<Layout fill>` the footer is already pinned. On a page that scrolls, the bar sticks to the bottom of the viewport while rows are selected and settles back into place at the end of the table. It sticks to the nearest scrolling container: inside a scrolling drawer or panel it rides that container instead, and inside a wrapper that clips its overflow (such as a card with `overflow: hidden`) it simply stays in the footer.
 - **Share presentation with `rowActions`.** Both action types extend the non-generic [`DataTableAction`](#datatableaction) (`id`, `label`, `icon`, `variant`). Keep row predicates on `RowAction<TRow>` and bulk business rules in the consumer's ID-based handler.
@@ -1906,21 +2100,22 @@ const table = useDataTable({
 
 ### Options
 
-| Option              | Type                               | Description                                                                                                                                                                                                 |
-| ------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `columns`           | `Column<TRow>[]`                   | Column definitions. Required.                                                                                                                                                                               |
-| `data`              | `DataTableData<TRow> \| undefined` | Fetched data. Pass `undefined` while loading.                                                                                                                                                               |
-| `loading`           | `boolean`                          | When `true`, renders a loading skeleton.                                                                                                                                                                    |
-| `error`             | `Error \| null`                    | When set, renders an error message in the table body.                                                                                                                                                       |
-| `control`           | `CollectionControl`                | Collection control from `useCollectionVariables()`. Required for `DataTable.Pagination` and `DataTable.Filters`.                                                                                            |
-| `onClickRow`        | `(row: TRow) => void`              | Called when the user clicks a row. Adds a pointer cursor to rows.                                                                                                                                           |
-| `tableId`           | `string`                           | Stable id used to persist per-user column layout (visibility, order, pinning) to `localStorage`. When omitted, column layout is in-memory only and resets on reload.                                        |
-| `rowActions`        | `RowAction<TRow>[]`                | Per-row action items rendered in a kebab-menu column. The column is omitted when empty or not provided.                                                                                                     |
-| `rowSelection`      | `RowSelectionOptions`              | Controlled `selectedIds` + `onChange`, or uncontrolled `defaultSelectedIds` + optional `onChange`, with optional `actions`. Providing even `{}` enables checkboxes. See [Row selection](#row-selection).    |
-| `onSelectionChange` | `(ids: string[]) => void`          | **Deprecated:** use `rowSelection.onChange`. Still supported for compatibility; enables checkboxes and is used when the new callback is absent.                                                             |
-| `rowExpansion`      | `RowExpansionOptions<TRow>`        | Expandable detail rows: `render`, plus optional `canExpand` / `getLabel`, and `expandedIds` + `onChange` together for controlled mode. See [Expandable rows](#expandable-rows).                             |
-| `subRows`           | `SubRowsOptions<TRow>`             | Nested rows: `getSubRows`, `hierarchyColumn` (a `HierarchyColumn<TRow>`), and `expandedIds` + `onExpandedChange` or `defaultExpandedIds`. Can't be combined with `rowExpansion`. See [Sub-rows](#sub-rows). |
-| `sort`              | `false \| { multiple?: boolean }`  | Sort behaviour. `false` disables sorting entirely. `{ multiple: true }` enables multi-column sorting. Omit or pass `{}` for single-column sort (default).                                                   |
+| Option              | Type                               | Description                                                                                                                                                                                                                                                                           |
+| ------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`           | `Column<TRow>[]`                   | Column definitions. Required.                                                                                                                                                                                                                                                         |
+| `data`              | `DataTableData<TRow> \| undefined` | Fetched data. Pass `undefined` while loading.                                                                                                                                                                                                                                         |
+| `loading`           | `boolean`                          | When `true`, renders a loading skeleton.                                                                                                                                                                                                                                              |
+| `error`             | `Error \| null`                    | When set, renders an error message in the table body.                                                                                                                                                                                                                                 |
+| `control`           | `CollectionControl`                | Collection control from `useCollectionVariables()`. Required for `DataTable.Pagination` and `DataTable.Filters`.                                                                                                                                                                      |
+| `rowInteraction`    | `RowInteraction<TRow>`             | One primary action definition for ordinary row clicks and a chevron link/button in the right-pinned actions column. Requires `label` and either `type: "link"` + `href`, or `type: "click"` + `onClick`; optional `getLabel` and `canApply`. See [Row interaction](#row-interaction). |
+| `onClickRow`        | `(row: TRow) => void`              | **Deprecated:** use `rowInteraction` for an explicit, keyboard-accessible primary control. Legacy callback behavior remains supported; cannot be combined with `rowInteraction`.                                                                                                      |
+| `tableId`           | `string`                           | Stable id used to persist per-user column layout (visibility, order, pinning) to `localStorage`. When omitted, column layout is in-memory only and resets on reload.                                                                                                                  |
+| `rowActions`        | `RowAction<TRow>[]`                | Secondary actions rendered in a kebab menu, sharing the actions column with `rowInteraction` when present. The column is omitted only when neither a primary interaction nor secondary actions are configured.                                                                        |
+| `rowSelection`      | `RowSelectionOptions`              | Controlled `selectedIds` + `onChange`, or uncontrolled `defaultSelectedIds` + optional `onChange`, with optional `actions`. Providing even `{}` enables checkboxes. See [Row selection](#row-selection).                                                                              |
+| `onSelectionChange` | `(ids: string[]) => void`          | **Deprecated:** use `rowSelection.onChange`. Still supported for compatibility; enables checkboxes and is used when the new callback is absent.                                                                                                                                       |
+| `rowExpansion`      | `RowExpansionOptions<TRow>`        | Expandable detail rows: `render`, plus optional `canExpand` / `getLabel`, and `expandedIds` + `onChange` together for controlled mode. See [Expandable rows](#expandable-rows).                                                                                                       |
+| `subRows`           | `SubRowsOptions<TRow>`             | Nested rows: `getSubRows`, `hierarchyColumn` (a `HierarchyColumn<TRow>`), and `expandedIds` + `onExpandedChange` or `defaultExpandedIds`. Can't be combined with `rowExpansion`. See [Sub-rows](#sub-rows).                                                                           |
+| `sort`              | `false \| { multiple?: boolean }`  | Sort behaviour. `false` disables sorting entirely. `{ multiple: true }` enables multi-column sorting. Omit or pass `{}` for single-column sort (default).                                                                                                                             |
 
 ### `DataTableData`
 
@@ -1936,23 +2131,24 @@ A column definition passed to `useDataTable`. `Column<TRow>` is a discriminated 
 
 ### Shared fields
 
-| Property      | Type                                                                                                             | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`       | `string`                                                                                                         | Column header text. Omit for icon-only columns.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `header`      | `(ctx: HeaderRenderContext) => ReactNode`                                                                        | Custom header renderer. Presentation only. When omitted, the built-in header renders `label` and owns the sort button/indicator. When provided, the return value replaces the built-in header entirely; sortable custom headers receive `sortDirection`, `sortIndex`, `sortCount`, and `activateSort()` via `ctx` and must render their own click surface for left-click sorting. The header context menu still uses the column metadata (`label`, `sort`, etc.).                                                 |
-| `footer`      | `string \| ((ctx: FooterRenderContext<TRow>) => ReactNode)`                                                      | Optional static string or column footer renderer, including callbacks created by `aggregations`. Renderers receive current `data.rows` (the current page, not selected rows or all records). Enables the automatic sticky `<tfoot>` row; no default content or typed formatting is applied. See [Column footers](#column-footers).                                                                                                                                                                                |
-| `render`      | `(row: TRow) => ReactNode`                                                                                       | Renders the cell content. Presentation only. Optional — overrides the built-in `type` display renderer when set, not an editor configured through `edit`. Leave `edit` unset to draw your own editor with `render`. Built-in behaviors that need the raw value (truncate tooltip, cell copy/filter context-menu actions) still resolve it from `accessor` first, then `row[col.id]`, and only fall back to the return value of `render(row)` when it is a primitive (`string`, `number`, `boolean`, or `bigint`). |
-| `id`          | `string`                                                                                                         | Stable identifier for column visibility, persisted layout state, raw-value fallback (`row[col.id]`), and the React key. Falls back to `label` when omitted. Set this explicitly when `label` is absent, not unique, or when a custom-rendered column should still participate in built-in cell behaviors that need a raw value.                                                                                                                                                                                   |
-| `headerProps` | `(ctx: HeaderRenderContext) => Pick<ComponentProps<"th">, "className" \| "style" \| "title"> \| undefined`       | Sets classes, inline styles, and a native title on this column's `<th>` based on the header context. Return `undefined` to keep the defaults. Does not replace header content or sorting. Column width and sticky positioning take precedence over inline styles. See [Header styling](#header-styling).                                                                                                                                                                                                          |
-| `cellProps`   | `(row: TRow) => Pick<ComponentProps<"td">, "className" \| "style" \| "title"> \| undefined`                      | Sets classes, inline styles, and a native title on the data-cell `<td>`. Column width and sticky positioning take precedence over inline styles. See [Per-cell styling](#per-cell-styling).                                                                                                                                                                                                                                                                                                                       |
-| `footerProps` | `(ctx: FooterRenderContext<TRow>) => Pick<ComponentProps<"td">, "className" \| "style" \| "title"> \| undefined` | Sets classes, inline styles, and a native title on this column's footer `<td>` based on current rows. Return `undefined` to keep the defaults. Does not create a footer row or replace its content. Column width and sticky positioning take precedence. See [Footer styling](#footer-styling).                                                                                                                                                                                                                   |
-| `width`       | `number`                                                                                                         | Fixed column width in pixels. Optional.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `pin`         | `"left" \| "right"`                                                                                              | Freezes the column to that edge so it stays visible during horizontal scroll (the default; the user can override it via the toolbar's column-settings control). Sticky offsets are measured from the rendered layout, so `width` isn't required — but setting `width` on pinned columns is recommended for stable sizing. The selection and expand columns auto-pin left and the row-actions column auto-pin right.                                                                                               |
-| `align`       | `"left" \| "right"`                                                                                              | Horizontal alignment. Defaults to `"right"` for `type: "number"` and `type: "money"`; `"left"` otherwise. Pass `"left"` to opt a numeric column out.                                                                                                                                                                                                                                                                                                                                                              |
-| `truncate`    | `boolean`                                                                                                        | Truncate overflowing text with an ellipsis. Wires up an app-shell `<Tooltip>` automatically when the resolved raw cell value is a string or number (`accessor` first, then `row[col.id]`). With `inferColumns`, no explicit `accessor` is needed because `id` is pinned to the field name. Requires another column to anchor the row width (`width` on a neighbor, or a fixed-size column like selection / row actions).                                                                                          |
-| `accessor`    | _(narrowed per `type`)_                                                                                          | Extracts the raw value. This is the primary source of truth for built-in behaviors that need a value independent of presentation (typed rendering, truncate tooltip, cell copy/filter context-menu actions). The return type is narrowed per `type` branch — returning an array is a compile error on all typed columns except `badge`, and returning a plain object is a compile error on all typed columns. Untyped columns (`type` omitted) retain `unknown`. `null` and `undefined` are always allowed.       |
-| `sort`        | `SortConfig`                                                                                                     | Sort configuration. When set, the column participates in the built-in sort behaviors: the default clickable header and the header context-menu sort submenu. Custom headers still need to call `ctx.activateSort()` to opt into left-click sorting.                                                                                                                                                                                                                                                               |
-| `filter`      | `FilterConfig`                                                                                                   | Filter configuration. When set, the column appears as an option in `DataTable.Filters` and can also drive the cell **Add filter** context-menu submenu when collection `control` is available. The cell menu narrows this to single-value operators only.                                                                                                                                                                                                                                                         |
+| Property       | Type                                                                                                             | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`        | `string`                                                                                                         | Column header text. Omit for icon-only columns.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `header`       | `(ctx: HeaderRenderContext) => ReactNode`                                                                        | Custom header renderer. Presentation only. When omitted, the built-in header renders `label` and owns the sort button/indicator. When provided, the return value replaces the built-in header entirely; sortable custom headers receive `sortDirection`, `sortIndex`, `sortCount`, and `activateSort()` via `ctx` and must render their own click surface for left-click sorting. The header context menu still uses the column metadata (`label`, `sort`, etc.).                                                 |
+| `footer`       | `string \| ((ctx: FooterRenderContext<TRow>) => ReactNode)`                                                      | Optional static string or column footer renderer, including callbacks created by `aggregations`. Renderers receive current `data.rows` (the current page, not selected rows or all records). Enables the automatic sticky `<tfoot>` row; no default content or typed formatting is applied. See [Column footers](#column-footers).                                                                                                                                                                                |
+| `render`       | `(row: TRow) => ReactNode`                                                                                       | Renders the cell content. Presentation only. Optional — overrides the built-in `type` display renderer when set, not an editor configured through `edit`. Leave `edit` unset to draw your own editor with `render`. Built-in behaviors that need the raw value (truncate tooltip, cell copy/filter context-menu actions) still resolve it from `accessor` first, then `row[col.id]`, and only fall back to the return value of `render(row)` when it is a primitive (`string`, `number`, `boolean`, or `bigint`). |
+| `skipRowClick` | `boolean`                                                                                                        | Excludes the whole cell from `rowInteraction` click activation without stopping event propagation. Defaults to `false`. See [Cell controls and event propagation](#cell-controls-and-event-propagation).                                                                                                                                                                                                                                                                                                          |
+| `id`           | `string`                                                                                                         | Stable identifier for column visibility, persisted layout state, raw-value fallback (`row[col.id]`), and the React key. Falls back to `label` when omitted. Set this explicitly when `label` is absent, not unique, or when a custom-rendered column should still participate in built-in cell behaviors that need a raw value.                                                                                                                                                                                   |
+| `headerProps`  | `(ctx: HeaderRenderContext) => Pick<ComponentProps<"th">, "className" \| "style" \| "title"> \| undefined`       | Sets classes, inline styles, and a native title on this column's `<th>` based on the header context. Return `undefined` to keep the defaults. Does not replace header content or sorting. Column width and sticky positioning take precedence over inline styles. See [Header styling](#header-styling).                                                                                                                                                                                                          |
+| `cellProps`    | `(row: TRow) => Pick<ComponentProps<"td">, "className" \| "style" \| "title"> \| undefined`                      | Sets classes, inline styles, and a native title on the data-cell `<td>`. Column width and sticky positioning take precedence over inline styles. See [Per-cell styling](#per-cell-styling).                                                                                                                                                                                                                                                                                                                       |
+| `footerProps`  | `(ctx: FooterRenderContext<TRow>) => Pick<ComponentProps<"td">, "className" \| "style" \| "title"> \| undefined` | Sets classes, inline styles, and a native title on this column's footer `<td>` based on current rows. Return `undefined` to keep the defaults. Does not create a footer row or replace its content. Column width and sticky positioning take precedence. See [Footer styling](#footer-styling).                                                                                                                                                                                                                   |
+| `width`        | `number`                                                                                                         | Fixed column width in pixels. Optional.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `pin`          | `"left" \| "right"`                                                                                              | Freezes the column to that edge so it stays visible during horizontal scroll (the default; the user can override it via the toolbar's column-settings control). Sticky offsets are measured from the rendered layout, so `width` isn't required — but setting `width` on pinned columns is recommended for stable sizing. The selection and expand columns auto-pin left and the row-actions column auto-pin right.                                                                                               |
+| `align`        | `"left" \| "right"`                                                                                              | Horizontal alignment. Defaults to `"right"` for `type: "number"` and `type: "money"`; `"left"` otherwise. Pass `"left"` to opt a numeric column out.                                                                                                                                                                                                                                                                                                                                                              |
+| `truncate`     | `boolean`                                                                                                        | Truncate overflowing text with an ellipsis. Wires up an app-shell `<Tooltip>` automatically when the resolved raw cell value is a string or number (`accessor` first, then `row[col.id]`). With `inferColumns`, no explicit `accessor` is needed because `id` is pinned to the field name. Requires another column to anchor the row width (`width` on a neighbor, or a fixed-size column like selection / row actions).                                                                                          |
+| `accessor`     | _(narrowed per `type`)_                                                                                          | Extracts the raw value. This is the primary source of truth for built-in behaviors that need a value independent of presentation (typed rendering, truncate tooltip, cell copy/filter context-menu actions). The return type is narrowed per `type` branch — returning an array is a compile error on all typed columns except `badge`, and returning a plain object is a compile error on all typed columns. Untyped columns (`type` omitted) retain `unknown`. `null` and `undefined` are always allowed.       |
+| `sort`         | `SortConfig`                                                                                                     | Sort configuration. When set, the column participates in the built-in sort behaviors: the default clickable header and the header context-menu sort submenu. Custom headers still need to call `ctx.activateSort()` to opt into left-click sorting.                                                                                                                                                                                                                                                               |
+| `filter`       | `FilterConfig`                                                                                                   | Filter configuration. When set, the column appears as an option in `DataTable.Filters` and can also drive the cell **Add filter** context-menu submenu when collection `control` is available. The cell menu narrows this to single-value operators only.                                                                                                                                                                                                                                                         |
 
 ### `type`-specific fields
 
@@ -1983,7 +2179,7 @@ column({
 | -------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `text`   | `string \| number \| boolean \| bigint \| null \| undefined`                             | `String(value)` — falls back to `—` when nullish.                         | _(no options)_                                                                                                                |
 | `number` | `number \| null \| undefined`                                                            | `Intl.NumberFormat`. `—` for nullish / NaN.                               | `NumberCellOptions`: `minDecimals`, `maxDecimals`, `locale`                                                                   |
-| `money`  | `number \| null \| undefined`                                                            | `Intl.NumberFormat` currency. `—` for nullish.                            | `MoneyCellOptions<TRow>`: `currency` (string or `(row) => string`), `maxDecimals`, `locale`                                   |
+| `money`  | `number \| null \| undefined`                                                            | `Intl.NumberFormat` currency. `—` for nullish.                            | `MoneyCellOptions<TRow>`: `currency` (string or `(row) => string`), `currencySign`, `maxDecimals`, `locale`                   |
 | `date`   | `Date \| string \| number \| null \| undefined`                                          | `Intl.DateTimeFormat`. Accepts `Date`/ISO/epoch.                          | `DateCellOptions`: `dateFormat` (`"short"` \| `"long"` \| `"datetime"`), `locale`                                             |
 | `badge`  | `string \| number \| boolean \| null \| undefined \| Array<string \| number \| boolean>` | `<Badge>` keyed off the stringified value. Arrays render multiple badges. | `BadgeCellOptions`: `badgeVariantMap`, `badgeLabelMap`, `defaultBadgeVariant` (defaults to `"outline-neutral"`), `maxVisible` |
 | `link`   | `string \| number \| boolean \| null \| undefined`                                       | app-shell `<Link>` to `typeOptions.href(row)`.                            | `LinkCellOptions<TRow>`: `href: (row) => string \| null \| undefined` (returning nullish renders plain text; **required**)    |
@@ -2110,7 +2306,7 @@ function MoneyCells() {
         label: "USD formatting",
         accessor: (row) => row.amount,
         type: "money",
-        typeOptions: { currency: "USD", locale: "en-US" },
+        typeOptions: { currency: "USD", currencySign: "accounting", locale: "en-US" },
       }),
       column({
         id: "amount",
@@ -2124,6 +2320,7 @@ function MoneyCells() {
         { id: "1", amount: 12.3456, currency: "USD" },
         { id: "2", amount: 1500, currency: "JPY" },
         { id: "3", amount: 19.9, currency: "EUR" },
+        { id: "4", amount: -12.35, currency: "USD" },
       ],
     },
   });
@@ -2140,6 +2337,7 @@ function MoneyCells() {
 ```
 
 - Default `currency` is `"USD"` when omitted or when the accessor returns falsy.
+- `currencySign` accepts `"standard"` (the default) or `"accounting"`. Accounting notation follows the locale; for example, a negative USD amount in `en-US` displays as `($12.35)`. Invalid currency codes retain this setting when falling back to USD.
 - Invalid ISO codes fall back to USD (rather than throwing).
 - The minimum decimals always stays at the currency default (2 for USD, 0 for JPY); `maxDecimals` raises the cap without padding with trailing zeros.
 

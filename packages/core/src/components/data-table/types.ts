@@ -271,10 +271,20 @@ export interface ColumnBase<TRow extends Record<string, unknown>> {
    * to the return value of `render(row)` only if it is a primitive
    * (`string`/`number`/`boolean`/`bigint`).
    *
+   * With `rowInteraction`, use `skipRowClick` to exclude the whole cell, or call
+   * `event.stopPropagation()` on just the custom control to keep the rest of the
+   * cell clickable.
+   *
    * Kept on the base (not per-branch) so callback contextual typing works
    * across spread-then-override patterns like `column({ ...inferred, render })`.
    */
   render?: (row: TRow) => ReactNode;
+  /**
+   * Exclude this column's entire cell, including padding, from `rowInteraction`
+   * activation by plain, modified, or middle click. Defaults to `false`.
+   * Does not stop event propagation or affect context menus or legacy `onClickRow`.
+   */
+  skipRowClick?: boolean;
   /**
    * Sets `className`, `style`, and `title` on the data cell's `<td>`, including
    * its padding, based on the row. Return `undefined` to keep the defaults.
@@ -662,6 +672,55 @@ export interface DataTableTreeRow<TRow extends Record<string, unknown>> {
   key: string;
 }
 
+/** A primary row action, rendered in the pinned actions column rather than a data column. */
+export type RowInteraction<TRow extends Record<string, unknown>> = {
+  /** Localized action text for the icon's tooltip and accessible name, such as "Open" or "Edit". */
+  label: string;
+  /** Bare record identity appended to the action's accessible name, e.g. "ORD-123". */
+  getLabel?: (row: TRow) => string;
+  /** Whether this row's primary action can run. Defaults to `true`. */
+  canApply?: (row: TRow) => boolean;
+} & (
+  | {
+      type: "link";
+      /** Destination shared by the primary link, row shortcuts, and the cell context menu. */
+      href: (row: TRow) => string;
+      onClick?: never;
+    }
+  | {
+      type: "click";
+      /** Non-navigation action, such as opening a detail drawer. */
+      onClick: (row: TRow) => void;
+      href?: never;
+    }
+);
+
+export type RowActivation<TRow extends Record<string, unknown>> =
+  | RowInteraction<TRow>
+  | { type: "legacy"; onClick: (row: TRow) => void };
+
+/** Legacy and explicit row interactions cannot be configured together, including through spreads. */
+type DataTableRowInteractionOptions<TRow extends Record<string, unknown>> =
+  | {
+      /**
+       * Creates a right chevron link/button after the optional menu in the right-pinned actions column.
+       * Plain row clicks activate the same control. Built-in controls and columns
+       * with `edit` stop propagation; custom interactive renderers must do the same.
+       * Link rows also support Cmd/Ctrl-click, Shift-click, middle-click, and a cell menu item to open the link in a new tab.
+       * The primary control is independent of data-column visibility and rendering.
+       */
+      rowInteraction?: RowInteraction<TRow>;
+      onClickRow?: never;
+    }
+  | {
+      rowInteraction?: never;
+      /**
+       * Called when the user clicks a row. Adds a pointer cursor to rows.
+       * @deprecated Use `rowInteraction` to also provide a keyboard-accessible control.
+       */
+      onClickRow?: (row: TRow) => void;
+    };
+
 /**
  * Options for `useDataTable` hook.
  */
@@ -683,7 +742,7 @@ export type UseDataTableOptions<
   error?: Error | null;
   /**
    * Collection control returned by `useCollectionVariables()`. Required when
-   * using `DataTable.Pagination` or `DataTable.Filters`.
+   * using sorting, `DataTable.Pagination`, or `DataTable.Filters`.
    */
   control?: CollectionControl<TFieldName, TFilter>;
   /**
@@ -692,11 +751,10 @@ export type UseDataTableOptions<
    * in-memory only and resets on reload.
    */
   tableId?: string;
-  /** Called when the user clicks a row. Adds a pointer cursor to rows. */
-  onClickRow?: (row: TRow) => void;
   /**
-   * Per-row action items rendered in a kebab-menu column on the right.
-   * The column is omitted when this array is empty or not provided.
+   * Secondary per-row actions in a right-pinned kebab menu, beside the primary
+   * `rowInteraction` control when present. An empty or omitted array hides the
+   * menu; the column remains when `rowInteraction` is configured.
    */
   rowActions?: RowAction<TRow>[];
   /**
@@ -727,10 +785,12 @@ export type UseDataTableOptions<
    *
    * - `false` — disables sorting entirely (headers become non-clickable).
    * - `{ multiple: true }` — allows sorting by multiple columns at once.
-   * - Omitted or `{}` — single-column sort (default).
+   * - Omitted or `{}` — adding a sort key replaces existing keys (default).
+   *   Editing or removing an existing key preserves the other keys and their order.
    */
   sort?: false | { multiple?: boolean };
-} & DataTableExpansionOptions<TRow>;
+} & DataTableExpansionOptions<TRow> &
+  DataTableRowInteractionOptions<TRow>;
 
 /**
  * `rowExpansion` and `subRows` are mutually exclusive. The `never` members reject
@@ -836,7 +896,10 @@ export interface UseDataTableReturn<TRow extends Record<string, unknown>> {
   loading: boolean;
   error: Error | null;
   sortStates: SortState[];
-  onSort?: (field: string, direction?: "Asc" | "Desc") => void;
+  /** Whether multiple sort keys are enabled (`sort: { multiple: true }`). Optional so hand-built values stay valid; treated as `false` when omitted. */
+  sortMultiple?: boolean;
+  /** The sole sorting update callback: replace the ordered keys atomically. Omit to disable sorting. */
+  onSortStatesChange?: (sortStates: SortState[]) => void;
 
   // Pagination (derived from data)
   pageInfo: PageInfo;
@@ -899,8 +962,9 @@ export interface UseDataTableReturn<TRow extends Record<string, unknown>> {
    */
   control: CollectionControl | undefined;
 
-  // Row interaction (passthrough for DataTable.Provider)
-  onClickRow?: (row: TRow) => void;
+  // Row interaction (for DataTable.Root)
+  /** The configured row activation mode, or `undefined` when no action is configured. */
+  rowActivation?: RowActivation<TRow>;
   rowActions?: RowAction<TRow>[];
 
   // Row selection

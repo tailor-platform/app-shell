@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import {
   createValueRenderer,
   type ValueRenderer,
@@ -28,15 +28,18 @@ export function getCellValue<TRow extends Record<string, unknown>>(
 export function createTypedValueRenderer<TRow extends Record<string, unknown>>(
   col: Column<TRow>,
   context: ValueRendererContext,
-  options?: { linkAsText?: boolean },
+  options?: { linkAsText?: boolean; onControlClick?: MouseEventHandler<HTMLElement> },
 ): ValueRenderer<TRow> {
+  const rendererContext = options?.onControlClick
+    ? { ...context, onControlClick: options.onControlClick }
+    : context;
   switch (col.type) {
     case "badge": {
       const choices = col.edit
         ? resolveBadgeOptions(col.edit.options, col.typeOptions, col.filter)
         : undefined;
       return createValueRenderer(col, {
-        ...context,
+        ...rendererContext,
         resolveBadgeLabel: choices ? (item) => String(optionLabel(choices, item)) : undefined,
       });
     }
@@ -44,11 +47,11 @@ export function createTypedValueRenderer<TRow extends Record<string, unknown>>(
     case "text": {
       const descriptor =
         col.type === "link" && options?.linkAsText ? ({ type: "text" } as const) : col;
-      const renderValue = createValueRenderer(descriptor, context);
+      const renderValue = createValueRenderer(descriptor, rendererContext);
       return (value, row) => renderValue(optionLabel(col.edit?.options, value), row);
     }
     default:
-      return createValueRenderer(col, context);
+      return createValueRenderer(col, rendererContext);
   }
 }
 
@@ -61,7 +64,7 @@ export function createTypedValueRenderer<TRow extends Record<string, unknown>>(
 export function createTypedCellRenderer<TRow extends Record<string, unknown>>(
   col: Column<TRow>,
   timeZone: string,
-  options?: { linkAsText?: boolean },
+  options?: { linkAsText?: boolean; onControlClick?: MouseEventHandler<HTMLElement> },
 ): (row: TRow) => ReactNode {
   const renderValue = createTypedValueRenderer(col, { timeZone }, options);
   return (row) => renderValue(getCellValue(row, col), row);
@@ -78,7 +81,11 @@ export function renderTypedValue<TRow extends Record<string, unknown>>(
   row: TRow,
   col: Column<TRow>,
   value: unknown,
-  options?: { linkAsText?: boolean; timeZone?: string },
+  options?: {
+    linkAsText?: boolean;
+    timeZone?: string;
+    onControlClick?: MouseEventHandler<HTMLElement>;
+  },
 ): ReactNode {
   return createTypedValueRenderer(
     col,

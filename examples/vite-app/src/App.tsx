@@ -31,7 +31,7 @@ const searchSources: SearchSource[] = [
 
 const AppInner = () => {
   return (
-    <AppShell title="File-Based Routing Demo" searchSources={searchSources}>
+    <AppShell title="File-Based Routing Demo" locale="en" searchSources={searchSources}>
       {/* GlobalHeaderLayout bundles the "global header + icon rail" mode: an
           app-wide top bar over the whole shell and a sidebar that collapses to a
           persistent icon rail (toggle at the bottom-left). */}
@@ -88,6 +88,7 @@ const AppInner = () => {
               <SidebarItem to="/showcase/data-table-column-settings" />
               <SidebarItem to="/showcase/data-table-selection" />
               <SidebarItem to="/showcase/data-table-tree" />
+              <SidebarItem to="/showcase/line-items-next" />
               <SidebarItem to="/showcase/filter-rail" />
               <SidebarItem to="/showcase/tree" />
               <SidebarItem to="/showcase/alert-tokens" />

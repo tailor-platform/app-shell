@@ -524,7 +524,6 @@
       "symbols": [
         "BadgeCellEditOptions",
         "BuildQueryVariables",
-        "CellEditError",
         "CellEditState",
         "CollectionControl",
         "CollectionControlProvider",
@@ -588,7 +587,7 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "bf53f7d8f09586cb",
+        "typeSurface": "450779d9fd3d7654",
         "outline": "174938b73555e4d7",
         "snapshot": "086508560262377e",
         "outputMd": "fa6adedf626b0055",
@@ -1342,6 +1341,45 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["components/layout.md"]
+      }
+    },
+    "line-items": {
+      "slug": "line-items",
+      "kind": "code-backed",
+      "outline": "docs-src/components/line-items.docs.outline.md",
+      "output": "docs/components/line-items.md",
+      "examples": null,
+      "sources": [
+        "packages/core/src/components/line-items/**",
+        "packages/core/src/components/internals/table-core/selection-bar.tsx",
+        "packages/core/src/components/internals/table-core/cell-edit-error.ts"
+      ],
+      "claims": [],
+      "symbols": [
+        "CellEditError",
+        "LineItems",
+        "LineItemsChangeSet",
+        "LineItemsColumn",
+        "LineItemsColumnSettingsProps",
+        "LineItemsFooterProps",
+        "LineItemsRootProps",
+        "LineItemsSearchProps",
+        "LineItemsTableProps",
+        "LineItemsValidationIssue",
+        "UseLineItemsOptions",
+        "UseLineItemsReturn",
+        "createLineItemHelper",
+        "useLineItems"
+      ],
+      "hashes": {
+        "typeSurface": "42052bb0d0d7a4da",
+        "outline": "f6359eddd31136a2",
+        "snapshot": null,
+        "outputMd": "878ea53728af4c1b",
+        "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/line-items.md"]
       }
     },
     "menu": {

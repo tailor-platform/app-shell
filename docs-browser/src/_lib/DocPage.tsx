@@ -100,7 +100,7 @@ function DocumentBody({
                 <ItemList.Item
                   key={id}
                   render={<a href={`#${encodeURIComponent(id)}`} />}
-                  className="min-h-8 h-auto! [&_[data-slot=item-list-label]]:whitespace-normal! [&_[data-slot=item-list-label]]:wrap-anywhere"
+                  className="min-h-8 h-auto! py-1.5! [&_[data-slot=item-list-label]]:whitespace-normal! [&_[data-slot=item-list-label]]:wrap-anywhere"
                   style={{ paddingInlineStart: `${0.5 + depth * 0.75}rem` }}
                 >
                   {label}

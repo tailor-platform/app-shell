@@ -9,13 +9,13 @@
       "examples": "docs-src/components/action-panel.docs.examples.tsx",
       "sources": ["packages/core/src/components/action-panel/**"],
       "claims": [],
-      "symbols": ["ActionPanel", "ActionPanelProps"],
+      "symbols": ["ActionPanel", "ActionPanelProps", "ConfirmationDialogOptions"],
       "hashes": {
-        "typeSurface": "f497e4e3021d029a",
-        "outline": "7beb83365b36eaff",
-        "snapshot": null,
-        "outputMd": "a01ce6025c3885db",
-        "examples": "b404f54486b4c3fd"
+        "typeSurface": "550438251e1e59ae",
+        "outline": "e6f244df05741bee",
+        "snapshot": "e600d389e909b974",
+        "outputMd": "3c88338ed7ad3237",
+        "examples": "a3d1e46d1686d02f"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/action-panel.md"]
@@ -398,9 +398,9 @@
       ],
       "hashes": {
         "typeSurface": "177de62baffe68dd",
-        "outline": "76dace863ddf7bd4",
+        "outline": "3bb95781393908d0",
         "snapshot": null,
-        "outputMd": "65313ac7b2979f45",
+        "outputMd": "71ff4fea9d90f32c",
         "examples": "ccfa08e05ef0f056"
       },
       "skillReferences": {
@@ -559,6 +559,7 @@
         "PageInfo",
         "PaginationVariables",
         "RowAction",
+        "RowInteraction",
         "RowSelectionOptions",
         "SelectOption",
         "SelectionAction",
@@ -587,11 +588,11 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "633381d79c4c4da0",
-        "outline": "21a384a2b8b8b36b",
+        "typeSurface": "bf53f7d8f09586cb",
+        "outline": "174938b73555e4d7",
         "snapshot": "086508560262377e",
-        "outputMd": "19590701f6326f75",
-        "examples": "8adc119ac0d7152c"
+        "outputMd": "fa6adedf626b0055",
+        "examples": "fd43a181f19dbdec"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-table.md"]
@@ -768,9 +769,9 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "114ca11b5431342c",
+        "outline": "74f1b19e0e2a020b",
         "snapshot": null,
-        "outputMd": "8930a410d7d45f89",
+        "outputMd": "44adc5ae25a27246",
         "examples": "a5eb77c04d06ab08"
       },
       "skillReferences": {
@@ -1394,9 +1395,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "1064b3d6572f1a33",
+        "outline": "2e81eb597a515254",
         "snapshot": null,
-        "outputMd": "9162bfeacb626c57",
+        "outputMd": "8cdf2218bd109284",
         "examples": null
       },
       "skillReferences": {
@@ -1779,11 +1780,11 @@
         "useStepper"
       ],
       "hashes": {
-        "typeSurface": "18aa2238fe3750e7",
-        "outline": "6e9f916a8167951c",
+        "typeSurface": "b5e79a5bd50a4ddf",
+        "outline": "20749c0df571f15b",
         "snapshot": "1fbf52f6178108d9",
-        "outputMd": "f06b0b09559fcdcc",
-        "examples": "71940ac6845de695"
+        "outputMd": "ed7f6af9119126a7",
+        "examples": "f2c6254ee13bdf34"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/stepper.md"]

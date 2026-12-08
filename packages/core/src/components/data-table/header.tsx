@@ -21,6 +21,7 @@ import {
   ACTIONS_WIDTH,
   ACTIONS_KEY,
   buildColumnKeys,
+  columnMeasurementKey,
   computePinLayout,
   pinCellProps,
   resolveAlign,
@@ -45,16 +46,20 @@ function renderDefaultHeader(
       type="button"
       onClick={ctx.activateSort}
       className={cn(
-        "astw:flex astw:h-10 astw:w-full astw:cursor-pointer astw:select-none astw:items-center astw:gap-1 astw:border-0 astw:bg-transparent astw:-mx-2 astw:p-0 astw:px-2 astw:text-inherit astw:outline-none astw:focus-visible:ring-ring/50 astw:focus-visible:ring-[3px]",
+        "astw:group/sort astw:flex astw:h-10 astw:w-full astw:cursor-pointer astw:select-none astw:items-center astw:gap-1 astw:border-0 astw:bg-transparent astw:-mx-2 astw:p-0 astw:px-2 astw:text-inherit astw:outline-none astw:focus-visible:ring-ring/50 astw:focus-visible:ring-[3px]",
         edges?.bleedLeft && "astw:-ml-6 astw:pl-6",
         edges?.bleedRight && "astw:-mr-6 astw:pr-6",
         align === "right" ? "astw:justify-end astw:text-right" : "astw:text-left",
       )}
     >
       {content}
-      {/* Always rendered on sortable headers (invisible until sorted) so
-          applying a sort doesn't widen the column. */}
-      <SortIndicator direction={ctx.sortDirection} />
+      {/* Always rendered on sortable headers so applying a sort doesn't widen
+          the column. Secondary keys are dimmed; their order is listed in
+          DataTable.SortSettings. */}
+      <SortIndicator
+        direction={ctx.sortDirection}
+        secondary={ctx.sortIndex !== undefined && ctx.sortIndex > 1}
+      />
     </button>
   );
 }
@@ -73,7 +78,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
     sortStates,
     sortMultiple,
     onSortStatesChange,
-    rowActions,
+    hasActionsColumn,
     setPin,
     toggleRowSelection,
     selectAllRows,
@@ -89,7 +94,6 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
   const hasSelection = !!toggleRowSelection && !selectionInTreeColumn(ctx);
   const besideTree = hasTreeColumn(ctx);
   const hasExpand = !!rowExpansion;
-  const hasRowActions = !!(rowActions && rowActions.length > 0);
   // With propagating sub-rows, select-all sits in the tree column's header,
   // lined up with the rows' checkboxes.
   const selectAllInTree = selectionInTreeColumn(ctx);
@@ -118,11 +122,11 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
       computePinLayout(columns, pinnedColumns, {
         hasSelection,
         hasExpand,
-        hasRowActions,
+        hasActionsColumn,
         widths,
         columnKeys,
       }),
-    [columns, pinnedColumns, hasSelection, hasExpand, hasRowActions, widths, columnKeys],
+    [columns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn, widths, columnKeys],
   );
   const sortCount = sortStates.length;
   const primarySortColumn = ordered.find((col) => col.sort?.field === sortStates[0]?.field);
@@ -149,7 +153,12 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
               "header",
             );
             return (
-              <Table.Head data-col-key={SELECTION_KEY} style={style} className={className}>
+              <Table.Head
+                data-col-key={SELECTION_KEY}
+                data-measure-key={SELECTION_KEY}
+                style={style}
+                className={className}
+              >
                 {selectAllCheckbox}
               </Table.Head>
             );
@@ -162,7 +171,12 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
               "header",
             );
             return (
-              <Table.Head data-col-key={EXPAND_KEY} style={style} className={className}>
+              <Table.Head
+                data-col-key={EXPAND_KEY}
+                data-measure-key={EXPAND_KEY}
+                style={style}
+                className={className}
+              >
                 <span className="astw:sr-only">{t("expandColumnHeader")}</span>
               </Table.Head>
             );
@@ -201,7 +215,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
             ? col.header(headerContext)
             : renderDefaultHeader(label, headerContext, align, {
                 bleedLeft: !hasSelection && !hasExpand && !isTreeColumn && index === 0,
-                bleedRight: !hasRowActions && index === ordered.length - 1,
+                bleedRight: !hasActionsColumn && index === ordered.length - 1,
               });
 
           const { style, className } = pinCellProps(
@@ -222,6 +236,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
             <Table.Head
               key={key}
               data-col-key={key}
+              data-measure-key={columnMeasurementKey(key)}
               aria-sort={isSortable && col === primarySortColumn ? ariaSort : undefined}
               title={customHeaderProps?.title}
               style={style}
@@ -252,7 +267,7 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
             </Table.Head>
           );
         })}
-        {hasRowActions &&
+        {hasActionsColumn &&
           (() => {
             const { style, className } = pinCellProps(
               actions,
@@ -260,7 +275,12 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
               "header",
             );
             return (
-              <Table.Head data-col-key={ACTIONS_KEY} style={style} className={className}>
+              <Table.Head
+                data-col-key={ACTIONS_KEY}
+                data-measure-key={ACTIONS_KEY}
+                style={style}
+                className={className}
+              >
                 <span className="astw:sr-only">{t("actionsHeader")}</span>
               </Table.Head>
             );
@@ -272,25 +292,37 @@ function DataTableHeaders({ className: headerClassName }: { className?: string }
 DataTableHeaders.displayName = "DataTable.Headers";
 
 /**
- * Stacked up/down carets beside a sorted header label. The active direction is
- * drawn in the foreground color. The other is muted in regular colors and
- * hidden in forced colors, where the fills may look identical.
+ * Stacked up/down carets beside a sortable header label. Unsorted, both are
+ * faint and strengthen on hover or focus, marking the column as sortable.
+ * Sorted, the active direction is drawn in the foreground color (muted for
+ * secondary keys, so the primary stands out); the other is faint in regular
+ * colors and hidden in forced colors, where the fills may look identical.
  *
  * @internal
  */
-function SortIndicator({ direction }: { direction?: "Asc" | "Desc" }) {
+function SortIndicator({
+  direction,
+  secondary,
+}: {
+  direction?: "Asc" | "Desc";
+  secondary?: boolean;
+}) {
   // Fill-only triangles with the corners rounded in the path itself (a stroke
   // would leave a visible outline on the translucent inactive caret).
-  const active = "astw:fill-foreground";
-  const inactive = "astw:fill-muted-foreground/30 astw:forced-colors:invisible";
+  const active = secondary ? "astw:fill-muted-foreground" : "astw:fill-foreground";
+  const inactive = direction
+    ? "astw:fill-muted-foreground/30 astw:forced-colors:invisible"
+    : "astw:fill-muted-foreground";
   return (
     <svg
       data-slot="data-table-sort-indicator"
       data-direction={direction?.toLowerCase()}
+      data-secondary={direction && secondary ? "" : undefined}
       viewBox="0 0 8 14"
       className={cn(
         "astw:ml-0.5 astw:h-3.5 astw:w-2 astw:shrink-0",
-        !direction && "astw:invisible",
+        !direction &&
+          "astw:opacity-40 astw:transition-opacity astw:group-hover/sort:opacity-100 astw:group-focus-visible/sort:opacity-100",
       )}
       aria-hidden
     >

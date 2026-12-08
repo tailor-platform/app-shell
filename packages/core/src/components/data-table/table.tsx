@@ -28,7 +28,7 @@ function DataTableTable({
   const pageSize = ctx?.pageSize;
   const hasSelection = !!ctx?.toggleRowSelection && !selectionInTreeColumn(ctx);
   const hasExpand = !!ctx?.rowExpansion;
-  const hasRowActions = !!ctx?.rowActions?.length;
+  const hasActionsColumn = ctx?.hasActionsColumn ?? false;
   // Only stretch empty/error rows; data and loading rows keep their natural heights.
   const hasStatusRow = !ctx?.loading && (!!ctx?.error || !ctx?.rows.length);
 
@@ -37,7 +37,7 @@ function DataTableTable({
     pinnedColumns,
     hasSelection,
     hasExpand,
-    hasRowActions,
+    hasActionsColumn,
   });
 
   // Keep pagination-driven scroll reset local to the scroll owner. The scroll

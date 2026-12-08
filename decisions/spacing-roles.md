@@ -79,15 +79,17 @@ Box insets (`Card` 24px, `Dialog` 24px, `ActivityCard` 20px, `MetricCard` 16px) 
 
 Who owns each space of the shell. This step decides only the owner; the values stay as they are.
 
-| Space                            | Owner                                                                  | Today                                                                                                             |
-| -------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Page inline padding              | The shell's main region                                                | `SidebarInset`: 16, and 32 from `md` (same owner)                                                                 |
-| Page block padding               | The shell's main region                                                | `Layout` (`py-4`), so a page without `Layout` gets none                                                           |
-| Header inset                     | Each header. Its inline inset follows the main region's at every width | `GlobalHeader` has a fixed 16. `DefaultHeader` borrows `SidebarInset`'s and pulls the trigger back with `-ml-2.5` |
-| Sidebar inset                    | The sidebar                                                            | The sidebar (same)                                                                                                |
-| Between sidebar, header and main | None. Regions meet at a border                                         | Same                                                                                                              |
-| Scrollbar gutter                 | The scroll area                                                        | A negative margin on the content area (see Consequences)                                                          |
+| Space                                      | Owner                                                                  | Today                                                                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Page inline padding                        | The shell's main region                                                | `SidebarInset`: 16, and 32 from `md` (same owner)                                                                 |
+| Page block padding                         | The shell's main region                                                | `Layout` (`py-4`), so a page without `Layout` gets none                                                           |
+| Header inset                               | Each header. Its inline inset follows the main region's at every width | `GlobalHeader` has a fixed 16. `DefaultHeader` borrows `SidebarInset`'s and pulls the trigger back with `-ml-2.5` |
+| Sidebar inset                              | The sidebar                                                            | The sidebar (same)                                                                                                |
+| Panel beside the main region (`body` slot) | The panel                                                              | Written by the app (`px-4`, `p-4` in the vite example)                                                            |
+| Between sidebar, header and main           | None. Regions meet at a border                                         | Same                                                                                                              |
+| Scrollbar gutter                           | The scroll area                                                        | A negative margin on the content area (see Consequences)                                                          |
 
+- Below a region, the owners are already set: inside the main region, `Layout`'s `gap` owns the space between sections (D3), and inside a header or the sidebar, the space is inside a component (pillar 3). No owner sits between a region and a component.
 - This extends pillar 7: only the main region's padding changes with screen width, and the header follows it.
 - Measured in `GlobalHeaderLayout` at 1280px: the header actions end 16 from the right edge. The page content ends 32 + the scrollbar gutter from it, because the content scroll area reserves the gutter (`scrollbar-gutter: stable`). The gutter is 8 in the capture (classic scrollbars) and 0 with overlay scrollbars, the macOS default. So the gap is 24 in the capture and 16 with overlay scrollbars. Below `md`, the insets are both 16, and only the gutter differs.
 
@@ -158,6 +160,7 @@ Proposed, to be chosen when the first change lands:
 - `Grid`'s default gap of 12px, which is below `normal`.
 - How header actions collapse into a menu on narrow screens (tailor-inc/platform-planning#2593). Spacing does not decide how content changes with screen width.
 - The values of the shell's paddings (D4 decides only the owner).
+- An edge-to-edge option on the main region, like `Card.Content padding="none"`. No erp-kit template (`4b24367e7`) breaks out of the main region's padding today, so this waits for a real case.
 
 ## Open questions
 

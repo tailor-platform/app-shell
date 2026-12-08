@@ -30,6 +30,7 @@ import {
 } from "@tailor-platform/app-shell";
 
 import { DocPage } from "./_lib/DocPage";
+import logo from "./assets/logo.svg";
 import { type DocUnit, units } from "./docs";
 import HomePage from "./pages/page";
 import { sectionForPath, sections } from "./sections";
@@ -230,8 +231,9 @@ function DocsLayout() {
         <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
           <Link
             to="/"
-            className="shrink-0 basis-full rounded-sm focus-visible:outline-2 focus-visible:outline-ring sm:basis-auto"
+            className="flex shrink-0 basis-full items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring sm:basis-auto"
           >
+            <img src={logo} alt="" width={24} height={24} className="rounded-sm" />
             <Text.span variant="heading-sm">{title}</Text.span>
           </Link>
           <nav aria-label="Documentation section" className="flex gap-1">

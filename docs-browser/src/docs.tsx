@@ -1,5 +1,6 @@
+import type { ComponentType } from "react";
+
 import manifestJson from "../../docs-manifest.json";
-import { type Example, prepareExamples } from "./document-examples";
 
 // Glob the generated docs IN PLACE (repo-root docs/, outside this app). Vite
 // resolves these at build time; in dev they are served straight from source.
@@ -10,7 +11,13 @@ const markdown = import.meta.glob("../../docs/**/*.md", {
   import: "default",
   eager: true,
 }) as Record<string, string>;
-// Live example components are authored alongside each outline, outside docs/.
+// Examples are authored SOURCE, colocated with each outline in src/ (not in the
+// generated docs/ output), so glob the two source trees.
+const exampleSource = import.meta.glob("../../docs-src/**/*.docs.examples.tsx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
 const exampleModule = import.meta.glob("../../docs-src/**/*.docs.examples.tsx", {
   eager: true,
 }) as Record<string, Record<string, unknown>>;
@@ -23,6 +30,11 @@ interface ManifestEntry {
 }
 const manifest = manifestJson as { units: Record<string, ManifestEntry> };
 
+export interface Example {
+  name: string;
+  Component: ComponentType;
+}
+
 export interface DocUnit {
   slug: string;
   kind: string;
@@ -34,6 +46,7 @@ export interface DocUnit {
   route: string;
   title: string | null;
   markdown: string;
+  source: string | null;
   examples: Example[];
 }
 
@@ -79,9 +92,12 @@ function cleanMarkdown(md: string): string {
 
 export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
   const mod = entry.examples ? exampleModule[key(entry.examples)] : undefined;
+  const examples: Example[] = mod
+    ? Object.entries(mod)
+        .filter(([, value]) => typeof value === "function")
+        .map(([name, value]) => ({ name, Component: value as ComponentType }))
+    : [];
   const raw = markdown[key(entry.output)] ?? "";
-  const body = cleanMarkdown(raw);
-  const content = mod ? prepareExamples(body, mod) : { markdown: body, examples: [] };
   return {
     slug: entry.slug,
     kind: entry.kind,
@@ -89,6 +105,8 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
     route: `/${categoryOf(entry.output)}/${entry.slug}`,
     category: categoryOf(entry.output),
     title: frontmatterTitle(raw),
-    ...content,
+    markdown: cleanMarkdown(raw),
+    source: entry.examples ? (exampleSource[key(entry.examples)] ?? null) : null,
+    examples,
   };
 });

@@ -93,6 +93,8 @@ export interface BadgeListProps {
   resolveLabel?: (value: string) => string;
   /** Additional className applied to each Badge element. */
   badgeClassName?: string;
+  /** Optional overflow click boundary supplied by the owning container. */
+  onOverflowClick?: React.MouseEventHandler<HTMLElement>;
 }
 
 /**
@@ -105,6 +107,7 @@ export function BadgeList({
   maxVisible,
   resolveLabel: resolveLabelProp,
   badgeClassName,
+  onOverflowClick,
 }: BadgeListProps): React.ReactNode {
   const values = toValueArray(value);
   const nonEmpty = values.filter((v) => v != null && v !== "");
@@ -142,17 +145,20 @@ export function BadgeList({
       {overflow.length > 0 && (
         <Popover.Root>
           <Popover.Trigger
+            onClick={onOverflowClick}
             openOnHover
-            className="astw:cursor-default astw:rounded-md astw:px-2 astw:py-0.5 astw:text-label-sm astw:text-muted-foreground astw:hover:bg-muted astw:transition-colors"
+            // The pseudo element extends the 20px-tall trigger's hit area to 24px
+            // (WCAG 2.5.8 target size) without changing the badge row's height.
+            className="astw:relative astw:cursor-default astw:rounded-md astw:px-2 astw:py-0.5 astw:text-label-sm astw:text-muted-foreground astw:hover:bg-muted astw:transition-colors astw:after:absolute astw:after:inset-x-0 astw:after:-inset-y-0.5"
           >
             +{overflow.length}
           </Popover.Trigger>
           {/* Stacking context on the portal container so the popup renders
               above positioned elements like DataTable's sticky header row
               (z-index: 10). Same pattern as Menu/Tooltip. */}
-          <Popover.Portal style={{ position: "relative", zIndex: "var(--z-popup)" }}>
+          <Popover.Portal style={{ position: "relative", zIndex: "var(--z-portal)" }}>
             <Popover.Positioner sideOffset={4} side="bottom" align="start">
-              <Popover.Popup className="astw:bg-popover astw:text-popover-foreground astw:z-(--z-popup) astw:origin-(--transform-origin) astw:rounded-md astw:border astw:border-border astw:p-2 astw:shadow-md astw:animate-in astw:fade-in-0 astw:zoom-in-95 astw:data-ending-style:animate-out astw:data-ending-style:fade-out-0 astw:data-ending-style:zoom-out-95">
+              <Popover.Popup className="astw:bg-popover astw:text-popover-foreground astw:z-(--z-portal) astw:origin-(--transform-origin) astw:rounded-md astw:border astw:border-border astw:p-2 astw:shadow-md astw:animate-in astw:fade-in-0 astw:zoom-in-95 astw:data-ending-style:animate-out astw:data-ending-style:fade-out-0 astw:data-ending-style:zoom-out-95">
                 <div className="astw:flex astw:flex-wrap astw:gap-1">
                   {overflow.map((raw, i) => renderSingleBadge(raw, i))}
                 </div>

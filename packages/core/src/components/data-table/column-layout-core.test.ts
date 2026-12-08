@@ -15,7 +15,7 @@ it("DataTable's adapter stacks multiple right pins in visible order before Actio
     {
       hasSelection: false,
       hasExpand: false,
-      hasRowActions: true,
+      hasActionsColumn: true,
       widths: {},
       columnKeys: buildColumnKeys(columns),
     },

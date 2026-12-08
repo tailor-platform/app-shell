@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "units": {
     "action-panel": {
       "slug": "action-panel",
@@ -9,13 +9,16 @@
       "examples": "docs-src/components/action-panel.docs.examples.tsx",
       "sources": ["packages/core/src/components/action-panel/**"],
       "claims": [],
-      "symbols": ["ActionPanel", "ActionPanelProps"],
+      "symbols": ["ActionPanel", "ActionPanelProps", "ConfirmationDialogOptions"],
       "hashes": {
-        "typeSurface": "f497e4e3021d029a",
-        "outline": "2e5fe6fdb0636b7c",
-        "snapshot": null,
-        "outputMd": "03362008aa77d4cf",
-        "examples": "97546c5d7e75d710"
+        "typeSurface": "550438251e1e59ae",
+        "outline": "e6f244df05741bee",
+        "snapshot": "e600d389e909b974",
+        "outputMd": "3c88338ed7ad3237",
+        "examples": "a3d1e46d1686d02f"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/action-panel.md"]
       }
     },
     "activity-card": {
@@ -37,10 +40,13 @@
       ],
       "hashes": {
         "typeSurface": "8aa0f940fced61be",
-        "outline": "495a29df69d3819e",
+        "outline": "0acb8012d3e5db12",
         "snapshot": null,
-        "outputMd": "1a2bb081c3e34482",
-        "examples": "eb7ab46dc420129f"
+        "outputMd": "230039d9f96fd264",
+        "examples": "c566c6f9fd4e00f6"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/activity-card.md"]
       }
     },
     "aggregations": {
@@ -54,10 +60,13 @@
       "symbols": ["Aggregation", "aggregations"],
       "hashes": {
         "typeSurface": "0c11b3ba9d3529ad",
-        "outline": "5cfd5048505b0913",
+        "outline": "e99d37770155fa5c",
         "snapshot": null,
-        "outputMd": "daf6c93e7285ee88",
+        "outputMd": "96c85ba79f5c64cc",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/aggregations.md"]
       }
     },
     "ai-chat": {
@@ -65,7 +74,7 @@
       "kind": "code-backed",
       "outline": "docs-src/components/ai-chat.docs.outline.md",
       "output": "docs/components/ai-chat.md",
-      "examples": null,
+      "examples": "docs-src/components/ai-chat.docs.examples.tsx",
       "sources": ["packages/core/src/components/ai-chat/**"],
       "claims": [],
       "symbols": [
@@ -82,10 +91,13 @@
       ],
       "hashes": {
         "typeSurface": "932ff7674cc6df99",
-        "outline": "0d84350ee1e55312",
+        "outline": "9557bfd7ad2088bc",
         "snapshot": "39edd53bc6562561",
-        "outputMd": "82313d5b6fe140d2",
-        "examples": null
+        "outputMd": "008761ccc93ef0fe",
+        "examples": "69f4f58f039d13fa"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/ai-chat.md"]
       }
     },
     "alert": {
@@ -99,10 +111,13 @@
       "symbols": ["Alert", "AlertProps", "alertVariants"],
       "hashes": {
         "typeSurface": "f28bf34ae1466912",
-        "outline": "6138eac23571e177",
+        "outline": "1b9e33f32c7749d7",
         "snapshot": "049e72553f5b7a6f",
-        "outputMd": "db2c4388ca783a75",
-        "examples": "65d5fc73550e395a"
+        "outputMd": "9b237d9c19b54102",
+        "examples": "8d745ceb610be06d"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/alert.md"]
       }
     },
     "app-shell": {
@@ -115,11 +130,14 @@
       "claims": [],
       "symbols": ["AppShell", "AppShellProps"],
       "hashes": {
-        "typeSurface": "51313066e142afc2",
-        "outline": "feea161ef91395db",
+        "typeSurface": "5214717584b72041",
+        "outline": "84fc6d854d5637c1",
         "snapshot": null,
-        "outputMd": "e6447700166b7952",
+        "outputMd": "1980c966aa4cbf75",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/app-shell.md"]
       }
     },
     "appearance-switcher": {
@@ -137,6 +155,9 @@
         "snapshot": null,
         "outputMd": "b55f1d538651d467",
         "examples": "5628b20a03385bdf"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/appearance-switcher.md"]
       }
     },
     "attachment": {
@@ -144,7 +165,7 @@
       "kind": "code-backed",
       "outline": "docs-src/components/attachment.docs.outline.md",
       "output": "docs/components/attachment.md",
-      "examples": null,
+      "examples": "docs-src/components/attachment.docs.examples.tsx",
       "sources": ["packages/core/src/components/attachment/**"],
       "claims": [],
       "symbols": [
@@ -157,27 +178,42 @@
       ],
       "hashes": {
         "typeSurface": "0a9f0c3f82e57e02",
-        "outline": "66aaf22c5067aef1",
+        "outline": "01da6dcb4ae1c2ed",
         "snapshot": "a5bfea8fbe1224ea",
-        "outputMd": "35bebce540d6ac28",
-        "examples": null
+        "outputMd": "8922f126009ee1df",
+        "examples": "6b3ce930e0731c54"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/attachment.md"]
       }
     },
     "authentication": {
       "slug": "authentication",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/concepts/authentication.docs.outline.md",
       "output": "docs/concepts/authentication.md",
-      "examples": null,
-      "sources": [],
-      "claims": [],
-      "symbols": [],
+      "examples": "docs-src/concepts/authentication.docs.examples.tsx",
+      "sources": ["packages/core/src/contexts/auth-context.tsx"],
+      "claims": ["AuthClient"],
+      "symbols": [
+        "AuthClient",
+        "AuthClientConfig",
+        "AuthProvider",
+        "AuthState",
+        "EnhancedAuthClient",
+        "createAuthClient",
+        "useAuth",
+        "useAuthSuspense"
+      ],
       "hashes": {
-        "typeSurface": null,
-        "outline": "a26f5ee47d6a6a6d",
+        "typeSurface": "a9c6468e0f121418",
+        "outline": "2e18891287812d61",
         "snapshot": null,
-        "outputMd": "d9acfbe48ada274b",
-        "examples": null
+        "outputMd": "62ff582b0c3228ba",
+        "examples": "7d8d821acbaf03a4"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/authentication.md"]
       }
     },
     "autocomplete": {
@@ -191,10 +227,13 @@
       "symbols": ["Autocomplete", "AutocompleteAsyncFetcher"],
       "hashes": {
         "typeSurface": "81040ce8342602bc",
-        "outline": "b8d3f69b4adc4f13",
-        "snapshot": "714e29c5156e1f91",
-        "outputMd": "bd6ae01bf39d1ad6",
-        "examples": "63e2a53825a527a4"
+        "outline": "e6035c4afb635461",
+        "snapshot": "dbd3c11b7dab615d",
+        "outputMd": "f3179004d35f8c88",
+        "examples": "ad7c86260bdea0da"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/autocomplete.md"]
       }
     },
     "avatar": {
@@ -208,10 +247,13 @@
       "symbols": ["Avatar", "AvatarProps", "avatarVariants"],
       "hashes": {
         "typeSurface": "d6ee5e809e0f0590",
-        "outline": "e368c9ff0db15bb3",
+        "outline": "950cc8784ca1a16f",
         "snapshot": "ef0699939dd47de5",
-        "outputMd": "a874b74c176bcb47",
-        "examples": "009005eeac70961d"
+        "outputMd": "1a98b46e63c2cf7c",
+        "examples": "5de32d52039cd035"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/avatar.md"]
       }
     },
     "badge": {
@@ -220,15 +262,21 @@
       "outline": "docs-src/components/badge.docs.outline.md",
       "output": "docs/components/badge.md",
       "examples": "docs-src/components/badge.docs.examples.tsx",
-      "sources": ["packages/core/src/components/badge/**"],
+      "sources": [
+        "packages/core/src/components/badge/**",
+        "packages/core/src/components/badge-list/**"
+      ],
       "claims": [],
-      "symbols": ["Badge", "BadgeProps", "badgeVariants"],
+      "symbols": ["Badge", "BadgeOptions", "BadgeProps", "BadgeVariant", "badgeVariants"],
       "hashes": {
-        "typeSurface": "f4b8b24fb5f5bab1",
-        "outline": "0712a6c09e7ab542",
+        "typeSurface": "404b610eb5fb6d8b",
+        "outline": "b01f3ddda789187a",
         "snapshot": null,
-        "outputMd": "3d62a0fe0a539934",
-        "examples": "5aaa54515d4643ea"
+        "outputMd": "f274f45e7ad34758",
+        "examples": "e1241d5ce9845e2e"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/badge.md"]
       }
     },
     "button": {
@@ -242,10 +290,13 @@
       "symbols": ["Button", "ButtonProps", "buttonVariants"],
       "hashes": {
         "typeSurface": "16df9927f8394548",
-        "outline": "200f12eb4bec959a",
+        "outline": "4852e242e511182e",
         "snapshot": "f57af2cc49c8b4d8",
-        "outputMd": "bce0e2fada1d1638",
-        "examples": "1ee01b1e27764cd2"
+        "outputMd": "be862b0bff15cc1a",
+        "examples": "4cd35b34c317297a"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/button.md"]
       }
     },
     "card": {
@@ -258,11 +309,14 @@
       "claims": [],
       "symbols": ["Card"],
       "hashes": {
-        "typeSurface": "6ce6f0fdf2450cec",
-        "outline": "f76c947799dd3c05",
-        "snapshot": "e6783ef54e17e11e",
-        "outputMd": "6e18faeb676654b4",
-        "examples": "58da87a258128f71"
+        "typeSurface": "d454951a1c8028c5",
+        "outline": "09ad75bebce6aa6a",
+        "snapshot": "a7cc8c2bbd00f1a8",
+        "outputMd": "dc3fe184d95e9669",
+        "examples": "6548e4b180f79849"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/card.md"]
       }
     },
     "checkbox": {
@@ -276,10 +330,30 @@
       "symbols": ["Checkbox", "CheckboxProps"],
       "hashes": {
         "typeSurface": "3886bf7012f24283",
-        "outline": "916645fe8e5baf10",
-        "snapshot": "8d4d6148a3df5d61",
-        "outputMd": "14f7ba23f441df38",
-        "examples": "e8f09fba5acb116f"
+        "outline": "e48ef761fa0e22ef",
+        "snapshot": "a62d4fba4df0f913",
+        "outputMd": "5b54b536b58cb7a9",
+        "examples": "afd839a3fc55cc52"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/checkbox.md"]
+      }
+    },
+    "coding-agents": {
+      "slug": "coding-agents",
+      "kind": "prose",
+      "outline": "docs-src/guides/coding-agents.docs.outline.md",
+      "output": "docs/coding-agents.md",
+      "examples": null,
+      "sources": [],
+      "claims": [],
+      "symbols": [],
+      "hashes": {
+        "typeSurface": null,
+        "outline": "a5128126e868a7c0",
+        "snapshot": null,
+        "outputMd": "35b5972a3af78eb3",
+        "examples": null
       }
     },
     "combobox": {
@@ -293,10 +367,13 @@
       "symbols": ["Combobox", "ComboboxAsyncFetcher"],
       "hashes": {
         "typeSurface": "74ec02220321c626",
-        "outline": "d56abfe9595252ba",
-        "snapshot": "b2d280c2ba21f456",
-        "outputMd": "dfb775c7c4307409",
-        "examples": "4c96b71b68808c66"
+        "outline": "697f63e69aac841d",
+        "snapshot": "6fe89974e3712977",
+        "outputMd": "c79cd0fe175187e3",
+        "examples": "ca8cc80aeca713e6"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/combobox.md"]
       }
     },
     "command-palette": {
@@ -304,50 +381,78 @@
       "kind": "code-backed",
       "outline": "docs-src/components/command-palette.docs.outline.md",
       "output": "docs/components/command-palette.md",
-      "examples": null,
-      "sources": ["packages/core/src/components/command-palette/**"],
+      "examples": "docs-src/components/command-palette.docs.examples.tsx",
+      "sources": [
+        "packages/core/src/components/command-palette/**",
+        "packages/core/src/contexts/command-palette-context.tsx"
+      ],
       "claims": [],
-      "symbols": ["CommandPalette"],
+      "symbols": [
+        "CommandPalette",
+        "CommandPaletteAction",
+        "CommandPaletteSearchResult",
+        "OpenCommandPaletteOptions",
+        "SearchSource",
+        "useOpenCommandPalette",
+        "useRegisterCommandPaletteActions"
+      ],
       "hashes": {
-        "typeSurface": "818f6808b94f8041",
-        "outline": "92145a0043e61c29",
+        "typeSurface": "177de62baffe68dd",
+        "outline": "3bb95781393908d0",
         "snapshot": null,
-        "outputMd": "7e5bc675a593791a",
-        "examples": null
+        "outputMd": "71ff4fea9d90f32c",
+        "examples": "ccfa08e05ef0f056"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/command-palette.md"]
       }
     },
     "create-ai-gateway-client": {
       "slug": "create-ai-gateway-client",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/create-ai-gateway-client.docs.outline.md",
       "output": "docs/api/create-ai-gateway-client.md",
       "examples": null,
-      "sources": [],
+      "sources": ["packages/core/src/ai/client.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": [
+        "AIChatCompletionEvent",
+        "AIGatewayChatMessage",
+        "AIGatewayChatRequest",
+        "AIGatewayClient",
+        "AIGatewayFunctionTool",
+        "AIGatewayToolCall",
+        "createAIGatewayClient"
+      ],
       "hashes": {
-        "typeSurface": null,
-        "outline": "43a13487e8f3e6bd",
+        "typeSurface": "7ff9cea870fa0208",
+        "outline": "8d0e04f39d8ff4bd",
         "snapshot": null,
         "outputMd": "ed0db6372d25e2f9",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/create-ai-gateway-client.md"]
       }
     },
     "create-typed-paths": {
       "slug": "create-typed-paths",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/create-typed-paths.docs.outline.md",
       "output": "docs/api/create-typed-paths.md",
-      "examples": null,
-      "sources": [],
+      "examples": "docs-src/hooks/create-typed-paths.docs.examples.tsx",
+      "sources": ["packages/core/src/fs-routes/typed-paths.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": ["createTypedPaths"],
       "hashes": {
-        "typeSurface": null,
-        "outline": "a0e902f7bd84c957",
+        "typeSurface": "bee373b07c9b0579",
+        "outline": "51c1440a7d86624a",
         "snapshot": null,
-        "outputMd": "4c3a858d3eb02a2a",
-        "examples": null
+        "outputMd": "fd88a9627e94116d",
+        "examples": "f6aee8897e5846ab"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/create-typed-paths.md"]
       }
     },
     "csv-importer": {
@@ -355,7 +460,7 @@
       "kind": "code-backed",
       "outline": "docs-src/components/csv-importer.docs.outline.md",
       "output": "docs/components/csv-importer.md",
-      "examples": null,
+      "examples": "docs-src/components/csv-importer.docs.examples.tsx",
       "sources": ["packages/core/src/components/csv-importer/**"],
       "claims": [],
       "symbols": [
@@ -373,10 +478,13 @@
       ],
       "hashes": {
         "typeSurface": "b4f7e0dc7b95af55",
-        "outline": "ee6b6aaae126c832",
+        "outline": "bc69738786edf071",
         "snapshot": null,
-        "outputMd": "53d3c795ca21b9dc",
-        "examples": null
+        "outputMd": "10c04c78bb846c9a",
+        "examples": "cc53461be2050a28"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/csv-importer.md"]
       }
     },
     "custom-components": {
@@ -384,16 +492,19 @@
       "kind": "prose",
       "outline": "docs-src/concepts/custom-components.docs.outline.md",
       "output": "docs/concepts/custom-components.md",
-      "examples": null,
+      "examples": "docs-src/concepts/custom-components.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "8668ad90672475c7",
+        "outline": "33a2ab998eceebef",
         "snapshot": null,
-        "outputMd": "18b8fc747d52455a",
-        "examples": null
+        "outputMd": "efba56e470f4f164",
+        "examples": "e11850a33b559643"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/custom-components.md"]
       }
     },
     "data-table": {
@@ -404,10 +515,6 @@
       "examples": "docs-src/components/data-table.docs.examples.tsx",
       "sources": [
         "packages/core/src/components/data-table/**",
-        "packages/core/src/components/internals/table-core/column-types.ts",
-        "packages/core/src/components/internals/table-core/selection-types.ts",
-        "packages/core/src/components/internals/table-core/selection-bar.tsx",
-        "packages/core/src/components/internals/table-core/cell-edit-error.ts",
         "packages/core/src/hooks/use-collection-variables.ts",
         "packages/core/src/lib/collection-url-state.ts",
         "packages/core/src/contexts/collection-control-context.tsx",
@@ -417,7 +524,6 @@
       "symbols": [
         "BadgeCellEditOptions",
         "BuildQueryVariables",
-        "CellEditError",
         "CellEditState",
         "CollectionControl",
         "CollectionControlProvider",
@@ -434,6 +540,7 @@
         "DataTableFilterConfig",
         "DataTablePaginationProps",
         "DataTableRootProps",
+        "DataTableTreeRow",
         "DateCellEditOptions",
         "DateTimeDraft",
         "FieldMetadata",
@@ -443,6 +550,7 @@
         "FilterOperator",
         "FooterRenderContext",
         "HeaderRenderContext",
+        "HierarchyColumn",
         "MetadataFieldOptions",
         "NodeType",
         "NumberCellEditOptions",
@@ -450,12 +558,14 @@
         "PageInfo",
         "PaginationVariables",
         "RowAction",
+        "RowInteraction",
         "RowSelectionOptions",
         "SelectOption",
         "SelectionAction",
         "SelectionActionHelpers",
         "SortConfig",
         "SortState",
+        "SubRowsOptions",
         "TableFieldName",
         "TableMetadata",
         "TableMetadataFilter",
@@ -477,11 +587,14 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "cc6db2b055ae23fb",
-        "outline": "43b64da12476e1de",
-        "snapshot": "a97e067c66e46ef6",
-        "outputMd": "3ee6c4bfba4444a2",
-        "examples": "e7100d7517f72495"
+        "typeSurface": "450779d9fd3d7654",
+        "outline": "174938b73555e4d7",
+        "snapshot": "086508560262377e",
+        "outputMd": "fa6adedf626b0055",
+        "examples": "fd43a181f19dbdec"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/data-table.md"]
       }
     },
     "date-picker": {
@@ -489,23 +602,56 @@
       "kind": "code-backed",
       "outline": "docs-src/components/date-picker.docs.outline.md",
       "output": "docs/components/date-picker.md",
-      "examples": null,
-      "sources": ["packages/core/src/components/date-field/**"],
-      "claims": [],
+      "examples": "docs-src/components/date-picker.docs.examples.tsx",
+      "sources": [
+        "packages/core/src/components/date-field/**",
+        "packages/core/src/components/calendar/**"
+      ],
+      "claims": [
+        "CalendarDate",
+        "CalendarDateTime",
+        "DateValue",
+        "Time",
+        "ZonedDateTime",
+        "getLocalTimeZone",
+        "parseAbsolute",
+        "parseDate",
+        "parseDateTime",
+        "parseZonedDateTime"
+      ],
       "symbols": [
+        "Calendar",
+        "CalendarDate",
+        "CalendarDateTime",
+        "CalendarProps",
         "DateField",
         "DateFieldProps",
         "DatePicker",
         "DatePickerProps",
+        "DateRange",
         "DateRangePicker",
-        "DateRangePickerProps"
+        "DateRangePickerProps",
+        "DateValue",
+        "RangeCalendar",
+        "RangeCalendarProps",
+        "RangeCalendarSelectionEvent",
+        "Time",
+        "ZonedDateTime",
+        "getLocalTimeZone",
+        "parseAbsolute",
+        "parseDate",
+        "parseDateTime",
+        "parseZonedDateTime"
       ],
       "hashes": {
-        "typeSurface": "a0f5522359e8f81d",
-        "outline": "edbea2929b200378",
+        "typeSurface": "fb052f5803e23452",
+        "outline": "8321769f74d28e37",
         "snapshot": null,
-        "outputMd": "df6777c49ca5c7e2",
-        "examples": null
+        "outputMd": "f8bc1ff57c4e7d18",
+        "examples": "fb9a806f6e3c717b"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/date-picker.md"]
       }
     },
     "default-header": {
@@ -523,6 +669,9 @@
         "snapshot": null,
         "outputMd": "375e55f4b12fa2be",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/default-header.md"]
       }
     },
     "default-sidebar": {
@@ -531,15 +680,21 @@
       "outline": "docs-src/components/default-sidebar.docs.outline.md",
       "output": "docs/components/default-sidebar.md",
       "examples": null,
-      "sources": ["packages/core/src/components/sidebar/default-sidebar.tsx"],
+      "sources": [
+        "packages/core/src/components/sidebar/default-sidebar.tsx",
+        "packages/core/src/components/sidebar/primitives.tsx"
+      ],
       "claims": [],
-      "symbols": ["DefaultSidebar", "DefaultSidebarProps"],
+      "symbols": ["DefaultSidebar", "DefaultSidebarProps", "SidebarMenuButton", "SidebarMenuItem"],
       "hashes": {
-        "typeSurface": "48705640a924a509",
-        "outline": "b87f4c0a97cb16d5",
+        "typeSurface": "e102548bae68e70a",
+        "outline": "79630ad185541c93",
         "snapshot": null,
-        "outputMd": "8e24da61e95b6434",
+        "outputMd": "9b1672c71b6db3ff",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/default-sidebar.md"]
       }
     },
     "define-i18n-labels": {
@@ -557,6 +712,9 @@
         "snapshot": null,
         "outputMd": "3035dea9ac31b7f5",
         "examples": "e477bcbfa866cfda"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/define-i18n-labels.md"]
       }
     },
     "define-module": {
@@ -570,10 +728,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "08dc6db1e89f1130",
+        "outline": "cd855d9c649f804b",
         "snapshot": null,
-        "outputMd": "75361d7687b43878",
+        "outputMd": "47bb307116c6f41f",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/define-module.md"]
       }
     },
     "define-resource": {
@@ -587,10 +748,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "7fb31862d2ddb478",
+        "outline": "be07e745531ed5f7",
         "snapshot": null,
-        "outputMd": "27e4d84b41cf40e0",
+        "outputMd": "83e9ee8ceb56d3c6",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/define-resource.md"]
       }
     },
     "description-card": {
@@ -604,10 +768,13 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "6cae471c2f101ff5",
+        "outline": "74f1b19e0e2a020b",
         "snapshot": null,
-        "outputMd": "a347fd1f4ccd433e",
-        "examples": "8e45ff2d2e3cd59b"
+        "outputMd": "44adc5ae25a27246",
+        "examples": "a5eb77c04d06ab08"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/description-card.md"]
       }
     },
     "design-philosophy": {
@@ -638,10 +805,33 @@
       "symbols": ["Dialog"],
       "hashes": {
         "typeSurface": "b1614970f950ceb6",
-        "outline": "bda40376d6e3e008",
-        "snapshot": "81a29fe2495df98d",
-        "outputMd": "ec6a0ac098d1d87a",
-        "examples": "934c52d4e8761404"
+        "outline": "5ba9ca06b0385f80",
+        "snapshot": "11bff790f38ef94e",
+        "outputMd": "cd9fa9c4b8ccb108",
+        "examples": "f5540beaf3f36609"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/dialog.md"]
+      }
+    },
+    "document-collection": {
+      "slug": "document-collection",
+      "kind": "prose",
+      "outline": "docs-src/pages/document-collection.docs.outline.md",
+      "output": "docs/pages/document-collection.md",
+      "examples": "docs-src/pages/document-collection.docs.examples.tsx",
+      "sources": [],
+      "claims": [],
+      "symbols": [],
+      "hashes": {
+        "typeSurface": null,
+        "outline": "69c9b4ebd152c5a0",
+        "snapshot": null,
+        "outputMd": "e79d9120d86db198",
+        "examples": "aaa5dfa2cd5b39e7"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["pages/document-collection.md"]
       }
     },
     "document-detail": {
@@ -655,10 +845,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "026a063f3026c87a",
+        "outline": "d63e6b8789939570",
         "snapshot": null,
-        "outputMd": "930db027a28bbe24",
+        "outputMd": "e07c7fee2478a21d",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["pages/document-detail.md"]
       }
     },
     "document-progress-card": {
@@ -672,27 +865,33 @@
       "symbols": ["DocumentProgressCard", "DocumentProgressCardProps"],
       "hashes": {
         "typeSurface": "306ea2ad2a256b8d",
-        "outline": "c1448e17cc81a142",
+        "outline": "db303752449716e0",
         "snapshot": "b2cfca0400f29ba0",
-        "outputMd": "d0fb940f685f8869",
-        "examples": "6962c6f28d09eb0a"
+        "outputMd": "cabfb86627aefd6f",
+        "examples": "d56bfd9ea31be76a"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/document-progress-card.md"]
       }
     },
     "file-based-routing": {
       "slug": "file-based-routing",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/concepts/file-based-routing.docs.outline.md",
       "output": "docs/concepts/file-based-routing.md",
       "examples": null,
-      "sources": [],
+      "sources": ["packages/core/src/fs-routes/types.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": ["AppShellPageProps", "PageComponent"],
       "hashes": {
-        "typeSurface": null,
-        "outline": "c3de8a342b4a7be3",
+        "typeSurface": "bbb6812392460d45",
+        "outline": "3f4606dc9871c582",
         "snapshot": null,
-        "outputMd": "e189f95dbe4b0286",
+        "outputMd": "17558cfa495ab026",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/file-based-routing.md"]
       }
     },
     "filter-rail": {
@@ -700,16 +899,19 @@
       "kind": "code-backed",
       "outline": "docs-src/components/filter-rail.docs.outline.md",
       "output": "docs/components/filter-rail.md",
-      "examples": null,
+      "examples": "docs-src/components/filter-rail.docs.examples.tsx",
       "sources": ["packages/core/src/components/filter-rail/**"],
       "claims": [],
       "symbols": ["FilterRail", "FilterRailRootProps", "FilterRailSection", "useFilterRailLayout"],
       "hashes": {
         "typeSurface": "b795ce4e10be0653",
-        "outline": "d9e8930edd2a191c",
-        "snapshot": "ddebbf9718587cff",
-        "outputMd": "c6a48c4d8e8b0078",
-        "examples": null
+        "outline": "52990644d6ca82ab",
+        "snapshot": "2ff3191d1827c612",
+        "outputMd": "12021e27b57f45e9",
+        "examples": "3d2e95eb69cb74fe"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/filter-rail.md"]
       }
     },
     "form": {
@@ -717,16 +919,23 @@
       "kind": "code-backed",
       "outline": "docs-src/components/form.docs.outline.md",
       "output": "docs/components/form.md",
-      "examples": null,
-      "sources": ["packages/core/src/components/form/**"],
+      "examples": "docs-src/components/form.docs.examples.tsx",
+      "sources": [
+        "packages/core/src/components/form/**",
+        "packages/core/src/components/field/**",
+        "packages/core/src/components/fieldset/**"
+      ],
       "claims": [],
-      "symbols": ["Form", "FormProps"],
+      "symbols": ["Field", "Fieldset", "Form", "FormProps"],
       "hashes": {
-        "typeSurface": "7b374d45d53d4535",
-        "outline": "7fefd291a00de910",
+        "typeSurface": "1f163cea5d23f327",
+        "outline": "7eb7d87a97e6ba42",
         "snapshot": "5d7a7904c5256f29",
-        "outputMd": "e4a66f7b1ee4aa98",
-        "examples": null
+        "outputMd": "c97c3d6e426d8b29",
+        "examples": "c56460c1a93d532b"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/form.md"]
       }
     },
     "form-composer": {
@@ -744,6 +953,9 @@
         "snapshot": null,
         "outputMd": "ed187ac3a0773d3d",
         "examples": "abd682c0980d1e21"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/form-composer.md"]
       }
     },
     "form-modal": {
@@ -757,10 +969,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "a39589955fe582c8",
+        "outline": "8adb1ebff87dda10",
         "snapshot": null,
-        "outputMd": "be00d1109761b7f1",
-        "examples": "7836309f2df327ee"
+        "outputMd": "a0d3c952b0b10351",
+        "examples": "2d4e2f50bb0d2ef7"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/form-modal.md"]
       }
     },
     "form-sectioned": {
@@ -778,6 +993,9 @@
         "snapshot": null,
         "outputMd": "d31cd3ae6ad0790c",
         "examples": "e66de48697da4786"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/form-sectioned.md"]
       }
     },
     "form-single-page": {
@@ -795,6 +1013,9 @@
         "snapshot": null,
         "outputMd": "10a0f4d91a120752",
         "examples": "c160f4883aff98f3"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/form-single-page.md"]
       }
     },
     "form-wizard": {
@@ -808,10 +1029,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "fbc09ef9994494cb",
+        "outline": "c3b171559e39c712",
         "snapshot": null,
-        "outputMd": "851afb4672da6673",
-        "examples": "157ff03dc999d3d3"
+        "outputMd": "cc1f836348e860c8",
+        "examples": "15d25c39f98b949c"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/form-wizard.md"]
       }
     },
     "global-header-layout": {
@@ -820,15 +1044,26 @@
       "outline": "docs-src/components/global-header-layout.docs.outline.md",
       "output": "docs/components/global-header-layout.md",
       "examples": null,
-      "sources": ["packages/core/src/components/sidebar/global-header-layout.tsx"],
+      "sources": [
+        "packages/core/src/components/sidebar/global-header-layout.tsx",
+        "packages/core/src/components/sidebar/global-header.tsx"
+      ],
       "claims": [],
-      "symbols": ["GlobalHeaderLayout", "GlobalHeaderLayoutProps"],
+      "symbols": [
+        "GlobalHeader",
+        "GlobalHeaderLayout",
+        "GlobalHeaderLayoutProps",
+        "GlobalHeaderProps"
+      ],
       "hashes": {
-        "typeSurface": "70edbc7c68dcc7aa",
-        "outline": "f921a854181d6d1c",
+        "typeSurface": "1e8c3a931efa81dd",
+        "outline": "bea325cb238fa1cc",
         "snapshot": null,
-        "outputMd": "dd2b0da3702cf8d9",
+        "outputMd": "fe86450720c4d586",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/global-header-layout.md"]
       }
     },
     "graphql": {
@@ -842,10 +1077,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "37eafa8a70959a4d",
+        "outline": "07eb2846eac75d0b",
         "snapshot": null,
-        "outputMd": "a59a10293fba053b",
+        "outputMd": "0acfb736bcf90eff",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/graphql.md"]
       }
     },
     "grid": {
@@ -859,10 +1097,13 @@
       "symbols": ["Grid", "GridItemProps", "GridProps"],
       "hashes": {
         "typeSurface": "e14ecb0505a2a8bf",
-        "outline": "c7befb0148d5851d",
+        "outline": "bc138127204f0efd",
         "snapshot": "40fca09bec6804cf",
-        "outputMd": "9051eb53dde4179f",
-        "examples": "90bc8a3e4816a82c"
+        "outputMd": "d048e972ae8aba3e",
+        "examples": "26def49133539478"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/grid.md"]
       }
     },
     "guards/hidden": {
@@ -876,10 +1117,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "3407c9f64b8818d0",
+        "outline": "3480e7ace35e3e33",
         "snapshot": null,
-        "outputMd": "dda25877f7e40b82",
+        "outputMd": "4bdb31f22224dfc3",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/guards/hidden.md"]
       }
     },
     "guards/overview": {
@@ -893,10 +1137,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "190b6fddf62a7214",
+        "outline": "594acc401fdb99fd",
         "snapshot": null,
-        "outputMd": "bc694f0965c1d049",
+        "outputMd": "246bd29aea5d4333",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/guards/overview.md"]
       }
     },
     "guards/pass": {
@@ -910,10 +1157,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "346484ce0f450c7a",
+        "outline": "aed573c217e2cbfa",
         "snapshot": null,
-        "outputMd": "3363ac1c6a7905f8",
+        "outputMd": "b35b6e0f0e685b4f",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/guards/pass.md"]
       }
     },
     "guards/redirect-to": {
@@ -927,10 +1177,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "ff7a089596252e7a",
+        "outline": "b697d163ecb790f6",
         "snapshot": null,
-        "outputMd": "1b08b8aa0d013dc7",
+        "outputMd": "be1dfedfe13174e5",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/guards/redirect-to.md"]
       }
     },
     "i18n-labels": {
@@ -948,6 +1201,9 @@
         "snapshot": null,
         "outputMd": "d9f0851d9c98ecfe",
         "examples": "36ed6ed7b6040de0"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/i18n-labels.md"]
       }
     },
     "input": {
@@ -961,10 +1217,13 @@
       "symbols": ["Input", "InputProps"],
       "hashes": {
         "typeSurface": "7c5b64c579f508ee",
-        "outline": "9b273bc9e509f1fe",
+        "outline": "063c7293412840a2",
         "snapshot": "9e448d8e65418e9b",
-        "outputMd": "a3a6c9679af99d37",
-        "examples": "fc036f7af21b9dd4"
+        "outputMd": "876dca4c3b3bc9c5",
+        "examples": "72db89e4438a02c8"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/input.md"]
       }
     },
     "interaction-confirm": {
@@ -982,6 +1241,9 @@
         "snapshot": null,
         "outputMd": "2db70f423c6fdf97",
         "examples": "c76447e12f161a81"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/interaction-confirm.md"]
       }
     },
     "interaction-multi-select": {
@@ -999,6 +1261,9 @@
         "snapshot": null,
         "outputMd": "253fcea1c4e5a42c",
         "examples": "f0779197b3ba9e47"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/interaction-multi-select.md"]
       }
     },
     "interaction-toast": {
@@ -1012,10 +1277,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "45b23abe90e466b2",
+        "outline": "4ede6f17c870d838",
         "snapshot": null,
-        "outputMd": "f68bdab855730f48",
+        "outputMd": "fbdc96bd3d3d0140",
         "examples": "7089e7331b95df31"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["patterns/interaction-toast.md"]
       }
     },
     "introduction": {
@@ -1029,9 +1297,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "019ef7a912b92831",
+        "outline": "5b0a1f6615f35d67",
         "snapshot": null,
-        "outputMd": "6c212f2bd28ba8c6",
+        "outputMd": "1bcf638d0c505500",
         "examples": null
       }
     },
@@ -1050,6 +1318,9 @@
         "snapshot": null,
         "outputMd": "0190e797cd8ed318",
         "examples": "771eb7a57d7fdc63"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/item-list.md"]
       }
     },
     "layout": {
@@ -1063,10 +1334,13 @@
       "symbols": ["Layout", "LayoutProps"],
       "hashes": {
         "typeSurface": "c7e8fec79020d657",
-        "outline": "4fe2b74f186d792a",
+        "outline": "b5f77b82d71d0eae",
         "snapshot": "03dedb3cc14b1eaf",
-        "outputMd": "6f956d57a15366a0",
-        "examples": "3e841d9dcde141f6"
+        "outputMd": "3b8bf269c15e2fa5",
+        "examples": "c34348bb6d088ad1"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/layout.md"]
       }
     },
     "line-items": {
@@ -1077,10 +1351,12 @@
       "examples": null,
       "sources": [
         "packages/core/src/components/line-items/**",
-        "packages/core/src/components/internals/table-core/selection-bar.tsx"
+        "packages/core/src/components/internals/table-core/selection-bar.tsx",
+        "packages/core/src/components/internals/table-core/cell-edit-error.ts"
       ],
       "claims": [],
       "symbols": [
+        "CellEditError",
         "LineItems",
         "LineItemsChangeSet",
         "LineItemsColumn",
@@ -1096,28 +1372,14 @@
         "useLineItems"
       ],
       "hashes": {
-        "typeSurface": "efe922b4f2bdcb98",
-        "outline": "9b9126a46f931734",
+        "typeSurface": "42052bb0d0d7a4da",
+        "outline": "f6359eddd31136a2",
         "snapshot": null,
         "outputMd": "878ea53728af4c1b",
         "examples": null
-      }
-    },
-    "list-dense-scan": {
-      "slug": "list-dense-scan",
-      "kind": "prose",
-      "outline": "docs-src/patterns/list-dense-scan.docs.outline.md",
-      "output": "docs/patterns/list-dense-scan.md",
-      "examples": "docs-src/patterns/list-dense-scan.docs.examples.tsx",
-      "sources": [],
-      "claims": [],
-      "symbols": [],
-      "hashes": {
-        "typeSurface": null,
-        "outline": "4ee60b9818472d4b",
-        "snapshot": null,
-        "outputMd": "59c93617dc135033",
-        "examples": "c0a2bd60e8a04474"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/line-items.md"]
       }
     },
     "menu": {
@@ -1126,15 +1388,18 @@
       "outline": "docs-src/components/menu.docs.outline.md",
       "output": "docs/components/menu.md",
       "examples": "docs-src/components/menu.docs.examples.tsx",
-      "sources": ["packages/core/src/components/menu/**"],
+      "sources": ["packages/core/src/components/menu/**", "packages/core/src/lib/position.ts"],
       "claims": [],
-      "symbols": ["Menu"],
+      "symbols": ["Menu", "PositionProps"],
       "hashes": {
-        "typeSurface": "943616def28cafb0",
-        "outline": "8f06df28129676c8",
-        "snapshot": "44c485a38e8d9eb4",
-        "outputMd": "ceb4a05822538d20",
-        "examples": "cff0508bb5520ae6"
+        "typeSurface": "70443316dbb76f50",
+        "outline": "e62f73e86bc2400c",
+        "snapshot": "212e64b91be708c9",
+        "outputMd": "6ecd9a3297729b38",
+        "examples": "8c07f9e1d03c5524"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/menu.md"]
       }
     },
     "metric-card": {
@@ -1148,10 +1413,13 @@
       "symbols": ["MetricCard", "MetricCardProps"],
       "hashes": {
         "typeSurface": "a9cb24cc83f42bad",
-        "outline": "6e57749a9a03ca4f",
+        "outline": "9c6c02f7c5d9026b",
         "snapshot": null,
-        "outputMd": "5a1c557768c6590f",
-        "examples": "22b876f43b26922c"
+        "outputMd": "4742120c07f00991",
+        "examples": "19b8f138685f0b1a"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/metric-card.md"]
       }
     },
     "migrations": {
@@ -1165,27 +1433,44 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "4a3f8bfe2a04a5ce",
+        "outline": "2e81eb597a515254",
         "snapshot": null,
-        "outputMd": "ef5dd9ad722f609f",
+        "outputMd": "8cdf2218bd109284",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-upgrade": ["migrations.md"]
       }
     },
     "modules-and-resources": {
       "slug": "modules-and-resources",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/concepts/modules-and-resources.docs.outline.md",
       "output": "docs/concepts/modules-and-resources.md",
       "examples": null,
-      "sources": [],
+      "sources": ["packages/core/src/resource.tsx"],
       "claims": [],
-      "symbols": [],
+      "symbols": [
+        "ErrorBoundaryComponent",
+        "Guard",
+        "GuardContext",
+        "GuardResult",
+        "ResourceComponentProps",
+        "defineModule",
+        "defineResource",
+        "hidden",
+        "pass",
+        "redirectTo"
+      ],
       "hashes": {
-        "typeSurface": null,
-        "outline": "5dc437fe5f4c9975",
+        "typeSurface": "7ec80a1d3849df6b",
+        "outline": "6f5d50b35c95b5de",
         "snapshot": null,
-        "outputMd": "bf15b5460f22d165",
+        "outputMd": "4bc8fd13b43174ed",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/modules-and-resources.md"]
       }
     },
     "quickstart": {
@@ -1210,16 +1495,19 @@
       "kind": "prose",
       "outline": "docs-src/hooks/router/use-location.docs.outline.md",
       "output": "docs/api/router/use-location.md",
-      "examples": null,
+      "examples": "docs-src/hooks/router/use-location.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "c0e437bdb7348d8e",
+        "outline": "20888d23eb23eac1",
         "snapshot": null,
-        "outputMd": "ddb44cc51af636cc",
-        "examples": null
+        "outputMd": "ccf87add77994830",
+        "examples": "21dcaa18e4be0323"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/router/use-location.md"]
       }
     },
     "router/use-navigate": {
@@ -1237,6 +1525,9 @@
         "snapshot": null,
         "outputMd": "d018cb13a7ddc38b",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/router/use-navigate.md"]
       }
     },
     "router/use-params": {
@@ -1254,6 +1545,9 @@
         "snapshot": null,
         "outputMd": "78c15519a8339ebb",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/router/use-params.md"]
       }
     },
     "routing-navigation": {
@@ -1263,14 +1557,67 @@
       "output": "docs/concepts/routing-navigation.md",
       "examples": null,
       "sources": [],
-      "claims": [],
-      "symbols": [],
+      "claims": [
+        "Blocker",
+        "BlockerFunction",
+        "Link",
+        "LinkProps",
+        "Location",
+        "NavLink",
+        "NavLinkProps",
+        "Navigate",
+        "NavigateFunction",
+        "NavigateOptions",
+        "Navigation",
+        "Params",
+        "PathMatch",
+        "To",
+        "useBeforeUnload",
+        "useBlocker",
+        "useLocation",
+        "useMatch",
+        "useNavigate",
+        "useNavigation",
+        "useParams",
+        "useResolvedPath",
+        "useRouteError",
+        "useSearchParams"
+      ],
+      "symbols": [
+        "Blocker",
+        "BlockerFunction",
+        "Link",
+        "LinkProps",
+        "Location",
+        "NavLink",
+        "NavLinkProps",
+        "Navigate",
+        "NavigateFunction",
+        "NavigateOptions",
+        "Navigation",
+        "Params",
+        "PathMatch",
+        "To",
+        "useBeforeUnload",
+        "useBlocker",
+        "useLocation",
+        "useMatch",
+        "useNavigate",
+        "useNavigation",
+        "useParams",
+        "useResolvedPath",
+        "useRouteError",
+        "useSearchParams"
+      ],
       "hashes": {
         "typeSurface": null,
-        "outline": "3a657beac0334bbf",
+        "outline": "42a9fc44fd42fce8",
         "snapshot": null,
-        "outputMd": "5f77dda61ce9abd4",
+        "outputMd": "225fb6e2b1efa4f6",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/routing-navigation.md"]
       }
     },
     "select": {
@@ -1279,15 +1626,21 @@
       "outline": "docs-src/components/select.docs.outline.md",
       "output": "docs/components/select.md",
       "examples": "docs-src/components/select.docs.examples.tsx",
-      "sources": ["packages/core/src/components/select/**"],
+      "sources": [
+        "packages/core/src/components/select/**",
+        "packages/core/src/components/dropdown-items/**"
+      ],
       "claims": [],
-      "symbols": ["Select", "SelectAsyncFetcher"],
+      "symbols": ["ItemGroup", "MappedItem", "Select", "SelectAsyncFetcher"],
       "hashes": {
-        "typeSurface": "429710973dfa912b",
-        "outline": "a8b7834a8817e0d5",
-        "snapshot": "bd7e6f45871b88e7",
-        "outputMd": "b3dd3b9a58a9d290",
-        "examples": "1ce89cec30045466"
+        "typeSurface": "f2ada72158311d37",
+        "outline": "f58808440c631158",
+        "snapshot": "c7aa045d22de4cc7",
+        "outputMd": "d396dd371f17e96c",
+        "examples": "e302c24677e96e88"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/select.md"]
       }
     },
     "sheet": {
@@ -1301,10 +1654,13 @@
       "symbols": ["Sheet"],
       "hashes": {
         "typeSurface": "e760949efcbe4c38",
-        "outline": "464d91acc48f7c9d",
-        "snapshot": "429bdb8c86bb2ad6",
-        "outputMd": "1f81ebd562c50371",
-        "examples": "b0eebb8c5e2219dc"
+        "outline": "3c51b0bd7cc290ab",
+        "snapshot": "8c75bb4dad18f7b8",
+        "outputMd": "0be1c6430a4b7ec1",
+        "examples": "8f93acd2d478616f"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/sheet.md"]
       }
     },
     "sidebar-group": {
@@ -1318,10 +1674,13 @@
       "symbols": ["SidebarGroup", "SidebarGroupProps"],
       "hashes": {
         "typeSurface": "cc25e488e6896569",
-        "outline": "e79fb25ae1150e98",
+        "outline": "3034121b99170a52",
         "snapshot": null,
-        "outputMd": "a36192df64f16adc",
+        "outputMd": "370eccb532278bd1",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/sidebar-group.md"]
       }
     },
     "sidebar-item": {
@@ -1339,6 +1698,9 @@
         "snapshot": null,
         "outputMd": "9236c03e53aa79f2",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/sidebar-item.md"]
       }
     },
     "sidebar-layout": {
@@ -1347,15 +1709,35 @@
       "outline": "docs-src/components/sidebar-layout.docs.outline.md",
       "output": "docs/components/sidebar-layout.md",
       "examples": null,
-      "sources": ["packages/core/src/components/sidebar/sidebar-layout.tsx"],
+      "sources": [
+        "packages/core/src/components/sidebar/sidebar-layout.tsx",
+        "packages/core/src/components/sidebar/use-app-shell-sidebar.ts",
+        "packages/core/src/components/sidebar/sidebar-separator.tsx",
+        "packages/core/src/components/sidebar/dynamic-breadcrumb.tsx",
+        "packages/core/src/components/sidebar/content-container.tsx",
+        "packages/core/src/contexts/scroll-container-context.tsx"
+      ],
       "claims": [],
-      "symbols": ["SidebarLayout", "SidebarLayoutProps"],
+      "symbols": [
+        "AppShellSidebarState",
+        "ContentContainerProps",
+        "DynamicBreadcrumb",
+        "SidebarLayout",
+        "SidebarLayoutProps",
+        "SidebarSeparator",
+        "useAppShellScrollContainer",
+        "useAppShellSidebar",
+        "usePathSegments"
+      ],
       "hashes": {
-        "typeSurface": "bbc777033634cea5",
-        "outline": "25ad69b3d94bffc9",
+        "typeSurface": "d0447013eda12f0a",
+        "outline": "b78948aa7736502b",
         "snapshot": null,
-        "outputMd": "e50b2d649289d772",
+        "outputMd": "872a4d374bdf1923",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/sidebar-layout.md"]
       }
     },
     "sidebar-navigation": {
@@ -1373,6 +1755,9 @@
         "snapshot": null,
         "outputMd": "5a3c8bac248061f9",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/sidebar-navigation.md"]
       }
     },
     "sidebar-section": {
@@ -1386,10 +1771,13 @@
       "symbols": ["SidebarSection", "SidebarSectionProps"],
       "hashes": {
         "typeSurface": "ce68c5cffbff714e",
-        "outline": "3037879cbe56ff52",
+        "outline": "af56f554ff9caec3",
         "snapshot": null,
-        "outputMd": "8ab89452180de4e1",
+        "outputMd": "281cfa2dcbff14be",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/sidebar-section.md"]
       }
     },
     "spinner": {
@@ -1403,10 +1791,41 @@
       "symbols": ["Spinner", "SpinnerProps"],
       "hashes": {
         "typeSurface": "cdc89a612071486c",
-        "outline": "4cef63f21a8c5851",
+        "outline": "c4418fb62a88566e",
         "snapshot": null,
-        "outputMd": "e05d94ba9c3d17da",
-        "examples": "19131f441efe232f"
+        "outputMd": "eec440408611a233",
+        "examples": "2782e1f9f3822dfe"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/spinner.md"]
+      }
+    },
+    "stepper": {
+      "slug": "stepper",
+      "kind": "code-backed",
+      "outline": "docs-src/components/stepper.docs.outline.md",
+      "output": "docs/components/stepper.md",
+      "examples": "docs-src/components/stepper.docs.examples.tsx",
+      "sources": ["packages/core/src/components/stepper/**"],
+      "claims": [],
+      "symbols": [
+        "Stepper",
+        "StepperProgress",
+        "StepperProps",
+        "StepperStep",
+        "UseStepperOptions",
+        "UseStepperReturn",
+        "useStepper"
+      ],
+      "hashes": {
+        "typeSurface": "b5e79a5bd50a4ddf",
+        "outline": "20749c0df571f15b",
+        "snapshot": "1fbf52f6178108d9",
+        "outputMd": "ed7f6af9119126a7",
+        "examples": "f2c6254ee13bdf34"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/stepper.md"]
       }
     },
     "styling-theming": {
@@ -1420,10 +1839,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "4081996c98e029b0",
+        "outline": "c85788dd31d7e723",
         "snapshot": null,
-        "outputMd": "1ed3e6d92e582e26",
-        "examples": "4d19f4f688e0f0ac"
+        "outputMd": "ba49357df367615b",
+        "examples": "1ea2346b99b568b7"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/styling-theming.md"]
       }
     },
     "table": {
@@ -1437,10 +1859,13 @@
       "symbols": ["Table"],
       "hashes": {
         "typeSurface": "bc60676f880b485b",
-        "outline": "9381eff2f7987a0e",
-        "snapshot": "c788f8a131677ada",
-        "outputMd": "f85ec64ceb7f4acf",
-        "examples": "2b9d94065f2f77b7"
+        "outline": "6df1a21eb91b6fbc",
+        "snapshot": "4e1d9dc6035ba4a2",
+        "outputMd": "c5933b640a78c3bf",
+        "examples": "d44fc86f972fd234"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/table.md"]
       }
     },
     "tabs": {
@@ -1454,10 +1879,33 @@
       "symbols": ["Tabs"],
       "hashes": {
         "typeSurface": "f6795191b952e110",
-        "outline": "b73ba87ed529e09d",
-        "snapshot": "655d96c1394a3ace",
-        "outputMd": "30bb32e57fc78bd9",
-        "examples": "b07f258088e81cac"
+        "outline": "4347062f59b919c5",
+        "snapshot": "388a9aed985933c8",
+        "outputMd": "88dbf25acb19f685",
+        "examples": "f94b62a568ca61ee"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/tabs.md"]
+      }
+    },
+    "testing": {
+      "slug": "testing",
+      "kind": "prose",
+      "outline": "docs-src/concepts/testing.docs.outline.md",
+      "output": "docs/concepts/testing.md",
+      "examples": "docs-src/concepts/testing.docs.examples.tsx",
+      "sources": [],
+      "claims": [],
+      "symbols": [],
+      "hashes": {
+        "typeSurface": null,
+        "outline": "d86c7c30d9232572",
+        "snapshot": null,
+        "outputMd": "eca561c1e5396563",
+        "examples": "47cbf43f26e6afeb"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/testing.md"]
       }
     },
     "text": {
@@ -1471,10 +1919,13 @@
       "symbols": ["Text", "TextProps"],
       "hashes": {
         "typeSurface": "053c8236047c6ec4",
-        "outline": "1441d9d6e3f5975b",
+        "outline": "f8366b6dd09aa48f",
         "snapshot": "83be7198ffac5470",
-        "outputMd": "24262ae6cb49a138",
-        "examples": "c31a669057c28ba7"
+        "outputMd": "e5311b1891f3ff7b",
+        "examples": "0e5a568ccf1638c6"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/text.md"]
       }
     },
     "textarea": {
@@ -1488,10 +1939,13 @@
       "symbols": ["Textarea", "TextareaProps"],
       "hashes": {
         "typeSurface": "3d9225f7356a29b2",
-        "outline": "40952524e46c333e",
+        "outline": "bf758477b779af2e",
         "snapshot": "c8500808c03baa29",
-        "outputMd": "c940bc01cd573334",
-        "examples": "0712ee03ad6ce259"
+        "outputMd": "cf324904899ed318",
+        "examples": "26a86dec35082a06"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/textarea.md"]
       }
     },
     "timeline": {
@@ -1499,7 +1953,7 @@
       "kind": "code-backed",
       "outline": "docs-src/components/timeline.docs.outline.md",
       "output": "docs/components/timeline.md",
-      "examples": null,
+      "examples": "docs-src/components/timeline.docs.examples.tsx",
       "sources": ["packages/core/src/components/timeline/**"],
       "claims": [],
       "symbols": [
@@ -1522,10 +1976,13 @@
       ],
       "hashes": {
         "typeSurface": "f1d9ac66cafae3d5",
-        "outline": "6d4342c4015a7f33",
+        "outline": "76e6e33c6034cc3b",
         "snapshot": null,
-        "outputMd": "699249c9452485ab",
-        "examples": null
+        "outputMd": "5a0c1ec509b4c6dc",
+        "examples": "f2486bc05cde455f"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/timeline.md"]
       }
     },
     "toolbar": {
@@ -1533,16 +1990,19 @@
       "kind": "code-backed",
       "outline": "docs-src/components/toolbar.docs.outline.md",
       "output": "docs/components/toolbar.md",
-      "examples": null,
+      "examples": "docs-src/components/toolbar.docs.examples.tsx",
       "sources": ["packages/core/src/components/toolbar/**"],
       "claims": [],
       "symbols": ["Toolbar", "ToolbarProps"],
       "hashes": {
         "typeSurface": "2d88f0306efcaa77",
-        "outline": "1257a84ccd91d5c3",
+        "outline": "63a21fa0d305ae6d",
         "snapshot": "56d61f993125508c",
-        "outputMd": "91d70b140c7bb747",
-        "examples": null
+        "outputMd": "f8a45109e97391f5",
+        "examples": "fde91e48c8a1a500"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/toolbar.md"]
       }
     },
     "tooltip": {
@@ -1556,44 +2016,109 @@
       "symbols": ["Tooltip"],
       "hashes": {
         "typeSurface": "d652b740db9471c7",
-        "outline": "eea5aed5cf4c8f33",
-        "snapshot": "22f8d6be85ad8f80",
-        "outputMd": "113c95b2995917ed",
-        "examples": "87b93974e65d3a07"
+        "outline": "95fae4539ee3b7a6",
+        "snapshot": "19ed635d615f04af",
+        "outputMd": "0bcfb46bb66dffdc",
+        "examples": "5dd806683aaefa43"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/tooltip.md"]
+      }
+    },
+    "tree": {
+      "slug": "tree",
+      "kind": "code-backed",
+      "outline": "docs-src/components/tree.docs.outline.md",
+      "output": "docs/components/tree.md",
+      "examples": "docs-src/components/tree.docs.examples.tsx",
+      "sources": [
+        "packages/core/src/components/tree/**",
+        "packages/core/src/lib/tree/**",
+        "packages/core/src/components/tree-picker/**"
+      ],
+      "claims": [],
+      "symbols": [
+        "Tree",
+        "TreeChangeDetails",
+        "TreeMappedItem",
+        "TreePicker",
+        "TreePickerProps",
+        "TreeProps",
+        "TreeRowState",
+        "TreeSelectedItem",
+        "TreeSelectionStrategy"
+      ],
+      "hashes": {
+        "typeSurface": "95d4d96e2c7cad05",
+        "outline": "1044541495fff6fd",
+        "snapshot": "abb1d50b2f53d002",
+        "outputMd": "6010470f3c41538a",
+        "examples": "7e372a50c2939317"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/tree.md"]
       }
     },
     "use-ai-chat": {
       "slug": "use-ai-chat",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/use-ai-chat.docs.outline.md",
       "output": "docs/api/use-ai-chat.md",
-      "examples": null,
-      "sources": [],
+      "examples": "docs-src/hooks/use-ai-chat.docs.examples.tsx",
+      "sources": ["packages/core/src/ai/use-ai-chat.ts", "packages/core/src/ai/tools.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": [
+        "AIChatMessage",
+        "AIChatStatus",
+        "AIChatToolContext",
+        "AIChatToolSchema",
+        "AILocalTool",
+        "defineAIChatTool",
+        "useAIChat"
+      ],
       "hashes": {
-        "typeSurface": null,
-        "outline": "807ee6ee2b33d5de",
+        "typeSurface": "6bcd382ee9880eaf",
+        "outline": "447d4b2e2d794db1",
         "snapshot": null,
-        "outputMd": "3bcaceab3290ca92",
-        "examples": null
+        "outputMd": "cf855854e4666328",
+        "examples": "f488fdd193b0e6c2"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-ai-chat.md"]
       }
     },
     "use-app-shell": {
       "slug": "use-app-shell",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/use-app-shell.docs.outline.md",
       "output": "docs/api/use-app-shell.md",
-      "examples": null,
-      "sources": [],
+      "examples": "docs-src/hooks/use-app-shell.docs.examples.tsx",
+      "sources": ["packages/core/src/contexts/appshell-context.tsx"],
       "claims": [],
-      "symbols": [],
+      "symbols": [
+        "AppInfo",
+        "AppInfoEntry",
+        "AppShellRegister",
+        "ContextData",
+        "RouteParams",
+        "TimeZone",
+        "ToastDefault",
+        "ToastDefaults",
+        "useAppShell",
+        "useAppShellConfig",
+        "useAppShellData",
+        "useResolvedLocale",
+        "useTimeZone"
+      ],
       "hashes": {
-        "typeSurface": null,
-        "outline": "f007ab6a89ba165d",
+        "typeSurface": "c35bd01fe0f186e7",
+        "outline": "4b06081fab812e6f",
         "snapshot": null,
-        "outputMd": "2a73bb3f3fe1a802",
-        "examples": null
+        "outputMd": "3ca2ab1005dd456d",
+        "examples": "f70172b3ffe4a317"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-app-shell.md"]
       }
     },
     "use-app-shell-config": {
@@ -1601,16 +2126,19 @@
       "kind": "prose",
       "outline": "docs-src/hooks/use-app-shell-config.docs.outline.md",
       "output": "docs/api/use-app-shell-config.md",
-      "examples": null,
+      "examples": "docs-src/hooks/use-app-shell-config.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "5ed94544ff0df649",
+        "outline": "0b0b446c9be6eec8",
         "snapshot": null,
-        "outputMd": "42363ef05098768c",
-        "examples": null
+        "outputMd": "c843db66f81d5d33",
+        "examples": "2de13d7a01e94807"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-app-shell-config.md"]
       }
     },
     "use-app-shell-data": {
@@ -1624,10 +2152,13 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "8186a6955258ce57",
+        "outline": "f558db6c2ac0baf1",
         "snapshot": null,
-        "outputMd": "2ad40b17e578246d",
+        "outputMd": "4ef17ad66dd9522a",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-app-shell-data.md"]
       }
     },
     "use-auth": {
@@ -1641,44 +2172,53 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "5e5a5a4bd831cd43",
+        "outline": "8d7836f608a9b906",
         "snapshot": null,
-        "outputMd": "7573794b872af4c8",
+        "outputMd": "0137e56d7bd78957",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-auth.md"]
       }
     },
     "use-override-breadcrumb": {
       "slug": "use-override-breadcrumb",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/use-override-breadcrumb.docs.outline.md",
       "output": "docs/api/use-override-breadcrumb.md",
       "examples": null,
-      "sources": [],
+      "sources": ["packages/core/src/hooks/use-override-breadcrumb.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": ["useOverrideBreadcrumb"],
       "hashes": {
-        "typeSurface": null,
-        "outline": "829cc2f578187e08",
+        "typeSurface": "1d86f173d76d02b5",
+        "outline": "2e799ff24a520be1",
         "snapshot": null,
         "outputMd": "6ec55fc3dfd8c21d",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-override-breadcrumb.md"]
       }
     },
     "use-page-meta": {
       "slug": "use-page-meta",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/use-page-meta.docs.outline.md",
       "output": "docs/api/use-page-meta.md",
-      "examples": null,
-      "sources": [],
+      "examples": "docs-src/hooks/use-page-meta.docs.examples.tsx",
+      "sources": ["packages/core/src/hooks/use-page-meta.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": ["PageMeta", "usePageMeta"],
       "hashes": {
-        "typeSurface": null,
-        "outline": "534c9034e7016fc6",
+        "typeSurface": "ec87fba2d8ddf9a2",
+        "outline": "9d737a9d87a787ef",
         "snapshot": null,
-        "outputMd": "f988bdc0fb180f0c",
-        "examples": null
+        "outputMd": "9470854e7bd710aa",
+        "examples": "3738035148b7b446"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-page-meta.md"]
       }
     },
     "use-register-command-palette-actions": {
@@ -1686,16 +2226,19 @@
       "kind": "prose",
       "outline": "docs-src/hooks/use-register-command-palette-actions.docs.outline.md",
       "output": "docs/api/use-register-command-palette-actions.md",
-      "examples": null,
+      "examples": "docs-src/hooks/use-register-command-palette-actions.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "990b894284c803c2",
+        "outline": "963c2461fff2a4b0",
         "snapshot": null,
-        "outputMd": "7144ae3dc68aa65b",
-        "examples": null
+        "outputMd": "4112ca0f6705cd05",
+        "examples": "856bbb50d9b86aaf"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-register-command-palette-actions.md"]
       }
     },
     "use-resolved-locale": {
@@ -1703,16 +2246,19 @@
       "kind": "prose",
       "outline": "docs-src/hooks/use-resolved-locale.docs.outline.md",
       "output": "docs/api/use-resolved-locale.md",
-      "examples": null,
+      "examples": "docs-src/hooks/use-resolved-locale.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "d27723b34eaeb8f1",
+        "outline": "7eae85afc3b3262d",
         "snapshot": null,
-        "outputMd": "d0eb9f125c314d85",
-        "examples": null
+        "outputMd": "eb5e8371ba10d771",
+        "examples": "5f231ea108de7aab"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-resolved-locale.md"]
       }
     },
     "use-route-error": {
@@ -1726,27 +2272,33 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "80000f6fbaa15a6a",
+        "outline": "dcecfff33ac6de0d",
         "snapshot": null,
-        "outputMd": "1a44180ec84ce4b9",
+        "outputMd": "8a0bcc61b2640093",
         "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-route-error.md"]
       }
     },
     "use-theme": {
       "slug": "use-theme",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/use-theme.docs.outline.md",
       "output": "docs/api/use-theme.md",
-      "examples": null,
-      "sources": [],
+      "examples": "docs-src/hooks/use-theme.docs.examples.tsx",
+      "sources": ["packages/core/src/contexts/theme-context.tsx"],
       "claims": [],
-      "symbols": [],
+      "symbols": ["ColorTheme", "ResolvedColorTheme", "useTheme"],
       "hashes": {
-        "typeSurface": null,
-        "outline": "764717d219c6a9fc",
+        "typeSurface": "29d07acafcb8cb71",
+        "outline": "fc0017d330ece057",
         "snapshot": null,
-        "outputMd": "c338022de386d5e4",
-        "examples": null
+        "outputMd": "000e2603cef83d47",
+        "examples": "c2942d679a2b5ee3"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-theme.md"]
       }
     },
     "use-time-zone": {
@@ -1754,33 +2306,39 @@
       "kind": "prose",
       "outline": "docs-src/hooks/use-time-zone.docs.outline.md",
       "output": "docs/api/use-time-zone.md",
-      "examples": null,
+      "examples": "docs-src/hooks/use-time-zone.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "0453e622960d3c3a",
+        "outline": "c6a62197af16b977",
         "snapshot": null,
-        "outputMd": "30c15545ab3c4954",
-        "examples": null
+        "outputMd": "717d6989930fb8c8",
+        "examples": "b081c0e5992140e1"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-time-zone.md"]
       }
     },
     "use-toast": {
       "slug": "use-toast",
-      "kind": "prose",
+      "kind": "code-backed",
       "outline": "docs-src/hooks/use-toast.docs.outline.md",
       "output": "docs/api/use-toast.md",
-      "examples": null,
-      "sources": [],
+      "examples": "docs-src/hooks/use-toast.docs.examples.tsx",
+      "sources": ["packages/core/src/hooks/use-toast.ts"],
       "claims": [],
-      "symbols": [],
+      "symbols": ["useToast"],
       "hashes": {
-        "typeSurface": null,
-        "outline": "6b730cf39dcfa154",
+        "typeSurface": "3dd7627e4a33342d",
+        "outline": "6e0964b92c26260d",
         "snapshot": null,
-        "outputMd": "30983a761bc61593",
-        "examples": null
+        "outputMd": "90d80eef666e4cb4",
+        "examples": "0dce35625d5e56cf"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["api/use-toast.md"]
       }
     },
     "with-guard": {
@@ -1788,114 +2346,43 @@
       "kind": "code-backed",
       "outline": "docs-src/components/with-guard.docs.outline.md",
       "output": "docs/components/with-guard.md",
-      "examples": null,
+      "examples": "docs-src/components/with-guard.docs.examples.tsx",
       "sources": ["packages/core/src/components/with-guard/**"],
       "claims": [],
       "symbols": ["WithGuard", "WithGuardProps"],
       "hashes": {
         "typeSurface": "82ec0e51747a308b",
-        "outline": "2cf6d6a02b0e3585",
+        "outline": "08d12a02e669b491",
         "snapshot": null,
-        "outputMd": "8d4fc931339d9a3f",
-        "examples": null
+        "outputMd": "86bb46eae81feb56",
+        "examples": "413511111014e7b6"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/with-guard.md"]
       }
     }
   },
-  "skill": {
-    "packages/core/skills/app-shell-patterns/references/concepts/authentication.md": "d9acfbe48ada274b",
-    "packages/core/skills/app-shell-patterns/references/concepts/custom-components.md": "18b8fc747d52455a",
-    "packages/core/skills/app-shell-patterns/references/concepts/file-based-routing.md": "e189f95dbe4b0286",
-    "packages/core/skills/app-shell-patterns/references/concepts/graphql.md": "a59a10293fba053b",
-    "packages/core/skills/app-shell-patterns/references/concepts/modules-and-resources.md": "bf15b5460f22d165",
-    "packages/core/skills/app-shell-patterns/references/concepts/routing-navigation.md": "5f77dda61ce9abd4",
-    "packages/core/skills/app-shell-patterns/references/concepts/sidebar-navigation.md": "5a3c8bac248061f9",
-    "packages/core/skills/app-shell-patterns/references/concepts/styling-theming.md": "1ed3e6d92e582e26",
-    "packages/core/skills/app-shell-patterns/references/components/action-panel.md": "03362008aa77d4cf",
-    "packages/core/skills/app-shell-patterns/references/components/activity-card.md": "1a2bb081c3e34482",
-    "packages/core/skills/app-shell-patterns/references/components/ai-chat.md": "82313d5b6fe140d2",
-    "packages/core/skills/app-shell-patterns/references/components/alert.md": "db2c4388ca783a75",
-    "packages/core/skills/app-shell-patterns/references/components/app-shell.md": "e6447700166b7952",
-    "packages/core/skills/app-shell-patterns/references/components/appearance-switcher.md": "b55f1d538651d467",
-    "packages/core/skills/app-shell-patterns/references/components/attachment.md": "35bebce540d6ac28",
-    "packages/core/skills/app-shell-patterns/references/components/autocomplete.md": "bd6ae01bf39d1ad6",
-    "packages/core/skills/app-shell-patterns/references/components/avatar.md": "a874b74c176bcb47",
-    "packages/core/skills/app-shell-patterns/references/components/badge.md": "3d62a0fe0a539934",
-    "packages/core/skills/app-shell-patterns/references/components/button.md": "bce0e2fada1d1638",
-    "packages/core/skills/app-shell-patterns/references/components/card.md": "6e18faeb676654b4",
-    "packages/core/skills/app-shell-patterns/references/components/checkbox.md": "14f7ba23f441df38",
-    "packages/core/skills/app-shell-patterns/references/components/combobox.md": "dfb775c7c4307409",
-    "packages/core/skills/app-shell-patterns/references/components/command-palette.md": "7e5bc675a593791a",
-    "packages/core/skills/app-shell-patterns/references/components/csv-importer.md": "53d3c795ca21b9dc",
-    "packages/core/skills/app-shell-patterns/references/components/data-table.md": "3ee6c4bfba4444a2",
-    "packages/core/skills/app-shell-patterns/references/components/date-picker.md": "df6777c49ca5c7e2",
-    "packages/core/skills/app-shell-patterns/references/components/default-header.md": "375e55f4b12fa2be",
-    "packages/core/skills/app-shell-patterns/references/components/default-sidebar.md": "8e24da61e95b6434",
-    "packages/core/skills/app-shell-patterns/references/components/description-card.md": "a347fd1f4ccd433e",
-    "packages/core/skills/app-shell-patterns/references/components/dialog.md": "ec6a0ac098d1d87a",
-    "packages/core/skills/app-shell-patterns/references/components/document-progress-card.md": "d0fb940f685f8869",
-    "packages/core/skills/app-shell-patterns/references/components/filter-rail.md": "c6a48c4d8e8b0078",
-    "packages/core/skills/app-shell-patterns/references/components/form.md": "e4a66f7b1ee4aa98",
-    "packages/core/skills/app-shell-patterns/references/components/global-header-layout.md": "dd2b0da3702cf8d9",
-    "packages/core/skills/app-shell-patterns/references/components/grid.md": "9051eb53dde4179f",
-    "packages/core/skills/app-shell-patterns/references/components/input.md": "a3a6c9679af99d37",
-    "packages/core/skills/app-shell-patterns/references/components/item-list.md": "0190e797cd8ed318",
-    "packages/core/skills/app-shell-patterns/references/components/layout.md": "6f956d57a15366a0",
-    "packages/core/skills/app-shell-patterns/references/components/line-items.md": "878ea53728af4c1b",
-    "packages/core/skills/app-shell-patterns/references/components/menu.md": "ceb4a05822538d20",
-    "packages/core/skills/app-shell-patterns/references/components/metric-card.md": "5a1c557768c6590f",
-    "packages/core/skills/app-shell-patterns/references/components/select.md": "b3dd3b9a58a9d290",
-    "packages/core/skills/app-shell-patterns/references/components/sheet.md": "1f81ebd562c50371",
-    "packages/core/skills/app-shell-patterns/references/components/sidebar-group.md": "a36192df64f16adc",
-    "packages/core/skills/app-shell-patterns/references/components/sidebar-item.md": "9236c03e53aa79f2",
-    "packages/core/skills/app-shell-patterns/references/components/sidebar-layout.md": "e50b2d649289d772",
-    "packages/core/skills/app-shell-patterns/references/components/sidebar-section.md": "8ab89452180de4e1",
-    "packages/core/skills/app-shell-patterns/references/components/spinner.md": "e05d94ba9c3d17da",
-    "packages/core/skills/app-shell-patterns/references/components/table.md": "f85ec64ceb7f4acf",
-    "packages/core/skills/app-shell-patterns/references/components/tabs.md": "30bb32e57fc78bd9",
-    "packages/core/skills/app-shell-patterns/references/components/text.md": "24262ae6cb49a138",
-    "packages/core/skills/app-shell-patterns/references/components/textarea.md": "c940bc01cd573334",
-    "packages/core/skills/app-shell-patterns/references/components/timeline.md": "699249c9452485ab",
-    "packages/core/skills/app-shell-patterns/references/components/toolbar.md": "91d70b140c7bb747",
-    "packages/core/skills/app-shell-patterns/references/components/tooltip.md": "113c95b2995917ed",
-    "packages/core/skills/app-shell-patterns/references/components/with-guard.md": "8d4fc931339d9a3f",
-    "packages/core/skills/app-shell-patterns/references/api/aggregations.md": "daf6c93e7285ee88",
-    "packages/core/skills/app-shell-patterns/references/api/create-ai-gateway-client.md": "ed0db6372d25e2f9",
-    "packages/core/skills/app-shell-patterns/references/api/create-typed-paths.md": "4c3a858d3eb02a2a",
-    "packages/core/skills/app-shell-patterns/references/api/define-i18n-labels.md": "3035dea9ac31b7f5",
-    "packages/core/skills/app-shell-patterns/references/api/define-module.md": "75361d7687b43878",
-    "packages/core/skills/app-shell-patterns/references/api/define-resource.md": "27e4d84b41cf40e0",
-    "packages/core/skills/app-shell-patterns/references/api/guards/hidden.md": "dda25877f7e40b82",
-    "packages/core/skills/app-shell-patterns/references/api/guards/overview.md": "bc694f0965c1d049",
-    "packages/core/skills/app-shell-patterns/references/api/guards/pass.md": "3363ac1c6a7905f8",
-    "packages/core/skills/app-shell-patterns/references/api/guards/redirect-to.md": "1b08b8aa0d013dc7",
-    "packages/core/skills/app-shell-patterns/references/api/router/use-location.md": "ddb44cc51af636cc",
-    "packages/core/skills/app-shell-patterns/references/api/router/use-navigate.md": "d018cb13a7ddc38b",
-    "packages/core/skills/app-shell-patterns/references/api/router/use-params.md": "78c15519a8339ebb",
-    "packages/core/skills/app-shell-patterns/references/api/use-ai-chat.md": "3bcaceab3290ca92",
-    "packages/core/skills/app-shell-patterns/references/api/use-app-shell.md": "2a73bb3f3fe1a802",
-    "packages/core/skills/app-shell-patterns/references/api/use-app-shell-config.md": "42363ef05098768c",
-    "packages/core/skills/app-shell-patterns/references/api/use-app-shell-data.md": "2ad40b17e578246d",
-    "packages/core/skills/app-shell-patterns/references/api/use-auth.md": "7573794b872af4c8",
-    "packages/core/skills/app-shell-patterns/references/api/use-override-breadcrumb.md": "6ec55fc3dfd8c21d",
-    "packages/core/skills/app-shell-patterns/references/api/use-page-meta.md": "f988bdc0fb180f0c",
-    "packages/core/skills/app-shell-patterns/references/api/use-register-command-palette-actions.md": "7144ae3dc68aa65b",
-    "packages/core/skills/app-shell-patterns/references/api/use-resolved-locale.md": "d0eb9f125c314d85",
-    "packages/core/skills/app-shell-patterns/references/api/use-route-error.md": "1a44180ec84ce4b9",
-    "packages/core/skills/app-shell-patterns/references/api/use-theme.md": "c338022de386d5e4",
-    "packages/core/skills/app-shell-patterns/references/api/use-time-zone.md": "30c15545ab3c4954",
-    "packages/core/skills/app-shell-patterns/references/api/use-toast.md": "30983a761bc61593",
-    "packages/core/skills/app-shell-patterns/references/patterns/form-composer.md": "ed187ac3a0773d3d",
-    "packages/core/skills/app-shell-patterns/references/patterns/form-modal.md": "be00d1109761b7f1",
-    "packages/core/skills/app-shell-patterns/references/patterns/form-sectioned.md": "d31cd3ae6ad0790c",
-    "packages/core/skills/app-shell-patterns/references/patterns/form-single-page.md": "10a0f4d91a120752",
-    "packages/core/skills/app-shell-patterns/references/patterns/form-wizard.md": "851afb4672da6673",
-    "packages/core/skills/app-shell-patterns/references/patterns/i18n-labels.md": "d9f0851d9c98ecfe",
-    "packages/core/skills/app-shell-patterns/references/patterns/interaction-confirm.md": "2db70f423c6fdf97",
-    "packages/core/skills/app-shell-patterns/references/patterns/interaction-multi-select.md": "253fcea1c4e5a42c",
-    "packages/core/skills/app-shell-patterns/references/patterns/interaction-toast.md": "f68bdab855730f48",
-    "packages/core/skills/app-shell-patterns/references/patterns/list-dense-scan.md": "59c93617dc135033",
-    "packages/core/skills/app-shell-patterns/references/pages/document-detail.md": "930db027a28bbe24",
-    "packages/core/skills/app-shell-patterns/references/migrations.md": "e0286979718e2769",
-    "packages/core/skills/app-shell-patterns/SKILL.md": "d2633e4add8ea85c"
+  "skills": {
+    "app-shell-patterns": {
+      "output": "packages/core/skills/app-shell-patterns/SKILL.md",
+      "template": {
+        "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
+        "hash": "5639352e160452ee"
+      }
+    },
+    "app-shell-upgrade": {
+      "output": "packages/core/skills/app-shell-upgrade/SKILL.md",
+      "template": {
+        "path": "docs-src/skill/app-shell-upgrade/SKILL.template.md",
+        "hash": "f9be942f3e596c00"
+      }
+    }
+  },
+  "agents": {
+    "output": "packages/core/dist/docs/AGENTS.md",
+    "template": {
+      "path": "docs-src/agents/AGENTS.guide.template.md",
+      "hash": "894f711c764f8767"
+    }
   }
 }

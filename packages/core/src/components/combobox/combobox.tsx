@@ -127,13 +127,13 @@ function ComboboxContent({
   return (
     <BaseCombobox.Portal
       container={container}
-      style={{ position: "relative", zIndex: "var(--z-popup)" }}
+      style={{ position: "relative", zIndex: "var(--z-portal)" }}
     >
       <BaseCombobox.Positioner>
         <BaseCombobox.Popup
           data-slot="combobox-content"
           className={cn(
-            "astw:bg-popover astw:text-popover-foreground astw:data-open:animate-in astw:data-ending-style:animate-out astw:data-ending-style:fade-out-0 astw:data-open:fade-in-0 astw:data-ending-style:zoom-out-95 astw:data-open:zoom-in-95 astw:z-(--z-popup) astw:w-[var(--anchor-width)] astw:min-w-32 astw:origin-(--transform-origin) astw:overflow-hidden astw:rounded-md astw:border astw:border-border astw:shadow-md",
+            "astw:bg-popover astw:text-popover-foreground astw:data-open:animate-in astw:data-ending-style:animate-out astw:data-ending-style:fade-out-0 astw:data-open:fade-in-0 astw:data-ending-style:zoom-out-95 astw:data-open:zoom-in-95 astw:z-(--z-portal) astw:w-[var(--anchor-width)] astw:min-w-32 astw:origin-(--transform-origin) astw:overflow-hidden astw:rounded-md astw:border astw:border-border astw:shadow-md",
             className,
           )}
           {...props}
@@ -283,7 +283,10 @@ function ComboboxChipRemove({
     <BaseCombobox.ChipRemove
       data-slot="combobox-chip-remove"
       className={cn(
-        "astw:rounded-sm astw:p-0.5 astw:text-inherit astw:outline-none",
+        // The `::after` extends the 16×16 button to a 24×24 hit area (WCAG 2.5.8
+        // target size) that stays inside the 24px chip; the button's box, hover
+        // background and focus ring keep their size.
+        "astw:relative astw:after:absolute astw:after:-inset-1 astw:rounded-sm astw:p-0.5 astw:text-inherit astw:outline-none",
         "astw:hover:bg-secondary-foreground/20",
         className,
       )}

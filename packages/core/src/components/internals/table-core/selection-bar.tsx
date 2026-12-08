@@ -1,10 +1,34 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Ellipsis } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import { Menu } from "@/components/menu";
 import { Spinner } from "@/components/spinner";
 import type { SelectionAction, SelectionActionHelpers } from "./selection-types";
+
+const NARROW_FOOTER_WIDTH = 480;
+
+function useIsNarrowFooter(ref: { current: HTMLElement | null }) {
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const footer = ref.current?.closest<HTMLElement>('[data-slot="data-table-footer"]');
+    if (!footer) return;
+    const measure = () => {
+      const style = getComputedStyle(footer);
+      const width =
+        footer.clientWidth -
+        (parseFloat(style.paddingLeft) || 0) -
+        (parseFloat(style.paddingRight) || 0);
+      if (width > 0) setNarrow(width < NARROW_FOOTER_WIDTH);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [ref]);
+  return narrow;
+}
 
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return typeof (value as PromiseLike<unknown> | null | undefined)?.then === "function";
@@ -32,6 +56,7 @@ export function TableSelectionBar({
   onFocusedUnmount?: (bar: HTMLElement) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const narrow = useIsNarrowFooter(ref);
   useLayoutEffect(() => {
     const bar = ref.current;
     return () => {
@@ -39,8 +64,8 @@ export function TableSelectionBar({
     };
   }, [onFocusedUnmount]);
   const busy = pendingActionId !== null;
-  const inline = actions.slice(0, 3);
-  const overflow = actions.slice(3);
+  const inline = actions.slice(0, narrow ? 0 : 3);
+  const overflow = actions.slice(narrow ? 0 : 3);
   const run = (action: SelectionAction) => {
     if (busy || selectedIds.length === 0) return;
     const helpers: SelectionActionHelpers = {
@@ -66,10 +91,12 @@ export function TableSelectionBar({
       <span className="astw:text-label-md astw:whitespace-nowrap astw:tabular-nums">
         {countText}
       </span>
-      <span
-        aria-hidden="true"
-        className="astw:mx-0.5 astw:h-4 astw:w-px astw:shrink-0 astw:bg-border"
-      />
+      {!narrow && (
+        <span
+          aria-hidden="true"
+          className="astw:mx-0.5 astw:h-4 astw:w-px astw:shrink-0 astw:bg-border"
+        />
+      )}
       {inline.map((action) => (
         <Button
           key={action.id}
@@ -87,7 +114,11 @@ export function TableSelectionBar({
           <Menu.Trigger
             disabled={busy}
             render={
-              <Button variant="ghost" size={buttonSize} aria-label={labels.moreActions}>
+              <Button
+                variant={narrow ? "outline" : "ghost"}
+                size={buttonSize}
+                aria-label={labels.moreActions}
+              >
                 {overflow.some((action) => action.id === pendingActionId) ? (
                   <Spinner />
                 ) : (
@@ -111,10 +142,12 @@ export function TableSelectionBar({
           </Menu.Content>
         </Menu.Root>
       )}
-      <span
-        aria-hidden="true"
-        className="astw:mx-0.5 astw:h-4 astw:w-px astw:shrink-0 astw:bg-border"
-      />
+      {!narrow && (
+        <span
+          aria-hidden="true"
+          className="astw:mx-0.5 astw:h-4 astw:w-px astw:shrink-0 astw:bg-border"
+        />
+      )}
       <Button
         size={buttonSize}
         variant="ghost"

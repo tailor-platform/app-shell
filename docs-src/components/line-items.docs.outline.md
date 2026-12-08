@@ -6,6 +6,7 @@ description: Document-owned editable lines with typed columns, validation, expli
 sources:
   - packages/core/src/components/line-items/**
   - packages/core/src/components/internals/table-core/selection-bar.tsx
+  - packages/core/src/components/internals/table-core/cell-edit-error.ts
 ---
 
 # LineItems

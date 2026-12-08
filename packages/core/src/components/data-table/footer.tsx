@@ -1,4 +1,5 @@
 import { useContext, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { TableFooterSurface } from "@/components/internals/table-core/frame";
 import { DataTableContext } from "./context";
 import {
@@ -19,7 +20,7 @@ function DataTableFooter({ children, className }: { children?: ReactNode; classN
       data-slot="data-table-footer"
       selectionEnabled={offersBulkActions}
       selecting={selecting}
-      className={className}
+      className={cn("astw:@container/data-table-footer", className)}
     >
       {selecting && <DataTableSelectionBar />}
       {children}

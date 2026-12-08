@@ -26,7 +26,8 @@ type CheckboxProps = Omit<React.ComponentProps<typeof BaseCheckbox.Root>, "child
 // `aria-invalid` so the box turns destructive whether it's inside a Base UI
 // `Field.Root` (which sets `data-invalid`, like `Field.Control`) or a
 // shadcn-style `FormControl` (which sets `aria-invalid`, like `Input`).
-const checkboxBoxClasses = cn(
+// Shared with Tree, which draws a visual-only box per row (not public API).
+export const checkboxBoxClasses = cn(
   "astw:peer astw:flex astw:size-4 astw:shrink-0 astw:cursor-pointer astw:items-center astw:justify-center astw:rounded-xs astw:border astw:border-input astw:shadow-xs astw:outline-none astw:transition-[color,box-shadow]",
   "astw:data-checked:bg-primary astw:data-checked:border-primary astw:data-checked:text-primary-foreground",
   "astw:data-indeterminate:bg-primary astw:data-indeterminate:border-primary astw:data-indeterminate:text-primary-foreground",
@@ -95,8 +96,13 @@ function Checkbox({ className, label, ...props }: CheckboxProps) {
       // When there's a label, the enclosing <label> owns the disabled dim
       // (`has-data-disabled:opacity-50`); dimming the box too would compound the
       // opacity. Only the bare box dims itself.
+      // The 16px box keeps its size; the pseudo element extends the hit area to
+      // 24×24 (WCAG 2.5.8 target size) without changing the layout. Same
+      // pattern as the sidebar menu buttons' mobile hit area. The inset is
+      // measured from the padding box, inside the 1px border, hence 5px.
       className={cn(
         checkboxBoxClasses,
+        "astw:relative astw:after:absolute astw:after:-inset-1.25",
         !label && "astw:data-disabled:opacity-50",
         !label && className,
       )}

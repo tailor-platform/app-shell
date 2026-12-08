@@ -206,7 +206,11 @@ export {
   type ActivityCardItemsProps,
   type ActivityCardItemProps,
 } from "./components/activity-card";
-export { ActionPanel, type ActionPanelProps } from "./components/action-panel";
+export {
+  ActionPanel,
+  type ActionPanelProps,
+  type ConfirmationDialogOptions,
+} from "./components/action-panel";
 export {
   Attachment,
   useAttachment,
@@ -350,6 +354,7 @@ export {
   type FooterRenderContext,
   type DataTableAction,
   type RowAction,
+  type RowInteraction,
   type SelectionAction,
   type SelectionActionHelpers,
   type SubRowsOptions,

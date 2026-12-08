@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode } from "react";
 import {
   BookOpenIcon,
   CodeXmlIcon,
@@ -7,15 +7,19 @@ import {
   LightbulbIcon,
   PanelsTopLeftIcon,
 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 
 import {
   AppearanceSwitcher,
   AppShell,
+  buttonVariants,
+  Card,
   defineModule,
   defineResource,
   GlobalHeaderLayout,
+  Grid,
+  Layout,
   Link,
-  Select,
   SidebarItem,
   SidebarSection,
   SidebarSeparator,
@@ -84,8 +88,60 @@ function buildResources(catUnits: DocUnit[]): Res[] {
   return roots;
 }
 
+const CARD_GRID_GAP = 3;
+const CARD_GRID_MAX_COLUMNS = 3;
+// Account for the gaps when sizing cards to cap the number of columns.
+const CARD_GRID_COLUMNS = `repeat(auto-fill, minmax(min(100%, max(13rem, calc((100% - ${(CARD_GRID_MAX_COLUMNS - 1) * CARD_GRID_GAP} * var(--spacing, 0.25rem)) / ${CARD_GRID_MAX_COLUMNS}))), 1fr))`;
+
+function SectionPage({ section }: { section: (typeof sections)[number] }) {
+  return (
+    <Layout className="px-4 md:px-8">
+      <Layout.Header title={section.label} />
+      <Layout.Column>
+        <div className="space-y-6">
+          {section.categories.map((category) => (
+            <section key={category}>
+              <Text.h2 variant="heading-sm">{CATEGORY_META[category]?.title ?? category}</Text.h2>
+              <Grid role="list" className="mt-3" columns={CARD_GRID_COLUMNS} gap={CARD_GRID_GAP}>
+                {units
+                  .filter((unit) => unit.category === category)
+                  .toSorted((a, b) => a.slug.localeCompare(b.slug))
+                  .map((unit) => (
+                    <div key={unit.route} role="listitem">
+                      <Link
+                        to={unit.route}
+                        className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <Card.Root className="h-full min-h-16 gap-2 px-4 py-3 transition-colors group-hover:border-ring">
+                          <Text.span variant="label-md" className="wrap-anywhere">
+                            {titleOf(unit)}
+                          </Text.span>
+                          {unit.intro && (
+                            <div className="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">
+                              <ReactMarkdown
+                                allowedElements={["p", "em", "strong", "code", "a"]}
+                                components={{ a: ({ children }) => <>{children}</> }}
+                                skipHtml
+                              >
+                                {unit.intro}
+                              </ReactMarkdown>
+                            </div>
+                          )}
+                        </Card.Root>
+                      </Link>
+                    </div>
+                  ))}
+              </Grid>
+            </section>
+          ))}
+        </div>
+      </Layout.Column>
+    </Layout>
+  );
+}
+
 function buildModules(): ReturnType<typeof defineModule>[] {
-  const byCategory = new Map<string, DocUnit[]>();
+  const byCategory = new Map<string, DocUnit[]>(sections.map(({ path }) => [path, []]));
   for (const u of units) {
     const list = byCategory.get(u.category) ?? [];
     list.push(u);
@@ -97,13 +153,15 @@ function buildModules(): ReturnType<typeof defineModule>[] {
   };
   return [...byCategory.keys()]
     .sort((a, b) => order(a) - order(b) || a.localeCompare(b))
-    .map((category) =>
-      defineModule({
+    .map((category) => {
+      const section = sections.find(({ path }) => path === category);
+      return defineModule({
         path: category,
-        meta: CATEGORY_META[category] ?? { title: category },
+        meta: CATEGORY_META[category] ?? { title: section?.label ?? category },
+        component: section ? () => <SectionPage section={section} /> : undefined,
         resources: buildResources(byCategory.get(category) ?? []),
-      }),
-    );
+      });
+    });
 }
 
 const modules = buildModules();
@@ -127,15 +185,7 @@ function ResourceItems({ resources, basePath }: { resources: Res[]; basePath: st
 function DocsLayout() {
   const { title } = useAppShell();
   const { pathname } = useLocation();
-  const [selection, setSelection] = useState(() => ({
-    pathname,
-    section: sectionForPath(pathname),
-  }));
-
-  // Follow document navigation without remounting the layout and resetting the sidebar.
-  if (selection.pathname !== pathname) {
-    setSelection({ pathname, section: sectionForPath(pathname) });
-  }
+  const activeSection = sectionForPath(pathname);
 
   return (
     <GlobalHeaderLayout
@@ -145,33 +195,32 @@ function DocsLayout() {
         </GlobalHeaderLayout.ContentContainer>
       }
       header={
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-4">
+        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
           <Link
             to="/"
-            className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+            className="shrink-0 basis-full rounded-sm focus-visible:outline-2 focus-visible:outline-ring sm:basis-auto"
           >
             <Text.span variant="heading-sm">{title}</Text.span>
           </Link>
-          <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
-            <Select.Parts.Root
-              value={selection.section}
-              itemToStringLabel={(section) => section.label}
-              onValueChange={(section) => {
-                if (section) setSelection({ pathname, section });
-              }}
-            >
-              <Select.Parts.Trigger aria-label="Documentation section" className="min-w-0">
-                <Select.Parts.Value className="truncate" />
-              </Select.Parts.Trigger>
-              <Select.Parts.Content className="min-w-56">
-                {sections.map((section) => (
-                  <Select.Parts.Item key={section.label} value={section}>
-                    {section.label}
-                  </Select.Parts.Item>
-                ))}
-              </Select.Parts.Content>
-            </Select.Parts.Root>
-          </div>
+          <nav aria-label="Documentation section" className="flex gap-1">
+            {sections.map((section) => {
+              const active = activeSection === section;
+              return (
+                <Link
+                  key={section.path}
+                  to={`/${section.path}`}
+                  className={buttonVariants({
+                    size: "sm",
+                    variant: active ? "secondary" : "ghost",
+                    className: "max-sm:px-2!",
+                  })}
+                  aria-current={active ? "location" : undefined}
+                >
+                  {section.label}
+                </Link>
+              );
+            })}
+          </nav>
           <div className="ml-auto shrink-0">
             <AppearanceSwitcher />
           </div>
@@ -180,7 +229,7 @@ function DocsLayout() {
       sidebar={
         <GlobalHeaderLayout.DefaultSidebar>
           {modules
-            .filter((module) => selection.section.categories.includes(module.path))
+            .filter((module) => activeSection.categories.includes(module.path))
             .map((module, index) => (
               <Fragment key={module.path}>
                 {index > 0 && <SidebarSeparator />}

@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { Button, Dialog } from "@tailor-platform/app-shell";
 import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 
 // Real layout for `Dialog.Body`: jsdom has no layout, so whether the body
 // shrinks and scrolls, and whether a control it clips counts as in view,
@@ -111,5 +112,46 @@ describe("Dialog initial focus with Dialog.Body", () => {
     );
     const input = await screen.findByRole("textbox", { name: "Name" });
     await waitFor(() => expect(document.activeElement).toBe(input));
+  });
+});
+
+describe("Dialog size", () => {
+  it("caps the width below the sm breakpoint too", async () => {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(600, 800);
+    try {
+      render(
+        <Dialog.Root defaultOpen>
+          <Dialog.Content size="sm">
+            <Dialog.Title>Rename</Dialog.Title>
+          </Dialog.Content>
+        </Dialog.Root>,
+      );
+      await screen.findByText("Rename");
+      await openAnimationDone();
+      // 24rem, not the 568px a full-width-minus-margin panel would be at 600px.
+      expect(Math.round(panel().getBoundingClientRect().width)).toBe(384);
+    } finally {
+      await page.viewport(viewport.width, viewport.height);
+    }
+  });
+
+  it("keeps the 1rem side margin when the screen is narrower than the size", async () => {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    await page.viewport(360, 800);
+    try {
+      render(
+        <Dialog.Root defaultOpen>
+          <Dialog.Content size="lg">
+            <Dialog.Title>Edit</Dialog.Title>
+          </Dialog.Content>
+        </Dialog.Root>,
+      );
+      await screen.findByText("Edit");
+      await openAnimationDone();
+      expect(Math.round(panel().getBoundingClientRect().width)).toBe(360 - 32);
+    } finally {
+      await page.viewport(viewport.width, viewport.height);
+    }
   });
 });

@@ -27,9 +27,12 @@ const Item = React.forwardRef<HTMLDivElement, GridItemProps>(function GridItem(
   // grid can clamp them to the columns currently shown. An item placed with
   // `colStart`/`colEnd` keeps normal CSS Grid placement, and responsive spans
   // keep their own behavior.
+  // Spans above 4 are exposed as 4, the most columns such a grid shows, so
+  // they clamp too.
   const autoPlaced = colStart === undefined && colEnd === undefined;
-  const staticSpan =
-    autoPlaced && (typeof colSpan === "number" || colSpan === "full") ? String(colSpan) : undefined;
+  let staticSpan: string | undefined;
+  if (autoPlaced && colSpan === "full") staticSpan = "full";
+  else if (autoPlaced && typeof colSpan === "number") staticSpan = String(Math.min(colSpan, 4));
   const { vars, classes } = resolveGridItemStyles({ colSpan, rowSpan, colStart, colEnd });
 
   return (
@@ -118,24 +121,40 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
     justify,
   });
 
-  const grid = (
-    <div
-      ref={ref}
-      data-slot="grid"
-      className={cn("astw:grid", classes, className)}
-      style={{ ...vars, ...minChildStyle, ...style } as React.CSSProperties}
-      {...props}
-    >
-      {children}
-    </div>
-  );
+  if (getColumnsMax(columns) === undefined) {
+    return (
+      <div
+        ref={ref}
+        data-slot="grid"
+        className={cn("astw:grid", classes, className)}
+        style={{ ...vars, ...minChildStyle, ...style } as React.CSSProperties}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
 
-  // Container queries only affect descendants, so `columns={{ max }}` needs a
-  // wrapper that is the container.
-  if (getColumnsMax(columns) === undefined) return grid;
+  // Container queries only affect descendants, so `columns={{ max }}` renders
+  // the grid inside a wrapper that is the container. The wrapper is the box
+  // that gets sized and placed, so `className` and `style` (a width, margins,
+  // placement in a parent layout) go on it, and the column count follows the
+  // width they give it.
   return (
-    <div data-slot="grid-container" className="astw:@container astw:w-full">
-      {grid}
+    <div
+      data-slot="grid-container"
+      className={cn("astw:@container astw:w-full", className)}
+      style={style}
+    >
+      <div
+        ref={ref}
+        data-slot="grid"
+        className={cn("astw:grid", classes)}
+        style={vars as React.CSSProperties}
+        {...props}
+      >
+        {children}
+      </div>
     </div>
   );
 });

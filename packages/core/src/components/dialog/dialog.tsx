@@ -77,15 +77,14 @@ Overlay.displayName = "Dialog.Overlay";
 type Size = "sm" | "md" | "lg" | "xl";
 
 // Same steps as `Sheet.Content`'s `size`, so a form keeps its width when it
-// moves between a dialog and a sheet. Each size keeps the base 1rem margin on
-// both sides (`min(…, 100% - 2rem)`): `lg` and `xl` are wider than the `sm`
-// breakpoint, so a plain `max-w-[45rem]` would touch the screen edges
-// between 640px and the size.
+// moves between a dialog and a sheet. The cap applies at every viewport width,
+// and `min(…, 100% - 2rem)` keeps the 1rem margin on both sides once the
+// screen is narrower than the size.
 const sizeClasses: Record<Size, string> = {
-  sm: "astw:sm:max-w-[min(24rem,calc(100%-2rem))]",
-  md: "astw:sm:max-w-[min(32rem,calc(100%-2rem))]",
-  lg: "astw:sm:max-w-[min(45rem,calc(100%-2rem))]",
-  xl: "astw:sm:max-w-[min(60rem,calc(100%-2rem))]",
+  sm: "astw:max-w-[min(24rem,calc(100%-2rem))]",
+  md: "astw:max-w-[min(32rem,calc(100%-2rem))]",
+  lg: "astw:max-w-[min(45rem,calc(100%-2rem))]",
+  xl: "astw:max-w-[min(60rem,calc(100%-2rem))]",
 };
 
 type DialogContentProps = React.ComponentProps<typeof BaseDialog.Popup> & {

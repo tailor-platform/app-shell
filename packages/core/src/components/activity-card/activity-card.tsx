@@ -235,7 +235,7 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
       )}
 
       <Dialog.Root open={dialogOpen} onOpenChange={setDialogOpen}>
-        <Dialog.Content className="astw:max-w-md astw:max-h-[85vh] astw:flex astw:flex-col">
+        <Dialog.Content className="astw:max-h-[85vh] astw:flex astw:flex-col">
           <Dialog.Header>
             <Dialog.Title>All activities</Dialog.Title>
           </Dialog.Header>

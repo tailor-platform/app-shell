@@ -235,7 +235,7 @@ describe("Dialog", () => {
         </Dialog.Content>
       </Dialog.Root>,
     );
-    expect(getDialogPanel().className).toContain("astw:sm:max-w-[min(32rem,calc(100%-2rem))]");
+    expect(getDialogPanel().className).toContain("astw:max-w-[min(32rem,calc(100%-2rem))]");
 
     rerender(
       <Dialog.Root defaultOpen>
@@ -244,12 +244,12 @@ describe("Dialog", () => {
         </Dialog.Content>
       </Dialog.Root>,
     );
-    expect(getDialogPanel().className).toContain("astw:sm:max-w-[min(60rem,calc(100%-2rem))]");
+    expect(getDialogPanel().className).toContain("astw:max-w-[min(60rem,calc(100%-2rem))]");
     expect(getDialogPanel().className).not.toContain("32rem");
   });
 
-  // lg and xl are wider than the sm breakpoint; a bare `sm:max-w-[45rem]`
-  // would replace the base margin and touch the screen edges up to 45rem.
+  // One cap at every viewport width (no breakpoint), which also keeps the
+  // 1rem margin on screens narrower than the size.
   it.each(["sm", "md", "lg", "xl"] as const)(
     "keeps the 1rem side margin at every width for size %s",
     (size) => {
@@ -260,11 +260,11 @@ describe("Dialog", () => {
           </Dialog.Content>
         </Dialog.Root>,
       );
-      const smMaxWidth = getDialogPanel()
+      const maxWidth = getDialogPanel()
         .className.split(/\s+/)
-        .filter((c) => c.startsWith("astw:sm:max-w-"));
-      expect(smMaxWidth).toHaveLength(1);
-      expect(smMaxWidth[0]).toMatch(/^astw:sm:max-w-\[min\(\d+rem,calc\(100%-2rem\)\)\]$/);
+        .filter((c) => c.includes("max-w-"));
+      expect(maxWidth).toHaveLength(1);
+      expect(maxWidth[0]).toMatch(/^astw:max-w-\[min\(\d+rem,calc\(100%-2rem\)\)\]$/);
     },
   );
 

@@ -336,7 +336,7 @@ export function ConstrainedDateRanges() {
       <DateRangePicker
         aria-label="Weekday range"
         isDateUnavailable={(date) => {
-          const day = date.toDate(timeZone.value).getDay();
+          const day = date.toDate("UTC").getUTCDay();
           return day === 0 || day === 6;
         }}
       />

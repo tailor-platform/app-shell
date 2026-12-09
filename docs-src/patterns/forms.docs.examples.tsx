@@ -17,6 +17,7 @@ import {
   Text,
   Textarea,
   useStepper,
+  parseDate,
 } from "@tailor-platform/app-shell";
 
 const STATUSES = ["Active", "On hold", "Inactive"];
@@ -396,12 +397,12 @@ export function PageForm() {
           onFormSubmit={(values) => window.alert(`Saving ${Object.keys(values).length} fields`)}
         >
           {/* Optional anchor nav: labels come from the same array as the section titles. */}
-          <nav aria-label="Sections" className="flex gap-4">
+          <nav aria-label="Sections" className="flex flex-wrap gap-1">
             {SECTIONS.map((section) => (
               <a
                 key={section.id}
                 href={`#${anchorIdFor(section.id)}`}
-                className="text-body-md text-muted-foreground hover:text-foreground"
+                className="rounded-md px-3 py-2 text-body-md text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 {section.title}
               </a>
@@ -594,7 +595,10 @@ export function StepsForm() {
                       </Field.Root>
                       <Field.Root name="startDate">
                         <Field.Label required>Start date</Field.Label>
-                        <Field.Control type="date" required defaultValue={draft.startDate} />
+                        <DatePicker
+                          isRequired
+                          defaultValue={draft.startDate ? parseDate(draft.startDate) : null}
+                        />
                         <Field.Error match="valueMissing">Start date is required.</Field.Error>
                       </Field.Root>
                     </Grid>

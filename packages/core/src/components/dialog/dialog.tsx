@@ -230,8 +230,7 @@ function Footer({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        // Buttons keep their own width, right-aligned at every size — never stretched full width.
-        "astw:flex astw:flex-wrap astw:items-center astw:justify-end astw:gap-2",
+        "astw:flex astw:flex-col-reverse astw:gap-2 astw:sm:flex-row astw:sm:justify-end",
         className,
       )}
       {...props}

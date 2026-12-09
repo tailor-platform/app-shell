@@ -203,22 +203,6 @@ describe("Dialog", () => {
     });
   });
 
-  it("right-aligns footer buttons at their own width at every size", () => {
-    render(
-      <Dialog.Root defaultOpen>
-        <Dialog.Content>
-          <Dialog.Title>Footer</Dialog.Title>
-          <Dialog.Footer>
-            <button>Save</button>
-          </Dialog.Footer>
-        </Dialog.Content>
-      </Dialog.Root>,
-    );
-    const footer = screen.getByText("Save").parentElement!;
-    expect(footer.className).toContain("astw:justify-end");
-    expect(footer.className).not.toContain("flex-col");
-  });
-
   it("renders DialogFooter", async () => {
     const user = userEvent.setup();
 

@@ -8,25 +8,71 @@ description: Create and Edit forms in a dialog, sheet or page — pick the conta
 # Forms
 
 Every form is built the same way. Pick the **container** from the form's size and where the user
-is, then compose the **same body** inside it: `Form` → sections (`Fieldset`, in a `Card` on a
-page) → `Grid maxColumns` → `Field`. Because `Grid` reflows by its own width, the body needs no
-changes when it moves between a dialog, a sheet and a page.
+is, then compose the **same body** inside it: `Form` → `Fieldset` (one per section, each
+wrapped in a `Card` on a page) → `Grid maxColumns` → `Field`. Because `Grid` reflows by its own
+width, the fields need no changes when the form moves between a dialog, a sheet and a page; only
+the section wrapper does (see [Define the form once](#define-the-form-once)).
 
 ## Pick the container
 
 | The form is…                                                     | Container                                | Columns shown |
 | ---------------------------------------------------------------- | ---------------------------------------- | ------------- |
-| A quick change: up to ~6 fields (the default)                    | `Dialog.Content size="sm"`/`"md"`        | 1 / 2         |
+| A quick change: up to ~6 fields                                  | `Dialog.Content size="sm"`/`"md"`        | 1 / 2         |
 | A larger Create or Edit that keeps the page in view, 6–15 fields | `Dialog.Content size="lg"`, or a `Sheet` | 2             |
 | A routed Create or Edit page the design calls for, or 15+ fields | `Layout maxWidth="lg"` + card sections   | 2             |
 | A staged flow where each step is validated before the next       | Steps on a page                          | 2             |
 
 - **Default to a dialog.** A `/create` or `/edit` route in a screen spec doesn't by itself mean a
   full page; the route can open the dialog over the list (see [Routed modal](#routed-modal)).
-- **Documents are pages.** Creating or editing a document with line items and several field
-  groups is a routed page; a dialog has nowhere to put them. Dialogs are for small entities and
+- **Documents are pages.** Creating or editing a document (one with line items, or another formal
+  document such as a quote or an invoice) is a routed page; a dialog has nowhere to put them. Dialogs are for small entities and
   sub-elements: an address, a product variant, a location's properties.
 - **Use a sheet** when the user edits one record while the list or record behind it stays in view.
+
+## Group fields into sections
+
+Group fields into named sections once a form has about 8 or more fields, or when the fields fall
+into natural groups (Supplier, Delivery, Billing). Each section is a `Fieldset` with a `Legend`
+and its own `Grid`, wrapped in a `Card` on a page and left plain in a dialog or sheet:
+
+- Give `Fieldset.Root` `className="flex flex-col gap-4"`, so the legend, description and grid
+  stack with the same spacing in every section.
+- **On a page**, put each section in a `Card`: `Card.Root` → `Card.Content` → `Fieldset.Root` →
+  legend and description → `Grid`.
+- **In a dialog or sheet**, leave the cards out. Wrap the sections in a `flex flex-col gap-6`
+  container, and give each section after the first `border-t border-border pt-6`.
+- At most ~6 sections. With three or more on a page, an anchor nav at the top helps; derive its
+  labels and the section titles from one array so they can't drift.
+- One `Form` wraps all sections. Don't nest a `Form` per section.
+
+### Define the form once
+
+To show the same form on a page and in a dialog or sheet, write the sections once and pass the
+container down. A small section component switches between the card and the plain wrapper:
+
+```tsx
+function FormSection({ variant, title, children }: FormSectionProps) {
+  const body = (
+    <Fieldset.Root className="flex flex-col gap-4">
+      <Fieldset.Legend>
+        <Text.h3 variant="heading-md">{title}</Text.h3>
+      </Fieldset.Legend>
+      {children}
+    </Fieldset.Root>
+  );
+  if (variant === "plain") {
+    // Inside a `flex flex-col gap-6` wrapper: a rule above every section but the first.
+    return <div className="border-t border-border pt-6 first:border-t-0 first:pt-0">{body}</div>;
+  }
+  return (
+    <Card.Root>
+      <Card.Content>{body}</Card.Content>
+    </Card.Root>
+  );
+}
+
+// Page: <FormSection variant="card" …>   Dialog or sheet: <FormSection variant="plain" …>
+```
 
 ## Lay out the fields
 
@@ -54,7 +100,7 @@ grid shows; it shows fewer as its own width shrinks (one below 400px, two from 4
 | Value                                                                                                                       | Width                      |
 | --------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | One short value: a code, number, amount, date, status, single pick                                                          | one column (default)       |
-| A long or two-part value: full name, title, street line, date range                                                         | `Grid.Item colSpan={2}`    |
+| A long or two-part value: title, street line, date range                                                                    | `Grid.Item colSpan={2}`    |
 | Free text, or anything that isn't one value: notes, a sentence checkbox, a checkbox group, a file upload, an alert, a table | `Grid.Item colSpan="full"` |
 
 - Size by the **value**, not the label.
@@ -63,28 +109,14 @@ grid shows; it shows fewer as its own width shrinks (one below 400px, two from 4
 - Put `Grid.Item` around the `Field.Root`, as a direct child of the `Grid`. A span wider than the
   columns shown clamps, so `colSpan={2}` in a one-column dialog takes that one column.
 
-### Group fields into sections
-
-Group fields into named sections once a form has about 8 or more fields, or when the fields fall
-into natural groups (Supplier, Delivery, Billing). Each section is a `Fieldset` with a `Legend`,
-and its own `Grid`:
-
-- Give `Fieldset.Root` `className="flex flex-col gap-4"`, so the legend, description and grid
-  stack with the same spacing in every section.
-- **On a page**, put each section in a `Card`: `Card.Root` → `Card.Content` → `Fieldset.Root` →
-  legend and description → `Grid`.
-- **In a dialog or sheet**, leave the cards out. Separate sections with a rule
-  (`border-t border-border pt-6`) and a 1.5rem gap.
-- At most ~6 sections. With three or more on a page, an anchor nav at the top helps; derive its
-  labels and the section titles from one array so they can't drift.
-- One `Form` wraps every section. Don't nest a `Form` per section.
-
 ### Labels and required fields
 
-- Mark required fields with `Field.Label required` **and** `required` on the control. The label
-  marker is visual only; the control's `required` is what is validated and announced.
+- Mark required fields with `Field.Label required` **and** `required` on the control
+  (`isRequired` on `DatePicker` and `DateField`). The label marker is visual only; the control's
+  `required` is what is validated and announced.
 - Mark them the same way in every section.
-- Put each error under its field with `Field.Error match="…"`, never in a banner above the form.
+- Put `<Field.Error />` under each field (with `match` for custom messages), never in a banner
+  above the form.
 
 ## Modal forms
 
@@ -408,12 +440,12 @@ function PageForm() {
           onFormSubmit={(values) => window.alert(`Saving ${Object.keys(values).length} fields`)}
         >
           {/* Optional anchor nav: labels come from the same array as the section titles. */}
-          <nav aria-label="Sections" className="flex gap-4">
+          <nav aria-label="Sections" className="flex flex-wrap gap-1">
             {SECTIONS.map((section) => (
               <a
                 key={section.id}
                 href={`#${anchorIdFor(section.id)}`}
-                className="text-body-md text-muted-foreground hover:text-foreground"
+                className="rounded-md px-3 py-2 text-body-md text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 {section.title}
               </a>
@@ -525,6 +557,8 @@ function PageForm() {
   the `Form`'s `id`.
 - Fields that only show a value the form doesn't change (a PO number, who created it) are not
   fields. Show them in the header or a description list, not in disabled inputs.
+- This is for Create and Edit pages. When a record is edited in place on its detail page (a data
+  card), a field the user can't change stays inline as text beside the editable ones instead.
 
 ## Steps
 
@@ -603,7 +637,10 @@ function StepsForm() {
                       </Field.Root>
                       <Field.Root name="startDate">
                         <Field.Label required>Start date</Field.Label>
-                        <Field.Control type="date" required defaultValue={draft.startDate} />
+                        <DatePicker
+                          isRequired
+                          defaultValue={draft.startDate ? parseDate(draft.startDate) : null}
+                        />
                         <Field.Error match="valueMissing">Start date is required.</Field.Error>
                       </Field.Root>
                     </Grid>
@@ -662,7 +699,8 @@ function StepsForm() {
 
 ## Form state
 
-[Form, Field, and Fieldset](../components/form.md) has the full detail. `form/composer` follows all
+[Form, Field, and Fieldset](../components/form.md) has the full detail, including validation,
+`Field.Error` matching, server errors via `errors`, and React Hook Form. `form/composer` follows all
 of this too, with one exception: its body is controlled, because a composer reads the value during
 render to gate its submit.
 

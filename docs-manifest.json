@@ -970,10 +970,10 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "abb5c97be2dc3893",
+        "outline": "dc68cadadfd8c6ae",
         "snapshot": null,
-        "outputMd": "60559c0df83c5b75",
-        "examples": "cf75c68bf008bf7e"
+        "outputMd": "d9fa8070f9d759d5",
+        "examples": "dbf8b51235d87416"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/forms.md"]
@@ -1557,7 +1557,7 @@
       "hashes": {
         "typeSurface": "e760949efcbe4c38",
         "outline": "3c51b0bd7cc290ab",
-        "snapshot": "c6018473d903f2af",
+        "snapshot": "8c75bb4dad18f7b8",
         "outputMd": "0be1c6430a4b7ec1",
         "examples": "8f93acd2d478616f"
       },

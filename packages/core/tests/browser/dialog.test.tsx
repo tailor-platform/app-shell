@@ -20,7 +20,14 @@ function LongText() {
 }
 
 const panel = () => document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!;
-const top = (el: Element) => Math.round(el.getBoundingClientRect().top);
+const top = (el: Element) => el.getBoundingClientRect().top;
+/** The panel zooms in on open; measure positions only once that has finished. */
+const openAnimationDone = () =>
+  Promise.all(
+    panel()
+      .getAnimations({ subtree: true })
+      .map((animation) => animation.finished),
+  );
 
 describe("Dialog.Body layout", () => {
   it("scrolls the body while the header and footer stay in view", async () => {
@@ -42,6 +49,7 @@ describe("Dialog.Body layout", () => {
     const body = await screen.findByTestId("body");
     const header = screen.getByTestId("header");
     const footer = screen.getByTestId("footer");
+    await openAnimationDone();
 
     expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
     // The panel itself fits: only the body scrolls.
@@ -51,8 +59,9 @@ describe("Dialog.Body layout", () => {
     const footerTop = top(footer);
     body.scrollTop = 300;
     await waitFor(() => expect(body.scrollTop).toBeGreaterThan(0));
-    expect(top(header)).toBe(headerTop);
-    expect(top(footer)).toBe(footerTop);
+    // Within a pixel: the centred panel can land on a half pixel.
+    expect(Math.abs(top(header) - headerTop)).toBeLessThanOrEqual(1);
+    expect(Math.abs(top(footer) - footerTop)).toBeLessThanOrEqual(1);
     expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
   });
 

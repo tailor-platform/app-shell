@@ -21,11 +21,11 @@ export function ChangesetConsumer() {
     const prepared: LineItemsChangeset<Line> | null = await lines.commitChanges();
     if (prepared === null) return;
     try {
-      lines.replaceLines([{ id: "confirmed", quantity: 2 }]);
+      lines.reset([{ id: "confirmed", quantity: 2 }]);
       const locked: boolean = lines.isSaveLocked;
       void locked;
       // @ts-expect-error Confirmed replacements preserve consumer property types.
-      lines.replaceLines([{ id: "confirmed", quantity: "invalid" }]);
+      lines.reset([{ id: "confirmed", quantity: "invalid" }]);
     } finally {
       lines.finishSave();
     }

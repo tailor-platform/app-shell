@@ -93,7 +93,7 @@ describe("document-owned cell editing", () => {
       }
       if (action === "reorder") store.reorderLine(addedKey, null);
       if (action === "remove") editing.removeLine(addedKey);
-      if (action === "revert") editing.revert();
+      if (action === "revert") editing.reset();
       editing.reconcileColumns(editable);
 
       expect(canEdit).toHaveBeenCalledTimes(store.getSnapshot().length);
@@ -187,7 +187,7 @@ describe("document-owned cell editing", () => {
     if (action === "update") editing.updateField("A", "name", "Command");
     if (action === "noop-update") editing.updateField("A", "name", "First");
     if (action === "remove") editing.removeLine("A");
-    if (action === "revert") editing.revert();
+    if (action === "revert") editing.reset();
     if (action === "dispose") editing.deactivate();
     if (action === "permission" || action === "editor-removed") {
       editing.reconcileColumns([

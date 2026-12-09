@@ -200,7 +200,7 @@ const LineItemsPage = () => {
       try {
         setSaveStatus("Saving…");
         const rows = await saveMockLines(prepared);
-        lineItems.replaceLines(rows);
+        lineItems.reset(rows);
         setSaveStatus("Saved. Confirmed data is the new baseline.");
       } finally {
         lineItems.finishSave();
@@ -262,7 +262,7 @@ const LineItemsPage = () => {
               type="button"
               variant="outline"
               disabled={lineItems.isSaveLocked}
-              onClick={lineItems.revert}
+              onClick={() => lineItems.reset()}
             >
               Discard changes
             </Button>

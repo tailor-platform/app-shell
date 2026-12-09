@@ -61,7 +61,7 @@ test("row commands retain row types without exposing unfinished save APIs", () =
       value.addLine({ name: "New", quantity: 1, detail: { nested: "value" } }),
     ).toEqualTypeOf<string>();
     value.removeLine("A");
-    value.revert();
+    value.reset();
     // @ts-expect-error A numeric property cannot receive text.
     value.updateField("A", "quantity", "2");
     // @ts-expect-error A field must exist on the row.

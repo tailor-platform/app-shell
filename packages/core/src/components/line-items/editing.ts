@@ -119,10 +119,18 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
       if (phase === "preparing") throw new Error("Cannot finish a save during cell preparation");
       if (phase !== "idle") setPhase("idle");
     },
-    replaceLines(confirmedLines: readonly T[]) {
+    reset(confirmedLines?: readonly T[]) {
       if (!active) throw new Error("The LineItems document is no longer active");
-      if (phase === "preparing") throw new Error("Cannot replace lines during cell preparation");
-      store.replaceLines(confirmedLines, retireCells);
+      if (confirmedLines !== undefined) {
+        if (phase === "preparing") throw new Error("Cannot replace lines during cell preparation");
+        store.replaceLines(confirmedLines, retireCells);
+        return;
+      }
+      assertCanMutate();
+      store.revert();
+      for (const rowCells of cells.values())
+        for (const cell of rowCells.values()) cell.session.reset();
+      purgeRemoved();
     },
     getLineKey: store.getLineKey,
     /**
@@ -213,13 +221,6 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
     removeLine(key: string) {
       assertCanMutate();
       store.removeLine(key);
-      purgeRemoved();
-    },
-    revert() {
-      assertCanMutate();
-      store.revert();
-      for (const rowCells of cells.values())
-        for (const cell of rowCells.values()) cell.session.reset();
       purgeRemoved();
     },
     /** Adopts committed columns and retires removed cells or denied drafts. */

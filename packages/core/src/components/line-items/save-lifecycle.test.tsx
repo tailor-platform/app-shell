@@ -167,9 +167,9 @@ describe("LineItems save lifecycle", () => {
       expect(() => retained.addLine({ name: "New", quantity: 1 })).toThrow("locked for saving");
       expect(() => retained.removeLine(key)).toThrow("locked for saving");
       expect(() => retained.reorderLine(key, "B")).toThrow("locked for saving");
-      expect(() => retained.revert()).toThrow("locked for saving");
+      expect(() => retained.reset()).toThrow("locked for saving");
       expect(() => retained.finishSave()).toThrow("during cell preparation");
-      expect(() => retained.replaceLines(rows)).toThrow("during cell preparation");
+      expect(() => retained.reset(rows)).toThrow("during cell preparation");
     });
     fireEvent.change(control, { target: { value: "Overwrite" } });
     fireEvent.keyDown(control, { key: "Escape" });
@@ -186,9 +186,9 @@ describe("LineItems save lifecycle", () => {
       await pending;
     });
     expect(editor.value.lines[0].name).toBe("Changed");
-    expect(() => retained.revert()).toThrow("locked for saving");
+    expect(() => retained.reset()).toThrow("locked for saving");
     act(() => retained.finishSave());
-    act(() => retained.revert());
+    act(() => retained.reset());
     expect(editor.value.lines[0].name).toBe("Widget");
   });
 
@@ -277,7 +277,7 @@ describe("LineItems save lifecycle", () => {
       await request.promise;
     });
     expect(retained.getChanges()).toEqual(empty);
-    expect(() => retained.replaceLines(rows)).toThrow("no longer active");
+    expect(() => retained.reset(rows)).toThrow("no longer active");
     expect(() => retained.finishSave()).not.toThrow();
   });
 
@@ -304,7 +304,7 @@ describe("LineItems save lifecycle", () => {
     );
     expect(getLineItemsEditing<Row>(retained).isSaveLocked()).toBe(true);
     expect(() => retained.updateField("A", "name", "During save")).toThrow("locked for saving");
-    act(() => retained.replaceLines([{ id: "A", name: "Confirmed", quantity: 2 }]));
+    act(() => retained.reset([{ id: "A", name: "Confirmed", quantity: 2 }]));
     view.rerender(
       <Suspense fallback={null}>
         <Owner suspend={false} />
@@ -381,7 +381,7 @@ describe("LineItems save lifecycle", () => {
     expect(changes).not.toBeNull();
     act(() => editor.value.finishSave());
     expect(editor.value.getChanges()).toEqual(changes);
-    act(() => editor.value.revert());
+    act(() => editor.value.reset());
     expect(editor.value.lines[0].name).toBe("Widget");
     expect(editor.value.isDirty).toBe(false);
   });
@@ -393,7 +393,7 @@ describe("LineItems save lifecycle", () => {
       creation = editor.value.addLine({ name: "New", quantity: 1 });
     });
     expect((await prepare(editor.value))?.added).toMatchObject([{ name: "New" }]);
-    act(() => editor.value.replaceLines([...rows, { id: "C", name: "Confirmed", quantity: 1 }]));
+    act(() => editor.value.reset([...rows, { id: "C", name: "Confirmed", quantity: 1 }]));
     expect(editor.value.isSaveLocked).toBe(true);
     expect(editor.value.isDirty).toBe(false);
     expect(editor.value.getChanges()).toEqual(empty);
@@ -404,7 +404,7 @@ describe("LineItems save lifecycle", () => {
       { lineKey: "C", changes: { name: "Changed again" } },
     ]);
     act(() => editor.value.finishSave());
-    act(() => editor.value.revert());
+    act(() => editor.value.reset());
     expect(editor.value.lines[2].name).toBe("Confirmed");
     act(() => editor.value.removeLine("C"));
     expect(editor.value.getChanges().added).toEqual([]);
@@ -418,7 +418,7 @@ describe("LineItems save lifecycle", () => {
     ]);
     draft(input(), "Late");
     fireEvent.keyDown(input(), { key: "Enter" });
-    act(() => editor.value.replaceLines([{ id: "A", name: "Confirmed", quantity: 7 }]));
+    act(() => editor.value.reset([{ id: "A", name: "Confirmed", quantity: 7 }]));
     expect(input().value).toBe("Confirmed");
     await act(async () => {
       request.resolve();
@@ -433,14 +433,14 @@ describe("LineItems save lifecycle", () => {
     draft(input(), "Changed");
     await prepare(editor.value);
     const before = editor.value.lines;
-    expect(() => editor.value.replaceLines([{ name: "Missing ID", quantity: 1 }])).toThrow(
+    expect(() => editor.value.reset([{ name: "Missing ID", quantity: 1 }])).toThrow(
       "persisted IDs",
     );
     expect(editor.value.lines).toBe(before);
     expect(editor.value.isSaveLocked).toBe(true);
     act(() => editor.value.finishSave());
     draft(input(), "Still pending");
-    expect(() => editor.value.replaceLines([{ name: "Missing ID", quantity: 1 }])).toThrow(
+    expect(() => editor.value.reset([{ name: "Missing ID", quantity: 1 }])).toThrow(
       "persisted IDs",
     );
     expect(input().value).toBe("Still pending");
@@ -461,11 +461,11 @@ describe("LineItems save lifecycle", () => {
     const changes = await prepare(editor.value);
     expect(changes?.updated[0].changes).toEqual({ notes: undefined });
     expect(Object.hasOwn(changes!.updated[0].changes, "notes")).toBe(true);
-    act(() => editor.value.replaceLines([]));
+    act(() => editor.value.reset([]));
     expect(editor.value.lines).toEqual([]);
     expect(editor.value.getChanges()).toEqual(empty);
     act(() => editor.value.finishSave());
-    act(() => editor.value.revert());
+    act(() => editor.value.reset());
     expect(editor.value.lines).toEqual([]);
   });
 });

@@ -576,7 +576,7 @@ describe("LineItems table", () => {
     expect(value.isDirty).toBe(true);
     act(() => {
       value.removeLine("A");
-      value.revert();
+      value.reset();
     });
     expect(screen.getAllByRole("row")).toHaveLength(2);
     expect(screen.getByText("$25.00")).toBeDefined();
@@ -611,7 +611,7 @@ describe("LineItems table", () => {
       addLine: vi.fn(() => ""),
       removeLine: vi.fn(),
       reorderLine: vi.fn(),
-      revert: vi.fn(),
+      reset: vi.fn(),
     };
     const { rerender } = render(
       <MemoryRouter>

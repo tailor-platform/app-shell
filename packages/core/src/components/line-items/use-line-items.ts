@@ -63,13 +63,12 @@ export function useLineItems<T extends Record<string, unknown>>(
     getChanges: () => store.getChanges(options.columns),
     isSaveLocked,
     commitChanges: editing.commitChanges,
-    replaceLines: editing.replaceLines,
+    reset: editing.reset,
     finishSave: editing.finishSave,
     getLineKey: store.getLineKey,
     updateField: editing.updateField,
     addLine: editing.addLine,
     removeLine: editing.removeLine,
     reorderLine,
-    revert: editing.revert,
   };
 }

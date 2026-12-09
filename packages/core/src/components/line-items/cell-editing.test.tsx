@@ -278,7 +278,7 @@ describe("LineItems cell editing integration", () => {
     await editor.user.tab();
     expect(editor.value.lines[0].name).toBe("Tabbed");
     expect(document.activeElement).toBe(textbox("Quantity"));
-    act(() => editor.value.revert());
+    act(() => editor.value.reset());
     expect(editor.value.lines[0].name).toBe("Widget");
     expect(editor.value.isDirty).toBe(false);
   });
@@ -740,7 +740,7 @@ describe("LineItems cell editing integration", () => {
       expect(input.closest("td")?.getAttribute("aria-busy")).toBe("true");
       expect(editor.value.isDirty).toBe(false);
       if (action === "write") act(() => editor.value.updateField("A", "name", "Command"));
-      if (action === "revert") act(() => editor.value.revert());
+      if (action === "revert") act(() => editor.value.reset());
       if (action === "remove") act(() => editor.value.removeLine("A"));
       if (action === "dispose") editor.unmount();
       await resolveRequest(request);

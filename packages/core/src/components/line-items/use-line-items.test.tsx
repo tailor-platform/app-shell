@@ -126,7 +126,7 @@ it("reflects sequential commands and dirty state under StrictMode", () => {
   expect(result.current.isDirty).toBe(true);
   act(() => {
     commands.removeLine(key);
-    commands.revert();
+    commands.reset();
   });
   expect(result.current.lines.map((row) => row.name)).toEqual(["Existing"]);
   expect(result.current.isDirty).toBe(false);
@@ -139,7 +139,7 @@ it("discards ID-less initial rows without accepting replacement defaultLines", (
     { initialProps, wrapper: Wrapper },
   );
   expect(result.current.isDirty).toBe(true);
-  act(() => result.current.revert());
+  act(() => result.current.reset());
   rerender({ columns, defaultLines: [{ id: "B", name: "Replacement" }] });
   expect(result.current.lines).toEqual([]);
   expect(result.current.isDirty).toBe(false);
@@ -192,7 +192,7 @@ it("defaults to manual ordering and applies boolean changes to retained commands
     result.current.removeLine(key);
   });
   expect(result.current.lines[0].name).toBe("Updated");
-  act(() => result.current.revert());
+  act(() => result.current.reset());
   expect(result.current.lines.map(result.current.getLineKey)).toEqual(["A", "B"]);
   expect(result.current.isDirty).toBe(false);
   rerender({ ...initialProps, orderer: true });

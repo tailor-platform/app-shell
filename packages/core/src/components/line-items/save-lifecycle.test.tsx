@@ -258,6 +258,39 @@ describe("LineItems save lifecycle", () => {
     expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed", quantity: 5 } }]);
   });
 
+  it("prioritizes permission loss over invalid input and keeps successful changes unsaved", async () => {
+    const request = deferred();
+    const check = vi.fn(() => request.promise);
+    let editor: ReturnType<typeof setup> | undefined;
+    editor = setup([
+      nameColumn,
+      {
+        ...quantityColumn,
+        edit: {
+          ...quantityColumn.edit,
+          canEdit: (row: Readonly<Row>) => row.id !== "A" || !editor?.value.isSaveLocked,
+          onValueCommitted: check,
+        },
+      },
+    ]);
+    draft(input(), "Changed");
+    draft(input("Quantity", 2), "-");
+    draft(input("Quantity"), "7");
+
+    expect(await prepare(editor.value)).toEqual({ status: "interrupted" });
+    expect(check).toHaveBeenCalledOnce();
+    expect(editor.value.isSaveLocked).toBe(false);
+    expect(input("Quantity").value).toBe("2");
+    expect(input("Quantity").getAttribute("aria-invalid")).toBeNull();
+    expect(input("Quantity", 2).value).toBe("-");
+    expect(input("Quantity", 2).getAttribute("aria-invalid")).toBe("true");
+    await act(async () => request.resolve());
+    expect(editor.value.getChanges()).toEqual({
+      ...empty,
+      updated: [{ lineKey: "A", changes: { name: "Changed" } }],
+    });
+  });
+
   it("retains malformed numeric input on blur and permits correction", async () => {
     const editor = setup();
     draft(input("Quantity"), "-");

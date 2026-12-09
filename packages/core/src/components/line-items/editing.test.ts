@@ -127,7 +127,7 @@ describe("document-owned cell editing", () => {
     expect(listener).toHaveBeenCalledTimes(2);
   });
 
-  it.each(["before", "after"] as const)(
+  it.each(["before", "at", "after"] as const)(
     "handles permission loss %s row adoption during save preparation",
     async (timing) => {
       const request = deferred();
@@ -151,10 +151,8 @@ describe("document-owned cell editing", () => {
       confirm("Closed");
       const pending = editing.commitChanges();
       expect(session.getState().status).toBe("confirming");
-      if (timing === "before") {
-        allowed = false;
-        editing.reconcileColumns(editable);
-      }
+      if (timing !== "after") allowed = false;
+      if (timing === "before") editing.reconcileColumns(editable);
       request.resolve();
       const result = await pending;
 
@@ -173,6 +171,32 @@ describe("document-owned cell editing", () => {
       expect(session.getState()).toEqual({ status: "idle" });
     },
   );
+
+  it("interrupts preparation when permission is denied before validation starts", async () => {
+    const check = vi.fn();
+    const { columns, editing, store, session } = setup(check);
+    editing.reconcileColumns([
+      {
+        accessorKey: "name",
+        edit: {
+          editorType: "text",
+          onValueCommitted: check,
+          canEdit: () => !editing.isSaveLocked(),
+        },
+      },
+      columns[1],
+    ]);
+    session.change("Denied");
+    session.registerConfirmation(() => {
+      session.confirm(() => editing.commitField("A", "name", "Denied"));
+    });
+
+    expect(await editing.commitChanges()).toEqual({ status: "interrupted" });
+    expect(check).not.toHaveBeenCalled();
+    expect(session.getState()).toEqual({ status: "idle" });
+    expect(store.getSnapshot()[0].name).toBe("First");
+    expect(editing.isSaveLocked()).toBe(false);
+  });
 
   it.each([
     "update",

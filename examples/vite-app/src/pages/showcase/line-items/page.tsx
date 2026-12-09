@@ -197,7 +197,7 @@ const LineItemsPage = () => {
         setSaveStatus(
           prepared.status === "invalid"
             ? "Input could not be confirmed. Correct it and retry."
-            : "Save interrupted before input could be confirmed.",
+            : "Save interrupted before input could be confirmed. Check whether the edited cells are still editable.",
         );
         return;
       }

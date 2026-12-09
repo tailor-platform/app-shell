@@ -20,6 +20,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
   let active = true;
   let phase: "idle" | "preparing" | "locked" = "idle";
   let saveRevision = 0;
+  let permissionInterrupted = false;
   const listeners = new Set<() => void>();
   const cells = new Map<string, Map<string, Cell>>();
   function setPhase(next: typeof phase) {
@@ -50,6 +51,18 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
       indexedSnapshot = snapshot;
     }
     return rowsByKey.get(key);
+  }
+
+  function discardDeniedDraft(cell: Cell) {
+    if (cell.adoptedRevision === cell.session.getRevision()) return;
+    if (phase === "preparing" && cell.session.getState().status !== "idle")
+      permissionInterrupted = true;
+    cell.session.reset();
+  }
+
+  function refuseEdit(cell: Cell): never {
+    if (phase === "preparing") discardDeniedDraft(cell);
+    throw new Error("The cell is not editable");
   }
 
   function cancelProperty(key: string, property: string, source?: Session) {
@@ -90,6 +103,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         [...rowCells.values()].map((cell) => cell.session),
       );
       try {
+        permissionInterrupted = false;
         setPhase("preparing");
         // A normal commit supersedes sibling drafts; preparation must not choose one by column order.
         for (const rowCells of cells.values()) {
@@ -103,12 +117,14 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         }
         const results = await Promise.all(sessions.map((session) => session.confirmPending()));
         if (!active || candidate !== saveRevision) return { status: "interrupted" };
-        if (results.some((success) => !success)) {
-          const discarded = results.some(
+        const interrupted =
+          permissionInterrupted ||
+          results.some(
             (success, index) => !success && sessions[index].getState().status !== "failed",
           );
+        if (interrupted || results.includes(false)) {
           setPhase("idle");
-          return { status: discarded ? "interrupted" : "invalid" };
+          return { status: interrupted ? "interrupted" : "invalid" };
         }
         const changes = store.getChanges(comparisonColumns);
         setPhase("locked");
@@ -173,7 +189,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         throw new Error("The edited cell no longer exists");
       const source = cell.session;
       if (phase === "locked") throw new Error("LineItems is locked for saving");
-      if (!(column.edit.canEdit?.(row) ?? true)) throw new Error("The cell is not editable");
+      if (!(column.edit.canEdit?.(row) ?? true)) refuseEdit(cell);
       const revision = source.getRevision();
       if (value === null) {
         if (column.edit.clearValue === false)
@@ -201,8 +217,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         )
           return;
         if (phase === "locked") throw new Error("LineItems is locked for saving");
-        if (!(currentColumn.edit.canEdit?.(current) ?? true))
-          throw new Error("The cell is not editable");
+        if (!(currentColumn.edit.canEdit?.(current) ?? true)) refuseEdit(cell);
         store.updateField(key, column.accessorKey!, value as T[keyof T & string], () => {
           // Reconciliation can run on publication, before confirmation settles.
           cell.adoptedRevision = revision;
@@ -246,12 +261,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
             cell.session.reset();
           }
           const row = getCurrentRow(key);
-          if (
-            row &&
-            !(after.edit.canEdit?.(row) ?? true) &&
-            cell.adoptedRevision !== cell.session.getRevision()
-          )
-            cell.session.reset();
+          if (row && !(after.edit.canEdit?.(row) ?? true)) discardDeniedDraft(cell);
           if (active) cell.session.activate(true);
         }
         if (rowCells.size === 0) cells.delete(key);

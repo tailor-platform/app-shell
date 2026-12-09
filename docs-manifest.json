@@ -648,8 +648,8 @@
         "typeSurface": "fb052f5803e23452",
         "outline": "7d44bfdaa0b26b47",
         "snapshot": null,
-        "outputMd": "845d171d2778b074",
-        "examples": "bb4b926688a62cfd"
+        "outputMd": "99878ab055bcbcb5",
+        "examples": "95b7f83ef3412f61"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/date-picker.md"]

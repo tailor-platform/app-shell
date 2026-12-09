@@ -286,7 +286,7 @@ page.
 > alternative is letting them carry enough columns to answer a question without
 > leaving the page, at the cost of a second place that reports on the same data.
 > Where a related collection genuinely needs filtering and paging, the fallback
-> is `pattern/list/dense-scan` on its own route, linked from here.
+> is a `page/document-collection` on its own route, linked from here.
 >
 > - [ ] Decide how far a related-records table goes before it becomes its own screen
 
@@ -569,7 +569,7 @@ The page decides the frame; these build what sits in it.
 
 | Need                                               | Pattern                                 |
 | -------------------------------------------------- | --------------------------------------- |
-| A related collection big enough for its own screen | `pattern/list/dense-scan`               |
+| A related collection big enough for its own screen | `page/document-collection`              |
 | Editing a coherent group of header fields          | `pattern/form/modal`                    |
 | A full edit of the record and its line items       | `pattern/form/sectioned` on a sub-route |
 | Confirming a destructive transition                | `pattern/interaction/confirm`           |
@@ -584,7 +584,7 @@ a total that legitimately sums, a related-records card, and a right-hand column
 of actions, external-system link and history.
 
 ```tsx
-/* page: detail */
+/* page: document-detail */
 import {
   ActionPanel,
   ActivityCard,
@@ -645,9 +645,9 @@ const formatDay = (value: string) =>
  * or the two dates do not match every other value on the card.
  */
 const Value = ({ children }: { children: React.ReactNode }) => (
-  <Text variant="body-md" className="text-foreground" render={<span />}>
+  <Text.span variant="body-md" className="text-foreground">
     {children}
-  </Text>
+  </Text.span>
 );
 
 /** House link: primary colour at rest, underline only on hover. */
@@ -711,9 +711,9 @@ export default function PurchaseOrderDetailPage({
             {order.holds.map((hold) => (
               <div key={hold.id} className="flex items-start justify-between gap-4">
                 <div>
-                  <Text variant="label-md" className="text-foreground" render={<p />}>
+                  <Text.p variant="label-md" className="text-foreground">
                     {hold.reason}
-                  </Text>
+                  </Text.p>
                   <Text variant="body-sm" className="text-muted-foreground">
                     Placed by {hold.placedBy} on {formatDay(hold.placedAt)}
                   </Text>
@@ -877,13 +877,9 @@ export default function PurchaseOrderDetailPage({
                     <Table.Cell align="right" className="tabular-nums">
                       {line.received}
                       {line.received !== line.qty && (
-                        <Text
-                          variant="body-sm"
-                          className="ml-1 text-muted-foreground"
-                          render={<span />}
-                        >
+                        <Text.span variant="body-sm" className="ml-1 text-muted-foreground">
                           ({line.qty - line.received})
-                        </Text>
+                        </Text.span>
                       )}
                     </Table.Cell>
                     <Table.Cell align="right" className="tabular-nums">
@@ -965,9 +961,9 @@ export default function PurchaseOrderDetailPage({
                 {file.name}
                 <ExternalLink className="size-3 shrink-0" />
               </a>
-              <Text variant="body-sm" className="shrink-0 text-muted-foreground" render={<span />}>
+              <Text.span variant="body-sm" className="shrink-0 text-muted-foreground">
                 {file.sizeLabel} · {formatDay(file.uploadedAt)}
-              </Text>
+              </Text.span>
             </div>
           ))}
         </Card.Content>

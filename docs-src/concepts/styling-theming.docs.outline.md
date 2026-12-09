@@ -196,18 +196,15 @@ Each intent has eight roles. The intents are `info`, `success`, `warning`, `dang
 | `contrast`      | `text-info-contrast`    | Text on a filled background         |
 | `indicator`     | `bg-info-indicator`     | Dots and small marks                |
 
-```tsx
-<span className="rounded-md bg-success-surface px-2 py-0.5 text-success-text">Paid</span>
-```
+<!-- example: semantic-color-roles -->
 
 The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` roles follow the palette, because they read the system tokens.
 
-**Contrast.** AppShell's thresholds are 4.5:1 for text (WCAG 1.4.3) and 3:1 for non-text (WCAG 1.4.11). In every shipped palette (`default`, `cream`, `bloom`), in light and dark mode, on `--card` and `--background`, `text` on `surface` and `contrast` on `solid` and `solid-hover` are at least 4.5:1 for the four hue intents, and `danger` `solid` (the invalid-input border) is at least 3:1. A browser test checks this in Chromium against the built stylesheet. Known exceptions:
+**Contrast.** AppShell's thresholds are 4.5:1 for text (WCAG 1.4.3) and 3:1 for non-text (WCAG 1.4.11). In every shipped palette (`default`, `cream`, `bloom`), in light and dark mode, on `--card` and `--background`, `text` on `surface` and `contrast` on `solid` and `solid-hover` are at least 4.5:1 for all five intents, `text` on `surface-hover` is at least 4.5:1 for `neutral`, and `danger` `solid` (the invalid-input border) is at least 3:1. A browser test checks this in Chromium against the built stylesheet. Known exceptions:
 
-- `text` on `surface-hover` is below 4.5:1 for `danger` and `success` in light mode. The test holds it at 4.2:1 or more.
+- `text` on `surface-hover` is below 4.5:1 for `danger` and `success` in light mode. This is on purpose: a lighter step would make the tinted background hard to tell apart from the page, and the hover harder to see. The test holds it at 4.2:1 or more.
 - In `cream` and `bloom`, the main content area is transparent over the shell gradient. At the top of the `bloom` light gradient, `text` on `surface` is 4.49:1 for `success` and 4.48:1 for `danger`. Put status content on a card when it needs to pass.
 - `warning` `solid` and `indicator` are 2.15:1 against a light card. Use them with a label, not as the only sign of a state.
-- The `neutral` intent reads the system tokens and is not checked.
 
 Most `surface` and `border` values are translucent tints, so an opacity modifier compounds rather than replaces — `bg-info-surface/50` halves the tint's alpha instead of setting it to 50%. Some light-mode values are opaque instead of translucent: the `warning` surface, surface-hover and border, the `info` border and the `danger` surface-hover. They do not blend with a tinted parent. All dark-mode values are translucent.
 
@@ -225,11 +222,7 @@ Most `surface` and `border` values are translucent tints, so an opacity modifier
 
 For new custom surfaces, use the roles instead of the alert slots:
 
-```tsx
-<div className="rounded-lg border bg-warning-surface text-warning-text border-warning-border">
-  …
-</div>
-```
+<!-- example: warning-surface -->
 
 Across all colour tokens:
 
@@ -296,19 +289,17 @@ Pair a role with a color token from the Color section above. These pairings are 
 
 <!-- example: typography-roles -->
 
-For headings, body copy, labels, and captions, use the [`Text`](../components/text.md) component. Do not style a bare `p`, `h1` to `h6`, or `span` with `text-sm`, `text-xs`, or `font-*`. A form field label is [`Field.Label`](../components/form.md), which already has the `label-md` role. `Text` applies the same roles with a `variant` prop. It renders a default element for each role (`h2` for headings, `p` for body text, `span` for the others). To set the element, such as the heading level, use an element component (`Text.h1` to `Text.h6`, `Text.p`, `Text.span`, `Text.div`):
+For headings, body copy, labels, and captions, use the [`Text`](../components/text.md) component. Do not style a bare `p`, `h1` to `h6`, or `span` with `text-sm`, `text-xs`, or `font-*`. The `prefer-text-components` rule in `@tailor-platform/eslint-plugin-app-shell` reports a size on these elements, and a weight, line height, or letter spacing that is set without a role. It is not in `recommended`, so enable it in your `oxlint.config.ts`. A form field label is [`Field.Label`](../components/form.md), which already has the `label-md` role. `Text` applies the same roles with a `variant` prop. It renders a default element for each role (`h2` for headings, `p` for body text, `span` for the others). To set the element, such as the heading level, use an element component (`Text.h1` to `Text.h6`, `Text.p`, `Text.span`, `Text.div`):
 
-```tsx
-<Text.h3 variant="heading-md">Line items</Text.h3>
-<Text variant="body-md" className="text-muted-foreground">Description copy</Text>
-<Text variant="body-sm" className="text-muted-foreground">Updated 2h ago</Text>
-```
+Import `Text` from `@tailor-platform/app-shell`:
+
+<!-- example: text-typography -->
 
 Use the role utility when you style an element that you render yourself, such as a table header cell or a link:
 
-```tsx
-<th className="text-label-md text-muted-foreground">Amount</th>
-```
+The surrounding table uses `Table` from `@tailor-platform/app-shell`; the header cell itself is ordinary markup:
+
+<!-- example: table-header-role -->
 
 On an `h1` to `h6` element, the `cream` and `bloom` palettes replace the role's line height and letter spacing, including `leading-none`; see "Change a role" below. AppShell's own components use the roles: content text renders with `Text`, and controls use the role utility.
 
@@ -407,29 +398,51 @@ Higher shadow reads as "more transient" — match it to the component's lifetime
 | State change (toggle, select) | `duration-200 ease-in-out` |
 | Entrance, dialog open         | `duration-300 ease-out`    |
 
-```tsx
-<div className="transition-colors duration-150 ease-out motion-reduce:transition-none" />
-```
+This example uses `Button` from `@tailor-platform/app-shell`. Hover or keyboard-focus it to see the surface transition:
+
+<!-- example: reduced-motion -->
 
 Always give motion a reduced-motion escape (`motion-reduce:transition-none`, or a `@media (prefers-reduced-motion: reduce)` block in CSS). AppShell components handle this internally; custom components must do the same.
 
 ### Z-index
 
-These exist as raw `:root` variables in the shipped base layer, but are **not** bridged into Tailwind — `z-sidebar` is not a class. Use the stock numeric utility, or reference the variable when you need it to track AppShell's layering:
+AppShell stacks floating UI by one rule:
 
-| Token              | Value | Use                           |
-| ------------------ | ----- | ----------------------------- |
-| `--z-sidebar`      | 10    | persistent sidebar            |
-| `--z-sidebar-rail` | 20    | sidebar collapsed rail        |
-| `--z-popup`        | 50    | menu, tooltip, popover        |
-| `--z-overlay`      | 50    | modal, sheet, dialog backdrop |
+> Layers are ordered by how much they interrupt and how long they stay. Inside the band of layers you open and work in, the most recently opened layer is nearest to you.
 
-```tsx
-<div className="z-50" />
-<div className="z-[var(--z-popup)]" />
-```
+| Layer       | Token        | Value | Old names (aliases)        | Where it renders              | Contract                                                                                                |
+| ----------- | ------------ | ----- | -------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Page        | —            | —     | —                          | the layout root               | The content.                                                                                            |
+| Nav         | `--z-nav`    | 10    | `--z-sidebar`              | the layout root               | Part of the page. Stays. Never blocks the page: sidebar, sticky header, bottom bar, skip link.          |
+| Portal band | `--z-portal` | 50    | `--z-popup`, `--z-overlay` | a portal at the end of `body` | Everything you open: menu, select, combobox, tooltip, dialog, sheet. The last opened is on top.         |
+| Toast       | `--z-toast`  | 100   | —                          | a portal at the end of `body` | A status message. Not part of the work. Never takes focus. Always visible, also over a dialog or sheet. |
 
-Never invent a z value — `z-index: 9999` is always wrong. Popups and overlays share `50` intentionally: sequencing comes from DOM order, not z escalation.
+The old names are aliases with the same values and will be removed in the next major release. `--z-sidebar-rail` is a value inside the sidebar, not a public token.
+
+These exist as raw `:root` variables in the shipped base layer, but are **not** bridged into Tailwind — `z-portal` is not a class. Reference the variable:
+
+The following overlap is contained in an isolated stacking context; it illustrates the token without creating a real page-level portal:
+
+<!-- example: z-index-token -->
+
+**Popup or overlay.** The portal band has one token. Whether the page behind a layer stays usable is a separate axis, set by the component and its `modal` prop:
+
+- A **popup** (menu, select, combobox, tooltip) is anchored to its trigger and closes on a click elsewhere. What it does to the page behind it depends on the component. `Menu.Root` and `Select.Root` pass `modal` to Base UI, whose default is `true`: while they are open, page scrolling is locked and pointer events outside are blocked on desktop (on touch the page stays scrollable). Pass `modal={false}` to keep the page usable. `SelectStandalone`, `Combobox`, `Autocomplete` and `Tooltip` do not block the page.
+- An **overlay** (`Dialog`, `Sheet` with `modal`) blocks the page: a scrim covers it, the rest of the page is hidden from assistive technology with `aria-hidden`, page scrolling is locked, and there is always a way to close it (a close button, `Escape`, a press on the scrim). `Dialog` and modal `Sheet` do this for you. If you build your own overlay, keep this contract, and lock scrolling on touch screens too: set `overscroll-behavior: contain` on the overlay's scroll area, because `overflow: hidden` on `body` is not enough in iOS home-screen web apps.
+
+**How the order holds.** The values alone do not define the order. Four things do:
+
+1. **One exit.** Every floating AppShell component (dialog, sheet, menu, select, combobox, tooltip, toast) renders through a portal to the end of `body`. Nothing floating stays inside the content column.
+2. **Open order inside the band.** Popups and overlays share one value on purpose, so the browser paints them in DOM order. Every AppShell portal is appended to the end of `body` when its component opens and is unmounted when it closes, so the DOM order is the order of opening: a select opened inside a dialog is above the dialog because its portal was appended later. This is why the band has one token, not two. A higher value for overlays would put that select behind the dialog.
+3. **An isolated root.** The layout root has `isolation: isolate`. A z-index set inside the page is ordered within the page and cannot reach the portal band.
+4. **Guards.** Tests in AppShell check that every open popup is a direct child of a body-level portal, and that components use the tokens and never a raw `z-*` utility on a viewport-fixed element.
+
+**What this means for your app:**
+
+- Never invent a z value. `z-index: 9999` is always wrong, and from inside the page it cannot reach the portal band anyway. A raw `z-10` for local layering inside the page (a sticky table header) is fine.
+- A floating component you build yourself stacks by open order only if it does what the AppShell components do: each time it opens, its portal is appended to the end of `body` (or moved there, if it stays mounted), it is a direct child of `body` so that it shares the parent stacking context with the AppShell portals, and it uses `--z-portal`. A portal that stays mounted and only toggles visibility keeps its old DOM position, so when it reopens it can be behind a layer that is already open.
+- Fixed UI that you place outside the layout root with a z-index above 100 covers toasts.
+- A dialog may open on top of a dialog or a sheet, two levels at most. See [`Dialog`](../components/dialog.md#stacking).
 
 ### Icons
 
@@ -442,11 +455,9 @@ Never invent a z value — `z-index: 9999` is always wrong. Popups and overlays 
 | 18px: `text-lg`, `text-heading-md`                                  | `size-5`   |
 | 24px (title): `text-2xl`, `text-heading-lg`                         | `size-6`   |
 
-```tsx
-import { Check } from "lucide-react";
+Import `Check` from `lucide-react` and `Text` from `@tailor-platform/app-shell`:
 
-<Check className="size-4" />;
-```
+<!-- example: icon-sizing -->
 
 ### Breakpoints
 

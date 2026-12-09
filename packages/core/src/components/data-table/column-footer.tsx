@@ -1,9 +1,14 @@
 import { useContext, useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Table } from "@/components/table";
-import { DataTableContext, PinMeasureContext } from "./context";
 import {
-  SELECTION_WIDTH,
+  DataTableContext,
+  PinMeasureContext,
+  hasTreeColumn,
+  selectionInTreeColumn,
+} from "./context";
+import {
+  selectionCellBase,
   SELECTION_KEY,
   EXPAND_WIDTH,
   EXPAND_KEY,
@@ -23,29 +28,33 @@ function DataTableColumnFooter() {
   const {
     columns: allColumns,
     visibleColumns: columns,
+    hierarchyColumn,
     pinnedColumns,
     rows,
     loading,
     error,
     toggleRowSelection,
     rowExpansion,
-    rowActions,
+    hasActionsColumn,
   } = ctx;
   const widths = useContext(PinMeasureContext);
-  const hasSelection = !!toggleRowSelection;
+  const hasSelection = !!toggleRowSelection && !selectionInTreeColumn(ctx);
+  const besideTree = hasTreeColumn(ctx);
   const hasExpand = !!rowExpansion;
-  const hasRowActions = !!rowActions?.length;
-  const columnKeys = useMemo(() => buildColumnKeys(allColumns), [allColumns]);
+  const columnKeys = useMemo(
+    () => buildColumnKeys(allColumns, hierarchyColumn),
+    [allColumns, hierarchyColumn],
+  );
   const { ordered, keys, placements, selection, expand, actions } = useMemo(
     () =>
       computePinLayout(columns, pinnedColumns, {
         hasSelection,
         hasExpand,
-        hasRowActions,
+        hasActionsColumn,
         widths,
         columnKeys,
       }),
-    [columns, pinnedColumns, hasSelection, hasExpand, hasRowActions, widths, columnKeys],
+    [columns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn, widths, columnKeys],
   );
 
   if (error || !ordered.some((col) => col.footer !== undefined)) return null;
@@ -63,11 +72,7 @@ function DataTableColumnFooter() {
           <Table.Cell
             data-slot="data-table-column-footer-cell"
             data-col-key={SELECTION_KEY}
-            {...pinCellProps(
-              selection,
-              { style: { width: SELECTION_WIDTH }, className: "astw:pl-3!" },
-              "footer",
-            )}
+            {...pinCellProps(selection, selectionCellBase(besideTree), "footer")}
           />
         )}
         {hasExpand && (
@@ -121,7 +126,7 @@ function DataTableColumnFooter() {
             </Table.Cell>
           );
         })}
-        {hasRowActions && (
+        {hasActionsColumn && (
           <Table.Cell
             data-slot="data-table-column-footer-cell"
             data-col-key={ACTIONS_KEY}

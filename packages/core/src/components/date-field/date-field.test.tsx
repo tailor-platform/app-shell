@@ -117,6 +117,14 @@ describe("DateField", () => {
     expect(segments.length).toBeGreaterThan(0);
   });
 
+  it("gives every segment a 24px minimum hit area", () => {
+    render(<DateField aria-label="Date" />);
+    for (const segment of screen.getAllByRole("spinbutton")) {
+      expect(segment.className).toContain("astw:min-h-6");
+      expect(segment.className).toContain("astw:min-w-6");
+    }
+  });
+
   it("focuses the first segment when a linked external label is clicked", async () => {
     const user = userEvent.setup();
     render(
@@ -976,7 +984,7 @@ describe("DatePicker", () => {
 
     const portal = popup.parentElement?.parentElement;
     expect(portal?.style.position).toBe("relative");
-    expect(portal?.getAttribute("style")).toContain("z-index: var(--z-popup)");
+    expect(portal?.getAttribute("style")).toContain("z-index: var(--z-portal)");
   });
 
   it("fires onChange when a calendar date cell is clicked", async () => {

@@ -26,7 +26,7 @@ const useRouteError: () => unknown;
 ### Basic Error Boundary
 
 ```typescript
-import { useRouteError } from "@tailor-platform/app-shell";
+import { Text, useRouteError } from "@tailor-platform/app-shell";
 
 function ErrorBoundary() {
   const error = useRouteError();
@@ -37,8 +37,8 @@ function ErrorBoundary() {
 
   return (
     <div>
-      <h1>Something went wrong</h1>
-      <p>{message}</p>
+      <Text.h1>Something went wrong</Text.h1>
+      <Text.p>{message}</Text.p>
       <button onClick={() => window.location.reload()}>
         Try Again
       </button>
@@ -54,9 +54,10 @@ import { defineModule } from "@tailor-platform/app-shell";
 
 const myModule = defineModule({
   path: "dashboard",
+  meta: { title: "Dashboard" },
   component: DashboardPage,
   errorBoundary: <ErrorBoundary />,
-  resources: [...]
+  resources: [],
 });
 ```
 
@@ -65,6 +66,7 @@ const myModule = defineModule({
 ```typescript
 const productsModule = defineModule({
   path: "products",
+  meta: { title: "Products" },
   component: ProductsPage,
   resources: [
     defineResource({
@@ -79,17 +81,22 @@ const productsModule = defineModule({
 ### Advanced Error Handling
 
 ```typescript
-import { isRouteErrorResponse, useRouteError } from "@tailor-platform/app-shell";
+import { Text, useRouteError } from "@tailor-platform/app-shell";
 
 function ErrorBoundary() {
   const error = useRouteError();
 
-  // Handle route error responses (404, 500, etc.)
-  if (isRouteErrorResponse(error)) {
+  // Narrow the unknown error before reading an HTTP status.
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof error.status === "number"
+  ) {
     return (
       <div>
-        <h1>{error.status} {error.statusText}</h1>
-        <p>{error.data}</p>
+        <Text.h1>HTTP {error.status}</Text.h1>
+        <Text.p>The requested page could not be loaded.</Text.p>
       </div>
     );
   }
@@ -98,8 +105,8 @@ function ErrorBoundary() {
   if (error instanceof Error) {
     return (
       <div>
-        <h1>Error</h1>
-        <p>{error.message}</p>
+        <Text.h1>Error</Text.h1>
+        <Text.p>{error.message}</Text.p>
         <pre>{error.stack}</pre>
       </div>
     );
@@ -108,8 +115,8 @@ function ErrorBoundary() {
   // Handle unknown errors
   return (
     <div>
-      <h1>Unknown Error</h1>
-      <p>Something went wrong</p>
+      <Text.h1>Unknown Error</Text.h1>
+      <Text.p>Something went wrong</Text.p>
     </div>
   );
 }
@@ -129,8 +136,8 @@ function ErrorBoundary() {
 
   return (
     <div>
-      <h1>Error</h1>
-      <p>We've been notified and will fix this soon.</p>
+      <Text.h1>Error</Text.h1>
+      <Text.p>We've been notified and will fix this soon.</Text.p>
     </div>
   );
 }
@@ -142,7 +149,12 @@ function ErrorBoundary() {
 function ErrorBoundary() {
   const error = useRouteError();
 
-  if (isRouteErrorResponse(error)) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    typeof error.status === "number"
+  ) {
     if (error.status === 404) {
       return <NotFoundPage />;
     }
@@ -168,8 +180,9 @@ Error boundaries can be defined at different levels:
 // Module-level - catches errors in all resources
 defineModule({
   path: "products",
+  meta: { title: "Products" },
   errorBoundary: <ModuleErrorBoundary />,
-  resources: [...]
+  resources: [],
 })
 
 // Resource-level - catches errors in specific resource

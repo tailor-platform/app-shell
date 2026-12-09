@@ -155,7 +155,11 @@ function formatDate(
 /**
  * Format a money value with currency
  */
-function formatMoney(value: unknown, currencyCode?: string): string {
+function formatMoney(
+  value: unknown,
+  currencyCode?: string,
+  currencySign?: Intl.NumberFormatOptions["currencySign"],
+): string {
   if (isEmpty(value)) return "";
 
   const numValue = typeof value === "number" ? value : parseFloat(String(value));
@@ -166,6 +170,7 @@ function formatMoney(value: unknown, currencyCode?: string): string {
     return new Intl.NumberFormat(undefined, {
       style: "currency",
       currency: currencyCode || "USD",
+      currencySign,
     }).format(numValue);
   } catch {
     // Fallback if currency code is invalid
@@ -230,7 +235,9 @@ function CopyButton({ value }: { value: string }) {
         render={
           <button
             onClick={handleCopy}
-            className="astw:ml-0.5 astw:inline-flex astw:items-center astw:justify-center astw:p-1 astw:rounded astw:hover:bg-muted astw:transition-colors astw:text-muted-foreground astw:hover:text-foreground"
+            // The `::after` extends the 20×20 button to a 24×24 hit area (WCAG 2.5.8
+            // target size) without changing its box, hover background or focus ring.
+            className="astw:relative astw:after:absolute astw:after:-inset-0.5 astw:ml-0.5 astw:inline-flex astw:items-center astw:justify-center astw:p-1 astw:rounded astw:hover:bg-muted astw:transition-colors astw:text-muted-foreground astw:hover:text-foreground"
           />
         }
       >
@@ -304,13 +311,13 @@ function TextFieldRenderer({ field }: { field: ResolvedField }) {
   // Always render the same structure, conditionally wrap with tooltip
   const content = (
     <div className="astw:flex astw:items-start astw:gap-1 astw:min-w-0">
-      <Text
-        variant="body-md"
+      <Text.p
         className="astw:text-foreground astw:wrap-break-word astw:m-0"
-        render={<p ref={textRef} style={lineClampStyle} />}
+        ref={textRef}
+        style={lineClampStyle}
       >
         {value}
-      </Text>
+      </Text.p>
       {showCopy && <CopyButton value={String(field.value)} />}
     </div>
   );
@@ -340,9 +347,9 @@ function BadgeFieldRenderer({ field }: { field: ResolvedField }) {
 
   if (values.every((v) => isEmpty(v))) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -375,20 +382,20 @@ function BadgeFieldRenderer({ field }: { field: ResolvedField }) {
 function MoneyFieldRenderer({ field }: { field: ResolvedField }) {
   if (isEmpty(field.value)) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
-      </Text>
+      </Text.span>
     );
   }
 
   const currencyKey = field.meta?.currencyKey || "currency";
   const currency = getNestedValue(field.data, currencyKey) as string | undefined;
-  const formatted = formatMoney(field.value, currency);
+  const formatted = formatMoney(field.value, currency, field.meta?.currencySign);
 
   return (
-    <Text variant="body-md" className="astw:text-foreground astw:tabular-nums" render={<span />}>
+    <Text.span variant="body-md" className="astw:text-foreground astw:tabular-nums">
       {formatted}
-    </Text>
+    </Text.span>
   );
 }
 
@@ -400,9 +407,9 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
 
   if (isEmpty(field.value)) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -410,9 +417,9 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
   const formatted = formatDate(field.value, format, t);
 
   return (
-    <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+    <Text.span variant="body-md" className="astw:text-foreground">
       {formatted}
-    </Text>
+    </Text.span>
   );
 }
 
@@ -422,9 +429,9 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
 function LinkFieldRenderer({ field }: { field: ResolvedField }) {
   if (isEmpty(field.value)) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -435,9 +442,9 @@ function LinkFieldRenderer({ field }: { field: ResolvedField }) {
 
   if (!href) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {value}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -472,9 +479,9 @@ function LinkFieldRenderer({ field }: { field: ResolvedField }) {
 function AddressFieldRenderer({ field }: { field: ResolvedField }) {
   if (isEmpty(field.value)) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -504,9 +511,9 @@ function AddressFieldRenderer({ field }: { field: ResolvedField }) {
 function ReferenceFieldRenderer({ field }: { field: ResolvedField }) {
   if (isEmpty(field.value)) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -517,9 +524,9 @@ function ReferenceFieldRenderer({ field }: { field: ResolvedField }) {
 
   if (!id || !urlPattern) {
     return (
-      <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+      <Text.span variant="body-md" className="astw:text-foreground">
         {value}
-      </Text>
+      </Text.span>
     );
   }
 
@@ -565,9 +572,9 @@ export function renderField(field: ResolvedField): React.ReactNode {
       return <ReferenceFieldRenderer field={field} />;
     default:
       return (
-        <Text variant="body-md" className="astw:text-foreground" render={<span />}>
+        <Text.span variant="body-md" className="astw:text-foreground">
           {EMPTY_DASH}
-        </Text>
+        </Text.span>
       );
   }
 }

@@ -21,13 +21,13 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
     pinnedColumns,
     hasSelection,
     hasExpand,
-    hasRowActions,
+    hasActionsColumn,
   }: {
     visibleColumns: Column<TRow>[] | undefined;
     pinnedColumns: Record<string, "left" | "right" | "none"> | undefined;
     hasSelection: boolean;
     hasExpand: boolean;
-    hasRowActions: boolean;
+    hasActionsColumn: boolean;
   },
 ): ColumnWidths {
   const [widths, setWidths] = useState<ColumnWidths>({});
@@ -44,7 +44,7 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
     // Own table only: an expanded row can contain another DataTable.
     const ownTable = el.querySelector("table");
     const cells = Array.from(
-      el.querySelectorAll<HTMLElement>("[data-slot='data-table-header'] [data-col-key]"),
+      el.querySelectorAll<HTMLElement>("[data-slot='data-table-header'] [data-measure-key]"),
     ).filter((cell) => cell.closest("table") === ownTable);
     let lastWidth = -1;
 
@@ -53,7 +53,7 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
       lastWidth = width;
       const next: ColumnWidths = {};
       cells.forEach((cell) => {
-        const key = cell.dataset.colKey;
+        const key = cell.dataset.measureKey;
         // Fractional width (not the integer-rounded offsetWidth) so accumulated
         // sticky offsets land exactly on each column's real edge — otherwise the
         // rounding drift opens a sub-pixel gap between adjacent pinned columns
@@ -61,9 +61,9 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
         if (key) next[key] = cell.getBoundingClientRect().width;
       });
       setWidths((prev) => (sameWidths(prev, next) ? prev : next));
-      // Publish the scrollport width for an expanded row's sticky panel to cap
-      // itself to. Skipping zero keeps a hidden-tab mount from collapsing every
-      // panel via `min(100%, 0px)`; writing only on change keeps this mutation
+      // Publish the scrollport width for status content and expanded panels.
+      // Skipping zero keeps a hidden-tab mount from collapsing their content
+      // via `min(100%, 0px)`; writing only on change keeps this mutation
       // from feeding back into the ResizeObserver.
       if (width > 0) {
         const value = `${width}px`;
@@ -82,7 +82,7 @@ export function useTableMeasurements<TRow extends Record<string, unknown>>(
     observer.observe(el);
     cells.forEach((cell) => observer.observe(cell));
     return () => observer.disconnect();
-  }, [containerRef, visibleColumns, pinnedColumns, hasSelection, hasExpand, hasRowActions]);
+  }, [containerRef, visibleColumns, pinnedColumns, hasSelection, hasExpand, hasActionsColumn]);
 
   // Reflect horizontal scroll position onto the container as data attributes so
   // the pinned-column freeze shadows show only while there is content scrolled

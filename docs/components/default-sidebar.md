@@ -75,7 +75,7 @@ With `iconRail`, collapsing the sidebar keeps icons visible at every width:
 
 - on desktop, the sidebar collapses to a narrow persistent rail
 - on mobile, the rail stays visible and its toggle opens the full sidebar as a slide-in drawer
-- grouped items reveal child pages from the collapsed icon via a flyout popover
+- grouped items reveal child pages from the collapsed icon via a flyout popover: it opens on hover with a mouse, and on tap on a touch device (tap again, tap outside, or press `Escape` to close it). A group with its own page links to it from the flyout heading
 - items without children show their label in a tooltip
 
 [`GlobalHeaderLayout`](./global-header-layout.md) bakes this mode in through `GlobalHeaderLayout.DefaultSidebar`.
@@ -94,7 +94,7 @@ When the app title and primary toggle live in a full-width top bar, hide the sid
 function UserProfile() {
   return (
     <div className="border-t p-4">
-      <p className="text-sm font-medium">Ada Lovelace</p>
+      <Text.p variant="label-md">Ada Lovelace</Text.p>
       <button type="button" className="mt-2 text-sm text-muted-foreground">
         Logout
       </button>

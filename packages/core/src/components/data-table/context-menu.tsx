@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ContextMenu } from "@base-ui/react/context-menu";
 import { ChevronRight } from "lucide-react";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { useTimeZone } from "@/contexts/appshell-context";
 import { useCollectionControlOptional } from "@/contexts/collection-control-context";
@@ -14,7 +15,7 @@ import { useDataTableT } from "./i18n";
 import type { CellContextMenuState } from "./use-cell-context-menu";
 
 const HEADER_CONTEXT_MENU_POPUP_CLASS = cn(
-  "astw:bg-popover astw:text-popover-foreground astw:z-(--z-popup) astw:min-w-[10rem] astw:origin-(--transform-origin) astw:overflow-hidden astw:rounded-md astw:border astw:border-border astw:p-1 astw:shadow-md",
+  "astw:bg-popover astw:text-popover-foreground astw:z-(--z-portal) astw:min-w-[10rem] astw:origin-(--transform-origin) astw:overflow-hidden astw:rounded-md astw:border astw:border-border astw:p-1 astw:shadow-md",
   "astw:animate-in astw:fade-in-0 astw:zoom-in-95 astw:data-ending-style:animate-out astw:data-ending-style:fade-out-0 astw:data-ending-style:zoom-out-95",
 );
 const HEADER_CONTEXT_MENU_ITEM_CLASS = cn(
@@ -148,7 +149,7 @@ function DataTableHeaderContextMenu<TRow extends Record<string, unknown>>({
       >
         {children}
       </ContextMenu.Trigger>
-      <ContextMenu.Portal style={{ position: "relative", zIndex: "var(--z-popup)" }}>
+      <ContextMenu.Portal style={{ position: "relative", zIndex: "var(--z-portal)" }}>
         <ContextMenu.Positioner className="astw:outline-hidden">
           <ContextMenu.Popup
             data-slot="data-table-header-context-menu"
@@ -282,9 +283,23 @@ function DataTableCellContextMenu({
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(nextOpen) => !nextOpen && onCloseComplete()}
     >
-      <ContextMenu.Portal style={{ position: "relative", zIndex: "var(--z-popup)" }}>
+      <ContextMenu.Portal style={{ position: "relative", zIndex: "var(--z-portal)" }}>
         <ContextMenu.Positioner className="astw:outline-hidden" anchor={context?.anchor ?? null}>
           <ContextMenu.Popup className={HEADER_CONTEXT_MENU_POPUP_CLASS}>
+            {context?.rowLinkTo !== undefined && (
+              <>
+                <ContextMenu.LinkItem
+                  render={<Link to={context.rowLinkTo} />}
+                  className={HEADER_CONTEXT_MENU_ITEM_CLASS}
+                  target="_blank"
+                  rel="noopener"
+                  closeOnClick
+                >
+                  {t("openRowInNewTab")}
+                </ContextMenu.LinkItem>
+                <ContextMenu.Separator className={HEADER_CONTEXT_MENU_SEPARATOR_CLASS} />
+              </>
+            )}
             <ContextMenu.Item
               className={HEADER_CONTEXT_MENU_ITEM_CLASS}
               disabled={copyText == null}

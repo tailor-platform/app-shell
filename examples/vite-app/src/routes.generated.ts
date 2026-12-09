@@ -30,6 +30,7 @@ export type GeneratedRouteParams = {
   "/showcase/card": {};
   "/showcase/colors": {};
   "/showcase/csv-importer": {};
+  "/showcase/data-card": {};
   "/showcase/data-table": {};
   "/showcase/data-table-column-settings": {};
   "/showcase/data-table-empty": {};

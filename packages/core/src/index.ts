@@ -189,6 +189,14 @@ export {
 export { TreePicker, type TreePickerProps } from "./components/tree-picker";
 export { DescriptionCard, type DescriptionCardProps } from "./components/description-card";
 export {
+  DataCard,
+  useDataCard,
+  type DataCardProps,
+  type DataCardFieldConfig,
+  type UseDataCardOptions,
+  type UseDataCardReturn,
+} from "./components/data-card";
+export {
   Stepper,
   useStepper,
   type StepperProgress,

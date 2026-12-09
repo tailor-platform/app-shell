@@ -1,0 +1,241 @@
+import type { CSSProperties, ReactNode } from "react";
+import type { FieldDefinition, FieldDivider } from "../description-card/types";
+
+// ============================================================================
+// DATA CARD TYPES
+// ============================================================================
+
+/** A choice offered by a `combobox` editor. */
+export interface DataCardOption<TValue extends string = string> {
+  value: TValue;
+  label: string;
+}
+
+/** Settings shared by every editor kind. */
+interface EditorBase<TData, TValue> {
+  /**
+   * Whether the field can be edited for this record, checked against the
+   * saved record (not unsaved edits). Default: always. When it returns
+   * `false` the field keeps its display rendering in edit mode and is left out
+   * of validation and of the changes.
+   */
+  canEdit?: (data: TData) => boolean;
+  /**
+   * Checks a changed value during `commitChanges()`, before it is accepted.
+   * Throw (or reject) to keep the draft and show the error's message under
+   * the field. Not persistence: saving stays with `onSave` or the page.
+   */
+  onValueCommitted?: (data: Readonly<TData>, value: TValue) => void | Promise<void>;
+}
+
+interface RequiredOption {
+  /** Shows the required marker and blocks `commitChanges()` while empty. */
+  required?: boolean;
+}
+
+/**
+ * Editors that can be emptied (number, date, combobox) produce `null`. On a
+ * property that can't hold `null` they must set `required: true`, so an
+ * empty value never reaches the changes.
+ */
+type ClearableOptions<TValue> = null extends TValue ? RequiredOption : { required: true };
+
+/** Free text. Emptied, it produces `""`. */
+interface TextEditor<TData, TValue> extends EditorBase<TData, TValue> {
+  editorType: "text";
+  editorOptions?: RequiredOption & { placeholder?: string };
+}
+
+/** Multi-line text. DataCard-only: tables have no textarea editor. */
+interface TextareaEditor<TData, TValue> extends EditorBase<TData, TValue> {
+  editorType: "textarea";
+  editorOptions?: RequiredOption & { placeholder?: string; rows?: number };
+}
+
+/** Date-only values, stored as `"YYYY-MM-DD"`. */
+type DateEditor<TData, TValue> = EditorBase<TData, TValue> & {
+  editorType: "date";
+} & (null extends TValue
+    ? { editorOptions?: RequiredOption }
+    : { editorOptions: ClearableOptions<TValue> });
+
+/** A fixed list of choices; the value is the chosen option's `value`. */
+type ComboboxEditor<TData, TValue> = EditorBase<TData, TValue> & {
+  editorType: "combobox";
+  editorOptions: ClearableOptions<TValue> & {
+    options: readonly DataCardOption<Extract<NonNullable<TValue>, string>>[];
+    placeholder?: string;
+  };
+};
+
+type NumberEditor<TData, TValue> = EditorBase<TData, TValue> & {
+  editorType: "number";
+} & (null extends TValue
+    ? { editorOptions?: RequiredOption & NumberOptions }
+    : { editorOptions: ClearableOptions<TValue> & NumberOptions });
+
+interface NumberOptions {
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+/**
+ * How a field is edited. The editor kinds a field accepts follow its value
+ * type: `string` takes `text`, `textarea`, `date` or `combobox`; a union of
+ * string literals takes `combobox` (its options use those values); `number`
+ * takes `number`. Editors that can be emptied need `required: true` on a
+ * property that can't hold `null`.
+ */
+export type DataCardEditor<TData, TValue> = [NonNullable<TValue>] extends [never]
+  ? never
+  : [NonNullable<TValue>] extends [string]
+    ? string extends NonNullable<TValue>
+      ?
+          | TextEditor<TData, TValue>
+          | TextareaEditor<TData, TValue>
+          | DateEditor<TData, TValue>
+          | ComboboxEditor<TData, TValue>
+      : ComboboxEditor<TData, TValue>
+    : [NonNullable<TValue>] extends [number]
+      ? NumberEditor<TData, TValue>
+      : never;
+
+/**
+ * A field label. Use the object form to add a hint (shown in a tooltip in
+ * both modes) or an icon next to the label. Neither affects editability.
+ */
+export type DataCardFieldLabel =
+  | string
+  | {
+      value: string;
+      hint?: string;
+      icon?: ReactNode;
+    };
+
+/**
+ * Display settings, the same as a `DescriptionCard` field so one `fields`
+ * array can describe both cards. `emptyBehavior: "hide"` isn't supported:
+ * hiding a field would move the others when editing starts.
+ */
+type DisplayField<TData extends Record<string, unknown>> = Omit<
+  FieldDefinition<TData>,
+  "label" | "emptyBehavior"
+> & {
+  label: DataCardFieldLabel;
+  /** Grid columns the field covers, as `colSpan` on `Grid.Item`. */
+  colSpan?: number | "full";
+};
+
+/** A display-only field. `key` may be a dot path, as in `DescriptionCard`. */
+type ReadOnlyField<TData extends Record<string, unknown>> = DisplayField<TData> & {
+  edit?: never;
+};
+
+/** An editable field: `key` names a property of the record. */
+type EditableField<TData extends Record<string, unknown>> = {
+  [K in keyof TData & string]: [DataCardEditor<TData, TData[K]>] extends [never]
+    ? never
+    : DisplayField<TData> & {
+        key: K;
+        /** Makes the field editable. Leave it out for a display-only field. */
+        edit: DataCardEditor<TData, TData[K]>;
+      };
+}[keyof TData & string];
+
+/** One field of a `DataCard`. */
+export type DataCardField<TData extends Record<string, unknown>> =
+  | EditableField<TData>
+  | ReadOnlyField<TData>;
+
+/** A field or a `{ type: "divider" }` between groups of fields. */
+export type DataCardFieldConfig<TData extends Record<string, unknown>> =
+  | DataCardField<TData>
+  | FieldDivider;
+
+/** Field messages keyed by field `key`. */
+export type DataCardErrors = Partial<Record<string, string>>;
+
+/** Options for `useDataCard`. */
+export interface UseDataCardOptions<TData extends Record<string, unknown>> {
+  fields: readonly DataCardFieldConfig<TData>[];
+  /**
+   * The saved record, read once. After a save, pass the confirmed record to
+   * `replaceData`; remount the hook's owner to show another record.
+   */
+  defaultData: TData;
+}
+
+/**
+ * State and lifecycle of one `DataCard`: the hook owns the record and its
+ * unsaved changes, consumers own persistence.
+ */
+export interface UseDataCardReturn<TData extends Record<string, unknown>> {
+  readonly fields: readonly DataCardFieldConfig<TData>[];
+  /**
+   * The saved record with the unsaved changes applied. While editing, an
+   * emptied field may hold `null` or `""` until `commitChanges()` checks it.
+   */
+  readonly data: TData;
+  /** The saved record: the baseline that changes are measured against. */
+  readonly savedData: TData;
+  /** Whether the card shows editors. */
+  readonly isEditing: boolean;
+  /** Switches between view and edit mode. Leaving edit mode keeps unsaved changes; call `revert()` to drop them. */
+  setEditing: (editing: boolean) => void;
+  /** Whether any field that can be edited now differs from the saved record. */
+  readonly isDirty: boolean;
+  /** The changed properties only. Side-effect free: no validation, no lock. */
+  getChanges: () => Partial<TData>;
+  /** Updates one editable property and clears its error. Unavailable while save-locked. */
+  updateField: <K extends keyof TData & string>(key: K, value: TData[K]) => void;
+  /** Field messages, from validation or from `setErrors`. */
+  readonly errors: DataCardErrors;
+  /** Shows messages under fields, typically from a rejected save. A field's message clears when it is edited. */
+  setErrors: (errors: DataCardErrors) => void;
+  /** Blocks edits while changes are prepared and saved. */
+  readonly isSaveLocked: boolean;
+  /**
+   * Locks, then validates required fields and runs `onValueCommitted` for the
+   * changed ones. Returns the changes and stays locked on success; returns
+   * `null` and releases the lock when a field is invalid. Never persists.
+   * Throws when called while already locked.
+   */
+  commitChanges: () => Promise<Partial<TData> | null>;
+  /** Adopts a confirmed record as the saved record and drops unsaved changes. Does not release the lock. */
+  replaceData: (data: TData) => void;
+  /** Releases the save lock without changing data. Call in `finally` after a successful `commitChanges()`. */
+  finishSave: () => void;
+  /** Drops unsaved changes and errors. Unavailable while save-locked. */
+  revert: () => void;
+}
+
+/**
+ * Props for the DataCard component.
+ */
+export interface DataCardProps<TData extends Record<string, unknown>> {
+  /** The state returned by `useDataCard`. */
+  value: UseDataCardReturn<TData>;
+  /** Card title */
+  title: ReactNode;
+  /** The most columns to show, as `maxColumns` on `Grid`. Default: `3`. */
+  maxColumns?: 1 | 2 | 3 | 4;
+  /**
+   * Saves this card on its own. When set, the card shows Edit / Save /
+   * Cancel and handles Escape; Save calls `commitChanges()`, then `onSave`
+   * with the changes and the saved record with them applied. A returned
+   * promise keeps the card in edit mode until it settles; a rejection keeps
+   * the user's changes so they can retry. Return the record as saved (for
+   * example normalised by the server) to make it the card's saved record.
+   *
+   * Leave it out when the page saves the whole document: the card shows no
+   * buttons and the page drives `setEditing` and `commitChanges`.
+   */
+  onSave?: (changes: Partial<TData>, data: TData) => void | TData | Promise<void | TData>;
+  /** Disables the Edit button, e.g. while another card is being edited. */
+  editDisabled?: boolean;
+  /** Additional CSS classes */
+  className?: string;
+  /** Inline styles */
+  style?: CSSProperties;
+}

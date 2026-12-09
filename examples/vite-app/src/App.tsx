@@ -73,6 +73,7 @@ const AppInner = () => {
               <SidebarItem to="/showcase/grid-form" />
               <SidebarItem to="/showcase/csv-importer" />
               <SidebarItem to="/showcase/card" />
+              <SidebarItem to="/showcase/data-card" />
               <SidebarItem to="/showcase/metric-card" />
               <SidebarItem to="/showcase/activity-card" />
               <SidebarItem to="/showcase/layouts" />

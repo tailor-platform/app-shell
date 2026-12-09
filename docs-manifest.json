@@ -1098,10 +1098,10 @@
       "symbols": ["Grid", "GridItemProps", "GridProps"],
       "hashes": {
         "typeSurface": "e14ecb0505a2a8bf",
-        "outline": "bc138127204f0efd",
+        "outline": "855018f0b71316db",
         "snapshot": "40fca09bec6804cf",
-        "outputMd": "d048e972ae8aba3e",
-        "examples": "26def49133539478"
+        "outputMd": "69c20ca24948096a",
+        "examples": "15a5ffbaf1ed7eee"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/grid.md"]

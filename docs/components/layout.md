@@ -339,7 +339,7 @@ By default a layout spans the whole content area. On wide screens a form stretch
 </Layout>
 ```
 
-> These names are page widths, not the `size` steps of `Dialog` and `Sheet`: `Layout maxWidth="md"` is 48rem, while `Dialog.Content size="md"` is 32rem.
+> These names are page widths, not the `size` steps of `Sheet`: `Layout maxWidth="md"` is 48rem, while `Sheet.Content size="md"` is 32rem.
 
 Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
 

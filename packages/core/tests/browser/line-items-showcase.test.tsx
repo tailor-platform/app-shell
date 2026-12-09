@@ -114,6 +114,22 @@ it("demonstrates committed values, equality, net cancellation, clears, removals,
   expect(screen.queryByRole("button", { name: /Reorder line/ })).toBeNull();
 });
 
+it("can discard an unconfirmed draft with no net changes", async () => {
+  const { user, draft } = await setup();
+  await draft("Quantity", "-");
+  expect(input("Quantity").value).toBe("-");
+  expect(preview("getChanges()")).toEqual(empty);
+  expect(screen.getByRole("status", { name: "Line change summary" }).textContent).toContain(
+    "isDirty: false",
+  );
+
+  const discard = screen.getByRole("button", { name: "Discard changes" });
+  expect(discard.hasAttribute("disabled")).toBe(false);
+  await user.click(discard);
+  expect(input("Quantity").value).toBe("2");
+  expect(input("Quantity").getAttribute("aria-invalid")).toBeNull();
+});
+
 it("saves manual row order as the new baseline and disables reordering while saving", async () => {
   const { user } = await setup();
   const handle = (row: number) => screen.getByRole("button", { name: `Reorder line ${row}` });

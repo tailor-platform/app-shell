@@ -251,9 +251,17 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         for (const [id, cell] of rowCells) {
           const after = columnFor(id);
           if (!after?.edit) {
-            cell.session.reset();
-            cell.session.deactivate();
+            const { session } = cell;
+            const retire = () => {
+              session.reset();
+              session.deactivate();
+            };
             rowCells.delete(id);
+            // Publishing an adopted value can remove its editor before confirmation settles.
+            const pending =
+              cell.adoptedRevision === session.getRevision() && session.getPendingConfirmation();
+            if (pending) void pending.then(retire);
+            else retire();
             continue;
           }
           if (after.accessorKey !== cell.property) {

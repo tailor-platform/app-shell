@@ -220,6 +220,8 @@ export function createCellEditSession<TDraft>(interceptErrors = true) {
     registerConfirmation(handler: () => void) {
       confirmDraft = handler;
     },
+    /** Reads an in-flight confirmation without starting or retrying a check. */
+    getPendingConfirmation: () => confirmation?.promise,
     /** Waits for the current confirmation without replaying an in-flight callback. */
     confirmPending(): Promise<boolean> {
       if (!active) return Promise.resolve(false);

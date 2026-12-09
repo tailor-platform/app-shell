@@ -172,6 +172,45 @@ describe("document-owned cell editing", () => {
     },
   );
 
+  it.each(["before", "after"] as const)(
+    "handles removing the editor %s adoption during save preparation",
+    async (timing) => {
+      const request = deferred();
+      const check = vi.fn(() => request.promise);
+      const { columns, editing, store, session } = setup(check);
+      const readOnly: LineItemsColumn<Row>[] = [{ accessorKey: "name" }, columns[1]];
+      if (timing === "after") store.subscribe(() => editing.reconcileColumns(readOnly));
+      session.change("Closed");
+      session.registerConfirmation(() => {
+        session.confirm(() => editing.commitField("A", "name", "Closed"));
+      });
+      const pending = editing.commitChanges();
+      expect(check).toHaveBeenCalledOnce();
+
+      if (timing === "before") {
+        editing.reconcileColumns(readOnly);
+        expect(await pending).toEqual({ status: "interrupted" });
+      }
+      request.resolve();
+      await request.promise;
+      const result = await pending;
+
+      if (timing === "after") {
+        expect(result).toMatchObject({
+          status: "ready",
+          changes: { updated: [{ lineKey: "A", changes: { name: "Closed" } }] },
+        });
+        expect(store.getSnapshot()[0].name).toBe("Closed");
+        expect(editing.isSaveLocked()).toBe(true);
+      } else {
+        expect(store.getSnapshot()[0].name).toBe("First");
+        expect(editing.isSaveLocked()).toBe(false);
+      }
+      expect(session.getState()).toEqual({ status: "idle" });
+      expect(await session.confirmPending()).toBe(false); // The old session was retired.
+    },
+  );
+
   it("interrupts preparation when permission is denied before validation starts", async () => {
     const check = vi.fn();
     const { columns, editing, store, session } = setup(check);

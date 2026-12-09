@@ -145,56 +145,59 @@ function ExampleTabs({ example }: { example: Example }) {
   );
 
   return (
-    <Dialog.Root
-      open={expanded}
-      onOpenChange={(open) => {
-        if (open) setPreviewHeight(preview.offsetHeight);
-        setExpanded(open);
-      }}
-    >
-      <div className="min-w-0 rounded-lg border border-border">
-        <Tabs.Root defaultValue="preview" variant="capsule" size="sm">
-          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
-            <Tabs.List aria-label={`${example.label} example`}>
-              <Tabs.Tab value="preview">Preview</Tabs.Tab>
-              <Tabs.Tab value="code">Code</Tabs.Tab>
-            </Tabs.List>
-            <Dialog.Trigger
-              ref={trigger}
-              aria-label={`Expand ${example.label} example`}
-              title="Expand example"
-              render={<Button variant="ghost" size="icon" className="size-8! shrink-0" />}
-            >
-              <Maximize2Icon aria-hidden="true" />
-            </Dialog.Trigger>
-          </div>
-          <Tabs.Panel
-            value="preview"
-            keepMounted
-            className="relative mt-0! min-h-40 overflow-x-auto px-4 py-6"
-          >
-            <div ref={inlineSlot} style={{ minHeight: expanded ? previewHeight : undefined }} />
-          </Tabs.Panel>
-          <Tabs.Panel value="code" className="mt-0!">
-            <pre className={`${codeBlockClass} rounded-t-none`}>
-              <code>{example.code}</code>
-            </pre>
-          </Tabs.Panel>
-        </Tabs.Root>
-      </div>
-      <Dialog.Content
-        ref={popup}
-        initialFocus={popup}
-        finalFocus={trigger}
-        className="inset-0! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-child]:static! [&>button:last-child]:col-start-1 [&>button:last-child]:row-start-1 [&>button:last-child]:mr-3 [&>button:last-child]:[place-self:center_end]"
+    <>
+      <Dialog.Root
+        open={expanded}
+        onOpenChange={(open) => {
+          if (open) setPreviewHeight(preview.offsetHeight);
+          setExpanded(open);
+        }}
       >
-        <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
-          <Dialog.Title>{example.label}</Dialog.Title>
-        </Dialog.Header>
-        <ExpandedExamplePanes attachPreview={expandedSlot} code={example.code} />
-      </Dialog.Content>
+        <div className="min-w-0 rounded-lg border border-border">
+          <Tabs.Root defaultValue="preview" variant="capsule" size="sm">
+            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+              <Tabs.List aria-label={`${example.label} example`}>
+                <Tabs.Tab value="preview">Preview</Tabs.Tab>
+                <Tabs.Tab value="code">Code</Tabs.Tab>
+              </Tabs.List>
+              <Dialog.Trigger
+                ref={trigger}
+                aria-label={`Expand ${example.label} example`}
+                title="Expand example"
+                render={<Button variant="ghost" size="icon" className="size-8! shrink-0" />}
+              >
+                <Maximize2Icon aria-hidden="true" />
+              </Dialog.Trigger>
+            </div>
+            <Tabs.Panel
+              value="preview"
+              keepMounted
+              className="relative mt-0! min-h-40 overflow-x-auto px-4 py-6"
+            >
+              <div ref={inlineSlot} style={{ minHeight: expanded ? previewHeight : undefined }} />
+            </Tabs.Panel>
+            <Tabs.Panel value="code" className="mt-0!">
+              <pre className={`${codeBlockClass} rounded-t-none`}>
+                <code>{example.code}</code>
+              </pre>
+            </Tabs.Panel>
+          </Tabs.Root>
+        </div>
+        <Dialog.Content
+          ref={popup}
+          initialFocus={popup}
+          finalFocus={trigger}
+          className="inset-0! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-child]:static! [&>button:last-child]:col-start-1 [&>button:last-child]:row-start-1 [&>button:last-child]:mr-3 [&>button:last-child]:[place-self:center_end]"
+        >
+          <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
+            <Dialog.Title>{example.label}</Dialog.Title>
+          </Dialog.Header>
+          <ExpandedExamplePanes attachPreview={expandedSlot} code={example.code} />
+        </Dialog.Content>
+      </Dialog.Root>
+      {/* Inline examples must not inherit the fullscreen dialog's nesting context. */}
       {createPortal(<example.Component />, preview)}
-    </Dialog.Root>
+    </>
   );
 }
 

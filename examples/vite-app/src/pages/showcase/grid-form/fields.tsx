@@ -6,7 +6,7 @@ export function BillingFields() {
   return (
     <>
       <Field.Root name="buyer">
-        <Field.Label required>Buyer</Field.Label>
+        <Field.Label>Buyer</Field.Label>
         <Combobox items={BUYERS} defaultValue="Hanna Suzuki" required />
       </Field.Root>
       <Field.Root name="department">
@@ -39,13 +39,13 @@ export function NewSupplierFields() {
     <>
       <Grid.Item colSpan="full">
         <Field.Root name="name">
-          <Field.Label required>Supplier name</Field.Label>
+          <Field.Label>Supplier name</Field.Label>
           <Field.Control required placeholder="e.g. Kansai Textile Co." />
           <Field.Error match="valueMissing">Enter a supplier name.</Field.Error>
         </Field.Root>
       </Grid.Item>
       <Field.Root name="code">
-        <Field.Label required>Code</Field.Label>
+        <Field.Label>Code</Field.Label>
         <Field.Control required placeholder="SUP-0042" />
         <Field.Error match="valueMissing">Enter a code.</Field.Error>
       </Field.Root>
@@ -69,15 +69,15 @@ export function NewSupplierFields() {
 // 🔽 Reusable address block: a nested Grid reflows inside whatever span it gets
 export function AddressFields({ prefix }: { prefix: string }) {
   return (
-    <Grid maxColumns={2} gapX={6} gapY={4}>
+    <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
       <Grid.Item colSpan="full">
         <Field.Root name={`${prefix}.street`}>
-          <Field.Label required>Street</Field.Label>
+          <Field.Label>Street</Field.Label>
           <Field.Control required placeholder="1-2-3 Umeda" />
         </Field.Root>
       </Grid.Item>
       <Field.Root name={`${prefix}.city`}>
-        <Field.Label required>City</Field.Label>
+        <Field.Label>City</Field.Label>
         <Field.Control required placeholder="Osaka" />
       </Field.Root>
       <Field.Root name={`${prefix}.postcode`}>
@@ -86,7 +86,7 @@ export function AddressFields({ prefix }: { prefix: string }) {
       </Field.Root>
       <Grid.Item colSpan="full">
         <Field.Root name={`${prefix}.country`}>
-          <Field.Label required>Country</Field.Label>
+          <Field.Label>Country</Field.Label>
           <Select items={COUNTRIES} defaultValue="Japan" required />
         </Field.Root>
       </Grid.Item>

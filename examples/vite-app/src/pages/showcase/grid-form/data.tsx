@@ -33,7 +33,7 @@ export function SupplierFields() {
   return (
     <>
       <Field.Root name="supplier">
-        <Field.Label required>Supplier</Field.Label>
+        <Field.Label>Supplier</Field.Label>
         <Combobox items={SUPPLIERS} placeholder="Search suppliers" required />
         <Field.Error match="valueMissing">Choose a supplier.</Field.Error>
       </Field.Root>
@@ -42,7 +42,7 @@ export function SupplierFields() {
         <Field.Control placeholder="e.g. SO-88213" />
       </Field.Root>
       <Field.Root name="currency">
-        <Field.Label required>Currency</Field.Label>
+        <Field.Label>Currency</Field.Label>
         <Select items={CURRENCIES} defaultValue="USD" required />
       </Field.Root>
       <Field.Root name="paymentTerms">
@@ -58,12 +58,12 @@ export function DeliveryFields({ withInstructions = true }: { withInstructions?:
   return (
     <>
       <Field.Root name="shipTo">
-        <Field.Label required>Ship to</Field.Label>
+        <Field.Label>Ship to</Field.Label>
         <Select items={WAREHOUSES} placeholder="Select warehouse" required />
         <Field.Error match="valueMissing">Choose a warehouse.</Field.Error>
       </Field.Root>
       <Field.Root name="expectedDelivery">
-        <Field.Label required>Expected delivery</Field.Label>
+        <Field.Label>Expected delivery</Field.Label>
         <DatePicker isRequired />
       </Field.Root>
       <Field.Root name="incoterms">

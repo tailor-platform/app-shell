@@ -35,7 +35,7 @@ type SupplierDraft = { name: string; code: string; status: string };
 
 /**
  * `size="sm"` (24rem): a handful of fields. The grid inside is narrower than
- * 400px, so `maxColumns={2}` shows one column and every field stacks.
+ * 400px, so `columns={{ max: 2 }}` shows one column and every field stacks.
  */
 export function ModalFormSmall() {
   const [open, setOpen] = useState(false);
@@ -56,14 +56,14 @@ export function ModalFormSmall() {
               setOpen(false);
             }}
           >
-            <Grid maxColumns={2} gapX={6} gapY={4}>
+            <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
               <Field.Root name="name">
-                <Field.Label required>Supplier name</Field.Label>
+                <Field.Label>Supplier name</Field.Label>
                 <Field.Control required defaultValue="Kansai Textile Co." />
                 <Field.Error match="valueMissing">Supplier name is required.</Field.Error>
               </Field.Root>
               <Field.Root name="code">
-                <Field.Label required>Code</Field.Label>
+                <Field.Label>Code</Field.Label>
                 <Field.Control required defaultValue="SUP-0042" />
                 <Field.Error match="valueMissing">Code is required.</Field.Error>
               </Field.Root>
@@ -98,19 +98,19 @@ function OrderLineFields() {
     <div className="flex flex-col gap-6">
       <Fieldset.Root className="flex flex-col gap-4">
         <Fieldset.Legend>Item</Fieldset.Legend>
-        <Grid maxColumns={2} gapX={6} gapY={4}>
+        <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
           <Grid.Item colSpan={2}>
             <Field.Root name="item">
-              <Field.Label required>Item</Field.Label>
+              <Field.Label>Item</Field.Label>
               <Field.Control required defaultValue="Cotton twill, navy, 150cm" />
             </Field.Root>
           </Grid.Item>
           <Field.Root name="quantity">
-            <Field.Label required>Quantity</Field.Label>
+            <Field.Label>Quantity</Field.Label>
             <Field.Control type="number" required min={1} defaultValue="120" />
           </Field.Root>
           <Field.Root name="unitPrice">
-            <Field.Label required>Unit price</Field.Label>
+            <Field.Label>Unit price</Field.Label>
             <Field.Control type="number" required min={0} step="0.01" defaultValue="840" />
           </Field.Root>
           <Field.Root name="currency">
@@ -122,7 +122,7 @@ function OrderLineFields() {
 
       <Fieldset.Root className="flex flex-col gap-4 border-t border-border pt-6">
         <Fieldset.Legend>Delivery</Fieldset.Legend>
-        <Grid maxColumns={2} gapX={6} gapY={4}>
+        <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
           <Field.Root name="deliveryDate">
             <Field.Label>Delivery date</Field.Label>
             <DatePicker />
@@ -260,9 +260,9 @@ export function ModalFormRouted() {
                 setCreateOpen(false);
               }}
             >
-              <Grid maxColumns={2} gapX={6} gapY={4}>
+              <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                 <Field.Root name="name">
-                  <Field.Label required>Name</Field.Label>
+                  <Field.Label>Name</Field.Label>
                   <Field.Control required />
                   <Field.Error match="valueMissing">Name is required.</Field.Error>
                 </Field.Root>
@@ -320,9 +320,9 @@ export function ModalFormConfirm() {
               close();
             }}
           >
-            <Grid maxColumns={2} gapX={6} gapY={4} onInput={() => setDirty(true)}>
+            <Grid columns={{ max: 2 }} gapX={6} gapY={4} onInput={() => setDirty(true)}>
               <Field.Root name="email">
-                <Field.Label required>Email</Field.Label>
+                <Field.Label>Email</Field.Label>
                 <Field.Control type="email" required />
                 <Field.Error match="valueMissing">Email is required.</Field.Error>
               </Field.Root>
@@ -419,9 +419,9 @@ export function PageForm() {
                   </Fieldset.Legend>
                   <Text.p className="text-muted-foreground">{SECTIONS[0].description}</Text.p>
                 </div>
-                <Grid maxColumns={2} gapX={6} gapY={4}>
+                <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Field.Root name="supplier">
-                    <Field.Label required>Supplier</Field.Label>
+                    <Field.Label>Supplier</Field.Label>
                     <Combobox
                       items={["Kansai Textile Co.", "Hokuriku Fibers", "Osaka Dye Works"]}
                       required
@@ -455,9 +455,9 @@ export function PageForm() {
                   </Fieldset.Legend>
                   <Text.p className="text-muted-foreground">{SECTIONS[1].description}</Text.p>
                 </div>
-                <Grid maxColumns={2} gapX={6} gapY={4}>
+                <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Field.Root name="deliveryDate">
-                    <Field.Label required>Delivery date</Field.Label>
+                    <Field.Label>Delivery date</Field.Label>
                     <DatePicker isRequired />
                   </Field.Root>
                   <Field.Root name="warehouse">
@@ -490,7 +490,7 @@ export function PageForm() {
                   </Fieldset.Legend>
                   <Text.p className="text-muted-foreground">{SECTIONS[2].description}</Text.p>
                 </div>
-                <Grid maxColumns={2} gapX={6} gapY={4}>
+                <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Grid.Item colSpan="full">
                     <Field.Root name="notes">
                       <Field.Label>Notes</Field.Label>
@@ -568,9 +568,9 @@ export function StepsForm() {
                   </Fieldset.Legend>
 
                   {flow.currentStepId === "basic" && (
-                    <Grid maxColumns={2} gapX={6} gapY={4}>
+                    <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                       <Field.Root name="title">
-                        <Field.Label required>Title</Field.Label>
+                        <Field.Label>Title</Field.Label>
                         <Field.Control required defaultValue={draft.title} />
                         <Field.Error match="valueMissing">Title is required.</Field.Error>
                       </Field.Root>
@@ -584,7 +584,7 @@ export function StepsForm() {
                   )}
 
                   {flow.currentStepId === "assignment" && (
-                    <Grid maxColumns={2} gapX={6} gapY={4}>
+                    <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                       <Field.Root name="owner">
                         <Field.Label>Owner</Field.Label>
                         <Select
@@ -594,7 +594,7 @@ export function StepsForm() {
                         />
                       </Field.Root>
                       <Field.Root name="startDate">
-                        <Field.Label required>Start date</Field.Label>
+                        <Field.Label>Start date</Field.Label>
                         <DatePicker
                           isRequired
                           defaultValue={draft.startDate ? parseDate(draft.startDate) : null}

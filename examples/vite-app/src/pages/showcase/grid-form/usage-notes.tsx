@@ -5,12 +5,12 @@ import { Card, Text } from "@tailor-platform/app-shell";
 const SNIPPETS = [
   {
     title: "1. Container-responsive columns",
-    body: "`maxColumns` is the most columns to show. The grid steps down to one column as its own container narrows (≥400px → 2, ≥640px → 3, ≥880px → 4), so the same markup fits a page, a dialog and a sheet. Before, `columns={{ md: 2 }}` followed the viewport, and `minChildWidth` overrode `columns` and had no maximum.",
+    body: "`columns={{ max }}` sets the most columns to show. The grid steps down to one column as its own container narrows (≥400px → 2, ≥640px → 3, ≥880px → 4), so the same markup fits a page, a dialog and a sheet. Before, `columns={{ md: 2 }}` followed the viewport, and `columns={{ minWidth }}` (formerly `minChildWidth`) has no maximum.",
     code: `// Before: viewport breakpoints, wrong inside a dialog or sheet
 <Grid columns={{ initial: 1, md: 2, lg: 3 }} gap={4}>…</Grid>
 
 // After: follows the container
-<Grid maxColumns={3} gapX={6} gapY={4}>
+<Grid columns={{ max: 3 }} gapX={6} gapY={4}>
   <Field.Root name="supplier">…</Field.Root>
   <Field.Root name="currency">…</Field.Root>
 </Grid>`,
@@ -18,7 +18,7 @@ const SNIPPETS = [
   {
     title: "2. Spans clamped to the columns shown",
     body: 'A numeric `colSpan` never exceeds the columns currently shown, so no implicit columns appear when the container narrows. `colSpan="full"` always takes the whole row. Responsive `colSpan` objects and explicit placement behave as before.',
-    code: `<Grid maxColumns={3}>
+    code: `<Grid columns={{ max: 3 }}>
   {/* 1, 2 or 3 columns, depending on the container */}
   <Grid.Item colSpan={3}>
     <Field.Root name="address">…</Field.Root>
@@ -34,8 +34,8 @@ const SNIPPETS = [
   },
   {
     title: "3. Fields fill their cells",
-    body: "In `maxColumns` mode a `Field.Root` stretches to its cell, whether it is a direct child or inside a `Grid.Item`, so Selects and Comboboxes line up with Inputs.",
-    code: `<Grid maxColumns={2}>
+    body: "With `columns={{ max }}`, a `Field.Root` stretches to its cell, whether it is a direct child or inside a `Grid.Item`, so Selects and Comboboxes line up with Inputs.",
+    code: `<Grid columns={{ max: 2 }}>
   <Field.Root name="supplier">
     <Field.Label>Supplier</Field.Label>
     <Combobox items={SUPPLIERS} />   {/* fills the column */}
@@ -44,13 +44,13 @@ const SNIPPETS = [
   },
   {
     title: "4. A form section is Card + Fieldset + Grid",
-    body: "The legend names the group, the description is announced with it, and `maxColumns` reflows with the section's width. See `form-section.tsx`.",
+    body: "The legend names the group, the description is announced with it, and `columns={{ max }}` reflows with the section's width. See `form-section.tsx`.",
     code: `<Card.Root>
   <Fieldset.Root className="flex flex-col gap-4 p-6">
     <Fieldset.Legend>
       <Text.h3 variant="heading-md">Delivery</Text.h3>
     </Fieldset.Legend>
-    <Grid maxColumns={2} gapX={6} gapY={4}>
+    <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
       <Field.Root name="shipTo">…</Field.Root>
       <Field.Root name="expectedDelivery">…</Field.Root>
       <Grid.Item colSpan="full">
@@ -65,7 +65,7 @@ const SNIPPETS = [
     body: "Put the Grid inside the body. It measures the dialog's width, not the viewport's.",
     code: `<Dialog.Body>
   <Form id="supplier-form" onFormSubmit={save}>
-    <Grid maxColumns={2} gapX={6} gapY={4}>
+    <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
       <NewSupplierFields />
     </Grid>
   </Form>

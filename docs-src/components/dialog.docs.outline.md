@@ -83,7 +83,7 @@ Open the confirmation and cancel to keep the order, or confirm to remove it from
 
 ### Form Dialog
 
-Put the `Form` inside `Dialog.Body` and submit it from the footer with `form="<id>"`, so the Save button stays visible however long the form gets. A [`Grid`](./grid.md) with `maxColumns` lays the fields out in columns that fit the dialog's width; pick the dialog `size` from the [Forms pattern](../patterns/forms.md#modal-forms).
+Put the `Form` inside `Dialog.Body` and submit it from the footer with `form="<id>"`, so the Save button stays visible however long the form gets. A [`Grid`](./grid.md) with `columns={{ max }}` lays the fields out in columns that fit the dialog's width; pick the dialog `size` from the [Forms pattern](../patterns/forms.md#modal-forms).
 
 In this example, empty or whitespace-only names are rejected through `Form` and `Field`. Cancel or close leaves the saved name unchanged; reopening restores it. Cancel is explicitly `type="button"` so it does not submit the form.
 

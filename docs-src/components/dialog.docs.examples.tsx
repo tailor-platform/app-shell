@@ -76,14 +76,14 @@ export function FormDialog() {
                 setOpen(false);
               }}
             >
-              <Grid maxColumns={2} gapX={6} gapY={4}>
+              <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                 <Field.Root
                   name="name"
                   validate={(value) =>
                     typeof value === "string" && value.trim() ? undefined : "Name is required."
                   }
                 >
-                  <Field.Label required>Item name</Field.Label>
+                  <Field.Label>Item name</Field.Label>
                   <Field.Control defaultValue={name} required />
                   <Field.Error>Name is required.</Field.Error>
                 </Field.Root>

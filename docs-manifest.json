@@ -13,7 +13,7 @@
       "hashes": {
         "typeSurface": "550438251e1e59ae",
         "outline": "e6f244df05741bee",
-        "snapshot": "f2877cacf7aecd73",
+        "snapshot": "4cec21687203fe2f",
         "outputMd": "3c88338ed7ad3237",
         "examples": "a3d1e46d1686d02f"
       },
@@ -806,10 +806,10 @@
       "symbols": ["Dialog"],
       "hashes": {
         "typeSurface": "970c4f4b295f98ac",
-        "outline": "d99d7d41e14a5962",
-        "snapshot": "f99e2cd548fe5030",
-        "outputMd": "4f92da57b8cc194a",
-        "examples": "97db8015ba11e816"
+        "outline": "5ba1154435374f6d",
+        "snapshot": "ce6417e8a47cc4f4",
+        "outputMd": "253830f710654a0d",
+        "examples": "6068005470d8e7f1"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/dialog.md"]
@@ -930,9 +930,9 @@
       "symbols": ["Field", "Fieldset", "Form", "FormProps"],
       "hashes": {
         "typeSurface": "1f163cea5d23f327",
-        "outline": "7f2c5d2cd317a6d6",
+        "outline": "b6a6169b71b0fbfc",
         "snapshot": "5d7a7904c5256f29",
-        "outputMd": "d91a94b40e60105b",
+        "outputMd": "b7f12b352c177c80",
         "examples": "c56460c1a93d532b"
       },
       "skillReferences": {
@@ -970,10 +970,10 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "dc68cadadfd8c6ae",
+        "outline": "fd6a2863c40c188a",
         "snapshot": null,
-        "outputMd": "d9fa8070f9d759d5",
-        "examples": "dbf8b51235d87416"
+        "outputMd": "c0777eb375af9805",
+        "examples": "c8279af2a6dbad5c"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/forms.md"]
@@ -1038,10 +1038,10 @@
       "symbols": ["Grid", "GridItemProps", "GridProps"],
       "hashes": {
         "typeSurface": "e14ecb0505a2a8bf",
-        "outline": "6d70f63ccd85cdea",
+        "outline": "ddda621e36388a5a",
         "snapshot": "75c3ac996c7927f0",
-        "outputMd": "cd9a63edcbee1d0f",
-        "examples": "15a5ffbaf1ed7eee"
+        "outputMd": "af34ac687e1c3445",
+        "examples": "1b5e29e4fccdd0a7"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/grid.md"]
@@ -1275,9 +1275,9 @@
       "symbols": ["Layout", "LayoutProps"],
       "hashes": {
         "typeSurface": "c7e8fec79020d657",
-        "outline": "eb1d5b8a4c2b2487",
+        "outline": "113fe71dd6b9e814",
         "snapshot": "03dedb3cc14b1eaf",
-        "outputMd": "54869a7b91f2a356",
+        "outputMd": "ef46d1726728b911",
         "examples": "c34348bb6d088ad1"
       },
       "skillReferences": {
@@ -1317,8 +1317,8 @@
         "typeSurface": "a9cb24cc83f42bad",
         "outline": "9c6c02f7c5d9026b",
         "snapshot": null,
-        "outputMd": "4742120c07f00991",
-        "examples": "19b8f138685f0b1a"
+        "outputMd": "d04c08511027529d",
+        "examples": "7219614b1fd90767"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/metric-card.md"]
@@ -1953,7 +1953,7 @@
       "hashes": {
         "typeSurface": "95d4d96e2c7cad05",
         "outline": "1044541495fff6fd",
-        "snapshot": "cde4f951a77846c2",
+        "snapshot": "5888befb08b34b3d",
         "outputMd": "6010470f3c41538a",
         "examples": "7e372a50c2939317"
       },
@@ -2269,7 +2269,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "8a29dd59abfae99d"
+        "hash": "b46f047518eb7838"
       }
     },
     "app-shell-upgrade": {
@@ -2284,7 +2284,7 @@
     "output": "packages/core/dist/docs/AGENTS.md",
     "template": {
       "path": "docs-src/agents/AGENTS.guide.template.md",
-      "hash": "2387211c09720899"
+      "hash": "efd78fdb197e52fd"
     }
   }
 }

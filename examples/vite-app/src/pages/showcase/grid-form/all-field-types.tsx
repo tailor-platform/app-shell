@@ -47,7 +47,7 @@ export function AllFieldTypes() {
         description="Text, numbers and read-only values."
       >
         <Field.Root name="name">
-          <Field.Label required>Item name</Field.Label>
+          <Field.Label>Item name</Field.Label>
           <Field.Control required placeholder="Cotton Wreath Hoodie" />
           <Field.Error match="valueMissing">Enter a name.</Field.Error>
         </Field.Root>
@@ -57,7 +57,7 @@ export function AllFieldTypes() {
           <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
         </Field.Root>
         <Field.Root name="quantity">
-          <Field.Label required>Quantity</Field.Label>
+          <Field.Label>Quantity</Field.Label>
           <Field.Control type="number" min={1} required defaultValue={120} />
           <Field.Description>Units, minimum 1.</Field.Description>
         </Field.Root>
@@ -70,7 +70,7 @@ export function AllFieldTypes() {
       {/* 🔽 Choices */}
       <FormSection variant="plain" title="Choices" description="Select, Combobox and Autocomplete.">
         <Field.Root name="paymentTerms">
-          <Field.Label required>Payment terms</Field.Label>
+          <Field.Label>Payment terms</Field.Label>
           <Select items={PAYMENT_TERMS} placeholder="Select terms" required />
         </Field.Root>
         <Field.Root name="departments">
@@ -79,7 +79,7 @@ export function AllFieldTypes() {
           <Field.Description>Select, several at once.</Field.Description>
         </Field.Root>
         <Field.Root name="supplier">
-          <Field.Label required>Supplier</Field.Label>
+          <Field.Label>Supplier</Field.Label>
           <Combobox items={SUPPLIERS} placeholder="Search suppliers" required />
         </Field.Root>
         <Field.Root name="tags">
@@ -120,7 +120,7 @@ export function AllFieldTypes() {
         description="DateField, DatePicker and DateRangePicker."
       >
         <Field.Root name="orderDate">
-          <Field.Label required>Order date</Field.Label>
+          <Field.Label>Order date</Field.Label>
           <DateField isRequired />
         </Field.Root>
         <Field.Root name="eta">

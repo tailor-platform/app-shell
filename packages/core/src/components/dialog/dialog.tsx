@@ -107,6 +107,25 @@ function firstTabbable(root: HTMLElement): HTMLElement | null {
   );
 }
 
+/**
+ * Whether `el` is fully visible: inside `popup` and inside every scroll
+ * container between them (such as `Dialog.Body`), so a control clipped by a
+ * scrolling body counts as out of view even when the popup itself fits.
+ */
+function isInView(el: HTMLElement, popup: HTMLElement): boolean {
+  const rect = el.getBoundingClientRect();
+  for (let node = el.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    const scrolls = overflowY === "auto" || overflowY === "scroll";
+    if (node === popup || (scrolls && node.scrollHeight > node.clientHeight)) {
+      const box = node.getBoundingClientRect();
+      if (rect.top < box.top || rect.bottom > box.bottom) return false;
+    }
+    if (node === popup) return true;
+  }
+  return true;
+}
+
 /** @internal Shared styled content; confirmed actions can disable the close affordance while running. */
 export function DialogContent({
   className,
@@ -124,19 +143,19 @@ export function DialogContent({
   // and focusing it scrolls the dialog to the bottom before the user sees the
   // title. So when the content overflows and the first control is below the
   // fold, focus the popup instead: it opens at the top, and Tab still reaches
-  // the control. A control that is already in view (an input at the top of a
-  // long form) keeps focus. Base UI calls this after the popup is in the DOM,
-  // so it can be measured here.
+  // the control. "Below the fold" includes a control clipped by a scrolling
+  // `Dialog.Body` while the popup itself fits. A control that is already in
+  // view (an input at the top of a long form) keeps focus. Base UI calls this
+  // after the popup is in the DOM, so it can be measured here.
   const defaultInitialFocus: DialogContentProps["initialFocus"] = (openType) => {
     const popup = popupRef.current;
     if (!popup) return true;
     if (openType === "touch") return popup;
-    if (popup.scrollHeight <= popup.clientHeight) return true;
     const first = firstTabbable(popup);
-    if (!first) return popup;
-    const box = popup.getBoundingClientRect();
-    const rect = first.getBoundingClientRect();
-    return rect.top >= box.top && rect.bottom <= box.bottom ? first : popup;
+    const popupScrolls = popup.scrollHeight > popup.clientHeight;
+    if (!first) return popupScrolls ? popup : true;
+    if (isInView(first, popup)) return popupScrolls ? first : true;
+    return popup;
   };
 
   return (

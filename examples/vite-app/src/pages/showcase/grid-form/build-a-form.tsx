@@ -116,7 +116,7 @@ function DialogPreview({
           <Text.h3 variant="heading-md">New supplier</Text.h3>
           <Text.p className="text-muted-foreground">{description}</Text.p>
         </div>
-        <Grid maxColumns={2} gapX={6} gapY={4}>
+        <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
           <NewSupplierFields />
         </Grid>
         <div className="flex justify-end gap-2">
@@ -148,7 +148,7 @@ export function BuildAForm() {
           rows={[
             [
               "Has header fields plus line items",
-              'Layout maxWidth="xl", Grid maxColumns={4} for the header, sections in the view\'s order',
+              'Layout maxWidth="xl", Grid columns={{ max: 4 }} for the header, sections in the view\'s order',
             ],
             ["Has ordered steps that depend on earlier answers", "A wizard: one Form per step"],
             [
@@ -157,7 +157,7 @@ export function BuildAForm() {
             ],
             [
               "Edits part of a record shown beside it",
-              'Sheet (size="lg") with Grid maxColumns={2}',
+              'Sheet (size="lg") with Grid columns={{ max: 2 }}',
             ],
             [
               "Anything else",
@@ -174,9 +174,9 @@ export function BuildAForm() {
 
       <GuideCard title="2. Choose the column maximum">
         <Prose>
-          `maxColumns` is a maximum. The grid steps down as its container narrows: under 400px → 1,
-          from 400px → 2, from 640px → 3, from 880px → 4. Use `2` for dialogs, sheets and most
-          pages, `3` for wide page sections, `4` for the header fields of a document form (PO,
+          The `max` in `columns` is a maximum. The grid steps down as its container narrows: under
+          400px → 1, from 400px → 2, from 640px → 3, from 880px → 4. Use `2` for dialogs, sheets and
+          most pages, `3` for wide page sections, `4` for the header fields of a document form (PO,
           invoice). Keep related fields next to each other in source order; the grid fills left to
           right.
         </Prose>
@@ -215,7 +215,7 @@ export function BuildAForm() {
           its own column count. `Grid.Item` is that direct child; wrap the `Field.Root` in it
           instead of wrapping it in a plain `div`.
         </Prose>
-        <Code>{`<Grid maxColumns={2} gapX={6} gapY={4}>
+        <Code>{`<Grid columns={{ max: 2 }} gapX={6} gapY={4}>
   <Field.Root name="code">…</Field.Root>                 {/* one column */}
   <Grid.Item colSpan={2}>                                {/* two columns */}
     <Field.Root name="legalName">…</Field.Root>
@@ -246,9 +246,9 @@ export function BuildAForm() {
 
       <GuideCard title="5. Mark required fields and wire the form">
         <Prose>
-          Put `required` on `Field.Label` for the `*` marker and on the control for validation. One
-          `Form` wraps every section; do not nest a `Form` per section. Fields are uncontrolled and
-          arrive through `onFormSubmit`; dropdowns only need a wrapping `Field.Root`.
+          Put `required` on the control; that is what is validated and announced. One `Form` wraps
+          every section; do not nest a `Form` per section. Fields are uncontrolled and arrive
+          through `onFormSubmit`; dropdowns only need a wrapping `Field.Root`.
         </Prose>
         <Code>{`<Layout maxWidth="lg">
   <Layout.Header
@@ -274,7 +274,7 @@ export function BuildAForm() {
           items={[
             "`Dialog.Content size` sets the width: `sm` for 1–3 short fields, `md` (default) for up to about 6 fields, `lg` for 6–12 fields grouped in plain sections, `xl` for a wide form with a table.",
             'Put the `Form` inside `Dialog.Body` so long forms scroll while the header and footer stay put. Submit from `Dialog.Footer` with `form="supplier-form"`.',
-            "Use `Grid maxColumns={2}` for `md` and up. In `sm` the grid drops to one column by itself, so the same markup works at every size.",
+            "Use `Grid columns={{ max: 2 }}` for `md` and up. In `sm` the grid drops to one column by itself, so the same markup works at every size.",
             "Use plain sections (no card) inside the dialog: a heading with a divider between groups.",
             'Use `Form onFormSubmit`, never a bare `form onSubmit`. Cancel is `type="button"`.',
             "At most two modal levels: the second is a confirmation or a picker.",
@@ -313,7 +313,7 @@ export function BuildAForm() {
             description="Small: the grid drops to one column."
             submitLabel="Create"
           >
-            <Grid maxColumns={2} gapX={6} gapY={4}>
+            <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
               <NewSupplierFields />
             </Grid>
           </ModalForm>
@@ -324,13 +324,13 @@ export function BuildAForm() {
             description="Medium: the same markup shows two columns."
             submitLabel="Create"
           >
-            <Grid maxColumns={2} gapX={6} gapY={4}>
+            <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
               <NewSupplierFields />
             </Grid>
           </ModalForm>
         </div>
         <Code>{`<ModalForm size="sm" title="New supplier" submitLabel="Create">
-  <Grid maxColumns={2} gapX={6} gapY={4}>   {/* 1 column in sm, 2 in md */}
+  <Grid columns={{ max: 2 }} gapX={6} gapY={4}>   {/* 1 column in sm, 2 in md */}
     <Grid.Item colSpan="full">…name…</Grid.Item>
     <Field.Root name="code">…</Field.Root>
     <Field.Root name="country">…</Field.Root>
@@ -345,7 +345,6 @@ export function BuildAForm() {
             "Hand-writing `grid md:grid-cols-2` on a form: it follows the viewport, not the dialog.",
             "Wrapping a `Field.Root` in a `div` inside the Grid: its `colSpan` is dropped.",
             "More than about six sections, or a separate `Form` per section.",
-            "Required-marker convention that varies between sections.",
             "Mirroring field values into `useState` when `onFormSubmit` returns the payload.",
           ]}
         />

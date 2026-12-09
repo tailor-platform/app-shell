@@ -3,7 +3,7 @@ import { Card, Fieldset, Grid, Text } from "@tailor-platform/app-shell";
 
 // ✅ Reusable Component: the Grid-only recipe for a form section.
 // Card + Fieldset + Grid makes one form section: the legend names the
-// group, the description is announced with it, and `maxColumns` reflows with
+// group, the description is announced with it, and `columns={{ max }}` reflows with
 // the section's own width (page, dialog or sheet).
 export function FormSection({
   id,
@@ -32,7 +32,7 @@ export function FormSection({
         </Fieldset.Legend>
         {description != null && <Text.p className="text-muted-foreground">{description}</Text.p>}
       </div>
-      <Grid maxColumns={maxColumns} gapX={6} gapY={4}>
+      <Grid columns={{ max: maxColumns }} gapX={6} gapY={4}>
         {children}
       </Grid>
     </Fieldset.Root>

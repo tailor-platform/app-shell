@@ -25,7 +25,7 @@ Each entry below is a file at `<category>/<slug>.md` in the folder this guide is
 - One primary (filled) `Button` per view. Everything else is `outline`, `secondary` or `ghost`.
 - An action lives in one place: the primary action and status in `Layout.Header`, workflow actions in `ActionPanel`, back and navigation in the breadcrumb.
 - Creating or editing a document is a routed full-page form (`patterns/forms`, Page forms or Steps). A form in a dialog is for small entities with a handful of fields.
-- Forms use `Form` and `Field` and submit through `onFormSubmit`, never a bare `<form onSubmit>`. Lay the fields out in a `Grid maxColumns`. See `components/form` and `patterns/forms`.
+- Forms use `Form` and `Field` and submit through `onFormSubmit`, never a bare `<form onSubmit>`. Lay the fields out in a container-based `Grid` (`columns` with a `max`). See `components/form` and `patterns/forms`.
 - Show progress through a fixed sequence of steps with `Stepper` and `useStepper`, not badges. See `components/stepper`.
 - Status and feedback colour comes from a component variant (`Badge`, `Alert`) or a semantic colour role. See `concepts/styling-theming`.
 - Every data view handles loading, empty and error states.

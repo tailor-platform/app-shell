@@ -333,11 +333,13 @@ By default a layout spans the whole content area. On wide screens a form stretch
   />
   <Layout.Column>
     <Form id="po-form" onFormSubmit={save}>
-      <Grid maxColumns={2}>{/* … */}</Grid>
+      {/* fields */}
     </Form>
   </Layout.Column>
 </Layout>
 ```
+
+> These names are page widths, not the `size` steps of `Dialog` and `Sheet`: `Layout maxWidth="md"` is 48rem, while `Dialog.Content size="md"` is 32rem.
 
 Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
 
@@ -453,6 +455,8 @@ function Dashboard() {
 
 ```tsx
 function ProductEditor() {
+  const [product, setProduct] = useState(initialProduct);
+
   return (
     <Layout>
       <Layout.Header
@@ -461,38 +465,35 @@ function ProductEditor() {
           <Button key="cancel" variant="outline">
             Cancel
           </Button>,
-          <Button key="save" type="submit" form="product-form">
-            Save Changes
-          </Button>,
+          <Button key="save">Save Changes</Button>,
         ]}
       />
       <Layout.Column>
-        <Form id="product-form" onFormSubmit={saveProduct}>
-          <Grid maxColumns={2} gapX={6} gapY={4}>
-            <Field.Root name="name">
-              <Field.Label required>Name</Field.Label>
-              <Field.Control required />
-            </Field.Root>
-            <Field.Root name="price">
-              <Field.Label>Price</Field.Label>
-              <Field.Control type="number" />
-            </Field.Root>
-            <Grid.Item colSpan="full">
-              <Field.Root name="description">
-                <Field.Label>Description</Field.Label>
-                <Textarea />
-              </Field.Root>
-            </Grid.Item>
-          </Grid>
-        </Form>
+        <Card>
+          <Text.h3>Product Details</Text.h3>
+          <Input
+            label="Name"
+            value={product.name}
+            onChange={(e) => setProduct({ ...product, name: e.target.value })}
+          />
+          <Input
+            label="Price"
+            type="number"
+            value={product.price}
+            onChange={(e) => setProduct({ ...product, price: e.target.value })}
+          />
+          <Textarea
+            label="Description"
+            value={product.description}
+            onChange={(e) => setProduct({ ...product, description: e.target.value })}
+          />
+        </Card>
       </Layout.Column>
       <Layout.Column>
-        <Card.Root>
-          <Card.Header title="Preview" />
-          <Card.Content>
-            <ProductCard />
-          </Card.Content>
-        </Card.Root>
+        <Card>
+          <Text.h3>Preview</Text.h3>
+          <ProductCard product={product} />
+        </Card>
       </Layout.Column>
     </Layout>
   );

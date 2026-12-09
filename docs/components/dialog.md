@@ -175,7 +175,7 @@ function DeleteConfirmation() {
 
 ### Form Dialog
 
-Put the `Form` inside `Dialog.Body` and submit it from the footer with `form="<id>"`, so the Save button stays visible however long the form gets. A [`Grid`](./grid.md) with `maxColumns` lays the fields out in columns that fit the dialog's width; pick the dialog `size` from the [Forms pattern](../patterns/forms.md#modal-forms).
+Put the `Form` inside `Dialog.Body` and submit it from the footer with `form="<id>"`, so the Save button stays visible however long the form gets. A [`Grid`](./grid.md) with `columns={{ max }}` lays the fields out in columns that fit the dialog's width; pick the dialog `size` from the [Forms pattern](../patterns/forms.md#modal-forms).
 
 In this example, empty or whitespace-only names are rejected through `Form` and `Field`. Cancel or close leaves the saved name unchanged; reopening restores it. Cancel is explicitly `type="button"` so it does not submit the form.
 
@@ -207,14 +207,14 @@ function FormDialog() {
                 setOpen(false);
               }}
             >
-              <Grid maxColumns={2} gapX={6} gapY={4}>
+              <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                 <Field.Root
                   name="name"
                   validate={(value) =>
                     typeof value === "string" && value.trim() ? undefined : "Name is required."
                   }
                 >
-                  <Field.Label required>Item name</Field.Label>
+                  <Field.Label>Item name</Field.Label>
                   <Field.Control defaultValue={name} required />
                   <Field.Error>Name is required.</Field.Error>
                 </Field.Root>

@@ -47,14 +47,14 @@ function Overlays() {
         description="A short form: one column."
         submitLabel="Save"
       >
-        <Grid maxColumns={2} gapX={6} gapY={4}>
+        <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
           <Field.Root name="name">
-            <Field.Label required>Supplier name</Field.Label>
+            <Field.Label>Supplier name</Field.Label>
             <Field.Control required defaultValue="Kansai Textile Co." />
             <Field.Error match="valueMissing">Enter a supplier name.</Field.Error>
           </Field.Root>
           <Field.Root name="code">
-            <Field.Label required>Code</Field.Label>
+            <Field.Label>Code</Field.Label>
             <Field.Control required defaultValue="SUP-0042" />
           </Field.Root>
           <Field.Root name="status">
@@ -140,7 +140,7 @@ const Page = () => {
 
             <FormSection title="Billing" description="Which entity is invoiced, and how.">
               <Field.Root name="billTo">
-                <Field.Label required>Bill to</Field.Label>
+                <Field.Label>Bill to</Field.Label>
                 <Select items={ENTITIES} defaultValue={ENTITIES[0]} required />
               </Field.Root>
               <Field.Root name="taxCode">
@@ -157,7 +157,7 @@ const Page = () => {
 
             <FormSection title="Approval" description="Who signs off before the PO is sent.">
               <Field.Root name="approver">
-                <Field.Label required>Approver</Field.Label>
+                <Field.Label>Approver</Field.Label>
                 <Combobox items={BUYERS} placeholder="Search people" required />
               </Field.Root>
               <Field.Root name="approveBy">

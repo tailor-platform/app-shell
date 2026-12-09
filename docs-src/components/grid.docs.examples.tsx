@@ -43,7 +43,7 @@ export function ColumnSizing() {
         </Card.Root>
       </Grid>
       <Text.p>Auto-fit columns, at least 240px wide</Text.p>
-      <Grid minChildWidth={240} gap={4}>
+      <Grid columns={{ minWidth: 240 }} gap={4}>
         {["One", "Two", "Three"].map((label) => (
           <Card.Root key={label}>
             <Card.Content>{label}</Card.Content>
@@ -128,7 +128,7 @@ export function FeaturedPanel() {
 
 export function MaxColumns() {
   return (
-    <Grid maxColumns={2} gapX={6} gapY={4}>
+    <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
       <Field.Root name="supplier">
         <Field.Label>Supplier</Field.Label>
         <Field.Control defaultValue="Kansai Textile Co." />

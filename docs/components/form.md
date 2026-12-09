@@ -180,6 +180,14 @@ A compound component that groups all parts of a form field and manages its valid
 | `validationDebounceTime` | `number`                                 | -       | Debounce delay (ms) for `"onChange"` validation mode.                                               |
 | `className`              | `string`                                 | -       | Additional CSS classes for the field wrapper.                                                       |
 
+### Field.Label Props
+
+Accepts all standard `<label>` props, plus:
+
+| Prop       | Type      | Default | Description                                                                                                                               |
+| ---------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `required` | `boolean` | `false` | Shows the required marker (`*`) after the label. Visual only — also set `required` on the control, which is what's checked and announced. |
+
 ### Field.Error Props
 
 | Prop       | Type                                                             | Default | Description                                                                                                |

@@ -1098,10 +1098,10 @@
       "symbols": ["Grid", "GridItemProps", "GridProps"],
       "hashes": {
         "typeSurface": "e14ecb0505a2a8bf",
-        "outline": "855018f0b71316db",
-        "snapshot": "40fca09bec6804cf",
-        "outputMd": "69c20ca24948096a",
-        "examples": "15a5ffbaf1ed7eee"
+        "outline": "ddda621e36388a5a",
+        "snapshot": "75c3ac996c7927f0",
+        "outputMd": "af34ac687e1c3445",
+        "examples": "1b5e29e4fccdd0a7"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/grid.md"]
@@ -1377,8 +1377,8 @@
         "typeSurface": "a9cb24cc83f42bad",
         "outline": "9c6c02f7c5d9026b",
         "snapshot": null,
-        "outputMd": "4742120c07f00991",
-        "examples": "19b8f138685f0b1a"
+        "outputMd": "d04c08511027529d",
+        "examples": "7219614b1fd90767"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/metric-card.md"]

@@ -14,7 +14,7 @@ export function BasicUsage() {
 
 export function TrendDirections() {
   return (
-    <Grid minChildWidth={180} gap={4}>
+    <Grid columns={{ minWidth: 180 }} gap={4}>
       <MetricCard
         title="Revenue"
         value="$2,400"

@@ -2,10 +2,12 @@
 "@tailor-platform/app-shell": minor
 ---
 
-Add `maxColumns` to `Grid` for columns that reflow by the grid's own width instead of the viewport, so the same markup fits a page, a `Dialog` or a `Sheet`.
+`Grid` `columns` takes two new sizing strategies, `{ max }` and `{ minWidth }`, and `minChildWidth` is deprecated.
+
+`columns={{ max }}` (`1 | 2 | 3 | 4`) shows up to that many equal columns that reflow by the grid's **own** width instead of the viewport, so the same markup fits a page, a `Dialog` or a `Sheet`. It shows fewer below 880, 640 and 400px of the grid's width and keeps empty tracks.
 
 ```tsx
-<Grid maxColumns={2} gapX={6} gapY={4}>
+<Grid columns={{ max: 2 }} gapX={6} gapY={4}>
   <Field.Root name="supplier">
     <Field.Label>Supplier</Field.Label>
     <Combobox items={suppliers} />
@@ -19,4 +21,15 @@ Add `maxColumns` to `Grid` for columns that reflow by the grid's own width inste
 </Grid>
 ```
 
-`maxColumns` (`1 | 2 | 3 | 4`) is the most columns the grid shows; it shows fewer below 880, 640 and 400px of its own width, and overrides `columns` and `minChildWidth` when set. In this mode numeric `Grid.Item` spans clamp to the columns shown, and a `Field.Root` placed in the grid stretches its control to the cell width. The grid renders inside a `<div data-slot="grid-container">`. Grids without `maxColumns` are unchanged.
+In this mode, auto-placed numeric `Grid.Item` spans clamp to the columns shown (items with `colStart` or `colEnd` keep normal placement), a `Field.Root` in the grid stretches its control to the cell width, and the grid renders inside a `<div data-slot="grid-container">`.
+
+`columns={{ minWidth }}` (a number in pixels or a CSS length such as `"16rem"`) is shorthand for `columns="repeat(auto-fit, minmax(<minWidth>, 1fr))"`. TypeScript rejects mixed strategies such as `{ max: 3, md: 2 }`.
+
+`minChildWidth` is deprecated in favour of `columns={{ minWidth }}` and keeps working as before:
+
+```tsx
+// Before
+<Grid minChildWidth={240} />
+// After
+<Grid columns={{ minWidth: 240 }} />
+```

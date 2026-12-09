@@ -1940,8 +1940,8 @@
         "typeSurface": "f1d9ac66cafae3d5",
         "outline": "19dcc479c1cc3992",
         "snapshot": null,
-        "outputMd": "ef5816fa78d7f9df",
-        "examples": "d9940e25b2d29a88"
+        "outputMd": "7ad1c11005248831",
+        "examples": "262a2a10904db3ac"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/timeline.md"]

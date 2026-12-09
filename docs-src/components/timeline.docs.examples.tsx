@@ -252,6 +252,8 @@ export function BranchingDependencies() {
   ];
   const axisHeight = 28;
   const rowHeight = 36;
+  const weekStarts = [0, 25, 50, 75];
+  const weekAt = (position: number) => weekStarts.findLastIndex((start) => start <= position) + 1;
 
   return (
     <figure className="space-y-2">
@@ -266,23 +268,26 @@ export function BranchingDependencies() {
       >
         <div className="grid min-w-[32rem] grid-cols-[7rem_minmax(0,1fr)]">
           <ul className="border-r border-border" style={{ paddingTop: axisHeight }}>
-            {rows.map(({ id, label }) => (
+            {rows.map(({ id, label, start, end }) => (
               <li key={id} className="flex items-center px-2 text-sm" style={{ height: rowHeight }}>
                 {label}
+                <span className="sr-only">
+                  {`: Starts in Week ${weekAt(start)} and ends in Week ${weekAt(end)} (${start}% to ${end}% of the schedule).`}
+                </span>
               </li>
             ))}
           </ul>
           <Timeline.Root start={0} end={100}>
             <Timeline.Viewport
               axis={{
-                guides: [25, 50, 75].map((at) => ({ at, bodyClassName: "bg-border" })),
+                guides: weekStarts.slice(1).map((at) => ({ at, bodyClassName: "bg-border" })),
                 levels: [
                   {
                     kind: "spans",
                     height: axisHeight,
-                    items: [0, 25, 50, 75].map((start, index) => ({
+                    items: weekStarts.map((start, index) => ({
                       start,
-                      end: start + 25,
+                      end: weekStarts[index + 1] ?? 100,
                       label: `Week ${index + 1}`,
                     })),
                   },

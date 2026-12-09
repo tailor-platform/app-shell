@@ -18,16 +18,18 @@ export function ChangesetConsumer() {
   // @ts-expect-error Changes retain the declared property's value type.
   const wrong: string = changes.updated[0].changes.quantity;
   async function save() {
-    const prepared: LineItemsChangeset<Line> | null = await lines.commitChanges();
-    if (prepared === null) return;
+    const prepared = await lines.commitChanges();
+    if (prepared.status !== "ready") return;
+    const changesToPersist: LineItemsChangeset<Line> = prepared.changes;
     try {
+      void changesToPersist;
       lines.reset([{ id: "confirmed", quantity: 2 }]);
       const locked: boolean = lines.isSaveLocked;
       void locked;
       // @ts-expect-error Confirmed replacements preserve consumer property types.
       lines.reset([{ id: "confirmed", quantity: "invalid" }]);
     } finally {
-      lines.finishSave();
+      prepared.finish();
     }
   }
   void [quantity, order, wrong, save];

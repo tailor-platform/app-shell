@@ -193,17 +193,21 @@ const LineItemsPage = () => {
     setSaveStatus("Confirming input…");
     try {
       const prepared = await lineItems.commitChanges();
-      if (prepared === null) {
-        setSaveStatus("Input could not be confirmed. Correct it and retry.");
+      if (prepared.status !== "ready") {
+        setSaveStatus(
+          prepared.status === "invalid"
+            ? "Input could not be confirmed. Correct it and retry."
+            : "Save interrupted before input could be confirmed.",
+        );
         return;
       }
       try {
         setSaveStatus("Saving…");
-        const rows = await saveMockLines(prepared);
+        const rows = await saveMockLines(prepared.changes);
         lineItems.reset(rows);
         setSaveStatus("Saved. Confirmed data is the new baseline.");
       } finally {
-        lineItems.finishSave();
+        prepared.finish();
       }
     } catch (error) {
       setSaveStatus(error instanceof Error ? error.message : "The save could not be completed.");

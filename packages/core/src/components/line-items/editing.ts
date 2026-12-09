@@ -1,6 +1,6 @@
 import { createCellEditSession } from "@/components/internals/table-core/cell-session";
 import type { createLineItemsDocumentStore } from "./document/store";
-import type { LineItemsColumn } from "./types";
+import type { LineItemsColumn, LineItemsSavePreparation } from "./types";
 
 type Store<T extends Record<string, unknown>> = ReturnType<typeof createLineItemsDocumentStore<T>>;
 type Session = ReturnType<typeof createCellEditSession<unknown>>;
@@ -81,7 +81,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         listeners.delete(listener);
       };
     },
-    async commitChanges() {
+    async commitChanges(): Promise<LineItemsSavePreparation<T>> {
       if (!active) throw new Error("The LineItems document is no longer active");
       assertCanMutate();
       const candidate = ++saveRevision;
@@ -89,8 +89,8 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
       const sessions = [...cells.values()].flatMap((rowCells) =>
         [...rowCells.values()].map((cell) => cell.session),
       );
-      setPhase("preparing");
       try {
+        setPhase("preparing");
         // A normal commit supersedes sibling drafts; preparation must not choose one by column order.
         for (const rowCells of cells.values()) {
           const pendingProperties = new Set<string>();
@@ -102,22 +102,27 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
           }
         }
         const results = await Promise.all(sessions.map((session) => session.confirmPending()));
-        if (!active || candidate !== saveRevision) return null;
+        if (!active || candidate !== saveRevision) return { status: "interrupted" };
         if (results.some((success) => !success)) {
+          const discarded = results.some(
+            (success, index) => !success && sessions[index].getState().status !== "failed",
+          );
           setPhase("idle");
-          return null;
+          return { status: discarded ? "interrupted" : "invalid" };
         }
         const changes = store.getChanges(comparisonColumns);
         setPhase("locked");
-        return changes;
+        return {
+          status: "ready",
+          changes,
+          finish() {
+            if (candidate === saveRevision && phase === "locked") setPhase("idle");
+          },
+        };
       } catch (error) {
         if (active && candidate === saveRevision) setPhase("idle");
         throw error;
       }
-    },
-    finishSave() {
-      if (phase === "preparing") throw new Error("Cannot finish a save during cell preparation");
-      if (phase !== "idle") setPhase("idle");
     },
     reset(confirmedLines?: readonly T[]) {
       if (!active) throw new Error("The LineItems document is no longer active");

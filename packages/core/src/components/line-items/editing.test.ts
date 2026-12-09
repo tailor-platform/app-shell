@@ -156,14 +156,17 @@ describe("document-owned cell editing", () => {
         editing.reconcileColumns(editable);
       }
       request.resolve();
-      const changes = await pending;
+      const result = await pending;
 
       if (timing === "after") {
-        expect(changes?.updated).toEqual([{ lineKey: "A", changes: { name: "Closed" } }]);
+        expect(result).toMatchObject({
+          status: "ready",
+          changes: { updated: [{ lineKey: "A", changes: { name: "Closed" } }] },
+        });
         expect(store.getSnapshot()[0].name).toBe("Closed");
         expect(editing.isSaveLocked()).toBe(true);
       } else {
-        expect(changes).toBeNull();
+        expect(result).toEqual({ status: "interrupted" });
         expect(store.getSnapshot()[0].name).toBe("First");
         expect(editing.isSaveLocked()).toBe(false);
       }

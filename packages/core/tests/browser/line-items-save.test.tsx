@@ -29,15 +29,15 @@ function Page() {
     ],
   });
   async function save() {
-    const changes = await lines.commitChanges();
-    if (changes === null) {
+    const prepared = await lines.commitChanges();
+    if (prepared.status !== "ready") {
       setStatus("Rejected");
       return;
     }
     try {
-      setStatus(JSON.stringify(changes));
+      setStatus(JSON.stringify(prepared.changes));
     } finally {
-      lines.finishSave();
+      prepared.finish();
     }
   }
   return (

@@ -1347,6 +1347,35 @@
         "app-shell-patterns": ["components/layout.md"]
       }
     },
+    "line-items": {
+      "slug": "line-items",
+      "kind": "code-backed",
+      "outline": "docs-src/components/line-items.docs.outline.md",
+      "output": "docs/components/line-items.md",
+      "examples": null,
+      "sources": ["packages/core/src/components/line-items/**"],
+      "claims": [],
+      "symbols": [
+        "LineItems",
+        "LineItemsChangeset",
+        "LineItemsColumn",
+        "LineItemsRootProps",
+        "LineItemsTableProps",
+        "UseLineItemsOptions",
+        "UseLineItemsReturn",
+        "useLineItems"
+      ],
+      "hashes": {
+        "typeSurface": "3a7b9040bdaa658d",
+        "outline": "43dd651c0cbb7bb4",
+        "snapshot": null,
+        "outputMd": "6b960b4a879889d7",
+        "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/line-items.md"]
+      }
+    },
     "menu": {
       "slug": "menu",
       "kind": "code-backed",

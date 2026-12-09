@@ -13,6 +13,16 @@ export type UseLineItemsOptions<TRow extends Record<string, unknown>> = {
   orderer?: boolean;
 } & LineItemsIdentityOptions<TRow>;
 
+export type LineItemsSavePreparation<TRow extends Record<string, unknown>> =
+  | {
+      readonly status: "ready";
+      readonly changes: LineItemsChangeset<TRow>;
+      /** Releases only this save's lock. Call in finally; repeated calls do nothing. */
+      readonly finish: () => void;
+    }
+  | { readonly status: "invalid" }
+  | { readonly status: "interrupted" };
+
 export type UseLineItemsReturn<TRow extends Record<string, unknown>> = {
   /** Internal handle retained by object spread; not a second owner of row data. */
   readonly [LINE_ITEMS_EDITING]: object;
@@ -25,12 +35,10 @@ export type UseLineItemsReturn<TRow extends Record<string, unknown>> = {
   getChanges: () => LineItemsChangeset<TRow>;
   /** Blocks new user edits and mutation commands throughout preparation and consumer-owned saving. */
   readonly isSaveLocked: boolean;
-  /** Locks immediately, confirms drafts and awaits validation. Returns committed changes and stays locked on success; null means input failed and the lock was released. Never persists or advances the baseline. Throws on concurrent use or unexpected errors. */
-  commitChanges: () => Promise<LineItemsChangeset<TRow> | null>;
+  /** Locks immediately and confirms drafts. Only a ready result holds the lock; invalid input or interrupted confirmation releases it. Never persists or advances the baseline. Throws on concurrent use or unexpected errors. */
+  commitChanges: () => Promise<LineItemsSavePreparation<TRow>>;
   /** With no rows, restores the saved baseline and discards unsaved creations and drafts; unavailable while save-locked. With rows, adopts them as the new baseline and discards drafts; every row requires a persisted ID. Available after preparation without releasing the save lock. */
   reset: (confirmedLines?: readonly TRow[]) => void;
-  /** Releases the save lock without changing data or baseline. Call in finally after successful preparation. Unavailable while preparation is running. */
-  finishSave: () => void;
   getLineKey: (row: TRow) => string;
   /** Updates an accessorKey-owned property and discards its drafts; persisted identity cannot change. */
   updateField: <K extends keyof TRow & string>(lineKey: string, key: K, value: TRow[K]) => void;

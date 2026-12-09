@@ -64,7 +64,6 @@ export function useLineItems<T extends Record<string, unknown>>(
     isSaveLocked,
     commitChanges: editing.commitChanges,
     reset: editing.reset,
-    finishSave: editing.finishSave,
     getLineKey: store.getLineKey,
     updateField: editing.updateField,
     addLine: editing.addLine,

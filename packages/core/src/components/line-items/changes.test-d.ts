@@ -52,12 +52,17 @@ test("public changesets preserve full rows and property-typed partial updates", 
   function Contract() {
     const value = useLineItems<Row>({ columns: [{ accessorKey: "quantity" }] });
     expectTypeOf(value.getChanges).toEqualTypeOf<() => LineItemsChangeset<Row>>();
-    expectTypeOf(value.commitChanges).toEqualTypeOf<
-      () => Promise<LineItemsChangeset<Row> | null>
+    expectTypeOf<Awaited<ReturnType<typeof value.commitChanges>>>().toEqualTypeOf<
+      | {
+          readonly status: "ready";
+          readonly changes: LineItemsChangeset<Row>;
+          readonly finish: () => void;
+        }
+      | { readonly status: "invalid" }
+      | { readonly status: "interrupted" }
     >();
     expectTypeOf(value.isSaveLocked).toEqualTypeOf<boolean>();
     expectTypeOf(value.reset).toEqualTypeOf<(confirmedLines?: readonly Row[]) => void>();
-    expectTypeOf(value.finishSave).toEqualTypeOf<() => void>();
     // @ts-expect-error Confirmed replacements retain the consumer row type.
     value.reset([{ id: "saved", quantity: "invalid", detail: { count: 1 } }]);
     const changes = value.getChanges();

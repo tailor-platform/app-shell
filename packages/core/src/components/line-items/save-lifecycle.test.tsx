@@ -1,13 +1,13 @@
 import { StrictMode, Suspense } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-context";
 import { CellEditError } from "@/components/internals/table-core/cell-edit-error";
 import { LineItems } from "./line-items";
 import { getLineItemsEditing } from "./editing";
 import { useLineItems } from "./use-line-items";
-import type { LineItemsChangeset, LineItemsColumn, UseLineItemsReturn } from "./types";
+import type { LineItemsColumn, UseLineItemsReturn } from "./types";
 
 afterEach(() => {
   cleanup();
@@ -76,28 +76,34 @@ function deferred() {
   });
   return { promise, resolve, reject };
 }
-async function prepare(value: UseLineItemsReturn<Row>): Promise<LineItemsChangeset<Row> | null> {
-  let changes: LineItemsChangeset<Row> | null = null;
+type PendingSave = ReturnType<UseLineItemsReturn<Row>["commitChanges"]>;
+async function prepare(value: UseLineItemsReturn<Row>): PendingSave {
+  let prepared!: Awaited<PendingSave>;
   await act(async () => {
-    changes = await value.commitChanges();
+    prepared = await value.commitChanges();
   });
-  return changes;
+  return prepared;
+}
+
+function ready(prepared: Awaited<PendingSave>) {
+  assert(prepared.status === "ready", `Expected ready, got ${prepared.status}`);
+  return prepared;
 }
 
 describe("LineItems save lifecycle", () => {
-  it("returns committed changes from a focused draft and keeps the lock until finishSave", async () => {
+  it("returns committed changes from a focused draft and keeps the lock until finish", async () => {
     const editor = setup();
     draft(input(), "Changed");
     expect(editor.value.getChanges()).toEqual(empty);
-    const changes = await prepare(editor.value);
-    expect(changes?.updated).toEqual([{ lineKey: "A", changes: { name: "Changed" } }]);
+    const { changes, finish } = ready(await prepare(editor.value));
+    expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed" } }]);
     expect(editor.value.lines[0].name).toBe("Changed");
     expect(editor.value.isSaveLocked).toBe(true);
     expect(input().readOnly).toBe(true);
     expect(
       screen.getByRole("table").closest('[data-slot="line-items"]')?.getAttribute("aria-busy"),
     ).toBe("true");
-    act(() => editor.value.finishSave());
+    act(finish);
     expect(editor.value.isSaveLocked).toBe(false);
     expect(input().getAttribute("aria-disabled")).toBeNull();
     fireEvent.mouseDown(input());
@@ -108,11 +114,12 @@ describe("LineItems save lifecycle", () => {
   it("distinguishes successful empty changes from rejected preparation", async () => {
     const editor = setup();
     act(() => input().focus());
-    expect(await prepare(editor.value)).toEqual(empty);
+    const { changes, finish } = ready(await prepare(editor.value));
+    expect(changes).toEqual(empty);
     expect(editor.value.isSaveLocked).toBe(true);
-    act(() => editor.value.finishSave());
+    act(finish);
     draft(input("Quantity"), "-");
-    expect(await prepare(editor.value)).toBeNull();
+    expect(await prepare(editor.value)).toEqual({ status: "invalid" });
     expect(input("Quantity").value).toBe("-");
     expect(input("Quantity").getAttribute("aria-invalid")).toBe("true");
     expect(editor.value.isSaveLocked).toBe(false);
@@ -127,7 +134,7 @@ describe("LineItems save lifecycle", () => {
     draft(input(), "Changed");
     fireEvent.keyDown(input(), { key: "Enter" });
     expect(check).toHaveBeenCalledTimes(1);
-    let pending!: Promise<LineItemsChangeset<Row> | null>;
+    let pending!: PendingSave;
     act(() => {
       pending = editor.value.commitChanges();
     });
@@ -147,7 +154,9 @@ describe("LineItems save lifecycle", () => {
       await pending;
     });
     expect(check).toHaveBeenCalledTimes(1);
-    expect((await pending)?.updated).toEqual([{ lineKey: "A", changes: { name: "Changed" } }]);
+    expect(ready(await pending).changes.updated).toEqual([
+      { lineKey: "A", changes: { name: "Changed" } },
+    ]);
     expect(editor.value.isSaveLocked).toBe(true);
   });
 
@@ -160,7 +169,7 @@ describe("LineItems save lifecycle", () => {
     const control = input();
     const key = retained.getLineKey(retained.lines[0]);
     draft(control, "Changed");
-    let pending!: Promise<LineItemsChangeset<Row> | null>;
+    let pending!: PendingSave;
     act(() => {
       pending = retained.commitChanges();
       expect(() => retained.updateField(key, "name", "Overwrite")).toThrow("locked for saving");
@@ -168,7 +177,6 @@ describe("LineItems save lifecycle", () => {
       expect(() => retained.removeLine(key)).toThrow("locked for saving");
       expect(() => retained.reorderLine(key, "B")).toThrow("locked for saving");
       expect(() => retained.reset()).toThrow("locked for saving");
-      expect(() => retained.finishSave()).toThrow("during cell preparation");
       expect(() => retained.reset(rows)).toThrow("during cell preparation");
     });
     fireEvent.change(control, { target: { value: "Overwrite" } });
@@ -187,7 +195,7 @@ describe("LineItems save lifecycle", () => {
     });
     expect(editor.value.lines[0].name).toBe("Changed");
     expect(() => retained.reset()).toThrow("locked for saving");
-    act(() => retained.finishSave());
+    act(ready(await pending).finish);
     act(() => retained.reset());
     expect(editor.value.lines[0].name).toBe("Widget");
   });
@@ -198,7 +206,7 @@ describe("LineItems save lifecycle", () => {
       { ...nameColumn, edit: { ...nameColumn.edit, onValueCommitted: () => request.promise } },
     ]);
     draft(input(), "Changed");
-    let first!: Promise<LineItemsChangeset<Row> | null>;
+    let first!: PendingSave;
     await act(async () => {
       first = editor.value.commitChanges();
       await expect(editor.value.commitChanges()).rejects.toThrow("locked for saving");
@@ -209,6 +217,23 @@ describe("LineItems save lifecycle", () => {
       await first;
     });
     await expect(editor.value.commitChanges()).rejects.toThrow("locked for saving");
+    expect(editor.value.isSaveLocked).toBe(true);
+    act(ready(await first).finish);
+    expect(editor.value.isSaveLocked).toBe(false);
+  });
+
+  it("ignores repeated calls to finish, including after a later save acquires the lock", async () => {
+    const editor = setup();
+    const first = ready(await prepare(editor.value));
+    act(first.finish);
+    act(first.finish);
+    expect(editor.value.isSaveLocked).toBe(false);
+
+    const second = ready(await prepare(editor.value));
+    act(first.finish);
+    expect(editor.value.isSaveLocked).toBe(true);
+    act(second.finish);
+    expect(editor.value.isSaveLocked).toBe(false);
   });
 
   it("keeps partial successful commits and rejected drafts, then retries", async () => {
@@ -221,7 +246,7 @@ describe("LineItems save lifecycle", () => {
     ]);
     draft(input("Quantity"), "0");
     draft(input(), "Changed");
-    expect(await prepare(editor.value)).toBeNull();
+    expect(await prepare(editor.value)).toEqual({ status: "invalid" });
     expect(editor.value.lines[0]).toMatchObject({ name: "Changed", quantity: 2 });
     expect(input("Quantity").value).toBe("0");
     expect(editor.value.getChanges().updated).toEqual([
@@ -229,8 +254,8 @@ describe("LineItems save lifecycle", () => {
     ]);
     expect(editor.value.isSaveLocked).toBe(false);
     draft(input("Quantity"), "5");
-    const changes = await prepare(editor.value);
-    expect(changes?.updated).toEqual([{ lineKey: "A", changes: { name: "Changed", quantity: 5 } }]);
+    const { changes } = ready(await prepare(editor.value));
+    expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed", quantity: 5 } }]);
   });
 
   it("retains malformed numeric input on blur and permits correction", async () => {
@@ -238,10 +263,10 @@ describe("LineItems save lifecycle", () => {
     draft(input("Quantity"), "-");
     act(() => input("Quantity").blur());
     expect(input("Quantity").value).toBe("-");
-    expect(await prepare(editor.value)).toBeNull();
+    expect(await prepare(editor.value)).toEqual({ status: "invalid" });
     expect(editor.value.lines[0].quantity).toBe(2);
     draft(input("Quantity"), "4");
-    expect((await prepare(editor.value))?.updated).toEqual([
+    expect(ready(await prepare(editor.value)).changes.updated).toEqual([
       { lineKey: "A", changes: { quantity: 4 } },
     ]);
   });
@@ -250,7 +275,7 @@ describe("LineItems save lifecycle", () => {
     const editor = setup();
     draft(input(), "Detached");
     editor.update(false);
-    expect(await prepare(editor.value)).toMatchObject({
+    expect(ready(await prepare(editor.value)).changes).toMatchObject({
       updated: [{ lineKey: "A", changes: { name: "Detached" } }],
     });
     expect(editor.value.isSaveLocked).toBe(true);
@@ -266,19 +291,19 @@ describe("LineItems save lifecycle", () => {
     ]);
     draft(input(), "Late");
     const retained = editor.value;
-    let pending!: Promise<LineItemsChangeset<Row> | null>;
+    let pending!: PendingSave;
     act(() => {
       pending = retained.commitChanges();
     });
     editor.unmount();
-    expect(await pending).toBeNull();
+    expect(await pending).toEqual({ status: "interrupted" });
+    expect(getLineItemsEditing<Row>(retained).isSaveLocked()).toBe(false);
     await act(async () => {
       request.resolve();
       await request.promise;
     });
     expect(retained.getChanges()).toEqual(empty);
     expect(() => retained.reset(rows)).toThrow("no longer active");
-    expect(() => retained.finishSave()).not.toThrow();
   });
 
   it("preserves a successful save lock and permits acknowledgment through Suspense hide/reveal", async () => {
@@ -295,7 +320,7 @@ describe("LineItems save lifecycle", () => {
       </Suspense>,
     );
     act(() => value.updateField("A", "name", "Saved"));
-    await prepare(value);
+    const { finish } = ready(await prepare(value));
     const retained = value;
     view.rerender(
       <Suspense fallback={null}>
@@ -312,7 +337,7 @@ describe("LineItems save lifecycle", () => {
     );
     expect(value.isSaveLocked).toBe(true);
     expect(value.lines[0].name).toBe("Confirmed");
-    act(() => retained.finishSave());
+    act(finish);
     expect(value.isSaveLocked).toBe(false);
     expect(value.getChanges()).toEqual(empty);
   });
@@ -342,7 +367,7 @@ describe("LineItems save lifecycle", () => {
       draft: "Rejected",
     });
     act(() => editing.getSession(row, editor.value.columns[1]).cancel());
-    expect((await prepare(editor.value))?.updated).toEqual([
+    expect(ready(await prepare(editor.value)).changes.updated).toEqual([
       { lineKey: "A", changes: { name: "Valid" } },
     ]);
   });
@@ -369,7 +394,7 @@ describe("LineItems save lifecycle", () => {
       },
     ]);
     draft(input(), "WIDGET");
-    expect(await prepare(editor.value)).toEqual(empty);
+    expect(ready(await prepare(editor.value)).changes).toEqual(empty);
     expect(editor.value.lines[0].name).toBe("WIDGET");
     expect(editor.value.isDirty).toBe(false);
   });
@@ -377,9 +402,8 @@ describe("LineItems save lifecycle", () => {
   it("retains changes and the old baseline on persistence failure", async () => {
     const editor = setup();
     draft(input(), "Changed");
-    const changes = await prepare(editor.value);
-    expect(changes).not.toBeNull();
-    act(() => editor.value.finishSave());
+    const { changes, finish } = ready(await prepare(editor.value));
+    act(finish);
     expect(editor.value.getChanges()).toEqual(changes);
     act(() => editor.value.reset());
     expect(editor.value.lines[0].name).toBe("Widget");
@@ -392,18 +416,18 @@ describe("LineItems save lifecycle", () => {
     act(() => {
       creation = editor.value.addLine({ name: "New", quantity: 1 });
     });
-    expect((await prepare(editor.value))?.added).toMatchObject([{ name: "New" }]);
+    const added = ready(await prepare(editor.value));
+    expect(added.changes.added).toMatchObject([{ name: "New" }]);
     act(() => editor.value.reset([...rows, { id: "C", name: "Confirmed", quantity: 1 }]));
     expect(editor.value.isSaveLocked).toBe(true);
     expect(editor.value.isDirty).toBe(false);
     expect(editor.value.getChanges()).toEqual(empty);
-    act(() => editor.value.finishSave());
+    act(added.finish);
     expect(() => editor.value.removeLine(creation)).toThrow("Unknown line");
     draft(input("Name", 3), "Changed again");
-    expect((await prepare(editor.value))?.updated).toEqual([
-      { lineKey: "C", changes: { name: "Changed again" } },
-    ]);
-    act(() => editor.value.finishSave());
+    const updated = ready(await prepare(editor.value));
+    expect(updated.changes.updated).toEqual([{ lineKey: "C", changes: { name: "Changed again" } }]);
+    act(updated.finish);
     act(() => editor.value.reset());
     expect(editor.value.lines[2].name).toBe("Confirmed");
     act(() => editor.value.removeLine("C"));
@@ -431,20 +455,20 @@ describe("LineItems save lifecycle", () => {
   it("rejects invalid replacement without losing retained drafts or the save lock", async () => {
     const editor = setup();
     draft(input(), "Changed");
-    await prepare(editor.value);
+    const { finish } = ready(await prepare(editor.value));
     const before = editor.value.lines;
     expect(() => editor.value.reset([{ name: "Missing ID", quantity: 1 }])).toThrow(
       "persisted IDs",
     );
     expect(editor.value.lines).toBe(before);
     expect(editor.value.isSaveLocked).toBe(true);
-    act(() => editor.value.finishSave());
+    act(finish);
     draft(input(), "Still pending");
     expect(() => editor.value.reset([{ name: "Missing ID", quantity: 1 }])).toThrow(
       "persisted IDs",
     );
     expect(input().value).toBe("Still pending");
-    expect((await prepare(editor.value))?.updated).toEqual([
+    expect(ready(await prepare(editor.value)).changes.updated).toEqual([
       { lineKey: "A", changes: { name: "Still pending" } },
     ]);
   });
@@ -458,13 +482,13 @@ describe("LineItems save lifecycle", () => {
       },
     ]);
     draft(input("Notes"), "");
-    const changes = await prepare(editor.value);
-    expect(changes?.updated[0].changes).toEqual({ notes: undefined });
-    expect(Object.hasOwn(changes!.updated[0].changes, "notes")).toBe(true);
+    const { changes, finish } = ready(await prepare(editor.value));
+    expect(changes.updated[0].changes).toEqual({ notes: undefined });
+    expect(Object.hasOwn(changes.updated[0].changes, "notes")).toBe(true);
     act(() => editor.value.reset([]));
     expect(editor.value.lines).toEqual([]);
     expect(editor.value.getChanges()).toEqual(empty);
-    act(() => editor.value.finishSave());
+    act(finish);
     act(() => editor.value.reset());
     expect(editor.value.lines).toEqual([]);
   });

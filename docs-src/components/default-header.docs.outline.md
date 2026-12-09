@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: default-header
+slug: default-header
 title: DefaultHeader
 description: The built-in SidebarLayout top bar, extensible via an actions slot
 sources:

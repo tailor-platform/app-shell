@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: spinner
+slug: spinner
 title: Spinner
 description: Lightweight loading indicator component with accessible defaults and preset sizes
 sources:

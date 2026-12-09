@@ -52,12 +52,13 @@ function simpleTable(list: Outline[], dir: string, link: DocLink): string {
   return mdTable(rows);
 }
 
-/** Slug | Name | Description table grouped by `subcategory` (patterns, pages). */
+/** Slug | Name | Description table grouped by the slug's directory (patterns, pages). */
 function entryTable(list: Outline[], dir: string, link: DocLink): string {
   if (list.length === 0) return "";
   const groups = new Map<string | null, Outline[]>();
   for (const o of list.toSorted((a, b) => a.slug.localeCompare(b.slug))) {
-    const key = o.frontmatter.subcategory ?? null;
+    const parent = posix.dirname(o.slug);
+    const key = parent === "." ? null : parent;
     const arr = groups.get(key) ?? [];
     arr.push(o);
     groups.set(key, arr);
@@ -66,9 +67,8 @@ function entryTable(list: Outline[], dir: string, link: DocLink): string {
   for (const [group, items] of groups) {
     const rows: string[][] = [["Slug", "Name", "Description"]];
     for (const o of items) {
-      const { slug, name, description } = o.frontmatter;
-      const displaySlug = (slug ?? o.slug).replace(/^[^/]+\//, "");
-      rows.push([link(`\`${displaySlug}\``, dir, o.slug), name ?? o.slug, description]);
+      const { name, title, description } = o.frontmatter;
+      rows.push([link(`\`${o.slug}\``, dir, o.slug), name ?? title, description]);
     }
     blocks.push(group === null ? mdTable(rows) : `### ${group}\n\n${mdTable(rows)}`);
   }

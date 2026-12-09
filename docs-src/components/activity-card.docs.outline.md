@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: activity-card
+slug: activity-card
 title: ActivityCard
 description: Timeline of recent document activities with avatars and overflow dialog
 sources:

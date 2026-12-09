@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: testing
+slug: testing
 title: Testing
 description: Test AppShell forms and pages through accessible controls, public test helpers, and application-owned mocks
 ---

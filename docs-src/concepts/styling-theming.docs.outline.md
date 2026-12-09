@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: styling-theming
+slug: styling-theming
 title: Styling and Theming
 description: The AppShell design system — Tailwind CSS v4 setup, theming and palettes, the token catalog, typography, and the styling boundary
 ---

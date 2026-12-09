@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: input
+slug: input
 title: Input
 description: Styled text input with consistent theming
 sources:

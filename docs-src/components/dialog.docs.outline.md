@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: dialog
+slug: dialog
 title: Dialog
 description: Modal dialog with a compound component API
 sources:
@@ -95,7 +95,7 @@ A dialog may open on top of another dialog, or on top of a sheet. Keep to these 
 
 The limits are a guideline. The component does not enforce them.
 
-A runnable example of a confirm dialog on top of a form dialog is in [Modal Form → Second Level](../patterns/form-modal.md#second-level-confirm-or-pick).
+A runnable example of a confirm dialog on top of a form dialog is in [Modal Form → Second Level](../patterns/form/modal.md#second-level-confirm-or-pick).
 
 ## Accessibility
 

@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: use-resolved-locale
+slug: use-resolved-locale
 title: useResolvedLocale
 description: Hook to access the full BCP-47 locale and language code from AppShell context
 ---

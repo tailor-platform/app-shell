@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: with-guard
+slug: with-guard
 title: WithGuard
 description: Conditionally render UI elements based on guard evaluation with support for async permissions checks
 sources:

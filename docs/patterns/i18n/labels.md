@@ -9,7 +9,7 @@ description: Decide UI language before implementation and keep display labels se
 
 ## When to Use
 
-Read this cross-cutting pattern **before implementing a screen**, alongside its page or layout pattern. It applies to single-language apps as well as apps with a language selector. For the complete API and fallback rules, see [defineI18nLabels](../api/define-i18n-labels.md).
+Read this cross-cutting pattern **before implementing a screen**, alongside its page or layout pattern. It applies to single-language apps as well as apps with a language selector. For the complete API and fallback rules, see [defineI18nLabels](../../api/define-i18n-labels.md).
 
 ## Decide the UI Language First
 
@@ -134,6 +134,6 @@ If a transport collapses all domain codes into `PIPELINE_ERROR`, the frontend ca
 
 ## Related
 
-- [defineI18nLabels](../api/define-i18n-labels.md) — `useT`, `t.dynamic`, function props, metadata, and fallback behavior
-- [useResolvedLocale](../api/use-resolved-locale.md) — full locale for date and number formatting
-- [Sidebar Navigation](../concepts/sidebar-navigation.md) — localized groups, sections, and item titles
+- [defineI18nLabels](../../api/define-i18n-labels.md) — `useT`, `t.dynamic`, function props, metadata, and fallback behavior
+- [useResolvedLocale](../../api/use-resolved-locale.md) — full locale for date and number formatting
+- [Sidebar Navigation](../../concepts/sidebar-navigation.md) — localized groups, sections, and item titles

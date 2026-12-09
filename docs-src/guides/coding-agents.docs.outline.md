@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: coding-agents
+slug: coding-agents
 title: Coding Agents
 description: Point coding agents at the docs shipped inside the AppShell package, through your repo's AGENTS.md
 ---

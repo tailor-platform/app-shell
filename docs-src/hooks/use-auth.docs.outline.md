@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: use-auth
+slug: use-auth
 title: useAuth
 description: Hook for accessing authentication state and methods
 ---

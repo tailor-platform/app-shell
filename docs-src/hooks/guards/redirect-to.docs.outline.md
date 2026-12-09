@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: guards/redirect-to
+slug: guards/redirect-to
 title: redirectTo
 description: Guard function that redirects to another page
 ---

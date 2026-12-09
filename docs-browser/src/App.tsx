@@ -122,14 +122,14 @@ function SectionPage({ section }: { section: (typeof sections)[number] }) {
                           <Text.span variant="label-md" className="wrap-anywhere">
                             {titleOf(unit)}
                           </Text.span>
-                          {unit.intro && (
+                          {unit.description && (
                             <div className="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">
                               <ReactMarkdown
                                 allowedElements={["p", "em", "strong", "code", "a"]}
                                 components={{ a: ({ children }) => <>{children}</> }}
                                 skipHtml
                               >
-                                {unit.intro}
+                                {unit.description}
                               </ReactMarkdown>
                             </div>
                           )}

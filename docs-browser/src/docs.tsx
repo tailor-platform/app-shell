@@ -33,7 +33,7 @@ export interface DocUnit {
   /** Browser route, e.g. `/api/guards/hidden`. */
   route: string;
   title: string | null;
-  intro: string | null;
+  description: string | null;
   markdown: string;
   examples: Example[];
 }
@@ -81,12 +81,6 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
   const mod = entry.examples ? exampleModule[key(entry.examples)] : undefined;
   const raw = markdown[key(entry.output)] ?? "";
   const body = cleanMarkdown(raw);
-  const [opening] = body.split(/\r?\n[ \t]*\r?\n/, 1);
-  // shortcut: preview the leading prose block; use the summary instead of scanning past headings or lists.
-  const intro =
-    opening && !/^(?:#|`{3,}|~{3,}|>|<|[-+*]\s|\d+[.)]\s)/.test(opening)
-      ? opening
-      : frontmatterField(raw, "description");
   const content = mod ? prepareExamples(body, mod) : { markdown: body, examples: [] };
   return {
     slug: entry.slug,
@@ -95,7 +89,7 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
     route: `/${categoryOf(entry.output)}/${entry.slug}`,
     category: categoryOf(entry.output),
     title: frontmatterField(raw, "title"),
-    intro,
+    description: frontmatterField(raw, "description"),
     ...content,
   };
 });

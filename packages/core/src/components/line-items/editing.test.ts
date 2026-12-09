@@ -211,6 +211,22 @@ describe("document-owned cell editing", () => {
     },
   );
 
+  it("interrupts preparation when a synchronous commit callback removes its editor", async () => {
+    const check = vi.fn(() => {
+      editing.reconcileColumns([{ accessorKey: "name" }, columns[1]]);
+    });
+    const { columns, editing, store, session } = setup(check);
+    session.change("Closed");
+    session.registerConfirmation(() => {
+      session.confirm(() => editing.commitField("A", "name", "Closed"));
+    });
+
+    expect(await editing.commitChanges()).toEqual({ status: "interrupted" });
+    expect(check).toHaveBeenCalledOnce();
+    expect(store.getSnapshot()[0].name).toBe("First");
+    expect(editing.isSaveLocked()).toBe(false);
+  });
+
   it("interrupts preparation when permission is denied before validation starts", async () => {
     const check = vi.fn();
     const { columns, editing, store, session } = setup(check);

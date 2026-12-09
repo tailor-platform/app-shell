@@ -31,6 +31,32 @@ describe("retained session preparation", () => {
     expect(session.getState()).toEqual({ status: "idle" });
   });
 
+  it("returns the started confirmation even if it was reset synchronously", async () => {
+    const session = createCellEditSession<string>();
+    let started: Promise<boolean> | undefined;
+    session.registerConfirmation(() => {
+      session.confirm(() => {
+        started = session.getPendingConfirmation();
+        session.reset();
+      });
+    });
+    session.change("Pending");
+    const prepared = session.confirmPending();
+    expect(prepared).toBe(started);
+    expect(await prepared).toBe(false);
+    expect(session.getState()).toEqual({ status: "idle" });
+  });
+
+  it("preserves eager confirmation when error interception is disabled", async () => {
+    const session = createCellEditSession<string>(false);
+    const commit = vi.fn();
+    session.registerConfirmation(() => session.confirm(commit));
+    session.change("Pending");
+    expect(await session.confirmPending()).toBe(true);
+    expect(commit).toHaveBeenCalledOnce();
+    expect(session.getState()).toEqual({ status: "idle" });
+  });
+
   it("awaits an existing confirmation without invoking another handler", async () => {
     const session = createCellEditSession<string>();
     const request = deferred();

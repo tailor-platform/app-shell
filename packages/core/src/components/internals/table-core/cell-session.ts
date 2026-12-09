@@ -37,6 +37,7 @@ export function createCellEditSession<TDraft>(interceptErrors = true) {
   let confirmation: { promise: Promise<boolean>; resolve: (success: boolean) => void } | null =
     null;
   let confirmDraft: (() => void) | undefined;
+  let preparing: { promise?: Promise<boolean> } | undefined;
   let locked = false;
   const listeners = new Set<() => void>();
 
@@ -118,6 +119,7 @@ export function createCellEditSession<TDraft>(interceptErrors = true) {
     )
       return;
     if (!enabled) {
+      if (preparing) preparing.promise ??= Promise.resolve(true);
       discard();
       onSuccess?.();
       callback();
@@ -131,6 +133,7 @@ export function createCellEditSession<TDraft>(interceptErrors = true) {
       resolve = fulfill;
     });
     confirmation = { promise, resolve };
+    if (preparing) preparing.promise ??= promise;
     transition({ status: "confirming", draft });
     const isConfirming = () => isCurrent(candidate) && state.status === "confirming";
     function complete() {
@@ -229,8 +232,16 @@ export function createCellEditSession<TDraft>(interceptErrors = true) {
       if (state.status === "confirming") return confirmation!.promise;
       if (state.status === "failed" && state.source !== "commit") return Promise.resolve(false);
       if (!confirmDraft) throw new Error("The cell editor has no confirmation handler");
-      confirmDraft();
-      return confirmation?.promise ?? Promise.resolve(getState().status === "idle");
+      // Synchronous settlement clears `confirmation` before the handler returns.
+      const attempt: { promise?: Promise<boolean> } = {};
+      const previous = preparing;
+      preparing = attempt;
+      try {
+        confirmDraft();
+        return attempt.promise ?? Promise.resolve(false);
+      } finally {
+        preparing = previous;
+      }
     },
     isLocked: () => locked,
     setLocked(next: boolean) {

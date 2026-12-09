@@ -67,7 +67,8 @@ export interface GridProps extends React.ComponentProps<"div"> {
    * - a breakpoint map (`{ initial: 1, md: 3 }`): reflow by viewport width
    * - `{ max }`: up to `max` columns that reflow by the grid's **own** width,
    *   so the same markup fits a page, a dialog or a sheet. The grid renders
-   *   inside a wrapper element that is the `@container`, auto-placed numeric
+   *   inside a wrapper element that is the `@container` and receives
+   *   `className` and `style`, so a width set there drives the reflow. Auto-placed numeric
    *   `Grid.Item` spans clamp to the columns shown, and fields stretch to
    *   their cell.
    * - `{ minWidth }`: auto-fit columns at least that wide

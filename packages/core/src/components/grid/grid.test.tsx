@@ -361,6 +361,31 @@ describe("Grid", () => {
       expect(screen.getByText("Placed").style.getPropertyValue("--gi-col-start")).toBe("2");
     });
 
+    it("exposes spans above 4 as 4 so they clamp too", () => {
+      render(
+        <Grid columns={{ max: 2 }}>
+          <Grid.Item colSpan={5}>Wide</Grid.Item>
+        </Grid>,
+      );
+      expect(screen.getByText("Wide").getAttribute("data-col-span")).toBe("4");
+    });
+
+    it("puts className and style on the wrapper, which the width is measured from", () => {
+      const { container } = render(
+        <Grid columns={{ max: 4 }} className="col-span-2" style={{ width: 300 }} data-testid="g">
+          <div>A</div>
+        </Grid>,
+      );
+      const wrapper = getRoot(container);
+      const grid = wrapper.firstElementChild as HTMLElement;
+      expect(wrapper.classList.contains("col-span-2")).toBe(true);
+      expect(wrapper.style.width).toBe("300px");
+      expect(grid.classList.contains("col-span-2")).toBe(false);
+      expect(grid.style.width).toBe("");
+      // Other props, like the ref, stay on the grid itself.
+      expect(grid.getAttribute("data-testid")).toBe("g");
+    });
+
     it("does not wrap the grid for other column strategies", () => {
       const { container } = render(
         <Grid columns={2}>

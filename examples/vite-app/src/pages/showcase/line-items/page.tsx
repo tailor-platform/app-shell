@@ -9,6 +9,7 @@ import {
   Textarea,
   useLineItems,
   type AppShellPageProps,
+  type LineItemsChangeset,
   type LineItemsColumn,
 } from "@tailor-platform/app-shell";
 import { ListIcon, XIcon } from "lucide-react";
@@ -168,6 +169,26 @@ const LineItemsPage = () => {
   });
   const changes = lineItems.getChanges();
 
+  const saveMockLines = async (prepared: LineItemsChangeset<OrderLine>) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    if (failSave) throw new Error("Simulated save failed. Unsaved changes are retained.");
+
+    const confirmed = new Map(savedLines.current.map((line) => [line.id!, { ...line }]));
+    for (const line of prepared.removed) confirmed.delete(line.id!);
+    for (const update of prepared.updated)
+      confirmed.set(update.lineKey, { ...confirmed.get(update.lineKey)!, ...update.changes });
+    const savedKeys = new Map<string, string>();
+    for (const line of prepared.added) {
+      const id = `saved-line-${nextServerId.current++}`;
+      savedKeys.set(lineItems.getLineKey(line), id);
+      confirmed.set(id, { ...line, id });
+    }
+    const order = prepared.order ?? [...confirmed.keys()];
+    const rows = order.map((key) => confirmed.get(savedKeys.get(key) ?? key)!);
+    savedLines.current = rows;
+    return rows;
+  };
+
   const handleSave = async () => {
     setSaveStatus("Confirming input…");
     try {
@@ -178,22 +199,7 @@ const LineItemsPage = () => {
       }
       try {
         setSaveStatus("Saving…");
-        await new Promise((resolve) => setTimeout(resolve, 700));
-        if (failSave) throw new Error("Simulated save failed. Unsaved changes are retained.");
-
-        const confirmed = new Map(savedLines.current.map((line) => [line.id!, { ...line }]));
-        for (const line of prepared.removed) confirmed.delete(line.id!);
-        for (const update of prepared.updated)
-          confirmed.set(update.lineKey, { ...confirmed.get(update.lineKey)!, ...update.changes });
-        const savedKeys = new Map<string, string>();
-        for (const line of prepared.added) {
-          const id = `saved-line-${nextServerId.current++}`;
-          savedKeys.set(lineItems.getLineKey(line), id);
-          confirmed.set(id, { ...line, id });
-        }
-        const order = prepared.order ?? [...confirmed.keys()];
-        const rows = order.map((key) => confirmed.get(savedKeys.get(key) ?? key)!);
-        savedLines.current = rows;
+        const rows = await saveMockLines(prepared);
         lineItems.replaceLines(rows);
         setSaveStatus("Saved. Confirmed data is the new baseline.");
       } finally {

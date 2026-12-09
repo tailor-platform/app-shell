@@ -53,6 +53,8 @@ export {
   type AppInfo,
   type AppInfoEntry,
   type TimeZone,
+  type ToastDefault,
+  type ToastDefaults,
 } from "./contexts/appshell-context";
 export { useAppShellScrollContainer } from "./contexts/scroll-container-context";
 export { useTheme, type ColorTheme, type ResolvedColorTheme } from "./contexts/theme-context";
@@ -187,6 +189,15 @@ export {
 export { TreePicker, type TreePickerProps } from "./components/tree-picker";
 export { DescriptionCard, type DescriptionCardProps } from "./components/description-card";
 export {
+  Stepper,
+  useStepper,
+  type StepperProgress,
+  type StepperProps,
+  type StepperStep,
+  type UseStepperOptions,
+  type UseStepperReturn,
+} from "./components/stepper";
+export {
   ActivityCard,
   type ActivityCardProps,
   type ActivityCardItem,
@@ -195,7 +206,11 @@ export {
   type ActivityCardItemsProps,
   type ActivityCardItemProps,
 } from "./components/activity-card";
-export { ActionPanel, type ActionPanelProps } from "./components/action-panel";
+export {
+  ActionPanel,
+  type ActionPanelProps,
+  type ConfirmationDialogOptions,
+} from "./components/action-panel";
 export {
   Attachment,
   useAttachment,
@@ -349,6 +364,7 @@ export {
   type FooterRenderContext,
   type DataTableAction,
   type RowAction,
+  type RowInteraction,
   type SelectionAction,
   type SelectionActionHelpers,
   type SubRowsOptions,

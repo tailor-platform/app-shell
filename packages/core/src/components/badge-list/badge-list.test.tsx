@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createAppShellWrapper } from "../../../tests/test-utils";
@@ -100,6 +100,8 @@ describe("BadgeList", () => {
     expect(container.textContent).toContain("a");
     expect(container.textContent).toContain("b");
     expect(container.textContent).toContain("+3");
+    // The trigger's hit area is extended to 24px without changing the row height.
+    expect(screen.getByText("+3").className).toContain("astw:after:-inset-y-0.5");
     expect(container.textContent).not.toContain("c");
     expect(container.textContent).not.toContain("d");
     expect(container.textContent).not.toContain("e");
@@ -125,6 +127,20 @@ describe("BadgeList", () => {
       expect(screen.getByText("c")).toBeDefined();
       expect(screen.getByText("d")).toBeDefined();
     });
+  });
+
+  it("lets standalone overflow clicks bubble to the parent", async () => {
+    const user = userEvent.setup();
+    const onParentClick = vi.fn();
+    render(
+      <div role="presentation" onClick={onParentClick}>
+        <BadgeList value={["visible", "overflow"]} maxVisible={1} />
+      </div>,
+      { wrapper },
+    );
+    await user.click(screen.getByRole("button", { name: "+1" }));
+    expect(await screen.findByText("overflow")).toBeDefined();
+    expect(onParentClick).toHaveBeenCalledOnce();
   });
 
   it("applies badgeClassName to each badge", () => {

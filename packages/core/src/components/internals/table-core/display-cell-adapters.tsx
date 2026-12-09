@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { parseDate } from "@internationalized/date";
 import { Link } from "react-router";
 import { BadgeList, toValueArray } from "@/components/badge-list";
@@ -63,7 +63,11 @@ function renderMoney<TRow extends Record<string, unknown>>(
     (typeof options?.currency === "function" ? options.currency(row) : options?.currency) || "USD";
 
   // `maxDecimals` raises the cap above the currency default while retaining its minimum.
-  const formatOptions: Intl.NumberFormatOptions = { style: "currency", currency };
+  const formatOptions: Intl.NumberFormatOptions = {
+    style: "currency",
+    currency,
+    currencySign: options?.currencySign,
+  };
   if (options?.maxDecimals != null) formatOptions.maximumFractionDigits = options.maxDecimals;
   let formatted: string;
   try {
@@ -73,6 +77,7 @@ function renderMoney<TRow extends Record<string, unknown>>(
     formatted = new Intl.NumberFormat(options?.locale, {
       style: "currency",
       currency: "USD",
+      currencySign: options?.currencySign,
     }).format(num);
   }
   return <span className="astw:tabular-nums">{formatted}</span>;
@@ -133,6 +138,7 @@ function renderBadge(
   value: unknown,
   options: BadgeCellOptions | undefined,
   resolveLabel: ((value: string) => string) | undefined,
+  onOverflowClick: MouseEventHandler<HTMLElement> | undefined,
 ): ReactNode {
   if (toValueArray(value).filter((item) => item != null && item !== "").length === 0)
     return PLACEHOLDER;
@@ -142,6 +148,7 @@ function renderBadge(
       options={options}
       maxVisible={options?.maxVisible}
       resolveLabel={resolveLabel}
+      onOverflowClick={onOverflowClick}
     />
   );
 }
@@ -150,13 +157,18 @@ function renderLink<TRow extends Record<string, unknown>>(
   value: unknown,
   row: TRow,
   options: LinkCellOptions<TRow>,
+  onClick: MouseEventHandler<HTMLElement> | undefined,
 ): ReactNode {
   if (isEmpty(value)) return PLACEHOLDER;
   const label = String(value);
   const href = options.href(row);
   if (!href) return label;
   return (
-    <Link to={href} className="astw:text-primary astw:underline-offset-4 astw:hover:underline">
+    <Link
+      to={href}
+      className="astw:text-primary astw:underline-offset-4 astw:hover:underline"
+      onClick={onClick}
+    >
       {label}
     </Link>
   );
@@ -209,16 +221,16 @@ export const displayCellAdapters = {
         context: ValueRendererContext,
       ): ValueRenderer<TRow> =>
       (value) =>
-        renderBadge(value, display.typeOptions, context.resolveBadgeLabel),
+        renderBadge(value, display.typeOptions, context.resolveBadgeLabel, context.onControlClick),
   },
   link: {
     defaultAlign: "left",
     createRenderer:
       <TRow extends Record<string, unknown>>(
         display: TypedColumnDisplay<TRow, "link">,
-        _context: ValueRendererContext,
+        context: ValueRendererContext,
       ): ValueRenderer<TRow> =>
       (value, row) =>
-        renderLink(value, row, display.typeOptions),
+        renderLink(value, row, display.typeOptions, context.onControlClick),
   },
 } satisfies { [K in ColumnCellType]: DisplayCellAdapter<K> };

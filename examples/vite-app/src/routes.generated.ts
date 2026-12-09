@@ -31,6 +31,7 @@ export type GeneratedRouteParams = {
   "/showcase/colors": {};
   "/showcase/csv-importer": {};
   "/showcase/data-table": {};
+  "/showcase/data-table-column-settings": {};
   "/showcase/data-table-empty": {};
   "/showcase/data-table-lab": {};
   "/showcase/data-table-selection": {};
@@ -48,6 +49,7 @@ export type GeneratedRouteParams = {
   "/showcase/metric-card": {};
   "/showcase/primitives": {};
   "/showcase/spinner": {};
+  "/showcase/stepper": {};
   "/showcase/timeline": {};
   "/showcase/toolbar": {};
   "/showcase/tree": {};

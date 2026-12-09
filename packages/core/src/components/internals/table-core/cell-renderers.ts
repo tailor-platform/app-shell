@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import type { ColumnCellType, TypedColumnDisplay, ValueDisplayDescriptor } from "./column-types";
 import { displayCellAdapters } from "./display-cell-adapters";
 
@@ -12,6 +12,8 @@ export interface ValueRendererContext {
   timeZone: string;
   /** Optional, already-resolved display label policy for individual badge values. */
   resolveBadgeLabel?: (value: string) => string;
+  /** Stops built-in controls from also activating their containing row. */
+  onControlClick?: MouseEventHandler<HTMLElement>;
 }
 
 export interface DisplayCellAdapter<K extends ColumnCellType> {

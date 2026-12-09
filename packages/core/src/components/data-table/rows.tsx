@@ -1,4 +1,13 @@
-import { Fragment, useId, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import {
+  Fragment,
+  useId,
+  useMemo,
+  useRef,
+  type ComponentProps,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Ellipsis } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTimeZone } from "@/contexts/appshell-context";
@@ -7,7 +16,14 @@ import { Button } from "@/components/button";
 import { Checkbox } from "@/components/checkbox";
 import { Menu } from "@/components/menu";
 import { Tooltip } from "@/components/tooltip";
-import type { DataTableTreeRow, RowAction, RowExpansionOptions } from "./types";
+import type {
+  DataTableTreeRow,
+  RowAction,
+  RowActivation,
+  RowExpansionOptions,
+  RowInteraction,
+} from "./types";
+import { DataTableInteractionRow, DataTableRowPrimaryAction } from "./row-interaction";
 import { SubRowsCellContent } from "./sub-rows-cell";
 import { getCellValue, createTypedValueRenderer } from "./cell-renderers";
 import { DataTableCellContextMenu, getCellContextValue } from "./context-menu";
@@ -27,15 +43,17 @@ import {
   type PinLayout,
 } from "./column-layout";
 
+const stopClickPropagation = (event: MouseEvent<HTMLElement>) => event.stopPropagation();
+
 interface DataTableRowsProps<TRow extends Record<string, unknown>> {
   rows: TRow[];
   pinLayout: PinLayout<TRow>;
   hasSelection: boolean;
-  hasRowActions: boolean;
+  hasActionsColumn: boolean;
   isRowSelected: (row: TRow) => boolean;
   toggleRowSelection?: (row: TRow) => void;
   rowActions?: RowAction<TRow>[];
-  onClickRow?: (row: TRow) => void;
+  rowActivation?: RowActivation<TRow>;
   totalColSpan: number;
   rowExpansion?: RowExpansionOptions<TRow>;
   /** Optional — `DataTableContextValue` may be hand-constructed without it. */
@@ -56,11 +74,11 @@ function DataTableRows<TRow extends Record<string, unknown>>({
   rows,
   pinLayout,
   hasSelection,
-  hasRowActions,
+  hasActionsColumn,
   isRowSelected,
   toggleRowSelection,
   rowActions,
-  onClickRow,
+  rowActivation,
   totalColSpan,
   rowExpansion,
   isRowExpanded,
@@ -77,6 +95,10 @@ function DataTableRows<TRow extends Record<string, unknown>>({
   const { value: timeZone } = useTimeZone();
   const hasExpand = !!rowExpansion;
   const { ordered, keys, placements, selection, expand, actions } = pinLayout;
+  const rowInteraction = rowActivation?.type === "legacy" ? undefined : rowActivation;
+  const onLegacyClick = rowActivation?.type === "legacy" ? rowActivation.onClick : undefined;
+  const onControlClick = rowInteraction ? stopClickPropagation : undefined;
+  const onControlAuxClick = rowInteraction?.type === "link" ? stopClickPropagation : undefined;
   // Intl formatter construction is costly; avoid repeating it for every cell render.
   const cellRenderers = useMemo(
     () =>
@@ -84,7 +106,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
         ordered
           .filter((col) => !col.render)
           .map((col) => {
-            const context = { timeZone };
+            const context = onControlClick ? { timeZone, onControlClick } : { timeZone };
             const readonly = createTypedValueRenderer(col, context);
             const editable =
               col.type === "link"
@@ -93,7 +115,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
             return [col, { readonly, editable }];
           }),
       ),
-    [ordered, timeZone],
+    [ordered, timeZone, onControlClick],
   );
   const {
     contextMenu: cellContextMenu,
@@ -102,7 +124,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
     handleContextMenuCloseComplete: handleCellContextMenuCloseComplete,
     getCellContextMenuHandlers,
   } = useCellContextMenu();
-  const navigation = useCellEditNavigation();
+  const navigation = useCellEditNavigation(!rowInteraction);
   // Namespaced so an id-less row's index fallback can't collide with a real
   // id of the same digits — React reconciles duplicate keys by position,
   // pairing a detail panel with the wrong row.
@@ -117,18 +139,24 @@ function DataTableRows<TRow extends Record<string, unknown>>({
     return rowId != null ? `id:${String(rowId)}` : `idx:${rowIndex}`;
   });
   const selectionEnabled = !!toggleRowSelection;
-  // Tab / Shift+Tab move between editable cells in the order they render.
-  navigation.setOrder(rowKeys, ordered?.map((col) => keys.get(col) as string) ?? []);
+  // Legacy tables retain editor-to-editor moves; row interactions use native Tab order.
+  navigation.setOrder(
+    rowKeys,
+    ordered.map((col) => keys.get(col) as string),
+  );
   // In a table people edit, every data cell says what a click does: editors
   // show a text or pointer cursor, and the rest show "not allowed". Skipped when
   // rows are clickable, where the row click is what the cursor should promise.
-  const blockReadOnlyCells = !onClickRow && (ordered?.some(isEditableColumn) ?? false);
+  const blockReadOnlyCells = !rowActivation && ordered.some(isEditableColumn);
   const warnedMissingIdRef = useRef(false);
 
   return (
     <>
       {items.map((item, rowIndex) => {
         const { row } = item;
+        const primaryEnabled = !!rowInteraction && (rowInteraction.canApply?.(row) ?? true);
+        const primaryLinkTo =
+          primaryEnabled && rowInteraction?.type === "link" ? rowInteraction.href(row) : undefined;
         const rowId = (row as Record<string, unknown>)["id"];
         const checkState = getRowCheckState?.(row);
         const selected = checkState?.checked ?? isRowSelected?.(row) ?? false;
@@ -146,7 +174,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
         const panelId = `${baseId}-panel-${domKey}`;
         const triggerId = `${baseId}-trigger-${domKey}`;
         const dataRow = (
-          <Table.Row
+          <DataTableInteractionRow
             data-slot="data-table-row"
             aria-selected={selectionEnabled ? selected : undefined}
             // `Table.Row` styles the selected background off `data-[state=selected]`,
@@ -154,8 +182,24 @@ function DataTableRows<TRow extends Record<string, unknown>>({
             // their own `group-aria-selected:bg-muted`) tint on selection, leaving
             // the scrollable cells un-highlighted. `aria-selected` stays for a11y.
             data-state={selectionEnabled && selected ? "selected" : undefined}
-            className={cn("astw:group", onClickRow && "astw:cursor-pointer")}
-            onClick={onClickRow ? () => onClickRow(row) : undefined}
+            className={cn("astw:group", (onLegacyClick || primaryEnabled) && "astw:cursor-pointer")}
+            onClick={onLegacyClick ? () => onLegacyClick(row) : undefined}
+            shortcut={primaryEnabled && !cellContextMenuOpen ? rowInteraction?.type : undefined}
+            renderActions={
+              hasActionsColumn
+                ? (actionRef) => (
+                    <RowActionsCell
+                      placement={actions}
+                      row={row}
+                      rowActions={rowActions}
+                      interaction={rowInteraction}
+                      actionRef={actionRef}
+                      enabled={primaryEnabled}
+                      linkTo={primaryLinkTo}
+                    />
+                  )
+                : undefined
+            }
           >
             {hasSelection &&
               toggleRowSelection &&
@@ -169,7 +213,8 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                   <Table.Cell
                     style={style}
                     className={className}
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={stopClickPropagation}
+                    onAuxClick={onControlAuxClick}
                   >
                     <Checkbox
                       checked={selected}
@@ -193,7 +238,8 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                   <Table.Cell
                     style={style}
                     className={className}
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={stopClickPropagation}
+                    onAuxClick={onControlAuxClick}
                   >
                     {expandable && toggleRowExpansion && (
                       <RowExpandToggle
@@ -284,6 +330,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                       typeof raw === "string" || typeof raw === "number" ? String(raw) : undefined
                     }
                     onToggle={() => toggleSubRows?.(row)}
+                    onControlAuxClick={onControlAuxClick}
                     selection={
                       selectionInTree && toggleRowSelection
                         ? {
@@ -321,13 +368,21 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                 headerLabel,
                 value: menuValue,
                 filterConfig: col.filter,
+                rowLinkTo: primaryLinkTo,
               });
+              const skipRowClick = rowInteraction !== undefined && col.skipRowClick === true;
               const cellProps = {
                 "data-slot": "data-table-cell" as const,
+                "data-skip-row-click": skipRowClick ? "" : undefined,
+                onClick: col.edit !== undefined ? onControlClick : undefined,
+                onAuxClick: col.edit !== undefined ? onControlAuxClick : undefined,
                 title: customCellProps?.title,
                 style: { ...cellStyle, WebkitTouchCallout: "none" } satisfies CSSProperties,
                 className: cn(
                   cellClassName,
+                  !editable &&
+                    (skipRowClick || (rowInteraction && col.edit !== undefined)) &&
+                    "astw:cursor-default",
                   blockReadOnlyCells && !editable && "astw:cursor-not-allowed",
                   customCellProps?.className,
                 ),
@@ -368,25 +423,7 @@ function DataTableRows<TRow extends Record<string, unknown>>({
                 </Table.Cell>
               );
             })}
-            {hasRowActions &&
-              rowActions &&
-              (() => {
-                const { style, className } = pinCellProps(
-                  actions,
-                  { style: { width: ACTIONS_WIDTH }, className: "astw:pr-2!" },
-                  "body",
-                );
-                return (
-                  <Table.Cell
-                    style={style}
-                    className={className}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <RowActionsMenu actions={rowActions} row={row} />
-                  </Table.Cell>
-                );
-              })()}
-          </Table.Row>
+          </DataTableInteractionRow>
         );
 
         // `expanded` is always false without `rowExpansion`, so a table
@@ -417,6 +454,53 @@ function DataTableRows<TRow extends Record<string, unknown>>({
         onCloseComplete={handleCellContextMenuCloseComplete}
       />
     </>
+  );
+}
+
+function RowActionsCell<TRow extends Record<string, unknown>>({
+  placement,
+  row,
+  rowActions,
+  interaction,
+  actionRef,
+  enabled,
+  linkTo,
+}: {
+  placement: PinLayout<TRow>["actions"];
+  row: TRow;
+  rowActions?: RowAction<TRow>[];
+  interaction?: RowInteraction<TRow>;
+  actionRef: ComponentProps<typeof DataTableRowPrimaryAction>["actionRef"];
+  enabled: boolean;
+  linkTo?: string;
+}) {
+  const menu = rowActions?.length ? <RowActionsMenu actions={rowActions} row={row} /> : null;
+
+  return (
+    <Table.Cell
+      {...pinCellProps(
+        placement,
+        { style: { width: ACTIONS_WIDTH }, className: "astw:pr-2!" },
+        "body",
+      )}
+      onClick={stopClickPropagation}
+      onAuxClick={interaction?.type === "link" ? stopClickPropagation : undefined}
+    >
+      {interaction ? (
+        <div className="astw:inline-flex astw:items-center astw:gap-1 astw:whitespace-nowrap">
+          {menu}
+          <DataTableRowPrimaryAction
+            actionRef={actionRef}
+            interaction={interaction}
+            row={row}
+            enabled={enabled}
+            linkTo={linkTo}
+          />
+        </div>
+      ) : (
+        menu
+      )}
+    </Table.Cell>
   );
 }
 

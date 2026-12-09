@@ -12,6 +12,8 @@ import ReactMarkdown from "react-markdown";
 import {
   AppearanceSwitcher,
   AppShell,
+  Badge,
+  badgeVariants,
   buttonVariants,
   Card,
   defineModule,
@@ -28,9 +30,11 @@ import {
   useAppShellScrollContainer,
   useLocation,
 } from "@tailor-platform/app-shell";
+import { name, repository, version } from "@tailor-platform/app-shell/package.json";
 
 import { DocPage } from "./_lib/DocPage";
 import logo from "./assets/logo.svg";
+import { deploymentBadge } from "./deployment";
 import { type DocUnit, units } from "./docs";
 import HomePage from "./pages/page";
 import { sectionForPath, sections } from "./sections";
@@ -215,6 +219,12 @@ function DocsOutlet() {
   return <GlobalHeaderLayout.Outlet />;
 }
 
+const buildBadge = deploymentBadge(
+  import.meta.env.DEV,
+  { name, version, repositoryUrl: repository.url },
+  import.meta.env.VITE_DOCS_PREVIEW_PR_NUMBER,
+);
+
 function DocsLayout() {
   const { title } = useAppShell();
   const { pathname } = useLocation();
@@ -231,12 +241,15 @@ function DocsLayout() {
         <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
           <Link
             to="/"
-            className="flex shrink-0 basis-full items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring sm:basis-auto"
+            className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
           >
             <img src={logo} alt="" width={24} height={24} className="rounded-sm" />
             <Text.span variant="heading-sm">{title}</Text.span>
           </Link>
-          <nav aria-label="Documentation section" className="flex gap-1">
+          <nav
+            aria-label="Documentation section"
+            className="order-last flex basis-full gap-1 sm:order-none sm:basis-auto"
+          >
             {sections.map((section) => {
               const active = activeSection === section;
               return (
@@ -255,7 +268,20 @@ function DocsLayout() {
               );
             })}
           </nav>
-          <div className="ml-auto shrink-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {buildBadge.href ? (
+              <a
+                href={buildBadge.href}
+                className={badgeVariants({
+                  variant: buildBadge.variant,
+                  className: "cursor-pointer! whitespace-nowrap hover:underline",
+                })}
+              >
+                {buildBadge.label}
+              </a>
+            ) : (
+              <Badge variant={buildBadge.variant}>{buildBadge.label}</Badge>
+            )}
             <AppearanceSwitcher />
           </div>
         </header>

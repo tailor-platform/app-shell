@@ -1,9 +1,22 @@
-import { memo, type ComponentProps, type ReactNode } from "react";
+import {
+  memo,
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
+import { Maximize2Icon } from "lucide-react";
 import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 
 import {
+  Button,
+  Dialog,
   ItemList,
   Layout,
   Link,
@@ -39,24 +52,149 @@ function mdHrefToRoute(href: string, output: string): string | null {
 
 const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
 
-function ExampleTabs({ example }: { example: Example }) {
+const MIN_PREVIEW_WIDTH = 25;
+const MAX_PREVIEW_WIDTH = 75;
+
+function ExpandedExamplePanes({
+  attachPreview,
+  code,
+}: {
+  attachPreview: (slot: HTMLDivElement | null) => void;
+  code: string;
+}) {
+  const previewId = useId();
+  const panes = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(60);
+  const drag = useRef({ x: 0, width: 0, containerWidth: 1 });
+  const resize = (next: number) => {
+    setWidth(Math.min(MAX_PREVIEW_WIDTH, Math.max(MIN_PREVIEW_WIDTH, next)));
+  };
+
   return (
-    <div className="min-w-0 rounded-lg border border-border">
-      <Tabs.Root defaultValue="preview" variant="line">
-        <Tabs.List aria-label={`${example.label} example`} className="border-b border-border px-4">
-          <Tabs.Tab value="preview">Preview</Tabs.Tab>
-          <Tabs.Tab value="code">Code</Tabs.Tab>
-        </Tabs.List>
-        <Tabs.Panel value="preview" className="relative mt-0! overflow-x-auto p-4">
-          <example.Component />
-        </Tabs.Panel>
-        <Tabs.Panel value="code" className="mt-0!">
-          <pre className={`${codeBlockClass} rounded-t-none`}>
-            <code>{example.code}</code>
-          </pre>
-        </Tabs.Panel>
-      </Tabs.Root>
+    <div
+      ref={panes}
+      className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:overflow-hidden"
+      style={{ "--preview-width": `${width}%` } as CSSProperties}
+    >
+      <section
+        id={previewId}
+        className="min-w-0 border-b border-border lg:overflow-auto lg:border-b-0"
+      >
+        <Text.h3 variant="label-md" className="px-4 pt-3">
+          Preview
+        </Text.h3>
+        <div ref={attachPreview} className="relative overflow-x-auto p-4" />
+      </section>
+      <div className="relative hidden before:h-full before:w-px before:bg-border hover:before:bg-primary has-[:focus-visible]:before:w-0.5 has-[:focus-visible]:before:bg-ring lg:grid lg:place-items-center">
+        <input
+          type="range"
+          aria-label="Resize Preview"
+          aria-controls={previewId}
+          aria-valuetext={`${Math.round(width)}%`}
+          min={MIN_PREVIEW_WIDTH}
+          max={MAX_PREVIEW_WIDTH}
+          step="any"
+          value={width}
+          className="absolute inset-0 size-full cursor-col-resize touch-none opacity-0"
+          onChange={(event) => resize(event.currentTarget.valueAsNumber)}
+          onPointerDown={(event) => {
+            if (event.button !== 0 || !event.isPrimary || !panes.current?.clientWidth) return;
+            // The slider provides keyboard navigation; pointer movement is relative to the pane.
+            event.preventDefault();
+            event.currentTarget.focus({ preventScroll: true });
+            drag.current = { x: event.clientX, width, containerWidth: panes.current.clientWidth };
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerMove={(event) => {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+            const start = drag.current;
+            resize(start.width + ((event.clientX - start.x) / start.containerWidth) * 100);
+          }}
+        />
+      </div>
+      <section className="min-w-0 bg-muted lg:overflow-auto">
+        <Text.h3 variant="label-md" className="px-4 pt-3">
+          Code
+        </Text.h3>
+        <pre className={codeBlockClass}>
+          <code>{code}</code>
+        </pre>
+      </section>
     </div>
+  );
+}
+
+function ExampleTabs({ example }: { example: Example }) {
+  const [expanded, setExpanded] = useState(false);
+  const [previewHeight, setPreviewHeight] = useState(0);
+  const popup = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // Move the portal host, not the live example, so React and form state survive.
+  const [preview] = useState(() => document.createElement("div"));
+  const inlineSlot = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot && !expanded) slot.append(preview);
+    },
+    [expanded, preview],
+  );
+  const expandedSlot = useCallback(
+    (slot: HTMLDivElement | null) => {
+      if (slot && expanded) slot.append(preview);
+    },
+    [expanded, preview],
+  );
+
+  return (
+    <Dialog.Root
+      open={expanded}
+      onOpenChange={(open) => {
+        if (open) setPreviewHeight(preview.offsetHeight);
+        setExpanded(open);
+      }}
+    >
+      <div className="min-w-0 rounded-lg border border-border">
+        <Tabs.Root defaultValue="preview" variant="capsule" size="sm">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+            <Tabs.List aria-label={`${example.label} example`}>
+              <Tabs.Tab value="preview">Preview</Tabs.Tab>
+              <Tabs.Tab value="code">Code</Tabs.Tab>
+            </Tabs.List>
+            <Dialog.Trigger
+              ref={trigger}
+              aria-label={`Expand ${example.label} example`}
+              title="Expand example"
+              render={<Button variant="ghost" size="icon" className="size-8! shrink-0" />}
+            >
+              <Maximize2Icon aria-hidden="true" />
+            </Dialog.Trigger>
+          </div>
+          <Tabs.Panel
+            value="preview"
+            keepMounted
+            className="relative mt-0! min-h-40 overflow-x-auto px-4 py-6"
+          >
+            <div ref={inlineSlot} style={{ minHeight: expanded ? previewHeight : undefined }} />
+          </Tabs.Panel>
+          <Tabs.Panel value="code" className="mt-0!">
+            <pre className={`${codeBlockClass} rounded-t-none`}>
+              <code>{example.code}</code>
+            </pre>
+          </Tabs.Panel>
+        </Tabs.Root>
+      </div>
+      <Dialog.Content
+        ref={popup}
+        initialFocus={popup}
+        finalFocus={trigger}
+        className="inset-0! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-child]:static! [&>button:last-child]:col-start-1 [&>button:last-child]:row-start-1 [&>button:last-child]:mr-3 [&>button:last-child]:[place-self:center_end]"
+      >
+        <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
+          <Dialog.Title>{example.label}</Dialog.Title>
+        </Dialog.Header>
+        <ExpandedExamplePanes attachPreview={expandedSlot} code={example.code} />
+      </Dialog.Content>
+      {createPortal(<example.Component />, preview)}
+    </Dialog.Root>
   );
 }
 
@@ -100,7 +238,7 @@ function DocumentBody({
                 <ItemList.Item
                   key={id}
                   render={<a href={`#${encodeURIComponent(id)}`} />}
-                  className="min-h-8 h-auto! [&_[data-slot=item-list-label]]:whitespace-normal! [&_[data-slot=item-list-label]]:wrap-anywhere"
+                  className="min-h-8 h-auto! py-1.5! [&_[data-slot=item-list-label]]:whitespace-normal! [&_[data-slot=item-list-label]]:wrap-anywhere"
                   style={{ paddingInlineStart: `${0.5 + depth * 0.75}rem` }}
                 >
                   {label}

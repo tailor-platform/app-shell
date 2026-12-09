@@ -447,7 +447,7 @@ const GridDemoPage = () => (
 
         {/* 🔽 Auto-fit gallery — as many ≥240px cards as fit, no breakpoints */}
         <section className="flex flex-col gap-3">
-          <SectionTitle>Auto-fit · columns={{ minWidth: 240 }}</SectionTitle>
+          <SectionTitle>{"Auto-fit · columns={{ minWidth: 240 }}"}</SectionTitle>
           <Grid columns={{ minWidth: 240 }} gap={4}>
             {warehouses.map((wh) => (
               <Card.Root key={wh.id}>

@@ -1,65 +1,90 @@
 import {
   AppShell,
+  AppearanceSwitcher,
+  DatePicker,
   GlobalHeaderLayout,
   SidebarItem,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarSection,
-  SidebarSeparator,
+  Text,
+  parseDate,
+  useLocation,
+  useNavigate,
   type SearchSource,
 } from "@tailor-platform/app-shell";
-import { BellIcon } from "lucide-react";
-import { searchOrders, searchRecentOrders } from "./fake-search";
-import { labels } from "./i18n-labels";
-import { headerActions, PanelsBody } from "./panels-body";
-import { AssistantProvider } from "./assistant-context";
+import { useMemo } from "react";
+import { labels, useT } from "./i18n-labels";
+import { OrderProvider, useOrders } from "./mocks/order-store";
+import { products, searchOrders } from "./mocks/purchasing";
+import { paths } from "./routes.generated";
 
-// Demonstrates multiple search sources in the command palette
-const searchSources: SearchSource[] = [
-  {
-    prefix: "ORD",
-    title: "Orders",
-    search: searchOrders,
-  },
-  {
-    prefix: "REC",
-    title: "Recent Orders",
-    search: searchRecentOrders,
-  },
-];
+function DemoDatePicker() {
+  const t = useT();
+  const { demoDate, setDemoDate } = useOrders();
+  const { pathname, search, hash } = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <div className="flex items-center gap-2">
+      <Text.span variant="label-sm" className="hidden sm:inline">
+        {t("demoDate")}
+      </Text.span>
+      <DatePicker
+        aria-label={t("demoDate")}
+        className="w-36"
+        value={parseDate(demoDate)}
+        firstDayOfWeek="mon"
+        isRequired
+        onChange={(value) => {
+          if (!value) return;
+          const date = value.toString();
+          if (demoDate === date) return;
+          setDemoDate(date);
+          const params = new URLSearchParams(search);
+          if (pathname === paths.for("/dashboard") && params.has("week")) {
+            params.delete("week");
+            navigate({ pathname, search: params.toString(), hash }, { replace: true });
+          }
+        }}
+      />
+    </div>
+  );
+}
 
 const AppInner = () => {
+  const { orders } = useOrders();
+  const searchSources = useMemo<SearchSource[]>(
+    () => [
+      {
+        prefix: "PO",
+        title: "Purchase orders",
+        search: async (query) =>
+          searchOrders(orders, query).map(({ id, productId, supplier }) => ({
+            key: id,
+            label: id,
+            description: `${supplier} · ${products[productId]}`,
+            path: paths.for("/dashboard/orders/:id", { id }),
+          })),
+      },
+    ],
+    [orders],
+  );
   return (
-    <AppShell title="File-Based Routing Demo" searchSources={searchSources}>
+    <AppShell title="Purchasing & receiving" searchSources={searchSources} timeZone="UTC">
       {/* GlobalHeaderLayout bundles the "global header + icon rail" mode: an
           app-wide top bar over the whole shell and a sidebar that collapses to a
           persistent icon rail (toggle at the bottom-left). */}
       <GlobalHeaderLayout
-        header={<GlobalHeaderLayout.DefaultHeader actions={headerActions} />}
-        body={<PanelsBody />}
+        header={
+          <GlobalHeaderLayout.DefaultHeader
+            actions={[<DemoDatePicker key="date" />, <AppearanceSwitcher key="appearance" />]}
+          />
+        }
         sidebar={
           <GlobalHeaderLayout.DefaultSidebar>
-            {/* A custom sidebar action, composed from the low-level primitives
-                so it collapses to an icon (with tooltip) in icon-rail mode,
-                exactly like the built-in nav items. */}
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                render={<button type="button" />}
-                tooltip="Notifications"
-                onClick={() => alert("Notifications")}
-              >
-                <BellIcon className="size-4" />
-                <span>Notifications</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarItem to="/" />
-            <SidebarSeparator />
             <SidebarSection title={labels.t("navMain")}>
               <SidebarItem to="/dashboard" activeMatch="exact" />
               <SidebarItem to="/dashboard/orders" />
               <SidebarItem to="/dashboard/products" />
-              <SidebarItem to="/settings" />
-              <SidebarItem to="/dashboard/panels" />
             </SidebarSection>
           </GlobalHeaderLayout.DefaultSidebar>
         }
@@ -69,9 +94,9 @@ const AppInner = () => {
 };
 
 const App = () => (
-  <AssistantProvider>
+  <OrderProvider>
     <AppInner />
-  </AssistantProvider>
+  </OrderProvider>
 );
 
 export default App;

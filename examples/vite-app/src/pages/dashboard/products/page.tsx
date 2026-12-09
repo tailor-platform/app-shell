@@ -1,174 +1,172 @@
-import { useState } from "react";
 import {
+  Button,
+  CellEditError,
   DataTable,
   Layout,
+  Link,
+  Text,
+  Toolbar,
   useDataTable,
+  useNavigate,
   useURLCollectionVariables,
-  createColumnHelper,
   type AppShellPageProps,
-  type DataTableAction,
-  type RowAction,
-  type SelectionAction,
+  type Column,
 } from "@tailor-platform/app-shell";
 import { Package } from "lucide-react";
-import { allProducts, type Product, useProductsQuery } from "../../../mock-products";
-
-const productMetadata = {
-  name: "product",
-  pluralForm: "products",
-  fields: [
-    { name: "id", type: "uuid", required: true },
-    { name: "name", type: "string", required: true },
-    { name: "description", type: "string", required: true },
-    { name: "category", type: "string", required: true },
-    { name: "price", type: "number", required: true },
-    { name: "stock", type: "number", required: false },
-    {
-      name: "status",
-      type: "enum",
-      required: true,
-      enumValues: ["Active", "Draft", "Archived"],
-    },
-    { name: "publishedAt", type: "datetime", required: true },
-    { name: "tags", type: "string", required: false },
-  ],
-} as const;
-
-const { column, inferColumns } = createColumnHelper<Product>();
-const infer = inferColumns(productMetadata);
-
-const columns = [
-  column({
-    ...infer("name"),
-    render: (row) => <span className="font-medium">{row.name}</span>,
-  }),
-  column({ ...infer("description"), type: "text", truncate: true }),
-  column(infer("category")),
-  column({ ...infer("price"), type: "money" }),
-  column({ ...infer("stock"), type: "number" }),
-  column({
-    ...infer("status"),
-    type: "badge",
-    typeOptions: {
-      badgeVariantMap: {
-        Active: "success",
-        Draft: "outline-warning",
-        Archived: "neutral",
-      },
-    },
-  }),
-  column({
-    ...infer("tags"),
-    type: "badge",
-    typeOptions: {
-      badgeVariantMap: {
-        Premium: "warning",
-        Ergonomic: "success",
-        Office: "outline-info",
-        Wireless: "outline-neutral",
-      },
-      defaultBadgeVariant: "neutral",
-      maxVisible: 2,
-    },
-  }),
-];
-
-// Share presentation only; each operation owns its eligibility checks.
-const deleteProduct: DataTableAction = {
-  id: "delete",
-  label: "Delete",
-  variant: "destructive",
-};
-
-const rowActions: RowAction<Product>[] = [
-  {
-    id: "edit",
-    label: "Edit",
-    onClick: (row) => alert(`Edit: ${row.name}`),
-  },
-  {
-    ...deleteProduct,
-    canApply: (row) => row.status !== "Active",
-    onClick: (row) => alert(`Delete: ${row.name}`),
-  },
-];
-
-const names = (rows: Product[]) => rows.map((row) => row.name).join(", ");
-
-// 🧪 Dummy Data: resolve IDs against the complete mock backend, not the current page.
-const selectedProducts = (ids: string[]) => allProducts.filter((row) => ids.includes(row.id));
-
-// Alert-only previews leave selection unchanged; a real mutation should report
-// completed IDs and remove only those IDs from the current selection.
-const actions: SelectionAction[] = [
-  {
-    id: "publish",
-    label: "Publish",
-    onClick: (ids) =>
-      alert(`Publish: ${names(selectedProducts(ids).filter((row) => row.status === "Draft"))}`),
-  },
-  {
-    id: "archive",
-    label: "Archive",
-    onClick: (ids) =>
-      alert(`Archive: ${names(selectedProducts(ids).filter((row) => row.status !== "Archived"))}`),
-  },
-  {
-    ...deleteProduct,
-    onClick: (ids) =>
-      alert(`Delete: ${names(selectedProducts(ids).filter((row) => row.status !== "Active"))}`),
-  },
-];
+import { labels, useT } from "../../../i18n-labels";
+import { useOrders } from "../../../mocks/order-store";
+import {
+  isValidReorderPoint,
+  productCategoryIds,
+  productMetadata,
+  products,
+  queryProducts,
+  type ProductRow,
+} from "../../../mocks/purchasing";
+import { useMockQuery } from "../../../mocks/use-mock-query";
+import { paths } from "../../../routes.generated";
 
 const ProductsPage = () => {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  // Single composed hook: filter/sort/pagination state is persisted to the URL
-  // (bookmarkable, back-button friendly) and the URL seeds the initial state
-  // synchronously, so the first fetch already reflects the URL. Check the
-  // address bar as you interact.
+  const t = useT();
+  const navigate = useNavigate();
+  const { orders, reorderPoints, setReorderPoint } = useOrders();
   const { variables, control } = useURLCollectionVariables({
-    params: { pageSize: 25 },
+    params: { pageSize: 5 },
     tableMetadata: productMetadata,
   });
-
-  const { data, loading } = useProductsQuery(variables);
-
+  const { loading, error, retry } = useMockQuery(variables);
+  const columns: Column<ProductRow>[] = [
+    {
+      id: "id",
+      label: t("sku"),
+      type: "text",
+      pin: "left",
+      width: 120,
+      accessor: (row) => (row.children ? null : row.id),
+      sort: { type: "string", field: "id" },
+      filter: {
+        type: "enum",
+        field: "id",
+        options: Object.keys(products).map((sku) => ({ value: sku, label: sku })),
+      },
+    },
+    {
+      id: "name",
+      label: t("item"),
+      accessor: (row) => (row.children ? null : row.name),
+      sort: { type: "string", field: "name" },
+      filter: { type: "string", field: "name", operators: ["contains"] },
+      render: ({ id, name, children }) =>
+        children ? (
+          "—"
+        ) : (
+          <Link
+            className="font-medium text-primary underline-offset-4 hover:underline"
+            aria-label={t("productOrders", { product: name })}
+            to={{
+              pathname: paths.for("/dashboard/orders"),
+              search: new URLSearchParams({ "f.productId:eq": id }).toString(),
+            }}
+          >
+            {name}
+          </Link>
+        ),
+    },
+    {
+      id: "receivedUnits",
+      label: t("receivedUnits"),
+      type: "number",
+      sort: { type: "number", field: "receivedUnits" },
+    },
+    {
+      id: "reorderPoint",
+      label: t("reorderPoint"),
+      type: "number",
+      sort: { type: "number", field: "reorderPoint" },
+      edit: {
+        canEdit: (row) => !row.children,
+        onValueCommitted: (row, value) => {
+          if (row.children) return;
+          if (!isValidReorderPoint(value)) {
+            throw new CellEditError(t("invalidReorderPoint"));
+          }
+          setReorderPoint(row.id, value);
+        },
+      },
+    },
+  ];
   const table = useDataTable({
     columns,
-    data: data
-      ? {
-          rows: data.edges.map((e) => e.node),
-          pageInfo: data.pageInfo,
-          total: data.total,
-        }
-      : undefined,
-    loading,
+    tableId: "product-catalogue",
+    data: queryProducts(orders, variables, reorderPoints),
     control,
-    rowActions,
-    onClickRow: (row) => alert(`Clicked: ${row.name}`),
-    rowSelection: { selectedIds, onChange: setSelectedIds, actions },
+    loading,
+    error,
+    subRows: {
+      defaultExpandedIds: productCategoryIds,
+      getSubRows: (row) => row.children,
+      hierarchyColumn: {
+        label: t("productCategory"),
+        width: 180,
+        accessor: (row) => row.name,
+        render: (row) => (row.children ? row.name : null),
+      },
+    },
+    rowSelection: {
+      selectionStrategy: "leaves",
+      actions: [
+        {
+          id: "related-orders",
+          label: t("viewOrders"),
+          onClick: (ids) =>
+            navigate({
+              pathname: paths.for("/dashboard/orders"),
+              search: new URLSearchParams({ "f.productId:in": JSON.stringify(ids) }).toString(),
+            }),
+        },
+      ],
+    },
   });
 
   return (
-    // `fill` pins the page chrome: the title, table header, and footer stay
-    // visible while the rows region scrolls internally.
     <Layout fill>
-      <Layout.Header title="Products" />
-      <Layout.Column>
-        <p className="mb-4 text-sm text-muted-foreground">
-          DataTable with mock remote query, pagination, sorting, and filters — all synced to the URL
-          via <code className="bg-muted rounded px-1">useURLCollectionVariables</code>. Sort a
-          column, change page size, or add a filter, then check the address bar. Deep-link state
-          (e.g. <code className="bg-muted rounded px-1">?p=10&amp;s=price:desc</code>) hydrates on
-          load.
-        </p>
+      <Layout.Header title={t("productsTitle")} />
+      <Layout.Column className="gap-4">
+        <Text.p className="text-muted-foreground">{t("productSummary")}</Text.p>
         <DataTable.Root value={table}>
-          <DataTable.Toolbar>
-            <DataTable.Filters />
-          </DataTable.Toolbar>
-          <DataTable.Table />
+          <Toolbar.Root>
+            <Toolbar.Row justify="between" aria-label={t("productListControls")}>
+              <Toolbar.Group>
+                <DataTable.Filters />
+              </Toolbar.Group>
+              <Toolbar.Group className="ml-auto">
+                <DataTable.SortSettings />
+                <DataTable.ColumnSettings />
+              </Toolbar.Group>
+            </Toolbar.Row>
+          </Toolbar.Root>
+          <DataTable.Table
+            emptyContent={
+              <div className="space-y-2">
+                <Text.p>{t("noProducts")}</Text.p>
+                {control.filters.length > 0 && (
+                  <Button variant="outline" onClick={control.clearFilters}>
+                    {t("clearFilters")}
+                  </Button>
+                )}
+              </div>
+            }
+            errorContent={
+              <div className="space-y-2">
+                <Text.p className="text-danger-text">{t("productLoadError")}</Text.p>
+                <Button variant="outline" onClick={retry}>
+                  {t("retry")}
+                </Button>
+              </div>
+            }
+          />
           <DataTable.Footer>
-            <DataTable.Pagination pageSizeOptions={[10, 25, 50, 100]} />
+            <DataTable.Pagination pageSizeOptions={[5, 10, 20]} />
           </DataTable.Footer>
         </DataTable.Root>
       </Layout.Column>
@@ -177,10 +175,7 @@ const ProductsPage = () => {
 };
 
 ProductsPage.appShellPageProps = {
-  meta: {
-    title: "Products",
-    icon: <Package />,
-  },
+  meta: { title: labels.t("productsTitle"), icon: <Package /> },
 } satisfies AppShellPageProps;
 
 export default ProductsPage;

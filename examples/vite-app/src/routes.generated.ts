@@ -17,13 +17,10 @@ import { createTypedPaths } from "@tailor-platform/app-shell";
 export type GeneratedRouteParams = {
   "/": {};
   "/dashboard": {};
-  "/dashboard/long-content": {};
   "/dashboard/orders": {};
   "/dashboard/orders/:id": { id: string };
   "/dashboard/orders/:id/activity": { id: string };
-  "/dashboard/panels": {};
   "/dashboard/products": {};
-  "/settings": {};
 };
 
 /**

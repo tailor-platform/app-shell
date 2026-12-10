@@ -4,6 +4,11 @@
  * - `theme.css` restores the consumer-facing Tailwind token bridge while
  *   remaining compatible with apps that stopped importing the legacy export.
  * - `app-shell-core.css` is the library's precompiled, prefixed component CSS.
+ * - `fonts/*.css` declare Inter and Noto Sans JP. They stay outside the library
+ *   build so the app's bundler emits each woff2 as its own file; browsers then
+ *   fetch only the unicode-range subsets a page actually uses.
  */
 @import "./theme.css";
+@import "./fonts/inter.css";
+@import "./fonts/noto-sans-jp.css";
 @import "./app-shell-core.css";

@@ -166,7 +166,7 @@ type SizingMode = "columns" | "auto-fit" | "fixed";
 function GridPlayground() {
   const [sizingMode, setSizingMode] = useState<SizingMode>("columns");
   const [columns, setColumns] = useState(3);
-  const [minChildWidth, setMinChildWidth] = useState(200);
+  const [minWidth, setMinWidth] = useState(200);
   const [fixedWidth, setFixedWidth] = useState(96);
   const [gap, setGap] = useState(4);
   const [align, setAlign] = useState<NonNullable<GridProps["align"]>>("stretch");
@@ -179,7 +179,7 @@ function GridPlayground() {
     align,
     justify,
     ...(sizingMode === "auto-fit"
-      ? { minChildWidth }
+      ? { columns: { minWidth } }
       : sizingMode === "fixed"
         ? { columns: fixedTemplate }
         : { columns }),
@@ -187,7 +187,7 @@ function GridPlayground() {
 
   const sizingLine =
     sizingMode === "auto-fit"
-      ? `  minChildWidth={${minChildWidth}}`
+      ? `  columns={{ minWidth: ${minWidth} }}`
       : sizingMode === "fixed"
         ? `  columns="${fixedTemplate}"`
         : `  columns={${columns}}`;
@@ -232,14 +232,14 @@ function GridPlayground() {
             disabled={sizingMode === "auto-fit"}
           />
           <SliderControl
-            label="minChildWidth"
+            label="columns.minWidth"
             hint="Min width per item; the grid fits as many as possible per row"
-            value={minChildWidth}
+            value={minWidth}
             min={120}
             max={360}
             step={10}
             unit="px"
-            onChange={setMinChildWidth}
+            onChange={setMinWidth}
             disabled={sizingMode !== "auto-fit"}
           />
           <SliderControl
@@ -447,8 +447,8 @@ const GridDemoPage = () => (
 
         {/* 🔽 Auto-fit gallery — as many ≥240px cards as fit, no breakpoints */}
         <section className="flex flex-col gap-3">
-          <SectionTitle>Auto-fit · minChildWidth={240}</SectionTitle>
-          <Grid minChildWidth={240} gap={4}>
+          <SectionTitle>{"Auto-fit · columns={{ minWidth: 240 }}"}</SectionTitle>
+          <Grid columns={{ minWidth: 240 }} gap={4}>
             {warehouses.map((wh) => (
               <Card.Root key={wh.id}>
                 <Card.Header title={wh.name} description={`${wh.id} · ${wh.region}`} />

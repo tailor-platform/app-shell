@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "../../lib/utils";
 import type { GridItemProps, GridProps } from "./types";
-import { resolveGridItemStyles, resolveGridStyles } from "./styles";
+import { getColumnsMax, resolveGridItemStyles, resolveGridStyles } from "./styles";
 
 /**
  * Grid.Item — a cell within {@link Grid} that spans multiple tracks or is
@@ -23,12 +23,23 @@ const Item = React.forwardRef<HTMLDivElement, GridItemProps>(function GridItem(
   { colSpan, rowSpan, colStart, colEnd, className, style, children, ...props },
   ref,
 ) {
+  // Static spans of auto-placed items are exposed so a `columns={{ max }}`
+  // grid can clamp them to the columns currently shown. An item placed with
+  // `colStart`/`colEnd` keeps normal CSS Grid placement, and responsive spans
+  // keep their own behavior.
+  // Spans above 4 are exposed as 4, the most columns such a grid shows, so
+  // they clamp too.
+  const autoPlaced = colStart === undefined && colEnd === undefined;
+  let staticSpan: string | undefined;
+  if (autoPlaced && colSpan === "full") staticSpan = "full";
+  else if (autoPlaced && typeof colSpan === "number") staticSpan = String(Math.min(colSpan, 4));
   const { vars, classes } = resolveGridItemStyles({ colSpan, rowSpan, colStart, colEnd });
 
   return (
     <div
       ref={ref}
       data-slot="grid-item"
+      data-col-span={staticSpan}
       className={cn(classes, className)}
       style={{ ...vars, ...style } as React.CSSProperties}
       {...props}
@@ -51,7 +62,10 @@ Item.displayName = "Grid.Item";
  * - `columns={4}` — four equal columns.
  * - `columns="280px 1fr"` — custom track widths (verbatim `grid-template-columns`).
  * - `columns={{ initial: 1, md: 2, xl: 4 }}` — responsive reflow per breakpoint.
- * - `minChildWidth={240}` — auto-fit: as many ≥240px columns as fit, no breakpoints.
+ * - `columns={{ max: 3 }}` — container-responsive: up to three columns, stepping
+ *   down to one as the grid's own width narrows; auto-placed numeric
+ *   `Grid.Item` spans are clamped.
+ * - `columns={{ minWidth: 240 }}` — auto-fit: as many ≥240px columns as fit.
  *
  * ### Spanning
  *
@@ -72,7 +86,7 @@ Item.displayName = "Grid.Item";
  * </Grid>
  *
  * // Auto-fitting card gallery
- * <Grid minChildWidth={240} gap={6}>
+ * <Grid columns={{ minWidth: 240 }} gap={6}>
  *   {items.map((i) => <Card.Root key={i.id}>…</Card.Root>)}
  * </Grid>
  * ```
@@ -107,15 +121,40 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
     justify,
   });
 
+  if (getColumnsMax(columns) === undefined) {
+    return (
+      <div
+        ref={ref}
+        data-slot="grid"
+        className={cn("astw:grid", classes, className)}
+        style={{ ...vars, ...minChildStyle, ...style } as React.CSSProperties}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  // Container queries only affect descendants, so `columns={{ max }}` renders
+  // the grid inside a wrapper that is the container. The wrapper is the box
+  // that gets sized and placed, so `className` and `style` (a width, margins,
+  // placement in a parent layout) go on it, and the column count follows the
+  // width they give it.
   return (
     <div
-      ref={ref}
-      data-slot="grid"
-      className={cn("astw:grid", classes, className)}
-      style={{ ...vars, ...minChildStyle, ...style } as React.CSSProperties}
-      {...props}
+      data-slot="grid-container"
+      className={cn("astw:@container astw:w-full", className)}
+      style={style}
     >
-      {children}
+      <div
+        ref={ref}
+        data-slot="grid"
+        className={cn("astw:grid", classes)}
+        style={vars as React.CSSProperties}
+        {...props}
+      >
+        {children}
+      </div>
     </div>
   );
 });

@@ -510,6 +510,8 @@ The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describe
 
 ## Related
 
+- [Grid](./grid.md) — `columns={{ max }}` lays fields out in columns that fit their container.
+- [Forms pattern](../patterns/forms.md) — Containers, sections and sizing rules for a whole form.
 - [Testing](../concepts/testing.md#find-form-controls-by-role-and-accessible-name) — Role-based field interactions, form submission, and validation tests.
 - [Input](./input.md) — Standalone styled input, useful outside of forms.
 - [Textarea](./textarea.md) — Multi-line text control that integrates automatically with `Field`.

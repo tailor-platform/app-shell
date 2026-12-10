@@ -1,7 +1,11 @@
 @import "tailwindcss" prefix(astw);
 @import "tw-animate-css";
-@import "./assets/fonts/inter.css";
-@import "./assets/fonts/noto-sans-jp.css";
+/*
+  Fonts are not imported here. Library mode inlines every url() as base64, which put
+  ~5 MB of woff2 into app-shell-core.css. The public entry (assets/app-shell.css)
+  imports assets/fonts/*.css instead, so apps load the files separately and only
+  the unicode-range subsets a page uses.
+*/
 @import "./assets/theme.bridge.css";
 
 /*

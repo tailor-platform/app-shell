@@ -1,0 +1,151 @@
+/*
+ * Home page palette. Light is "Paper", dark is "Obsidian"; the site's
+ * AppearanceSwitcher toggles `.dark` on the root element.
+ * Scoped to `.docs-home` so the rest of the docs keep the app-shell theme.
+ */
+.docs-home {
+  --h-bg: #fafafa;
+  --h-fg: #0a0a0a;
+  --h-sub: #52525b;
+  --h-faint: #71717a;
+  --h-line: rgb(0 0 0 / 0.08);
+  --h-card: #ffffff;
+  --h-card-2: #f4f4f5;
+  /* Showcase canvas: plain white, separated from the page by its shadow. */
+  --h-canvas: #ffffff;
+  --h-canvas-dot: rgb(0 0 0 / 0.14);
+  /* Segmented control: grey track, white selection. */
+  --h-segment: #ececef;
+  --h-segment-on: #ffffff;
+  /* One brand blue, the logo's #535ae8, for every fill, tag, line and link. */
+  --h-accent: #535ae8;
+  --h-accent-fg: #ffffff;
+  --h-accent-text: #535ae8;
+  --h-accent-line: rgb(83 90 232 / 0.35);
+  --h-tint: rgb(83 90 232 / 0.08);
+  --h-code-bg: #0a0a0a;
+  --h-code-fg: #e4e4e7;
+  --h-code-dim: #71717a;
+  --h-code-key: #8d92f4;
+  --h-code-str: #86efac;
+  --h-code-line: rgb(255 255 255 / 0.1);
+  --h-code-tag: #7dd3fc;
+  --h-code-prop: #fcd34d;
+  --h-code-punct: #a1a1aa;
+  --h-ring: linear-gradient(180deg, rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.04));
+  --h-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.25);
+  /* Layered shadows: a contact shadow plus soft ambient ones, even on all sides. */
+  --h-canvas-shadow:
+    0 1px 2px rgb(0 0 0 / 0.04), 0 4px 12px -2px rgb(0 0 0 / 0.05),
+    0 20px 48px -12px rgb(0 0 0 / 0.1);
+  /* Frames live inside the zoomed canvas (about a third of full size), so these are
+     drawn larger to read as a crisp edge and lift at that scale. */
+  --h-frame-shadow:
+    0 0 0 1.5px rgb(0 0 0 / 0.07), 0 2px 4px rgb(0 0 0 / 0.04), 0 8px 24px -4px rgb(0 0 0 / 0.08),
+    0 24px 56px -16px rgb(0 0 0 / 0.1);
+  --h-inner: inset 0 1px 0 #ffffff;
+
+  background: var(--h-bg);
+  color: var(--h-fg);
+}
+
+:root.dark .docs-home {
+  --h-bg: #08090a;
+  --h-fg: #f7f8f8;
+  --h-sub: #8a8f98;
+  --h-faint: #62666d;
+  --h-line: rgb(255 255 255 / 0.07);
+  --h-card: #0f1011;
+  --h-card-2: #161718;
+  /* Showcase canvas: plain dark surface, separated from the page by its shadow. */
+  --h-canvas: #0f1011;
+  --h-canvas-dot: rgb(255 255 255 / 0.12);
+  --h-segment: #18191b;
+  --h-segment-on: #2a2b2f;
+  --h-accent: #535ae8;
+  --h-accent-fg: #ffffff;
+  /* The same blue, lifted just enough for small text on near-black (5.8:1). */
+  --h-accent-text: #7d83f2;
+  --h-accent-line: rgb(83 90 232 / 0.45);
+  --h-tint: rgb(83 90 232 / 0.16);
+  --h-code-bg: #0c0c0e;
+  --h-code-fg: #d4d4d8;
+  --h-code-key: #8d92f4;
+  --h-code-str: #7ee2b8;
+  --h-code-line: rgb(255 255 255 / 0.08);
+  --h-code-tag: #7dd3fc;
+  --h-code-prop: #f2c94c;
+  --h-code-punct: #8a8f98;
+  --h-ring: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02));
+  --h-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8);
+  --h-canvas-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -4px rgb(0 0 0 / 0.4), 0 24px 64px -16px rgb(0 0 0 / 0.6);
+  --h-frame-shadow:
+    0 0 0 1.5px rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.3),
+    0 8px 24px -4px rgb(0 0 0 / 0.45), 0 24px 56px -16px rgb(0 0 0 / 0.55);
+  --h-inner: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+/* Display type: tight tracking; Obsidian fades the headline from white to grey. */
+.docs-home .home-display {
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+:root.dark .docs-home .home-display {
+  background: linear-gradient(180deg, #ffffff 30%, #8a8f98);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* A 1px gradient border around framed surfaces (showcase, code windows). */
+.docs-home .home-frame {
+  padding: 1px;
+  border-radius: 14px;
+  background: var(--h-ring);
+  box-shadow: var(--h-shadow);
+}
+
+/* The showcase canvas: no border, separated from the page by its shadow alone. */
+.docs-home .home-canvas {
+  border-radius: 14px;
+  box-shadow: var(--h-canvas-shadow);
+}
+
+.docs-home .home-canvas > * {
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* Each example on the canvas: hairline edge plus a soft, even lift. */
+.docs-home .home-canvas-frame {
+  border-radius: 12px;
+  box-shadow: var(--h-frame-shadow);
+}
+
+.docs-home .home-canvas-frame > * {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.docs-home .home-frame > * {
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+/* The hero title dims some words with opacity, which a text-clipped gradient
+   would ignore, so it keeps a solid fill in Obsidian too. */
+:root.dark .docs-home .home-hero-title {
+  background: none;
+  color: var(--h-fg);
+}
+
+/* Examples on the canvas scroll without visible scrollbars. */
+.docs-home .home-canvas * {
+  scrollbar-width: none;
+}
+
+.docs-home .home-canvas *::-webkit-scrollbar {
+  display: none;
+}

@@ -7,6 +7,7 @@
     "type-check": "turbo type-check",
     "lint": "turbo lint",
     "test": "turbo test",
+    "docs:dev": "turbo run dev --filter=./docs-browser",
     "docs:sync": "turbo run build --filter=@tailor-platform/app-shell-docs-kit && docs-kit sync",
     "docs:check": "turbo run build --filter=@tailor-platform/app-shell-docs-kit && docs-kit check",
     "fmt": "oxfmt",

@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
-import { Alert, Button, Text } from "@tailor-platform/app-shell";
+import { Alert, Button, SidebarSeparator, Text, Textarea } from "@tailor-platform/app-shell";
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyPalette, contrastOn } from "./theme-utils";
+import { applyPalette, contrastOn, sample } from "./theme-utils";
 
 const html = document.documentElement;
 
@@ -106,6 +106,35 @@ for (const palette of palettes) {
     );
   });
 }
+
+describe("default light borders", () => {
+  beforeEach(() => applyPalette("default", "light"));
+
+  it.each([
+    { surface: "bg-card", expected: ["#e5e5e5"] },
+    // Alpha compositing can round the gray surface to either adjacent byte.
+    { surface: "bg-background", expected: ["#e0e0e0", "#e1e1e1"] },
+  ])("composites the standard, input, and sidebar lines on $surface", ({ surface, expected }) => {
+    const view = render(
+      <div className={surface} data-testid="surface">
+        <Button variant="outline" data-testid="button">
+          Save
+        </Button>
+        <Textarea data-testid="textarea" />
+        <SidebarSeparator />
+      </div>,
+    );
+    const background = getComputedStyle(view.getByTestId("surface")).backgroundColor;
+    const button = getComputedStyle(view.getByTestId("button")).borderTopColor;
+    const textarea = getComputedStyle(view.getByTestId("textarea")).borderTopColor;
+    const sidebar = getComputedStyle(view.getByRole("none")).backgroundColor;
+
+    const expectedPixels = expected.map((color) => sample(color));
+    for (const line of [button, textarea, sidebar]) {
+      expect(expectedPixels).toContainEqual(sample(background, line));
+    }
+  });
+});
 
 describe.each(["light", "dark"] as const)("consumer overrides / %s", (mode) => {
   beforeEach(() => applyPalette("default", mode));

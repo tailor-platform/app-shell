@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { AppearanceSwitcher } from "@/components/appearance-switcher";
 import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { useAppShellConfig } from "@/contexts/appshell-context";
@@ -46,7 +47,16 @@ export const GlobalHeader = ({ actions }: GlobalHeaderProps) => {
   const resolvedActions = actions === undefined ? <AppearanceSwitcher /> : actions;
 
   return (
-    <header className="astw:flex astw:h-14 astw:shrink-0 astw:items-center astw:justify-between astw:gap-2 astw:border-b astw:border-border astw:px-4">
+    <header
+      className={cn(
+        "astw:flex astw:h-14 astw:shrink-0 astw:items-center astw:justify-between astw:gap-2 astw:border-b astw:border-border astw:px-4",
+        // The end edge follows the main region's inline padding (SidebarInset:
+        // px-4, px-8 from md for the inset variant), so the header actions end
+        // on the same line as the page content. The start edge stays at 16 to
+        // line up with the sidebar below it.
+        "astw:md:group-has-data-[variant=inset]/sidebar-wrapper:pr-8",
+      )}
+    >
       <div className="astw:flex astw:min-w-0 astw:flex-1 astw:items-center astw:gap-2">
         {icon}
         <Text.span variant="heading-sm" className="astw:shrink-0 astw:truncate">

@@ -104,7 +104,7 @@ it.each(["cream", "bloom"] as const)("%s changes card and muted in dark mode", a
   expect(colour("var(--muted)")).not.toBe(base[1]);
 });
 
-// Pins the neutral-scale refactor's original values, including translucent borders.
+// Pins the default palette values, including translucent borders.
 const expected = {
   light: {
     "--foreground": "#0a0a0a",
@@ -120,11 +120,11 @@ const expected = {
     "--popover": "#ffffff",
     "--popover-foreground": "#0a0a0a",
     "--muted": "#f5f5f5",
-    "--border": "#e5e5e5",
-    "--input": "#e5e5e5",
+    "--border": "#0000001a",
+    "--input": "#0000001a",
     "--sidebar": "#fafafa",
     "--sidebar-foreground": "#0a0a0a",
-    "--sidebar-border": "#e5e5e5",
+    "--sidebar-border": "#0000001a",
     "--backdrop": "rgba(0, 0, 0, 0.5)",
   },
   dark: {

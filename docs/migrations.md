@@ -15,6 +15,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
 | 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
 | 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                 |
 | 1.22.0        | [ActionPanel no longer registers CommandPalette actions](#1220-actionpanel-no-longer-registers-commandpalette-actions)       |
@@ -33,6 +34,32 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+
+## 1.24.0: scroll a dialog's content in `Dialog.Body`
+
+**Applies to:** dialogs that made `Dialog.Content` a flex column themselves (for example `className="flex flex-col max-h-[85vh]"`) and gave a direct child its own scroll area (`min-h-0 flex-1 overflow-y-auto`) to keep the header and footer in view.
+
+`Dialog.Content` is now a flex column by default, and only `Dialog.Body` shrinks in it: every other direct child keeps its full height. A hand-made scroll area therefore grows to fit its content, and the whole dialog scrolls instead, header and footer included. Nothing errors.
+
+To find these, search for `Dialog.Content` with `flex-col` in its `className`, or for `overflow-y-auto` on a direct child of `Dialog.Content`.
+
+Before:
+
+```tsx
+<Dialog.Content className="flex max-h-[85vh] flex-col">
+  <Dialog.Header>…</Dialog.Header>
+  <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
+</Dialog.Content>
+```
+
+After:
+
+```tsx
+<Dialog.Content className="max-h-[85vh]">
+  <Dialog.Header>…</Dialog.Header>
+  <Dialog.Body>{list}</Dialog.Body>
+</Dialog.Content>
+```
 
 ## 1.24.0: DataTable returns `rowActivation` instead of `onClickRow`
 

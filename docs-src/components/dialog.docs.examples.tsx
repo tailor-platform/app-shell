@@ -67,31 +67,33 @@ export function FormDialog() {
               Save a new name, or cancel to keep the saved name.
             </Dialog.Description>
           </Dialog.Header>
-          <Form<{ name: string }>
-            noValidate
-            onFormSubmit={(values) => {
-              setName(values.name.trim());
-              setOpen(false);
-            }}
-          >
-            <Field.Root
-              name="name"
-              className="py-4"
-              validate={(value) =>
-                typeof value === "string" && value.trim() ? undefined : "Name is required."
-              }
+          <Dialog.Body>
+            <Form<{ name: string }>
+              id="edit-item-form"
+              noValidate
+              onFormSubmit={(values) => {
+                setName(values.name.trim());
+                setOpen(false);
+              }}
             >
-              <Field.Label>Item name</Field.Label>
-              <Field.Control defaultValue={name} required />
-              <Field.Error>Name is required.</Field.Error>
-            </Field.Root>
-            <Dialog.Footer>
-              <Dialog.Close render={<Button type="button" variant="outline" />}>
-                Cancel
-              </Dialog.Close>
-              <Button type="submit">Save item</Button>
-            </Dialog.Footer>
-          </Form>
+              <Field.Root
+                name="name"
+                validate={(value) =>
+                  typeof value === "string" && value.trim() ? undefined : "Name is required."
+                }
+              >
+                <Field.Label>Item name</Field.Label>
+                <Field.Control defaultValue={name} required />
+                <Field.Error>Name is required.</Field.Error>
+              </Field.Root>
+            </Form>
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.Close render={<Button type="button" variant="outline" />}>Cancel</Dialog.Close>
+            <Button type="submit" form="edit-item-form">
+              Save item
+            </Button>
+          </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Root>
     </div>

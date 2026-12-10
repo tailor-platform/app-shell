@@ -805,11 +805,11 @@
       "claims": [],
       "symbols": ["Dialog"],
       "hashes": {
-        "typeSurface": "b1614970f950ceb6",
-        "outline": "5ba9ca06b0385f80",
+        "typeSurface": "970c4f4b295f98ac",
+        "outline": "e7fd5061e8ccc9c4",
         "snapshot": "11bff790f38ef94e",
-        "outputMd": "cd9fa9c4b8ccb108",
-        "examples": "f5540beaf3f36609"
+        "outputMd": "5b9d77babb2fe9f7",
+        "examples": "bd813bb21937fe11"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/dialog.md"]
@@ -1395,9 +1395,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "2e81eb597a515254",
+        "outline": "9c5b9c2408700c07",
         "snapshot": null,
-        "outputMd": "8cdf2218bd109284",
+        "outputMd": "39956ad7cd689821",
         "examples": null
       },
       "skillReferences": {

@@ -172,7 +172,7 @@ In the default palette, the surface, text and line tokens in this table read the
 | Token                                        | Use                                         | Tailwind                                     |
 | -------------------------------------------- | ------------------------------------------- | -------------------------------------------- |
 | `--primary` / `--primary-foreground`         | primary buttons, emphasis                   | `bg-primary` / `text-primary-foreground`     |
-| `--secondary` / `--secondary-foreground`     | secondary buttons, neutral chips            | `bg-secondary` / `text-secondary-foreground` |
+| `--secondary` / `--secondary-foreground`     | secondary Button only                       | `bg-secondary` / `text-secondary-foreground` |
 | `--accent` / `--accent-foreground`           | hover and selected nav states               | `bg-accent` / `text-accent-foreground`       |
 | `--destructive` / `--destructive-foreground` | deprecated alias of danger solid / contrast | `bg-destructive` / `text-destructive`        |
 
@@ -224,6 +224,8 @@ function SemanticColorRoles() {
   );
 }
 ```
+
+`--secondary` is for the secondary `Button` only. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`. By default these two roles read `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` changes both. To change the Badge and the chips without the Button, set `--neutral-solid` and `--neutral-contrast`. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
 
 The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` roles follow the palette, because they read the system tokens.
 

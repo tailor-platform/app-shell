@@ -36,7 +36,7 @@
   /* ── 1. BRAND — required; set explicitly for light and dark ─────────── */
   --primary: /* brand action color */;
   --primary-foreground: /* contrast text on primary */;
-  --secondary: /* filled secondary actions, badges */;
+  --secondary: /* fill of the secondary Button only */;
   --secondary-foreground: /* contrast text on secondary */;
   --accent: /* menu/sidebar hover & selection — tune by eye */;
   --accent-foreground: /* contrast text on accent */;
@@ -79,7 +79,7 @@
   /* ── 1. BRAND (dark) ─────────────────────────────────────────────────── */
   --primary: /* lighter/desaturated for dark surfaces */;
   --primary-foreground: /* dark text on light primary */;
-  --secondary: /* dark secondary fill */;
+  --secondary: /* dark fill of the secondary Button only */;
   --secondary-foreground: /* light text on secondary */;
   --accent: /* sidebar/menu selection on dark — tune by eye */;
   --accent-foreground: /* light text on accent */;

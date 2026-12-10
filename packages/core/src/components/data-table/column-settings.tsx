@@ -321,7 +321,7 @@ function DataTableColumnSettings({ className }: { className?: string }) {
               <div className="astw:mx-1 astw:border-t astw:border-border" />
               {renderSection("right", t("sectionPinnedRight"))}
               <div className="astw:mx-1 astw:mt-1 astw:border-t astw:border-border" />
-              <div className="astw:mt-1.5 astw:flex astw:justify-end">
+              <div className="astw:mt-2 astw:flex astw:justify-end">
                 <Button
                   variant="ghost"
                   size="xs"

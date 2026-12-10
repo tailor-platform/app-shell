@@ -37,7 +37,7 @@ function BetweenInputGroup({
   const inputCell =
     "astw:h-full astw:text-body-md astw:border-0 astw:shadow-none astw:focus-visible:ring-0";
   return (
-    <div className="astw:flex astw:flex-col astw:gap-1.5">
+    <div className="astw:flex astw:flex-col astw:gap-2">
       <div className={cn(rowBase, rowOk)}>
         <span className={labelCell}>{labels[0]}</span>
         <Input

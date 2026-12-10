@@ -174,7 +174,7 @@ export function DataTableSelectionBar<TRow extends Record<string, unknown>>() {
             </>
           )}
         </span>
-        {!narrow && <Toolbar.Separator className="astw:mx-0.5 astw:h-4" />}
+        {!narrow && <Toolbar.Separator className="astw:mx-1 astw:h-4" />}
         {inline.map((action) => {
           return (
             <Button
@@ -228,7 +228,7 @@ export function DataTableSelectionBar<TRow extends Record<string, unknown>>() {
             </Menu.Content>
           </Menu.Root>
         )}
-        {!narrow && <Toolbar.Separator className="astw:mx-0.5 astw:h-4" />}
+        {!narrow && <Toolbar.Separator className="astw:mx-1 astw:h-4" />}
         <Button
           size="sm"
           variant="ghost"

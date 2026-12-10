@@ -4,6 +4,9 @@
     "lib": ["ES2023"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "paths": {
+      "@tailor-platform/eslint-plugin-app-shell": ["./src/index.ts"]
+    },
     "skipLibCheck": true,
     "noEmit": true,
     "strict": true,
@@ -12,5 +15,5 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src", "test/fixture/oxlint*.config.ts"]
 }

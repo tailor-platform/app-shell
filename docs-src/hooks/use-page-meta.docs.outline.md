@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: use-page-meta
+slug: use-page-meta
 title: usePageMeta
 description: Hook to resolve page metadata from route path
 sources:

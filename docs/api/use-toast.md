@@ -167,5 +167,5 @@ function CustomDuration() {
 
 ## Related
 
-- [Toast pattern](../patterns/interaction-toast.md) - When to use a toast and how to word it
+- [Toast pattern](../patterns/interaction/toast.md) - When to use a toast and how to word it
 - [SidebarLayout](../components/sidebar-layout.md) - Renders the toaster

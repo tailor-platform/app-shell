@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: sidebar-section
+slug: sidebar-section
 title: SidebarSection
 description: Static, non-collapsible heading for grouping flat sidebar navigation items
 sources:

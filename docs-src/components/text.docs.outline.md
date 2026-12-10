@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: text
+slug: text
 title: Text
 description: Text with a typography role, rendered as an element you choose
 sources:

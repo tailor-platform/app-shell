@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: menu
+slug: menu
 title: Menu
 description: Dropdown menu with a compound component API, supporting checkbox/radio items, groups, separators, and nested sub-menus
 sources:

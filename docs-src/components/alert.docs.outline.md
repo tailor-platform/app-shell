@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: alert
+slug: alert
 title: Alert
 description: Contextual status messages with automatic variant icons
 sources:

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: metric-card
+slug: metric-card
 title: MetricCard
 description: Compact card for dashboard KPI summaries with title, value, optional trend and description
 sources:

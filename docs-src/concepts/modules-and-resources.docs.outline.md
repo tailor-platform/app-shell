@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: modules-and-resources
+slug: modules-and-resources
 title: Modules and Resources
 description: Learn how to structure your AppShell application using modules and resources for automatic routing, navigation, and breadcrumbs
 sources:

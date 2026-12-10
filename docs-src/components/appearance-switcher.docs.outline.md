@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: appearance-switcher
+slug: appearance-switcher
 title: AppearanceSwitcher
 description: Pre-built dropdown for toggling the application color theme
 sources:

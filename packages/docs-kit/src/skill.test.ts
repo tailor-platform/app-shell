@@ -120,6 +120,27 @@ describe("computeSkill", () => {
     expect(skillMd).not.toContain("](references/");
   });
 
+  it("uses the same nested pattern slug for the heading, table, and reference path", () => {
+    const { root } = fixture();
+    const mdPath = "docs/patterns/form/wizard.md";
+    mkdirSync(join(root, "docs/patterns/form"), { recursive: true });
+    writeFileSync(join(root, mdPath), "# Wizard Form\n");
+    writeFileSync(join(root, "SKILL.template.md"), "{{PATTERNS_TABLE}}\n");
+    const wizard = {
+      slug: "form/wizard",
+      outDir: "docs/patterns",
+      mdPath,
+      frontmatter: { title: "Wizard Form", description: "Multi-stage forms" },
+    } as unknown as Outline;
+    const { files } = computeSkill(root, { outDir: "out", templatePath: "SKILL.template.md" }, [
+      wizard,
+    ]);
+
+    expect(files.get("SKILL.md")?.content).toContain("### form\n\n| Slug");
+    expect(files.get("SKILL.md")?.content).toContain("`form/wizard` (`patterns/form/wizard.md`)");
+    expect(files.get("references/patterns/form/wizard.md")?.unitSlug).toBe("form/wizard");
+  });
+
   it("updates table links without changing the template hash", () => {
     const { root, outlines } = fixture();
     const tabPath = "docs/components/tabs.md";
@@ -242,11 +263,11 @@ it("checks template edits and the paths and source units of skill outputs", () =
     write("index.ts", "export {};\n");
     write(
       "docs-src/components/button.docs.outline.md",
-      "---\nkind: prose\ngroup: button\ntitle: Button\ndescription: Clickable\n---\n\nButton docs.\n",
+      "---\nkind: prose\nslug: button\ntitle: Button\ndescription: Clickable\n---\n\nButton docs.\n",
     );
     write(
       "docs-src/guides/migrations.docs.outline.md",
-      "---\nkind: prose\ngroup: migrations\ntitle: Migrations\ndescription: Upgrade notes\n---\n\nSee [Button](./components/button.md).\n",
+      "---\nkind: prose\nslug: migrations\ntitle: Migrations\ndescription: Upgrade notes\n---\n\nSee [Button](./components/button.md).\n",
     );
     write("SKILL.template.md", "{{COMPONENTS_TABLE}}\n");
     write("upgrade.template.md", "Upgrade guide.\n");

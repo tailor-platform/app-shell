@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/form/wizard
 name: Wizard Form
-group: form-wizard
+slug: form/wizard
 title: Wizard Form
-category: pattern
-subcategory: form
 description: Multi-stage create flow with 3-7 steps and per-step validation gates
 requiredImports: [Layout, Card, Stepper, useStepper, Form, Fieldset, Field, Select, Button]
 tags: [form, wizard, multi-step, stepper, onboarding]

@@ -68,7 +68,7 @@ function DisclosurePanel({ className, ...props }: DisclosurePanelProps) {
   return (
     <Collapsible.Panel
       data-slot="ai-chat-disclosure-panel"
-      className={cn("astw:pt-2", className)}
+      className={cn("astw:mt-2", className)}
       {...props}
     />
   );

@@ -168,7 +168,7 @@ function Group({ className, ...props }: ToolbarGroupProps) {
     <div
       data-slot="toolbar-group"
       className={cn(
-        "astw:flex astw:min-w-0 astw:flex-wrap astw:items-center astw:gap-1.5",
+        "astw:flex astw:min-w-0 astw:flex-wrap astw:items-center astw:gap-2",
         className,
       )}
       {...props}

@@ -69,7 +69,7 @@ export const DateRangeControl = ({ section }: { section: DateRangeSection }) => 
     );
 
   return (
-    <div className="astw:space-y-1.5">
+    <div className="astw:space-y-2">
       {section.presets && section.presets.length > 0 && (
         <div className="astw:flex astw:flex-wrap astw:gap-1">
           {section.presets.map((preset) => {
@@ -181,7 +181,7 @@ export const NumberRangeControl = ({ section }: { section: NumberRangeSection })
   };
 
   return (
-    <div className="astw:flex astw:items-center astw:gap-1.5">
+    <div className="astw:flex astw:items-center astw:gap-2">
       <input
         {...shared}
         value={from}

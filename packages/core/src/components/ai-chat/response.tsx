@@ -87,11 +87,11 @@ function renderBlock(block: string, key: number): ReactNode {
       <li key={i}>{renderInline(line.replace(LIST_MARKER, ""))}</li>
     ));
     return ordered ? (
-      <ol key={key} className="astw:list-decimal astw:space-y-0.5 astw:pl-5">
+      <ol key={key} className="astw:list-decimal astw:space-y-1 astw:pl-5">
         {items}
       </ol>
     ) : (
-      <ul key={key} className="astw:list-disc astw:space-y-0.5 astw:pl-5">
+      <ul key={key} className="astw:list-disc astw:space-y-1 astw:pl-5">
         {items}
       </ul>
     );

@@ -198,7 +198,7 @@ function Separator({ className, ...props }: Omit<React.ComponentProps<"li">, "ch
       data-slot="item-list-separator"
       aria-hidden="true"
       className={cn(
-        "astw:mx-2 astw:mt-1 astw:mb-2 astw:h-px astw:shrink-0 astw:bg-border",
+        "astw:mx-2 astw:box-content astw:h-px astw:shrink-0 astw:bg-border astw:bg-clip-content astw:pt-1 astw:pb-2",
         className,
       )}
       {...props}

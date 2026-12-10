@@ -211,7 +211,7 @@ const IconRailFlyout = ({
                 show their labels (the popover escapes the rail's icon-collapse
                 styling) and drop their own redundant icon-rail tooltips. */}
               <SidebarRailContext.Provider value={false}>
-                <ul className="astw:flex astw:min-w-0 astw:flex-col astw:gap-0.5">{children}</ul>
+                <ul className="astw:flex astw:min-w-0 astw:flex-col astw:gap-1">{children}</ul>
               </SidebarRailContext.Provider>
             </div>
           </Popover.Popup>

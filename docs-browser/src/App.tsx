@@ -10,11 +10,7 @@ import {
 import ReactMarkdown from "react-markdown";
 
 import {
-  AppearanceSwitcher,
   AppShell,
-  Badge,
-  badgeVariants,
-  buttonVariants,
   Card,
   defineModule,
   defineResource,
@@ -33,9 +29,9 @@ import {
 import { name, repository, version } from "@tailor-platform/app-shell/package.json";
 
 import { DocPage } from "./_lib/DocPage";
-import logo from "./assets/logo.svg";
 import { deploymentBadge } from "./deployment";
 import { type DocUnit, units } from "./docs";
+import { SiteHeader } from "./_lib/SiteHeader";
 import HomePage from "./pages/page";
 import { sectionForPath, sections } from "./sections";
 
@@ -230,6 +226,30 @@ function DocsLayout() {
   const { pathname } = useLocation();
   const activeSection = sectionForPath(pathname);
 
+  const isHome = pathname === "/";
+
+  const header = (
+    <SiteHeader
+      title={title}
+      active={isHome ? null : activeSection}
+      badge={buildBadge}
+      overlay={isHome}
+    />
+  );
+
+  // The home page is a full-width landing page: same header, no section sidebar.
+  if (isHome) {
+    return (
+      // One scroll area with a sticky header, so the page scrolls underneath it.
+      <div className="h-dvh overflow-y-auto bg-background">
+        {header}
+        <main>
+          <GlobalHeaderLayout.Outlet />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <GlobalHeaderLayout
       body={
@@ -237,55 +257,7 @@ function DocsLayout() {
           <DocsOutlet />
         </GlobalHeaderLayout.ContentContainer>
       }
-      header={
-        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <img src={logo} alt="" width={24} height={24} className="rounded-sm" />
-            <Text.span variant="heading-sm">{title}</Text.span>
-          </Link>
-          <nav
-            aria-label="Documentation section"
-            className="order-last flex basis-full gap-1 sm:order-none sm:basis-auto"
-          >
-            {sections.map((section) => {
-              const active = activeSection === section;
-              return (
-                <Link
-                  key={section.path}
-                  to={`/${section.path}`}
-                  className={buttonVariants({
-                    size: "sm",
-                    variant: active ? "secondary" : "ghost",
-                    className: "max-sm:px-2!",
-                  })}
-                  aria-current={active ? "location" : undefined}
-                >
-                  {section.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            {buildBadge.href ? (
-              <a
-                href={buildBadge.href}
-                className={badgeVariants({
-                  variant: buildBadge.variant,
-                  className: "cursor-pointer! whitespace-nowrap hover:underline",
-                })}
-              >
-                {buildBadge.label}
-              </a>
-            ) : (
-              <Badge variant={buildBadge.variant}>{buildBadge.label}</Badge>
-            )}
-            <AppearanceSwitcher />
-          </div>
-        </header>
-      }
+      header={header}
       sidebar={
         <GlobalHeaderLayout.DefaultSidebar>
           {modules

@@ -1,16 +1,44 @@
-import { Layout } from "@tailor-platform/app-shell";
+import { repository } from "@tailor-platform/app-shell/package.json";
 
+import "../home/home.css";
+import {
+  Capabilities,
+  DevSection,
+  Hero,
+  HomeFooter,
+  StartHere,
+  WhatsNew,
+  Why,
+} from "../home/sections";
+import { HeroSwitcher, useHeroVariant } from "../home/HeroVariants";
+import { Showcase } from "../home/Showcase";
+import { ShowcaseAurora } from "../home/ShowcaseAurora";
+
+// Docs home. Light mode is the "Paper" palette and dark mode is "Obsidian";
+// both live in home/home.css and follow the site's AppearanceSwitcher.
 const HomePage = () => {
+  const [hero, setHero] = useHeroVariant();
   return (
-    <Layout className="px-4 md:px-8">
-      <Layout.Header title="app-shell docs" />
-      <Layout.Column>
-        <p className="max-w-2xl leading-relaxed">
-          Browse components, patterns, and concepts from the sidebar. Try live examples and read
-          their code right where they appear in the documentation.
-        </p>
-      </Layout.Column>
-    </Layout>
+    <div className="docs-home min-h-full font-sans">
+      {/* The Aurora version adds an animated gradient behind the hero and canvas;
+          it spans both so it shows on the first screen. */}
+      <div className="relative isolate">
+        {hero === "aurora" && <ShowcaseAurora />}
+        <Hero />
+        {/* 🔽 Live examples: real components, patterns and pages from the docs */}
+        <div className="mx-auto w-full max-w-[1200px] px-6 pb-32">
+          <Showcase />
+        </div>
+      </div>
+      <Capabilities />
+      <Why />
+      <DevSection />
+      <StartHere />
+      <WhatsNew repositoryUrl={repository.url} />
+      <HomeFooter repositoryUrl={repository.url} />
+      {/* Floating switcher for comparing the two versions on real devices. */}
+      <HeroSwitcher value={hero} onChange={setHero} />
+    </div>
   );
 };
 

@@ -23,6 +23,23 @@ body {
   padding-right: 0;
 }
 
+/* The header's appearance switcher matches the other 32px ghost controls.
+   Element + class selectors outrank app-shell's single-class utilities. */
+.site-header-appearance > button {
+  width: 2rem;
+  height: 2rem;
+  border-color: transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header-appearance > button:hover,
+.site-header-appearance > button[data-popup-open] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
 /* Keep link targets clear of the shell's scroll fade. */
 .doc-article > :is(h1, h2, h3, h4, h5, h6)[id] {
   scroll-margin-top: 2.25rem;

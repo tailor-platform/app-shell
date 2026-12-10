@@ -154,7 +154,7 @@ function Caption({ className, ...props }: React.ComponentProps<"caption">) {
   return (
     <Text
       variant="body-md"
-      className={cn("astw:text-muted-foreground astw:mt-4", className)}
+      className={cn("astw:text-muted-foreground astw:pt-4", className)}
       render={<caption data-slot="table-caption" {...props} />}
     />
   );

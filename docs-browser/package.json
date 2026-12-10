@@ -10,14 +10,17 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
     "@tailor-platform/app-shell": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "^7.71.2",
     "react-markdown": "^9.1.0",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
-    "tailwindcss": "catalog:"
+    "tailwindcss": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

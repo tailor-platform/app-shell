@@ -85,31 +85,55 @@ The footer uses a wrapping flex row with start-aligned content, vertically cente
 
 ## Header and footer actions
 
-Use `Card.Header.action` for controls on the title row and `Card.Footer` for actions below the body:
+Use `Card.Header.action` for controls on the title row and `Card.Footer` for actions below the body. Change the draft filter, then Save to keep it or Cancel to restore the saved value:
 
 <example-preview name="header-and-footer-actions"></example-preview>
 
 ```tsx
 function HeaderAndFooterActions() {
+  const orders = [
+    { id: "ORD-101", status: "Open" },
+    { id: "ORD-102", status: "Shipped" },
+  ];
+  const [saved, setSaved] = useState("All");
+  const [draft, setDraft] = useState(saved);
+  const changed = draft !== saved;
+  const visible = orders.filter((order) => draft === "All" || order.status === draft);
+
   return (
     <Card.Root>
       <Card.Header
         title="Order details"
-        description="Review the order before saving."
+        description="Preview a filter before saving it."
         action={
-          <Button type="button" variant="outline" size="sm">
-            Edit
-          </Button>
+          <Select
+            aria-label="Order filter"
+            items={["All", "Open", "Shipped"]}
+            value={draft}
+            onValueChange={(value) => setDraft(value ?? "All")}
+          />
         }
       />
       <Card.Content>
-        <Text.p>Order content goes here.</Text.p>
+        <ul className="mb-2 list-disc ps-5">
+          {visible.map(({ id, status }) => (
+            <li key={id}>
+              {id} · {status}
+            </li>
+          ))}
+        </ul>
+        <output>
+          Saved filter: {saved}
+          {changed ? " · Unsaved changes" : ""}
+        </output>
       </Card.Content>
       <Card.Footer>
-        <Button type="button" variant="outline">
+        <Button type="button" variant="outline" disabled={!changed} onClick={() => setDraft(saved)}>
           Cancel
         </Button>
-        <Button type="button">Save</Button>
+        <Button type="button" disabled={!changed} onClick={() => setSaved(draft)}>
+          Save
+        </Button>
       </Card.Footer>
     </Card.Root>
   );
@@ -163,34 +187,103 @@ Don't add padding back on the table. `Table.Head` and `Table.Cell` already inset
 Edge-to-edge content also:
 
 - **Keeps row backgrounds inside the card's rounded corners.** A direct `Table` or `DataTable` child clips its row hover and pinned-cell backgrounds to the card's corners.
-- **Removes a nested `DataTable`'s own border**, so it doesn't draw a box inside the card. Its toolbar and footer stay as they are:
+- **Removes a nested `DataTable`'s own border**, so it doesn't draw a box inside the card. Its toolbar and footer stay as they are.
+
+Turn off the header and pagination to see how the card clips the table's first and last rows, including the pinned quantity column.
+
+<example-preview name="edge-to-edge-data-table"></example-preview>
 
 ```tsx
-<Card.Root>
-  <Card.Header title="Line items" />
-  <Card.Content padding="none">
-    <DataTable.Root value={table}>
-      <DataTable.Table />
-      <DataTable.Footer>
-        <DataTable.Pagination />
-      </DataTable.Footer>
-    </DataTable.Root>
-  </Card.Content>
-</Card.Root>
+function EdgeToEdgeDataTable() {
+  const [paginated, setPaginated] = useState(true);
+  const { variables, control } = useCollectionVariables({ params: { pageSize: 2 } });
+  const items = [
+    { id: "1", name: "Steel bracket", quantity: 12 },
+    { id: "2", name: "Hex bolt M8", quantity: 40 },
+    { id: "3", name: "Flat washer", quantity: 28 },
+    { id: "4", name: "Socket screw", quantity: 16 },
+  ];
+  const { first, after, last, before } = variables.pagination;
+  const end = last === undefined ? items.length : Number(before ?? items.length);
+  const start =
+    last === undefined ? (after == null ? 0 : Number(after) + 1) : Math.max(0, end - last);
+  const rows = paginated
+    ? items.slice(start, last === undefined ? start + (first ?? 2) : end)
+    : items;
+  const table = useDataTable({
+    columns: [
+      { id: "name", label: "Item", type: "text" },
+      { id: "quantity", label: "Quantity", type: "number", pin: "right" },
+    ],
+    control,
+    data: {
+      rows,
+      total: items.length,
+      pageInfo: paginated
+        ? {
+            startCursor: String(start),
+            endCursor: String(start + rows.length - 1),
+            hasPreviousPage: start > 0,
+            hasNextPage: start + rows.length < items.length,
+          }
+        : undefined,
+    },
+  });
+
+  return (
+    <div className="space-y-3">
+      <Checkbox
+        label="Show card header and pagination"
+        checked={paginated}
+        onCheckedChange={setPaginated}
+      />
+      <Card.Root>
+        {paginated && <Card.Header title="Line items" />}
+        <Card.Content padding="none">
+          <DataTable.Root value={table}>
+            <DataTable.Table />
+            {paginated && (
+              <DataTable.Footer>
+                <DataTable.Pagination pageSizeOptions={[2, 4]} />
+              </DataTable.Footer>
+            )}
+          </DataTable.Root>
+        </Card.Content>
+      </Card.Root>
+    </div>
+  );
+}
 ```
 
 For a scrollable list, put the overflow on `Card.Content`. Rows supply their own `px-6`, and dividers run to the card edges:
 
+<example-preview name="scrollable-list"></example-preview>
+
 ```tsx
-<Card.Content padding="none" className="max-h-60 overflow-y-auto">
-  <ul className="divide-y divide-border border-t border-border">
-    {items.map((item) => (
-      <li key={item.id} className="px-6 py-3">
-        {item.name}
-      </li>
-    ))}
-  </ul>
-</Card.Content>
+function ScrollableList() {
+  const items = ["Steel bracket", "Hex bolt M8", "Flat washer", "Socket screw", "Lock nut"];
+
+  return (
+    <Card.Root>
+      <Card.Header title="Recent line items" />
+      <Card.Content
+        padding="none"
+        className="max-h-32 overflow-y-auto"
+        role="region"
+        tabIndex={0}
+        aria-label="Recent line items"
+      >
+        <ul className="divide-y divide-border border-t border-border">
+          {items.map((item) => (
+            <li key={item} className="px-6 py-3 text-sm">
+              {item}
+            </li>
+          ))}
+        </ul>
+      </Card.Content>
+    </Card.Root>
+  );
+}
 ```
 
 ## Examples

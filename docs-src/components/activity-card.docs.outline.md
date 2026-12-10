@@ -22,7 +22,7 @@ import {
 } from "@tailor-platform/app-shell";
 ```
 
-The examples below also import `Text` from `@tailor-platform/app-shell` and `CheckCircle` from `lucide-react`.
+The compound example also uses `Badge`, `Button`, and `Text` from `@tailor-platform/app-shell`, plus `CircleAlert` from `lucide-react`.
 
 Use `ActivityCardItem` for each item in the standalone API. Use `ActivityCardBaseItem` as the minimum constraint when extending items for the compound API.
 
@@ -32,7 +32,7 @@ Use `ActivityCardItem` for each item in the standalone API. Use `ActivityCardBas
 
 ## Overflow and dialog
 
-By default the card shows the 6 most recent activities. If there are more, a button appears at the bottom (e.g. **"2 more activities"**). Clicking it opens a modal dialog titled "All activities" with the full list in a scrollable area. The overflow label can be switched to a count style (**"+2"**) via the `overflowLabel` prop.
+By default the card shows the 6 most recent activities. If there are more, a button appears at the bottom (e.g. **"2 more activities"**). Clicking it opens a modal dialog titled "All activities" with the full list in a scrollable area. When `groupBy="day"` is set, both the preview and the dialog group items by day. The overflow label can be switched to a count style (**"+2"**) via the `overflowLabel` prop.
 
 <!-- example: overflow-and-dialog -->
 
@@ -98,6 +98,8 @@ import { ActivityCard, type ActivityCardBaseItem } from "@tailor-platform/app-sh
 | `className` | `string`          | -       | Additional CSS classes.                                                                    |
 
 ### Example
+
+Group custom rows by day and open the overflow dialog to see the full history. In the example, the rejected row includes a reason, a timestamp, a badge, and an action; the delivery row can expand to show its note, even inside the overflow dialog.
 
 <!-- example: compound-items -->
 

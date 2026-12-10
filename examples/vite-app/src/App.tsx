@@ -1,7 +1,6 @@
 import {
   AppShell,
   GlobalHeaderLayout,
-  SidebarGroup,
   SidebarItem,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -9,7 +8,7 @@ import {
   SidebarSeparator,
   type SearchSource,
 } from "@tailor-platform/app-shell";
-import { BellIcon, LayersIcon } from "lucide-react";
+import { BellIcon } from "lucide-react";
 import { searchOrders, searchRecentOrders } from "./fake-search";
 import { labels } from "./i18n-labels";
 import { headerActions, PanelsBody } from "./panels-body";
@@ -62,37 +61,6 @@ const AppInner = () => {
               <SidebarItem to="/settings" />
               <SidebarItem to="/dashboard/panels" />
             </SidebarSection>
-            <SidebarSeparator />
-            <SidebarGroup title="Showcase" icon={<LayersIcon />}>
-              <SidebarItem to="/showcase/colors" />
-              <SidebarItem to="/showcase/primitives" />
-              <SidebarItem to="/showcase/item-list" />
-              <SidebarItem to="/showcase/dropdown" />
-              <SidebarItem to="/showcase/forms" />
-              <SidebarItem to="/showcase/forms/zod-rhf" />
-              <SidebarItem to="/showcase/csv-importer" />
-              <SidebarItem to="/showcase/card" />
-              <SidebarItem to="/showcase/metric-card" />
-              <SidebarItem to="/showcase/activity-card" />
-              <SidebarItem to="/showcase/layouts" />
-              <SidebarItem to="/showcase/grid" />
-              <SidebarItem to="/showcase/timeline" />
-              <SidebarItem to="/showcase/stepper" />
-              <SidebarItem to="/showcase/ai-chat" />
-              <SidebarItem to="/showcase/document-progress" />
-              <SidebarItem to="/showcase/date-picker" />
-              <SidebarItem to="/showcase/toolbar" />
-              <SidebarItem to="/showcase/data-table" />
-              <SidebarItem to="/showcase/data-table-empty" />
-              <SidebarItem to="/showcase/data-table-lab" />
-              <SidebarItem to="/showcase/data-table-column-settings" />
-              <SidebarItem to="/showcase/data-table-selection" />
-              <SidebarItem to="/showcase/data-table-tree" />
-              <SidebarItem to="/showcase/filter-rail" />
-              <SidebarItem to="/showcase/tree" />
-              <SidebarItem to="/showcase/alert-tokens" />
-              <SidebarItem to="/showcase/spinner" />
-            </SidebarGroup>
           </GlobalHeaderLayout.DefaultSidebar>
         }
       />

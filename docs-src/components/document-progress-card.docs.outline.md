@@ -39,6 +39,10 @@ import { DocumentProgressCard } from "@tailor-platform/app-shell";
 
 The bar tiles `segments` left-to-right, each sized as `value / (total ?? sum of values)`. When `total` exceeds the segment sum, the shortfall renders as an empty `bg-muted` track — useful for a "remaining" portion you don't want as a colored segment. A `"neutral"` segment reads as a muted/track-like fill.
 
+Omit `percent` when there is no single measure of completion and you only want the segment breakdown.
+
+<!-- example: status-breakdown -->
+
 ## Legend
 
 By default the legend mirrors `segments`. Pass `legend` to render different rows — for example when buckets overlap and the bar shows a decomposition while the legend shows the raw figures:

@@ -86,6 +86,12 @@ Alerts are styled with the library's internal `astw:`-prefixed utilities. Write 
 
 <!-- example: styling-utility -->
 
+### Deprecated token comparison
+
+If you are migrating a custom callout, compare the deprecated `alert-*` utilities to the built-in Alert in light and dark mode. The utilities remain for compatibility; `Alert` reads the [semantic color roles](../concepts/styling-theming.md#semantic-color-roles) directly. Do not copy the legacy classes into new code.
+
+<!-- example: legacy-token-comparison -->
+
 ## Related Components
 
 - [Badge](./badge.md) - Inline status labels

@@ -133,6 +133,10 @@ const { open, props } = useCsvImporter({
 });
 ```
 
+Try the sample with a duplicate SKU. Correct the flagged cell in the review step and import to see `buildRows()` return the corrected SKU and coerced numeric quantity.
+
+<!-- example: validate-and-correct-rows -->
+
 ### `CsvCellIssue`
 
 | Property    | Type                   | Description                                          |

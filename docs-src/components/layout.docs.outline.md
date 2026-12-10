@@ -228,50 +228,9 @@ Use the `gap` prop to control the space between columns. Supported steps are `4`
 
 ### Order Detail Page
 
-```tsx
-function OrderDetailPage() {
-  const { id } = useParams();
-  const order = useOrder(id);
+Put the order fields in the main column and actions and activity in the side column. This example stacks the columns based on the preview width. Try **Delete demo order** to scroll through the confirmation and see a toast after the simulated request. No data is deleted.
 
-  return (
-    <Layout>
-      <Layout.Header
-        title={`Order #${order.orderNumber}`}
-        actions={[
-          <Button key="print" variant="outline">
-            Print
-          </Button>,
-          <Button key="edit">Edit Order</Button>,
-        ]}
-      />
-      <Layout.Column>
-        <DescriptionCard
-          data={order}
-          fields={[
-            { key: "customer.name", label: "Customer" },
-            { key: "orderDate", label: "Order Date", type: "date" },
-            { key: "status", label: "Status", type: "badge" },
-            { type: "divider" },
-            { key: "total", label: "Total", type: "money" },
-            { key: "shippingAddress", label: "Shipping", type: "address" },
-          ]}
-        />
-      </Layout.Column>
-      <Layout.Column>
-        <Card>
-          <Text.h3>Quick Actions</Text.h3>
-          <Button fullWidth>Mark as Shipped</Button>
-          <Button fullWidth>Send Invoice</Button>
-        </Card>
-        <Card>
-          <Text.h3>Order History</Text.h3>
-          <Timeline events={order.history} />
-        </Card>
-      </Layout.Column>
-    </Layout>
-  );
-}
-```
+<!-- example: order-detail-page -->
 
 ### Dashboard with 3 Columns
 

@@ -21,9 +21,9 @@ The additional runnable examples also import `useState` from `react`, and `Butto
 
 ## Basic usage
 
-This example uses the real `useAIChat()` hook with a local `AIGatewayClient` fixture. Send a message to see the waiting state, a streamed reply, and the Stop control. Replies are predefined chunks with a short delay, not model output; no prompts leave your browser and no authentication or API key is needed.
+This example uses the real `useAIChat()` hook with a local `AIGatewayClient` fixture. Pick a suggestion or submit a message to see the streamed reply and try Stop. After the reply completes, the action below it resends the last user question as a new turn. Replies are predefined chunks; no prompts leave your browser. The checkbox shows where to place optional composer controls; it does not change the local reply.
 
-The example also imports `useState` from `react`, and `Card`, `Text`, and `type AIGatewayClient` from `@tailor-platform/app-shell`. Its fixed-height card keeps the transcript scrollable while the header and composer stay in place.
+The fixed-height card keeps the transcript scrollable while the header and composer stay in place.
 
 <example-preview name="basic-usage"></example-preview>
 
@@ -54,6 +54,12 @@ function BasicUsage() {
     },
   }));
   const { messages, status, error, sendMessage, stop } = useAIChat({ client, model: "demo" });
+  const latestAssistant = messages.findLast((message) => message.role === "assistant");
+
+  function retryLastQuestion() {
+    const lastQuestion = messages.findLast((message) => message.role === "user");
+    if (lastQuestion) void sendMessage(lastQuestion.content);
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -65,17 +71,32 @@ function BasicUsage() {
             {messages.length === 0 ? (
               <AIChat.EmptyState
                 title="Try the assistant"
-                description="Replies are simulated locally. Send a message, then try Stop."
-              />
+                description="Pick a suggestion or write a message. Replies are simulated locally."
+              >
+                <AIChat.Suggestions>
+                  <AIChat.Suggestion suggestion="Summarize my open orders" onSelect={sendMessage} />
+                </AIChat.Suggestions>
+              </AIChat.EmptyState>
             ) : (
               messages.map((message) => (
                 <AIChat.Message key={message.id} from={message.role}>
                   <AIChat.Response>{message.content}</AIChat.Response>
+                  {message.id === latestAssistant?.id && message.content && status === "ready" ? (
+                    <AIChat.Actions>
+                      <AIChat.Action label="Resend last question" onClick={retryLastQuestion}>
+                        <RotateCcwIcon aria-hidden />
+                      </AIChat.Action>
+                    </AIChat.Actions>
+                  ) : null}
                 </AIChat.Message>
               ))
             )}
           </AIChat.Conversation>
-          <AIChat.Composer onSubmit={sendMessage} onStop={stop} />
+          <AIChat.Composer
+            onSubmit={sendMessage}
+            onStop={stop}
+            actions={<Checkbox label="Search help articles (demo only)" />}
+          />
         </AIChat>
       </Card.Root>
     </div>

@@ -128,6 +128,27 @@ export function GroupedItems() {
   );
 }
 
+export function Placement() {
+  const [picked, setPicked] = useState("None");
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {(["bottom", "top", "right", "left"] as const).map((side) => (
+          <Menu.Root key={side}>
+            <Menu.Trigger render={<Button variant="outline" />}>{side}</Menu.Trigger>
+            <Menu.Content position={{ side }}>
+              <Menu.Item onClick={() => setPicked(side)}>Select {side}</Menu.Item>
+              <Menu.Item disabled>Unavailable action</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        ))}
+      </div>
+      <Text.p role="status">Selected menu: {picked}</Text.p>
+    </div>
+  );
+}
+
 export function NestedSubmenus() {
   return (
     <Menu.Root>
@@ -137,7 +158,7 @@ export function NestedSubmenus() {
         <Menu.Item>Copy</Menu.Item>
         <Menu.SubmenuRoot>
           <Menu.SubmenuTrigger>Paste Special ›</Menu.SubmenuTrigger>
-          <Menu.Content>
+          <Menu.Content position={{ side: "right", align: "start" }}>
             <Menu.Item>Paste as Plain Text</Menu.Item>
             <Menu.Item>Paste and Match Style</Menu.Item>
           </Menu.Content>

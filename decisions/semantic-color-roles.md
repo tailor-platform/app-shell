@@ -97,7 +97,7 @@ The component variant names (`Badge` and `Alert` `error`, Badge `neutral`) are p
 - Theme accent scales (the brand axis) and the Theme Generator.
 - Bridging hue scales to Tailwind.
 - New Badge or Alert variants, icons in Badge.
-- Semantic-role swatches on the `/showcase/colors` page.
+- Semantic-role swatches in the Vite example's then-current color preview.
 
 ## Consequences
 

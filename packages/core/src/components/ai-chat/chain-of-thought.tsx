@@ -62,7 +62,7 @@ type ChainOfThoughtContentProps = ComponentProps<typeof DisclosurePanel>;
 
 function ChainOfThoughtContent({ className, ...props }: ChainOfThoughtContentProps) {
   return (
-    <DisclosurePanel className={cn("astw:mt-2 astw:flex astw:flex-col", className)} {...props} />
+    <DisclosurePanel className={cn("astw:flex astw:flex-col astw:pt-2", className)} {...props} />
   );
 }
 

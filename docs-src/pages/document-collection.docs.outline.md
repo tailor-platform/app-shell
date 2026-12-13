@@ -1,10 +1,8 @@
 ---
 kind: prose
-group: document-collection
+slug: document-collection
 title: Document Collection Page
-slug: page/document-collection
 name: Document Collection Page
-category: page
 description: The index screen for a document type — a table of records, filtered and sorted, from which one record is opened
 requiredImports:
   [
@@ -367,22 +365,22 @@ The page decides the frame; these build what sits in it.
 
 | Need                                 | Pattern                                                                |
 | ------------------------------------ | ---------------------------------------------------------------------- |
-| Creating a new document              | [`form/single-page`](../patterns/form-single-page.md) on its own route |
-| A document with several field groups | [`form/sectioned`](../patterns/form-sectioned.md) on its own route     |
-| Confirming a destructive bulk action | [`interaction/confirm`](../patterns/interaction-confirm.md)            |
-| Reporting a bulk action's outcome    | [`interaction/toast`](../patterns/interaction-toast.md)                |
+| Creating a new document              | [`form/single-page`](../patterns/form/single-page.md) on its own route |
+| A document with several field groups | [`form/sectioned`](../patterns/form/sectioned.md) on its own route     |
+| Confirming a destructive bulk action | [`interaction/confirm`](../patterns/interaction/confirm.md)            |
+| Reporting a bulk action's outcome    | [`interaction/toast`](../patterns/interaction/toast.md)                |
 
 ### Create new document
 
 Commonly the app should provide a way to create a new document that the collection lists. This is done by way of a Button passed as an action to [`Layout.Header`](../components/layout.md#header). This Button should render a Link to the document's create page – not open a creation form in a modal.
 
-The create page itself is a [single-page form](../patterns/form-single-page.md), or a [sectioned form](../patterns/form-sectioned.md) where the document has enough field groups to warrant it.
+The create page itself is a [single-page form](../patterns/form/single-page.md), or a [sectioned form](../patterns/form/sectioned.md) where the document has enough field groups to warrant it.
 
 ### Confirming and reporting bulk actions
 
-A bulk action that is destructive or hard to reverse – cancelling, voiding, rejecting – should confirm first, via the [confirm pattern](../patterns/interaction-confirm.md). Say how many records are affected, since the user may have built the selection up across several pages.
+A bulk action that is destructive or hard to reverse – cancelling, voiding, rejecting – should confirm first, via the [confirm pattern](../patterns/interaction/confirm.md). Say how many records are affected, since the user may have built the selection up across several pages.
 
-Report the outcome with a [toast](../patterns/interaction-toast.md), and report what actually happened rather than what was asked for. A bulk call can succeed for some records and not others, so "Cancelled 12 of 15 orders" is more use than "Orders cancelled".
+Report the outcome with a [toast](../patterns/interaction/toast.md), and report what actually happened rather than what was asked for. A bulk call can succeed for some records and not others, so "Cancelled 12 of 15 orders" is more use than "Orders cancelled".
 
 ## Reference implementation
 

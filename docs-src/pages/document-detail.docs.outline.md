@@ -1,10 +1,8 @@
 ---
 kind: prose
-group: document-detail
+slug: document-detail
 title: Document Detail Page
-slug: page/document-detail
 name: Document Detail Page
-category: page
 description: The screen for a single record — its summary, its contents, the records around it, and the actions available on it
 requiredImports:
   [

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: description-card
+slug: description-card
 title: DescriptionCard
 description: Display structured key-value information in a responsive grid layout with automatic field rendering
 sources:

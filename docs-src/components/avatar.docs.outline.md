@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: avatar
+slug: avatar
 title: Avatar
 description: User avatar with image and fallback (Base UI)
 sources:

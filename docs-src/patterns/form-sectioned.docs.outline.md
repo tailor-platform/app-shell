@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/form/sectioned
 name: Sectioned Form
-group: form-sectioned
+slug: form/sectioned
 title: Sectioned Form
-category: pattern
-subcategory: form
 description: Complex form with 15+ fields organized into named fieldset sections
 requiredImports: [Layout, Card, Form, Fieldset, Field, Combobox, Button]
 tags: [form, sections, fieldset, settings, complex]

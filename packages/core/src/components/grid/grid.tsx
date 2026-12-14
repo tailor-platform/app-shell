@@ -136,22 +136,25 @@ const GridRoot = React.forwardRef<HTMLDivElement, GridProps>(function Grid(
   }
 
   // Container queries only affect descendants, so `columns={{ max }}` renders
-  // the grid inside a wrapper that is the container. The wrapper is the box
-  // that gets sized and placed, so `className` and `style` (a width, margins,
-  // placement in a parent layout) go on it, and the column count follows the
-  // width they give it.
+  // the grid inside a wrapper that is the container. The wrapper is the
+  // element consumers get: `ref`, `className`, `style` and every native prop
+  // (`id`, `hidden`, `onScroll`, `data-*`, ARIA) go on it, so the box they
+  // size, hide or observe is the one the column count follows.
+  //
+  // Switching `columns` between `{ max }` and another strategy adds or removes
+  // this wrapper, so React remounts the cells. Pick one strategy per Grid.
   return (
     <div
+      ref={ref}
       data-slot="grid-container"
       className={cn("astw:@container astw:w-full", className)}
       style={style}
+      {...props}
     >
       <div
-        ref={ref}
         data-slot="grid"
         className={cn("astw:grid", classes)}
         style={vars as React.CSSProperties}
-        {...props}
       >
         {children}
       </div>

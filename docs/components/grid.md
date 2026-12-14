@@ -187,7 +187,8 @@ function MaxColumns() {
 
 - **Spans clamp to the columns shown.** An auto-placed `Grid.Item colSpan={2}` covers both columns of a two-column grid and the only column of a one-column grid, so nothing overflows. `colSpan="full"` always covers the whole row. An item with `colStart` or `colEnd` keeps normal CSS Grid placement and isn't clamped. Responsive `colSpan` objects aren't clamped either; use a plain number.
 - **Fields fill their cell.** A `Field.Root` placed directly in the grid (or in a `Grid.Item`) stretches its control to the cell width, so a `Select` or `Combobox` lines up with the inputs beside it.
-- **The grid renders a wrapper.** It is a `<div data-slot="grid-container">` that the width is measured from; it takes the full width of its parent. `className` and `style` go on this wrapper, so a width, margins or a placement class (such as `col-span-2` in a parent grid) size the area the columns follow.
+- **The grid renders a wrapper.** It is a `<div data-slot="grid-container">` that the width is measured from; it takes the full width of its parent. `ref`, `className`, `style` and other native props (`id`, `hidden`, `data-*`, ARIA attributes, event handlers) go on this wrapper, so a width, margins or a placement class (such as `col-span-2` in a parent grid) size the area the columns follow.
+- **Pick one `columns` strategy per Grid.** Switching between `{ max }` and another strategy at runtime adds or removes the wrapper, so React remounts the cells and they lose their state (typed text in uncontrolled inputs, focus).
 
 ## Spanning with Grid.Item
 

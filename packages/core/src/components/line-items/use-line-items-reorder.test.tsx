@@ -134,7 +134,7 @@ it("retains drag identities across persisted ID assignment and dispatches curren
     addLine: vi.fn(() => ""),
     removeLine: vi.fn(),
     reorderLine: vi.fn(),
-    revert: vi.fn(),
+    reset: vi.fn(),
   };
   const { result, rerender } = renderHook(
     (current: UseLineItemsReturn<Row>) => useLineItemsReorder(current),
@@ -179,7 +179,7 @@ it("moves by arrow keys by default, retaining focus and dirty state without cros
   const enter = keyEvent(handle, "Enter");
   act(() => result.current.reorder.getHandleProps(2).onKeyDown(enter));
   expect(enter.preventDefault).not.toHaveBeenCalled();
-  act(() => result.current.value.revert());
+  act(() => result.current.value.reset());
   expect(result.current.value.isDirty).toBe(false);
 });
 
@@ -245,7 +245,7 @@ it.each(["source row", "detached handle"])(
       act(() => result.current.value.updateField("B", "name", "Updated"));
       document.body.append(handle);
     }
-    act(() => result.current.value.revert());
+    act(() => result.current.value.reset());
     expect(result.current.reorder.getRowProps(0)["data-dragging"]).toBeUndefined();
     expect(result.current.reorder.getRowProps(2)["data-drop-position"]).toBeUndefined();
     act(() => result.current.reorder.getRowProps(2).onDrop(dragEvent(targetRow(), 130)));

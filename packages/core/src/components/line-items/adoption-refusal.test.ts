@@ -73,7 +73,7 @@ describe("permission checks at adoption", () => {
       const editor = setup();
       editor.deny();
       if (action === "write") editor.editing.updateField("A", "name", "Command");
-      if (action === "revert") editor.editing.revert();
+      if (action === "revert") editor.editing.reset();
       if (action === "remove") editor.editing.removeLine("A");
       if (action === "dispose") editor.editing.deactivate();
       if (action === "reconciled-permission") editor.editing.reconcileColumns(editor.columns);

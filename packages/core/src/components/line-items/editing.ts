@@ -1,10 +1,10 @@
 import { createCellEditSession } from "@/components/internals/table-core/cell-session";
 import type { createLineItemsDocumentStore } from "./document/store";
-import type { LineItemsColumn } from "./types";
+import type { LineItemsColumn, LineItemsSavePreparation } from "./types";
 
 type Store<T extends Record<string, unknown>> = ReturnType<typeof createLineItemsDocumentStore<T>>;
 type Session = ReturnType<typeof createCellEditSession<unknown>>;
-type Cell = { property: string; session: Session };
+type Cell = { property: string; session: Session; adoptedRevision?: number };
 const columnId = <T extends Record<string, unknown>>(column: LineItemsColumn<T>) =>
   (column.id ?? column.accessorKey)!;
 
@@ -18,7 +18,29 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
 ) {
   let columns = initialColumns;
   let active = true;
+  let phase: "idle" | "preparing" | "locked" = "idle";
+  let saveRevision = 0;
+  let permissionInterrupted = false;
+  const listeners = new Set<() => void>();
   const cells = new Map<string, Map<string, Cell>>();
+  function setPhase(next: typeof phase) {
+    phase = next;
+    for (const rowCells of cells.values())
+      for (const cell of rowCells.values()) cell.session.setLocked(next !== "idle");
+    // oxlint-disable-next-line unicorn/no-useless-spread -- Subscriptions can change during notification.
+    for (const listener of [...listeners]) listener();
+  }
+  function assertCanMutate() {
+    if (phase !== "idle") throw new Error("LineItems is locked for saving");
+  }
+  function retireCells() {
+    const previous = [...cells.values()].flatMap((rowCells) => [...rowCells.values()]);
+    cells.clear();
+    for (const cell of previous) {
+      cell.session.reset();
+      cell.session.deactivate();
+    }
+  }
   const columnFor = (id: string) => columns.find((column) => columnId(column) === id);
   let indexedSnapshot: readonly T[] | undefined;
   let rowsByKey = new Map<string, T>();
@@ -31,9 +53,21 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
     return rowsByKey.get(key);
   }
 
+  function discardDeniedDraft(cell: Cell) {
+    if (cell.adoptedRevision === cell.session.getRevision()) return;
+    if (phase === "preparing" && cell.session.getState().status !== "idle")
+      permissionInterrupted = true;
+    cell.session.reset();
+  }
+
+  function refuseEdit(cell: Cell): never {
+    if (phase === "preparing") discardDeniedDraft(cell);
+    throw new Error("The cell is not editable");
+  }
+
   function cancelProperty(key: string, property: string, source?: Session) {
     for (const cell of cells.get(key)?.values() ?? [])
-      if (cell.property === property && cell.session !== source) cell.session.cancel();
+      if (cell.property === property && cell.session !== source) cell.session.reset();
   }
   function purgeRemoved() {
     for (const [key, rowCells] of cells) {
@@ -52,6 +86,73 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
   return {
     /** Validates proposed columns without changing committed configuration or drafts. */
     assertColumns,
+    assertCanMutate,
+    isSaveLocked: () => phase !== "idle",
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    async commitChanges(): Promise<LineItemsSavePreparation<T>> {
+      if (!active) throw new Error("The LineItems document is no longer active");
+      assertCanMutate();
+      const candidate = ++saveRevision;
+      const comparisonColumns = columns;
+      const sessions = [...cells.values()].flatMap((rowCells) =>
+        [...rowCells.values()].map((cell) => cell.session),
+      );
+      try {
+        permissionInterrupted = false;
+        setPhase("preparing");
+        // A normal commit supersedes sibling drafts; preparation must not choose one by column order.
+        for (const rowCells of cells.values()) {
+          const pendingProperties = new Set<string>();
+          for (const cell of rowCells.values()) {
+            if (cell.session.getState().status === "idle") continue;
+            if (pendingProperties.has(cell.property))
+              throw new Error("Confirm or discard duplicate-property drafts before saving");
+            pendingProperties.add(cell.property);
+          }
+        }
+        const results = await Promise.all(sessions.map((session) => session.confirmPending()));
+        if (!active || candidate !== saveRevision) return { status: "interrupted" };
+        const interrupted =
+          permissionInterrupted ||
+          results.some(
+            (success, index) => !success && sessions[index].getState().status !== "failed",
+          );
+        if (interrupted || results.includes(false)) {
+          setPhase("idle");
+          return { status: interrupted ? "interrupted" : "invalid" };
+        }
+        const changes = store.getChanges(comparisonColumns);
+        setPhase("locked");
+        return {
+          status: "ready",
+          changes,
+          finish() {
+            if (candidate === saveRevision && phase === "locked") setPhase("idle");
+          },
+        };
+      } catch (error) {
+        if (active && candidate === saveRevision) setPhase("idle");
+        throw error;
+      }
+    },
+    reset(confirmedLines?: readonly T[]) {
+      if (!active) throw new Error("The LineItems document is no longer active");
+      if (confirmedLines !== undefined) {
+        if (phase === "preparing") throw new Error("Cannot replace lines during cell preparation");
+        store.replaceLines(confirmedLines, retireCells);
+        return;
+      }
+      assertCanMutate();
+      store.revert();
+      for (const rowCells of cells.values())
+        for (const cell of rowCells.values()) cell.session.reset();
+      purgeRemoved();
+    },
     getLineKey: store.getLineKey,
     /**
      * A cell deliberately reuses its session across rerenders and view remounts.
@@ -72,6 +173,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
       let cell = rowCells.get(columnId(column));
       if (!cell) {
         const session = createCellEditSession<unknown>();
+        session.setLocked(phase !== "idle");
         if (!active) session.deactivate();
         cell = { property: column.accessorKey!, session };
         rowCells.set(columnId(column), cell);
@@ -82,10 +184,12 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
     commitField(key: string, id: string, value: unknown) {
       const row = getCurrentRow(key);
       const column = columnFor(id);
-      const source = cells.get(key)?.get(id)?.session;
-      if (!active || !row || !column?.edit || column.accessorKey === undefined || !source)
+      const cell = cells.get(key)?.get(id);
+      if (!active || !row || !column?.edit || column.accessorKey === undefined || !cell)
         throw new Error("The edited cell no longer exists");
-      if (!(column.edit.canEdit?.(row) ?? true)) throw new Error("The cell is not editable");
+      const source = cell.session;
+      if (phase === "locked") throw new Error("LineItems is locked for saving");
+      if (!(column.edit.canEdit?.(row) ?? true)) refuseEdit(cell);
       const revision = source.getRevision();
       if (value === null) {
         if (column.edit.clearValue === false)
@@ -112,28 +216,31 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
           currentColumn.accessorKey !== column.accessorKey
         )
           return;
-        if (!(currentColumn.edit.canEdit?.(current) ?? true))
-          throw new Error("The cell is not editable");
-        store.updateField(key, column.accessorKey!, value as T[keyof T & string]);
+        if (phase === "locked") throw new Error("LineItems is locked for saving");
+        if (!(currentColumn.edit.canEdit?.(current) ?? true)) refuseEdit(cell);
+        store.updateField(key, column.accessorKey!, value as T[keyof T & string], () => {
+          // Reconciliation can run on publication, before confirmation settles.
+          cell.adoptedRevision = revision;
+        });
         cancelProperty(key, column.accessorKey!, source);
       };
       const result = check?.(row, value);
       if (result && typeof result.then === "function") return Promise.resolve(result).then(adopt);
       return adopt();
     },
+    addLine(input: T) {
+      assertCanMutate();
+      return store.addLine(input);
+    },
     updateField<K extends keyof T & string>(key: string, property: K, value: T[K]) {
+      assertCanMutate();
       store.updateField(key, property, value);
       // Even a no-op direct write supersedes the editor's intent.
       cancelProperty(key, property);
     },
     removeLine(key: string) {
+      assertCanMutate();
       store.removeLine(key);
-      purgeRemoved();
-    },
-    revert() {
-      store.revert();
-      for (const rowCells of cells.values())
-        for (const cell of rowCells.values()) cell.session.cancel();
       purgeRemoved();
     },
     /** Adopts committed columns and retires removed cells or denied drafts. */
@@ -144,17 +251,25 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         for (const [id, cell] of rowCells) {
           const after = columnFor(id);
           if (!after?.edit) {
-            cell.session.cancel();
-            cell.session.deactivate();
+            const { session } = cell;
+            const retire = () => {
+              session.reset();
+              session.deactivate();
+            };
             rowCells.delete(id);
+            // Publishing an adopted value can remove its editor before confirmation settles.
+            const pending =
+              cell.adoptedRevision === session.getRevision() && session.getPendingConfirmation();
+            if (pending) void pending.then(retire);
+            else retire();
             continue;
           }
           if (after.accessorKey !== cell.property) {
             cell.property = after.accessorKey!;
-            cell.session.cancel();
+            cell.session.reset();
           }
           const row = getCurrentRow(key);
-          if (row && !(after.edit.canEdit?.(row) ?? true)) cell.session.cancel();
+          if (row && !(after.edit.canEdit?.(row) ?? true)) discardDeniedDraft(cell);
           if (active) cell.session.activate(true);
         }
         if (rowCells.size === 0) cells.delete(key);
@@ -162,8 +277,10 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
     },
     deactivate() {
       active = false;
+      saveRevision++;
       for (const rowCells of cells.values())
         for (const cell of rowCells.values()) cell.session.deactivate();
+      setPhase("idle");
     },
     activate() {
       active = true;

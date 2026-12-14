@@ -26,14 +26,18 @@ const HomePage = () => {
         {hero === "aurora" && <ShowcaseAurora />}
         <Hero />
         {/* 🔽 Live examples: real components, patterns and pages from the docs */}
-        <div className="mx-auto w-full max-w-[1200px] px-6 pb-32">
+        <div
+          className={`mx-auto w-full max-w-[1200px] px-6 ${hero === "cards" ? "pb-20" : "pb-32"}`}
+        >
           <Showcase />
         </div>
+        {/* "Cards under canvas" version: the four entry points sit right below it. */}
+        {hero === "cards" && <StartHere compact />}
       </div>
       <Capabilities />
       <Why />
       <DevSection />
-      <StartHere />
+      {hero !== "cards" && <StartHere />}
       <WhatsNew repositoryUrl={repository.url} />
       <HomeFooter repositoryUrl={repository.url} />
       {/* Floating switcher for comparing the two versions on real devices. */}

@@ -3,15 +3,16 @@ import { CheckIcon, SwatchBookIcon } from "lucide-react";
 
 import { Menu } from "@tailor-platform/app-shell";
 
-// Two versions of the top of the home page, switchable from a floating button so
+// Versions of the home page, switchable from a floating button so
 // they can be compared on real devices. The choice sticks per browser and can be
 // shared with ?hero=<id>.
 
-export type HeroVariant = "original" | "aurora";
+export type HeroVariant = "original" | "aurora" | "cards";
 
 const VARIANTS: { id: HeroVariant; label: string; hint: string }[] = [
   { id: "original", label: "Original", hint: "Plain, no background effect" },
   { id: "aurora", label: "Aurora", hint: "Animated gradient on the sides" },
+  { id: "cards", label: "Cards under canvas", hint: "Four ways in sits right below the canvas" },
 ];
 
 const STORAGE_KEY = "docs-home-hero";

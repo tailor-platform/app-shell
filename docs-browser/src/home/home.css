@@ -160,3 +160,43 @@
 .docs-home .home-stage:has(.showcase-expanded) {
   isolation: auto;
 }
+
+/* Hero accent words: a brand-blue gradient that drifts slowly, related to the
+   Aurora background's blues and violets. Darker stops in light mode keep the
+   text readable on white; lighter stops in dark mode. */
+.docs-home .home-hero-accent {
+  background: linear-gradient(
+    100deg,
+    var(--h-accent-1),
+    var(--h-accent-2) 25%,
+    var(--h-accent-3) 50%,
+    var(--h-accent-2) 75%,
+    var(--h-accent-1)
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: home-hero-drift 9s linear infinite;
+  --h-accent-1: #3940d4;
+  --h-accent-2: #6a4fe6;
+  --h-accent-3: #2f7fe0;
+}
+
+:root.dark .docs-home .home-hero-accent {
+  --h-accent-1: #8d92f4;
+  --h-accent-2: #b8a6ff;
+  --h-accent-3: #7cc4fb;
+}
+
+@keyframes home-hero-drift {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-home .home-hero-accent {
+    animation: none;
+  }
+}

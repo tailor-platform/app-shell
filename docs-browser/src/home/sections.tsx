@@ -107,10 +107,11 @@ export function Hero() {
         See what’s new →
       </a>
       <h1 className="home-display home-hero-title m-0 max-w-[900px] text-[clamp(44px,6.4vw,84px)] leading-none font-semibold">
-        {/* Only the product's job stays at full strength; the connecting words recede. */}
-        <span className="opacity-40">The</span>{" "}
-        <span className="whitespace-nowrap">agent-ready</span>{" "}
-        <span className="opacity-40">UI library for</span> ERP
+        {/* Connecting words in the solid text colour; the product's job carries a
+            slowly moving brand-blue gradient, echoing the Aurora background. */}
+        The <span className="home-hero-accent whitespace-nowrap">agent-ready</span>
+        <br className="max-sm:hidden" /> UI library for{" "}
+        <span className="home-hero-accent">ERP</span>
       </h1>
       <p className="m-0 max-w-[880px] text-lg leading-relaxed text-balance text-(--h-sub)">
         Keyboard-first, with auth, routing and navigation already wired. Components, patterns and
@@ -522,13 +523,16 @@ const PATHS = [
   },
 ];
 
-export function StartHere() {
+export function StartHere({ compact = false }: { compact?: boolean }) {
   return (
-    <section className={`${CONTAINER} pb-28`}>
-      <div className="mb-8 flex flex-col gap-3.5">
-        <Label>Start here</Label>
-        <Heading>Four ways in</Heading>
-      </div>
+    // Compact: just the cards, placed directly under the canvas (a page version).
+    <section className={`${CONTAINER} pb-28`} aria-label={compact ? "Start here" : undefined}>
+      {!compact && (
+        <div className="mb-8 flex flex-col gap-3.5">
+          <Label>Start here</Label>
+          <Heading>Four ways in</Heading>
+        </div>
+      )}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
         {PATHS.map(({ kicker, title, body, cta, to, icon: Icon, tone }) => (
           <Link

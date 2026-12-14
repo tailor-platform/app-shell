@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/form/single-page
 name: Single Page Form
-group: form-single-page
+slug: form/single-page
 title: Single Page Form
-category: pattern
-subcategory: form
 description: Routed full-page form for moderate field count (6-15) without natural sectioning
 requiredImports: [Layout, Form, Field, Textarea, Select, Button]
 tags: [form, page, create, edit, routed]

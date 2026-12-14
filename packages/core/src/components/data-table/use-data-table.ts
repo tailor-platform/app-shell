@@ -52,6 +52,7 @@ export function useDataTable<
     error = null,
     control,
     tableId,
+    rowInteraction,
     onClickRow,
     rowActions,
     onSelectionChange,
@@ -239,7 +240,8 @@ export function useDataTable<
     pinnedColumns,
     setPin,
     control: control as CollectionControl | undefined,
-    onClickRow,
+    rowActivation:
+      rowInteraction ?? (onClickRow ? { type: "legacy", onClick: onClickRow } : undefined),
     rowActions,
     rowSelection,
     selectedIds,

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: button
+slug: button
 title: Button
 description: Styled button with multiple variants and sizes
 sources:

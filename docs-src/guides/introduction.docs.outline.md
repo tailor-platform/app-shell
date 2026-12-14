@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: introduction
+slug: introduction
 title: Introduction
 description: AppShell is an opinionated React application framework for creating applications on Tailor Platform with built-in authentication, routing, and beautiful UI components.
 ---

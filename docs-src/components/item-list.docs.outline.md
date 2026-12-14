@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: item-list
+slug: item-list
 title: ItemList
 description: Compact icon-and-label lists for consistent navigation inside and outside the Sidebar
 sources:

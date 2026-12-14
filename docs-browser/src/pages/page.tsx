@@ -22,7 +22,7 @@ const HomePage = () => {
     <div className="docs-home min-h-full font-sans">
       {/* The Aurora version adds an animated gradient behind the hero and canvas;
           it spans both so it shows on the first screen. */}
-      <div className="relative isolate">
+      <div className="home-stage relative isolate">
         {hero === "aurora" && <ShowcaseAurora />}
         <Hero />
         {/* 🔽 Live examples: real components, patterns and pages from the docs */}

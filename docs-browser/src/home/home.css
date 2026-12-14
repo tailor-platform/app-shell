@@ -115,7 +115,9 @@
 
 .docs-home .home-canvas > * {
   border-radius: 14px;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled (e.g. by focus), which
+     would shift the whole canvas. */
+  overflow: clip;
 }
 
 /* Each example on the canvas: hairline edge plus a soft, even lift. */
@@ -126,7 +128,9 @@
 
 .docs-home .home-canvas-frame > * {
   border-radius: 12px;
-  overflow: hidden;
+  /* clip, not hidden: a hidden box can still be scrolled (e.g. by focus), which
+     would shift the whole canvas. */
+  overflow: clip;
 }
 
 .docs-home .home-frame > * {
@@ -148,4 +152,11 @@
 
 .docs-home .home-canvas *::-webkit-scrollbar {
   display: none;
+}
+
+/* Full-screen canvas: the hero/canvas wrapper isolates its stacking (for the aurora
+   behind it), which would trap the fixed canvas under the sticky header. Lift the
+   isolation while full screen is on. */
+.docs-home .home-stage:has(.showcase-expanded) {
+  isolation: auto;
 }

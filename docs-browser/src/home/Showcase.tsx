@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { MinusIcon, PlusIcon, ScanIcon } from "lucide-react";
+import { LocateFixedIcon, MaximizeIcon, MinimizeIcon, MinusIcon, PlusIcon } from "lucide-react";
 
 import { Link } from "@tailor-platform/app-shell";
 
@@ -217,6 +217,10 @@ const MAX_ZOOM = 1.5;
 const DEFAULT_ZOOM = 0.32;
 const START = { x: 40, y: 40, zoom: DEFAULT_ZOOM };
 const clamp = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+// The − / + buttons move in 5% steps. From an in-between zoom left by a pinch or
+// scroll they snap to the next multiple of 5 (32% → 35% or 30%), so 100% is
+// always reachable.
+const ZOOM_STEP = 5;
 
 // ✅ Reusable Component: one example as a canvas frame (label above, live UI inside).
 function CanvasFrame({ frame, width }: { frame: Frame; width: number }) {
@@ -300,6 +304,68 @@ export function Showcase() {
       return { zoom, x: px - (px - v.x) * k, y: py - (py - v.y) * k };
     });
   }, []);
+
+  // Zoom to an exact level around the viewport centre (buttons and the % readout).
+  const zoomTo = useCallback((target: number) => {
+    const rect = viewport.current?.getBoundingClientRect();
+    const px = rect ? rect.width / 2 : 0;
+    const py = rect ? rect.height / 2 : 0;
+    setAnimate(true);
+    setView((v) => {
+      const zoom = clamp(target);
+      const k = zoom / v.zoom;
+      return { zoom, x: px - (px - v.x) * k, y: py - (py - v.y) * k };
+    });
+  }, []);
+
+  const stepZoom = (direction: 1 | -1) => {
+    const pct = view.zoom * 100;
+    const next =
+      direction > 0
+        ? Math.floor(pct / ZOOM_STEP + 0.01) * ZOOM_STEP + ZOOM_STEP
+        : Math.ceil(pct / ZOOM_STEP - 0.01) * ZOOM_STEP - ZOOM_STEP;
+    zoomTo(next / 100);
+  };
+
+  // Full screen: the whole showcase (tabs and canvas) fills the window, and the
+  // browser goes full screen where it can. The page element goes full screen, not
+  // the canvas, so menus and dialogs opened by an example (rendered on <body>)
+  // stay visible. Esc, or leaving browser full screen, exits.
+  const [expanded, setExpanded] = useState(false);
+  const toggleExpanded = () => {
+    const next = !expanded;
+    setExpanded(next);
+    if (next) {
+      void document.documentElement.requestFullscreen?.().catch(() => {});
+    } else if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  };
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      // Let open menus and dialogs close first; they stop the event themselves.
+      if (e.key === "Escape" && !e.defaultPrevented && !document.fullscreenElement) {
+        setExpanded(false);
+      }
+    };
+    const onFullscreen = () => {
+      if (!document.fullscreenElement) setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFullscreen);
+    };
+  }, [expanded]);
+  // Re-centre the current group when entering or leaving full screen (the canvas
+  // changes size). Read through a ref so switching tabs doesn't re-run this.
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  useEffect(() => {
+    jumpTo(activeRef.current, false);
+  }, [expanded, jumpTo]);
 
   // ⌘/Ctrl + wheel (and trackpad pinch) zooms; a plain wheel keeps scrolling the page.
   useEffect(() => {
@@ -419,7 +485,13 @@ export function Showcase() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div
+      className={
+        expanded
+          ? "showcase-expanded fixed inset-0 z-45 flex flex-col gap-3 bg-(--h-bg) p-3 sm:p-4"
+          : "flex flex-col gap-5"
+      }
+    >
       <div className="flex justify-start">
         <div
           role="tablist"
@@ -446,7 +518,7 @@ export function Showcase() {
       </div>
 
       {/* 🔽 Canvas */}
-      <div className="home-canvas">
+      <div className={expanded ? "home-canvas min-h-0 flex-1" : "home-canvas"}>
         <div
           ref={viewport}
           role="region"
@@ -457,7 +529,7 @@ export function Showcase() {
           onPointerCancel={endPointer}
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
-          className="relative h-[520px] cursor-grab touch-none overflow-hidden sm:h-[680px] [&_*]:touch-none bg-(--h-canvas) select-none active:cursor-grabbing [&_input]:select-text [&_textarea]:select-text"
+          className={`relative ${expanded ? "h-full" : "h-[520px] sm:h-[680px]"} cursor-grab touch-none overflow-clip [&_*]:touch-none bg-(--h-canvas) select-none active:cursor-grabbing [&_input]:select-text [&_textarea]:select-text`}
           style={{
             // Fine dots on a wide grid that scales with zoom (never tighter than 18px).
             backgroundImage: "radial-gradient(var(--h-canvas-dot) 0.75px, transparent 0.9px)",
@@ -516,29 +588,51 @@ export function Showcase() {
             <button
               type="button"
               aria-label="Zoom out"
-              onClick={() => zoomAt(1 / 1.2)}
+              onClick={() => stepZoom(-1)}
               className="flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-(--h-tint)"
             >
               <MinusIcon className="size-4" aria-hidden />
             </button>
-            <span className="w-11 text-center text-xs tabular-nums">
+            <button
+              type="button"
+              aria-label="Zoom to 100%"
+              title="Zoom to 100%"
+              onClick={() => zoomTo(1)}
+              className="h-8 w-12 cursor-pointer rounded-md text-center text-xs tabular-nums hover:bg-(--h-tint)"
+            >
               {Math.round(view.zoom * 100)}%
-            </span>
+            </button>
             <button
               type="button"
               aria-label="Zoom in"
-              onClick={() => zoomAt(1.2)}
+              onClick={() => stepZoom(1)}
               className="flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-(--h-tint)"
             >
               <PlusIcon className="size-4" aria-hidden />
             </button>
+            <span aria-hidden className="mx-0.5 h-4 w-px bg-(--h-line)" />
             <button
               type="button"
-              aria-label="Centre current group"
+              aria-label="Fit current group"
+              title="Fit current group"
               onClick={() => jumpTo(active)}
               className="flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-(--h-tint)"
             >
-              <ScanIcon className="size-4" aria-hidden />
+              <LocateFixedIcon className="size-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              aria-label={expanded ? "Exit full screen" : "Full screen"}
+              aria-pressed={expanded}
+              title={expanded ? "Exit full screen (Esc)" : "Full screen"}
+              onClick={toggleExpanded}
+              className="flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-(--h-tint)"
+            >
+              {expanded ? (
+                <MinimizeIcon className="size-4" aria-hidden />
+              ) : (
+                <MaximizeIcon className="size-4" aria-hidden />
+              )}
             </button>
           </div>
           <span

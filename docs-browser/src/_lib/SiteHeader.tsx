@@ -161,12 +161,14 @@ export function SiteHeader({
 
   return (
     <header
-      className={`site-header shrink-0 ${
+      // Exactly 3.5rem (border included) to match AppShell's --appshell-topbar-h, so
+      // the docs sidebar starts right under the header line instead of beneath it.
+      className={`site-header h-14 shrink-0 ${
         overlay ? "site-header-overlay sticky top-0 z-30" : "border-b border-border bg-background"
       }`}
     >
       {overlay && <ProgressiveBlur />}
-      <div className="flex min-h-16 items-center gap-2 px-4 py-2">
+      <div className="flex h-full items-center gap-2 px-4">
         <Link
           to="/"
           className="mr-3 inline-flex h-8 shrink-0 items-center gap-2.5 rounded-lg pr-2 text-[15px] font-semibold tracking-[-0.01em] outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -220,11 +222,17 @@ export function SiteHeader({
             ) : (
               <span className={tag}>{badge.label}</span>
             ))}
+          {/* Links out to GitHub releases; the arrow marks it as leaving the site,
+              like the Tailor Platform docs link. */}
           <a
             href={`${repository.url}/releases`}
+            target="_blank"
+            rel="noreferrer"
+            title="Release notes on GitHub"
             className={`${ITEM} text-[13px] text-muted-foreground tabular-nums max-lg:hidden`}
           >
             v{version.split(".").slice(0, 2).join(".")}
+            <ArrowUpRightIcon className="size-3.5 opacity-60" aria-hidden />
           </a>
           <span className="contents max-lg:hidden">
             <Divider />

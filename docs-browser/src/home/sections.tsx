@@ -20,6 +20,9 @@ import { Link } from "@tailor-platform/app-shell";
 import { version } from "@tailor-platform/app-shell/package.json";
 
 import { Code } from "./Code";
+import RECENT_RELEASES from "virtual:recent-releases";
+
+import { releaseHref } from "./releases";
 
 const CONTAINER = "mx-auto w-full max-w-[1200px] px-6";
 
@@ -92,15 +95,17 @@ function InstallCommand({ command }: { command: string }) {
 export function Hero() {
   return (
     <section className="flex flex-col items-center gap-6 px-6 pt-28 pb-24 text-center">
-      <Link
-        to="/components/action-panel"
-        className="inline-flex items-center gap-2.5 rounded-full border border-(--h-line) bg-(--h-card) py-1 pr-3 pl-1 text-[13px] text-(--h-sub) shadow-(--h-inner)"
+      {/* The version comes from the package and the link jumps to the releases
+          list built from the changelog, so the badge never needs hand edits. */}
+      <a
+        href="#whats-new"
+        className="inline-flex items-center gap-2.5 rounded-full border border-(--h-line) bg-(--h-card) py-1 pr-3 pl-1 text-[13px] text-(--h-sub) shadow-(--h-inner) transition-colors hover:text-(--h-fg)"
       >
         <span className="rounded-full bg-(--h-tint) px-2 py-0.5 text-xs font-medium text-(--h-accent-text) tabular-nums">
           v{version}
         </span>
-        ActionPanel confirmations →
-      </Link>
+        See what’s new →
+      </a>
       <h1 className="home-display home-hero-title m-0 max-w-[900px] text-[clamp(44px,6.4vw,84px)] leading-none font-semibold">
         {/* Only the product's job stays at full strength; the connecting words recede. */}
         <span className="opacity-40">The</span>{" "}
@@ -546,30 +551,28 @@ export function StartHere() {
   );
 }
 
-// 🔽 What's new
-// 🧪 Dummy Data: hand-picked from packages/core/CHANGELOG.md; replace with entries parsed from the changelog later
-const NEWS = [
-  {
-    v: "1.23",
-    title: "ActionPanel confirmations.",
-    body: "Per-action confirm dialogs with pending and error states.",
-  },
-  { v: "1.22", title: "Stepper.", body: "Wizard steps, approval stages and quality gates." },
-  {
-    v: "1.22",
-    title: "Docs in the package.",
-    body: "dist/docs/AGENTS.md indexes the docs for coding agents.",
-  },
-  {
-    v: "1.21",
-    title: "Testing providers.",
-    body: "Memory routing and auth providers for UI tests.",
-  },
-];
+// 🔽 What's new: built from packages/core/CHANGELOG.md (see releases.ts)
+
+// Renders `code` spans from changelog text.
+function InlineCode({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("`").map((part, i) =>
+        i % 2 ? (
+          <code key={i} className="rounded bg-(--h-card-2) px-1 py-px text-[0.92em] text-(--h-fg)">
+            {part}
+          </code>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
 
 export function WhatsNew({ repositoryUrl }: { repositoryUrl: string }) {
   return (
-    <section className={`${CONTAINER} pb-28`}>
+    <section id="whats-new" className={`${CONTAINER} scroll-mt-24 pb-28`}>
       <div className="mb-7 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-3">
           <Label>What’s new</Label>
@@ -577,23 +580,26 @@ export function WhatsNew({ repositoryUrl }: { repositoryUrl: string }) {
         </div>
         <a
           href={`${repositoryUrl}/releases`}
+          target="_blank"
+          rel="noreferrer"
           className="ml-auto text-sm font-medium text-(--h-accent-text)"
         >
-          Changelog →
+          All releases ↗
         </a>
       </div>
-      {NEWS.map((n) => (
+      {RECENT_RELEASES.map((r) => (
         <a
-          key={n.title}
-          href={`${repositoryUrl}/releases`}
+          key={`${r.version}-${r.summary}`}
+          href={releaseHref(repositoryUrl, r.version)}
+          target="_blank"
+          rel="noreferrer"
           className="flex gap-6 border-t border-(--h-line) py-4 text-[15px]"
         >
           <span className="w-14 shrink-0 pt-0.5 text-[13px] font-normal text-(--h-accent-text) tabular-nums">
-            {n.v}
+            {r.version.split(".").slice(0, 2).join(".")}
           </span>
-          <span className="min-w-0 flex-1">
-            <strong className="font-semibold">{n.title}</strong>{" "}
-            <span className="text-(--h-sub)">{n.body}</span>
+          <span className="min-w-0 flex-1 text-(--h-sub)">
+            <InlineCode text={r.summary} />
           </span>
           <span aria-hidden className="text-(--h-faint)">
             →

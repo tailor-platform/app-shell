@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: use-ai-chat
+slug: use-ai-chat
 title: useAIChat
 description: AI Gateway chat hook with optional local tools
 sources:

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: date-picker
+slug: date-picker
 title: DatePicker
 description: Accessible date input components (@internationalized/date + Base UI)
 sources:

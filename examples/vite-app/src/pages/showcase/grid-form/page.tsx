@@ -100,10 +100,11 @@ const Page = () => {
         ]}
       />
       <Layout.Column>
+        {/* The overlays stay outside the page's Form: a dialog renders in a portal, but React
+            still bubbles its submit event up the component tree to an enclosing Form. */}
+        <Overlays />
         <Form id="grid-page-form" onFormSubmit={() => navigate(BACK)}>
           <div className="flex flex-col gap-6">
-            <Overlays />
-
             <FormSection title="Supplier" description="Who you are buying from and on what terms.">
               <SupplierFields />
               <Field.Root name="contactName">

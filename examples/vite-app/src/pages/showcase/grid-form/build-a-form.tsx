@@ -272,7 +272,7 @@ export function BuildAForm() {
         </Prose>
         <Rules
           items={[
-            "`Dialog.Content size` sets the width: `sm` for 1–3 short fields, `md` (default) for up to about 6 fields, `lg` for 6–12 fields grouped in plain sections, `xl` for a wide form with a table.",
+            "`Dialog.Content size` sets the width: `sm` for 1–3 short fields, `md` (default) for up to about 6 fields, `lg` for 6–15 fields grouped in plain sections, `xl` rarely (prefer a page).",
             'Put the `Form` inside `Dialog.Body` so long forms scroll while the header and footer stay put. Submit from `Dialog.Footer` with `form="supplier-form"`.',
             "Use `Grid columns={{ max: 2 }}` for `md` and up. In `sm` the grid drops to one column by itself, so the same markup works at every size.",
             "Use plain sections (no card) inside the dialog: a heading with a divider between groups.",
@@ -291,13 +291,8 @@ export function BuildAForm() {
               "2 columns (464px)",
               "Quick create or edit, up to about 6 fields",
             ],
-            ["lg", "45rem (720px)", "2–3 columns (672px)", "6–12 fields in plain sections"],
-            [
-              "xl",
-              "60rem (960px)",
-              "up to 4 columns (912px)",
-              "Wide forms, header fields plus a table",
-            ],
+            ["lg", "45rem (720px)", "2–3 columns (672px)", "6–15 fields in plain sections"],
+            ["xl", "60rem (960px)", "up to 4 columns (912px)", "Rarely; prefer a page"],
           ]}
         />
         <div className="flex flex-wrap items-start gap-6">

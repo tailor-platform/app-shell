@@ -1,23 +1,19 @@
 import { Card, Text } from "@tailor-platform/app-shell";
 
-// 🔽 Usage notes: what changed in Grid and how to compose a form with it.
+// 🔽 Usage notes: the Grid features a form layout uses, and how to compose a form with it.
 
 const SNIPPETS = [
   {
     title: "1. Container-responsive columns",
-    body: "`columns={{ max }}` sets the most columns to show. The grid steps down to one column as its own container narrows (≥400px → 2, ≥640px → 3, ≥880px → 4), so the same markup fits a page, a dialog and a sheet. Before, `columns={{ md: 2 }}` followed the viewport, and `columns={{ minWidth }}` (formerly `minChildWidth`) has no maximum.",
-    code: `// Before: viewport breakpoints, wrong inside a dialog or sheet
-<Grid columns={{ initial: 1, md: 2, lg: 3 }} gap={4}>…</Grid>
-
-// After: follows the container
-<Grid columns={{ max: 3 }} gapX={6} gapY={4}>
+    body: "`columns={{ max }}` sets the most columns to show. The grid steps down to one column as its own container narrows (≥400px → 2, ≥640px → 3, ≥880px → 4), so the same markup fits a page, a dialog and a sheet. Viewport breakpoints like `columns={{ md: 2 }}` follow the screen instead, which is wrong inside a dialog or sheet.",
+    code: `<Grid columns={{ max: 3 }} gapX={6} gapY={4}>
   <Field.Root name="supplier">…</Field.Root>
   <Field.Root name="currency">…</Field.Root>
 </Grid>`,
   },
   {
     title: "2. Spans clamped to the columns shown",
-    body: 'A numeric `colSpan` never exceeds the columns currently shown, so no implicit columns appear when the container narrows. `colSpan="full"` always takes the whole row. Responsive `colSpan` objects and explicit placement behave as before.',
+    body: 'A numeric `colSpan` never exceeds the columns currently shown, so no implicit columns appear when the container narrows. `colSpan="full"` always takes the whole row. Responsive `colSpan` objects and explicit `colStart`/`colEnd` placement are left as they are.',
     code: `<Grid columns={{ max: 3 }}>
   {/* 1, 2 or 3 columns, depending on the container */}
   <Grid.Item colSpan={3}>
@@ -94,9 +90,9 @@ export function UsageNotes() {
   return (
     <section className="flex flex-col gap-4 pt-8">
       <div className="flex flex-col gap-1">
-        <Text.h2 variant="heading-lg">How Grid improved</Text.h2>
+        <Text.h2 variant="heading-lg">Grid for forms</Text.h2>
         <Text.p className="text-muted-foreground">
-          Three additions to Grid make it a form layout. Everything above is built with them.
+          The Grid features a form layout uses. Everything above is built with them.
         </Text.p>
       </div>
       {SNIPPETS.map((snippet) => (

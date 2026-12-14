@@ -10,14 +10,14 @@ export function FormSection({
   title,
   description,
   variant = "card",
-  maxColumns = 2,
+  max = 2,
   children,
 }: {
   id?: string;
   title: string;
   description?: string;
   variant?: "card" | "plain";
-  maxColumns?: 1 | 2 | 3 | 4;
+  max?: 1 | 2 | 3 | 4;
   children: React.ReactNode;
 }) {
   const body = (
@@ -32,7 +32,7 @@ export function FormSection({
         </Fieldset.Legend>
         {description != null && <Text.p className="text-muted-foreground">{description}</Text.p>}
       </div>
-      <Grid columns={{ max: maxColumns }} gapX={6} gapY={4}>
+      <Grid columns={{ max }} gapX={6} gapY={4}>
         {children}
       </Grid>
     </Fieldset.Root>

@@ -151,6 +151,9 @@ grid shows; it shows fewer as its own width shrinks (one below 400px, two from 4
 - Two levels of modal at most. The second is a confirmation or a picker, rendered inside the form
   dialog's content (see [Second level](#second-level-confirm-or-pick)).
 - Don't put steps inside a dialog. A flow that needs steps is a page.
+- Render a form dialog outside any other `<Form>`. The dialog is portalled, but React still
+  bubbles its submit event up the component tree, so saving the dialog would also submit the
+  form around it.
 
 ### Sheet
 

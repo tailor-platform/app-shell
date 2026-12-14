@@ -13,7 +13,7 @@
       "hashes": {
         "typeSurface": "550438251e1e59ae",
         "outline": "5330ae402730072c",
-        "snapshot": "e600d389e909b974",
+        "snapshot": "64cbcb56c46f8c27",
         "outputMd": "3c88338ed7ad3237",
         "examples": "a3d1e46d1686d02f"
       },
@@ -805,11 +805,11 @@
       "claims": [],
       "symbols": ["Dialog"],
       "hashes": {
-        "typeSurface": "b1614970f950ceb6",
-        "outline": "21488c5b1e9b188c",
-        "snapshot": "11bff790f38ef94e",
-        "outputMd": "3e8698a2c77e8e49",
-        "examples": "f5540beaf3f36609"
+        "typeSurface": "970c4f4b295f98ac",
+        "outline": "6dd4297fa5977518",
+        "snapshot": "f42862fe75de5e2d",
+        "outputMd": "311ebae23e4227ab",
+        "examples": "bd813bb21937fe11"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/dialog.md"]
@@ -846,9 +846,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "6e04d4bcc6f7c8c4",
+        "outline": "79d7dfd50f5104a3",
         "snapshot": null,
-        "outputMd": "e07c7fee2478a21d",
+        "outputMd": "69e76d430fae0d2b",
         "examples": null
       },
       "skillReferences": {
@@ -1335,9 +1335,9 @@
       "symbols": ["Layout", "LayoutProps"],
       "hashes": {
         "typeSurface": "c7e8fec79020d657",
-        "outline": "0b51e7be23bcfa2b",
+        "outline": "0b35849d6eaf621a",
         "snapshot": "03dedb3cc14b1eaf",
-        "outputMd": "3b8bf269c15e2fa5",
+        "outputMd": "8abab29aee5dd987",
         "examples": "c34348bb6d088ad1"
       },
       "skillReferences": {
@@ -1395,9 +1395,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "454e9ee9486420be",
+        "outline": "f8da7ca2e5ff8e50",
         "snapshot": null,
-        "outputMd": "8cdf2218bd109284",
+        "outputMd": "39956ad7cd689821",
         "examples": null
       },
       "skillReferences": {
@@ -2013,7 +2013,7 @@
       "hashes": {
         "typeSurface": "95d4d96e2c7cad05",
         "outline": "40d0c612efbf611a",
-        "snapshot": "abb1d50b2f53d002",
+        "snapshot": "5888befb08b34b3d",
         "outputMd": "6010470f3c41538a",
         "examples": "7e372a50c2939317"
       },

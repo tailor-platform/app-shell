@@ -5,8 +5,12 @@ import { describe, expect, it } from "vitest";
 // Container queries need real layout: how many columns a `columns={{ max }}`
 // grid shows depends on the width it is given.
 
-const trackCount = (grid: HTMLElement) =>
-  getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
+// `data-testid` lands on the wrapper; the tracks are on the grid inside it.
+const gridIn = (wrapper: HTMLElement) =>
+  wrapper.querySelector<HTMLElement>(":scope > [data-slot=grid]")!;
+
+const trackCount = (wrapper: HTMLElement) =>
+  getComputedStyle(gridIn(wrapper)).gridTemplateColumns.split(" ").filter(Boolean).length;
 
 function Cells({ count }: { count: number }) {
   return (
@@ -59,6 +63,17 @@ describe("Grid columns={{ max }}", () => {
     expect(Math.round(screen.getByTestId("wide").getBoundingClientRect().width)).toBe(
       Math.round(grid.getBoundingClientRect().width),
     );
+  });
+
+  it("hides the whole grid when hidden is set, leaving no space", () => {
+    render(
+      <div data-testid="parent" style={{ width: 600 }}>
+        <Grid columns={{ max: 2 }} hidden>
+          <Cells count={2} />
+        </Grid>
+      </div>,
+    );
+    expect(screen.getByTestId("parent").getBoundingClientRect().height).toBe(0);
   });
 
   it("keeps explicit colStart placement", () => {

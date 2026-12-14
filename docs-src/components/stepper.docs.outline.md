@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: stepper
+slug: stepper
 title: Stepper
 description: Shows progress through a fixed sequence of steps — wizard steps, approval stages, quality gates
 sources:

@@ -67,6 +67,8 @@ Below 1024px wide, the right-hand column drops beneath the main one. That is why
 nothing needed to _understand_ the record may live only on the right: that column
 carries actions and surrounding context, not content.
 
+`Layout.Header` carries the title only. Status belongs in the summary, and actions in the right-hand column.
+
 ## Main column
 
 Cards in this order. Skip what doesn't apply; don't reorder what does.
@@ -198,14 +200,10 @@ be unwieldy. A query cap such as `lines(first: 1000)` bounds the query, not the
 table — a record that reaches it shows an incomplete set with nothing on screen
 saying so, and it is never a substitute for scrolling or paging.
 
-> **Team input needed — a shared line-items component.** Every app builds this
-> table by hand today, and the read and edit versions drift apart. The erp-kit
-> templates carry the closest thing to a starting point: a form-bound
-> `LineItemsTable` with optional client-side paging and a footer that mirrors
-> `DataTable.Pagination`. Nothing in AppShell yet covers reading and editing
-> line items, with paging, in one component.
->
-> - [ ] Decide whether AppShell should own a line-items component, and what it covers
+> **A `LineItems` component is on its way.** AppShell is adding one component
+> that reads and edits line items, with paging, so the read and edit versions
+> stop drifting apart. Until it ships, build the table by hand as described
+> here. This section will be updated to use the component once it lands.
 
 Columns, left to right:
 
@@ -255,14 +253,13 @@ page.
 - Hide a card entirely only while the relationship is _impossible_ — a draft can have no receipts yet. Once it is possible, show it empty rather than hiding it
 - Group by parent where the hierarchy is real — orders, then the receipts under each
 
-> **Team input needed — how much these tables should do.** They are written
-> here as pointers: identify the related record, link to it, stop. The
-> alternative is letting them carry enough columns to answer a question without
-> leaving the page, at the cost of a second place that reports on the same data.
-> Where a related collection genuinely needs filtering and paging, the fallback
-> is a `page/document-collection` on its own route, linked from here.
->
-> - [ ] Decide how far a related-records table goes before it becomes its own screen
+These tables are pointers first. Each row identifies the related record and
+links to it. Beyond that, a row may carry a little of that record's own data,
+but only what matters when reading it from _this_ record: a receipt's quantity
+on an order, an invoice's amount on a receipt. Anything more makes a second
+place that reports on the same data, so leave it to the record's own page.
+Where a related collection needs filtering and paging, put it on its own
+`page/document-collection` route and link to it from here.
 
 #### When a relationship is a card, and when it is a field on the summary
 
@@ -301,21 +298,14 @@ fetch the whole set rather than the obvious one.
 
 #### Opening a related record
 
-A related record's document number **links through** to that record's own page.
-That is the convention across every implementation reviewed, and the default
-here. Add an open-in-a-new-tab affordance on each entry — Omakase pins a
-new-tab control as a column and offers the same through a right-click menu — so
-someone comparing records can keep this one open.
+A related record's document number is a link, and where it opens depends on how
+the two records are related. The reader is usually checking the other record
+against this one, so the link shouldn't take them off this page:
 
-> **Team input needed — the cross-checking case.** Someone matching an invoice
-> against its receipts wants to glance at each receipt without losing their
-> place. Link-through handles that only via a new tab. The alternatives seen are
-> a modal over the current page (the erp-kit journal entry — the sole exception
-> among 25 collection tables there, and that record has a detail route as well)
-> and a Sheet, which Denim Tears uses for revision history rather than for
-> related records.
->
-> - [ ] Decide whether a modal or a Sheet is ever the right answer here, and what determines it — the depth of the record being opened, or whether the reader is comparing or leaving
+- **A child opens as a summary in a `Sheet`** over this page. A child is a record that exists because of this one, is directly affected by it, or tracks it in another business context: the receipts against an order, or the accounting entries a receipt produced. The Sheet shows enough to check it against this record. Where the child has a page of its own, put an **Open «document type»** button in the Sheet header ("Open goods receipt", with a lucide `ArrowUpRight` after the label) that opens that page in a new tab. Some records have no page of their own and only ever appear in a Sheet, or as values elsewhere, such as a table column. For those, leave the button out rather than disable it.
+- **A parent or sibling opens in a new tab**, and so does a record of the same document type as this one. It stands on its own, so give the reader its full page without closing this one.
+
+Don't open a related record in a modal. A Sheet leaves this page in view beside it.
 
 ### 6. Reference documents
 
@@ -367,6 +357,14 @@ verb on every record, so people learn the panel once:
 | Revision history            | `History`                                                               |
 
 Pass the bare element — `icon: <Pencil />` — and let `ActionPanel` size it.
+
+**The panel is the complete list.** Every action on the record lives here,
+except releasing a hold (see Upstream sources and exceptions), so nobody has to
+search the cards to find what they can do. A related-records card may repeat
+one action from the panel in its header: the one that creates a record of the
+card's own type, so "Create goods receipt" sits where receipts are listed. The
+repeat is the same action, not a second one. It has the same label, the same
+handler and the same rule for when it is enabled, so the two can never disagree.
 
 **Never a back button — not here, and nowhere else in the top-right.** Two
 separate reasons, and each is sufficient on its own. Navigation is not an action
@@ -454,14 +452,13 @@ In practice a draft is broadly editable in place, and a committed record still
 has a few fields that are: a delivery date, a note, a currency, a reference
 someone needs to correct without amending the whole record.
 
-> **Team input needed — in-place editing versus an edit route.** The guidance
-> above prefers in-place, and separately describes `/edit` and `/amend`
-> sub-routes. The two pull in different directions: if fields toggle between
-> reading and editing where they sit, it isn't obvious what a whole-record edit
-> form is still for, or how someone chooses between them. Both exist in the
-> field today.
->
-> - [ ] Decide where the boundary sits between editing in place and opening an edit route, and whether both should be offered on the same record
+One record can offer both, because they do different jobs. **Edit in place where
+each change stands on its own; open a sub-route where the change has to save,
+validate, or be re-approved as a whole.** A draft is editable in place almost
+everywhere, so it rarely needs `/edit`. A committed record keeps its few in-place
+fields, and anything that changes its line items or totals goes through `/amend`,
+which commits as one change. Done a field at a time, the same change would leave
+the record half-amended.
 
 A sub-route is an edit form with a URL of its own that opens as a dialog over
 this screen: `/edit` and `/amend` render the same record behind the form, so the
@@ -1073,32 +1070,6 @@ export default function PurchaseOrderDetailPage({
   );
 }
 ```
-
-## Open questions
-
-Two placement rules from the earlier draft are held back for the team rather
-than stated as constraints. Both are defensible either way, and both would be
-enforced across every detail screen once settled.
-
-> **Team input needed — one home per action.** The draft said an action lives
-> in exactly one place: if "Create goods receipt" sits in the actions, it does
-> not also sit in the header of the goods-receipts card. The argument for is
-> that two homes make neither canonical. The argument against is that an action
-> is most discoverable next to the records it produces, and Denim Tears
-> deliberately puts it in both, on the grounds that "the action lives where its
-> results are listed".
->
-> - [ ] Decide whether an action may appear both in the actions panel and in the card that lists its results
-
-> **Team input needed — what `Layout.Header` carries.** The draft said the
-> title and nothing else: no status badge, no buttons, with status in the
-> summary and every action in the right-hand column. That matches all three
-> implementations reviewed, none of which puts anything actionable in the
-> header. The open part is whether a record's primary status belongs in the
-> header for at-a-glance reading, and whether a single primary call to action
-> ever earns a place there.
->
-> - [ ] Decide what may sit in `Layout.Header` besides the title — status badge, primary action, neither
 
 ## Constraints
 

@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: migrations
+slug: migrations
 title: Migrations
 description: Breaking changes and required migration steps for AppShell upgrades, newest first
 ---

@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Grid } from "./grid";
 
 afterEach(() => {
@@ -382,8 +383,37 @@ describe("Grid", () => {
       expect(wrapper.style.width).toBe("300px");
       expect(grid.classList.contains("col-span-2")).toBe(false);
       expect(grid.style.width).toBe("");
-      // Other props, like the ref, stay on the grid itself.
-      expect(grid.getAttribute("data-testid")).toBe("g");
+    });
+
+    it("puts the ref and native props on the same wrapper as className and style", () => {
+      const ref = createRef<HTMLDivElement>();
+      const onScroll = vi.fn();
+      const { container } = render(
+        <Grid
+          ref={ref}
+          columns={{ max: 3 }}
+          className="data-[state=closed]:hidden"
+          id="fields"
+          data-state="closed"
+          aria-label="Fields"
+          hidden
+          onScroll={onScroll}
+        >
+          <div>A</div>
+        </Grid>,
+      );
+      const wrapper = getRoot(container);
+      const grid = wrapper.firstElementChild as HTMLElement;
+      expect(ref.current).toBe(wrapper);
+      expect(wrapper.id).toBe("fields");
+      expect(wrapper.getAttribute("data-state")).toBe("closed");
+      expect(wrapper.getAttribute("aria-label")).toBe("Fields");
+      expect(wrapper.hidden).toBe(true);
+      fireEvent.scroll(wrapper);
+      expect(onScroll).toHaveBeenCalledTimes(1);
+      for (const attr of ["id", "data-state", "aria-label", "hidden"]) {
+        expect(grid.hasAttribute(attr)).toBe(false);
+      }
     });
 
     it("does not wrap the grid for other column strategies", () => {

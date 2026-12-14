@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: dialog
+slug: dialog
 title: Dialog
 description: Modal dialog with a compound component API
 sources:

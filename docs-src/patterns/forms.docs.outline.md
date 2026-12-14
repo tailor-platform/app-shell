@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/forms
 name: Forms
-group: forms
+slug: forms
 title: Forms
-category: pattern
-subcategory: form
 description: Create and Edit forms in a dialog, sheet or page — pick the container, then lay out fields with Card, Fieldset and a container-based Grid
 requiredImports:
   [Form, Field, Fieldset, Grid, Card, Dialog, Sheet, Layout, Button, Stepper, useStepper]

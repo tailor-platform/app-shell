@@ -191,7 +191,7 @@ function FormDialog() {
       <Text.p role="status">Saved item name: {name}</Text.p>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Trigger render={<Button variant="outline" />}>Edit item</Dialog.Trigger>
-        <Dialog.Content size="lg">
+        <Dialog.Content>
           <Dialog.Header>
             <Dialog.Title>Edit item</Dialog.Title>
             <Dialog.Description>
@@ -199,7 +199,7 @@ function FormDialog() {
             </Dialog.Description>
           </Dialog.Header>
           <Dialog.Body>
-            <Form<{ name: string; sku: string }>
+            <Form<{ name: string }>
               id="edit-item-form"
               noValidate
               onFormSubmit={(values) => {
@@ -207,22 +207,16 @@ function FormDialog() {
                 setOpen(false);
               }}
             >
-              <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
-                <Field.Root
-                  name="name"
-                  validate={(value) =>
-                    typeof value === "string" && value.trim() ? undefined : "Name is required."
-                  }
-                >
-                  <Field.Label>Item name</Field.Label>
-                  <Field.Control defaultValue={name} required />
-                  <Field.Error>Name is required.</Field.Error>
-                </Field.Root>
-                <Field.Root name="sku">
-                  <Field.Label>SKU</Field.Label>
-                  <Field.Control defaultValue="CTN-S-01" />
-                </Field.Root>
-              </Grid>
+              <Field.Root
+                name="name"
+                validate={(value) =>
+                  typeof value === "string" && value.trim() ? undefined : "Name is required."
+                }
+              >
+                <Field.Label>Item name</Field.Label>
+                <Field.Control defaultValue={name} required />
+                <Field.Error>Name is required.</Field.Error>
+              </Field.Root>
             </Form>
           </Dialog.Body>
           <Dialog.Footer>

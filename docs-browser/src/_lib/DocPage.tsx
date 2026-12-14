@@ -30,6 +30,7 @@ import {
 import { type DocUnit, units } from "../docs";
 import { type Example } from "../document-examples";
 import { rehypeDocumentStructure, type TocEntry } from "../document-structure";
+import { ExamplePreview } from "./ExamplePreview";
 
 /** Rewrite a relative `*.md` doc link to its docs-browser route. Links are
  * authored against the generated tree (`docs/…`), which is not the route shape
@@ -196,7 +197,12 @@ function ExampleTabs({ example }: { example: Example }) {
         </Dialog.Content>
       </Dialog.Root>
       {/* Inline examples must not inherit the fullscreen dialog's nesting context. */}
-      {createPortal(<example.Component />, preview)}
+      {createPortal(
+        <ExamplePreview>
+          <example.Component />
+        </ExamplePreview>,
+        preview,
+      )}
     </>
   );
 }

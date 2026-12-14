@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: aggregations
+slug: aggregations
 title: Value aggregations
 description: Reusable selector-based sum, average, minimum, maximum, and non-null count over row collections, with optional result-only transformation
 sources:

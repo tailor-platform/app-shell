@@ -6,7 +6,10 @@ import { inputBaseClasses } from "@/lib/input-classes";
 import { useInputWiring } from "./input-wiring";
 import { mergeRefs, useToolbarItem } from "../toolbar/toolbar";
 
-type InputProps = React.ComponentProps<"input">;
+type InputProps = React.ComponentProps<"input"> & {
+  /** Called with the new value on every change, alongside `onChange`. */
+  onValueChange?: (value: string) => void;
+};
 
 // Once per page load, not per instance: a form can hold dozens of these.
 let warnedRenderedByFieldControl = false;
@@ -35,7 +38,7 @@ const RENDERED_BY_FIELD_CONTROL_WARNING =
  * </Field.Root>
  * ```
  */
-function Input({ className, type, ref: forwardedRef, ...props }: InputProps) {
+function Input({ className, type, ref: forwardedRef, onValueChange, ...props }: InputProps) {
   const ref = React.useRef<HTMLInputElement>(null);
   useToolbarItem(ref, { handlesDirectionalKeys: true });
   const wiring = useInputWiring();
@@ -60,8 +63,18 @@ function Input({ className, type, ref: forwardedRef, ...props }: InputProps) {
     ...props,
   };
 
-  if (wiring !== "field") return <input {...inputProps} />;
-  return <BaseField.Control {...inputProps} />;
+  if (wiring !== "field") {
+    return (
+      <input
+        {...inputProps}
+        onChange={(event) => {
+          props.onChange?.(event);
+          onValueChange?.(event.currentTarget.value);
+        }}
+      />
+    );
+  }
+  return <BaseField.Control {...inputProps} onValueChange={onValueChange} />;
 }
 
 export { Input, type InputProps };

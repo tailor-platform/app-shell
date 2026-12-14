@@ -213,6 +213,35 @@ describe("Input rendered by Field.Control", () => {
   });
 });
 
+describe("Input onValueChange", () => {
+  it("reports the value inside a field, standalone, and rendered by Field.Control", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const inField = vi.fn();
+    const standalone = vi.fn();
+    const rendered = vi.fn();
+    render(
+      <>
+        <Field.Root name="a">
+          <Field.Label>In field</Field.Label>
+          <Input onValueChange={inField} />
+        </Field.Root>
+        <Input aria-label="Standalone" onValueChange={standalone} />
+        <Field.Root name="b">
+          <Field.Label>Rendered</Field.Label>
+          <Field.Control render={<Input onValueChange={rendered} />} />
+        </Field.Root>
+      </>,
+    );
+    await userEvent.type(screen.getByLabelText("In field"), "x");
+    await userEvent.type(screen.getByLabelText("Standalone"), "y");
+    await userEvent.type(screen.getByLabelText("Rendered"), "z");
+    expect(inField.mock.calls[0][0]).toBe("x");
+    expect(standalone.mock.calls[0][0]).toBe("y");
+    expect(rendered.mock.calls[0][0]).toBe("z");
+    warn.mockRestore();
+  });
+});
+
 describe("Input outside Field.Root", () => {
   it("keeps its own name and disabled state", () => {
     render(<Input name="search" data-testid="input" />);

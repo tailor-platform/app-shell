@@ -121,7 +121,7 @@ function ModalFormRouted() {
 
 ## Second Level: Confirm or Pick
 
-A confirmation or a picker may open on top of the form modal: a "Discard changes?" confirm when the user cancels a dirty form, or a picker that fills one field. This is the second and last level. Render it inside the form dialog's content, so `Escape` and an outside press close only the top dialog. When it closes, focus returns to the element that opened it. See [Dialog → Stacking](../components/dialog.md#stacking).
+A confirmation or a picker may open on top of the form modal: a "Discard changes?" confirm when the user cancels a dirty form, or a picker that fills one field. This is the second and last level. Render it inside the form dialog's content, so `Escape` and an outside press close only the top dialog. When it closes, focus returns to the element that opened it. See [Dialog → Stacking](../../components/dialog.md#stacking).
 
 <example-preview name="modal-form-confirm"></example-preview>
 

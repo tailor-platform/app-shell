@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: create-typed-paths
+slug: create-typed-paths
 title: createTypedPaths
 description: Create type-safe route path helpers from a route-to-parameters type map
 sources:

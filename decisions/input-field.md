@@ -1,6 +1,6 @@
 # Decision: make `Input` Field-aware
 
-> Status: **Decided (2026-10-23): option A, rewire `Input` in place. It ships in the next minor release as a fix, and we help consumers migrate. Not implemented yet.**
+> Status: **Decided (2026-10-23): option A, rewire `Input` in place. Implemented for 1.24.0, released as a fix with a migration guide entry.**
 > Scope: the text-input story inside forms: `Input` and `Field.Control`. This does not cover the dev warning and docs for platform-planning#1977, which ship separately and stand on their own.
 
 ## Context
@@ -168,9 +168,21 @@ Ship C now (#1977), then option A in the next minor release.
 
 The team chose A over B. A gives one text input, with no deprecation cycle and no third component kept alongside `Input` and `Field.Control` for a whole major. The change is released as a fix, because today an `Input` inside a `Field.Root` silently gets no label, validation, or form registration. The changeset says that consumers' behaviour changes, and we help them migrate. Before release, we scan internal consumers for the risky patterns listed under option A, and contact the owners of any matches.
 
+## Implementation
+
+- **`Input` renders Base UI's `Field.Control`.** Inside a `Field.Root` it links the label, description and error, takes the field's `name` (keeping its own when the field has none), inherits `disabled`, and registers its value with `Form`. Outside a `Field.Root` it behaves as before, apart from an auto-generated `id`.
+- **`<Field.Control render={<Input />} />` keeps working.** `Field.Control` tells the `Input` it renders that the field is already wired, and the `Input` renders a plain `<input>` so the field keeps one control. It logs a deprecation warning once per page, and the opt-in `no-field-control-input` lint rule reports it. The fallback is removed in v2.
+- **AppShell's own inputs stay standalone.** Search boxes, filter and cell editors, and the command palette and sidebar search render through an internal `StandaloneInput` that never connects to a surrounding field. Without it, a `TreePicker` or `DataTable` placed in a `Field.Root` hands the field its search box.
+- **`onValueChange`** is added to `InputProps`. No known use of `InputProps` breaks.
+- **No `type="file"` special case.** `onChange`, refs and native submission still get the file; only `onFormSubmit` values see the browser's placeholder path.
+- **Validation:** `noValidate` does not stop Field validation, so a newly wired `Input` with `required`, `type`, `min`/`max`, `step` or `pattern` can block `onFormSubmit`. The migration guide says so.
+
+## Resolved questions
+
+1. **Naming.** Option A keeps the name `Input`.
+2. **Consumer usage.** A scan of internal consumers found the `Field.Control render={<Input />}` pattern widely, which the fallback above covers, and no use of `InputProps` that `onValueChange` breaks.
+3. **`type="file"`.** No special case, as above.
+
 ## Open questions
 
-1. **Should `Field.Control` keep the input styling?** Once `InputField` exists, `Field.Control`'s only job is to link a native or consumer-built input to our fields. Is it still appropriate for it to carry `inputBaseClasses`? The consumer's input brings its own look, so the classes would fight it or need overriding. The alternative is to make `Field.Control` unstyled, like Base UI's. Removing the styling is breaking too, so it would need the same major.
-2. **Naming.** `InputField` versus `TextField`. `TextField` reads better for `type="text"`, but `type` also covers email, number, password, and so on, and `InputField` matches the `<input>` element and `DateField`.
-3. **Consumer usage.** Scan consumer repos (the same way the PR #350 scroll audit did) for `<Input>` inside `Field.Root`, and for `InputProps` passed to a native `<input>`. This sizes the deprecation and tells us whether option A is ever safe.
-4. **`type="file"` under `InputField`.** Opt out of value registration, or make it unsupported?
+1. **Should `Field.Control` keep the input styling?** `Field.Control`'s remaining job is to link a native or consumer-built input to a field. Its `inputBaseClasses` fight a consumer's own input styling. Making it unstyled, like Base UI's, is breaking, so it waits for v2. Most existing `Field.Control` text boxes would then move to `Input`, which a codemod can do mechanically.

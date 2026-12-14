@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "@/components/checkbox";
@@ -14,6 +14,7 @@ interface SubRowsCellContentProps {
   /** The row's identity for the caret's name ("Expand row Assets"). */
   label: string | undefined;
   onToggle: () => void;
+  onControlAuxClick?: MouseEventHandler<HTMLElement>;
   /** Present when selection propagates: the checkbox sits here, indented with the row. */
   selection?: {
     checked: boolean;
@@ -39,6 +40,7 @@ function SubRowsCellContent({
   expanded,
   label,
   onToggle,
+  onControlAuxClick,
   selection,
   children,
 }: SubRowsCellContentProps) {
@@ -90,6 +92,7 @@ function SubRowsCellContent({
           onCheckedChange={selection.onToggle}
           // The row's own click (`onClickRow`) shouldn't fire from the checkbox.
           onClick={(event) => event.stopPropagation()}
+          onAuxClick={onControlAuxClick}
           aria-label={t("selectRow")}
         />
       ) : null}

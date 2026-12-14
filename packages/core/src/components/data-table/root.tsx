@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { CollectionControlProvider } from "@/contexts/collection-control-context";
 import { Tooltip } from "@/components/tooltip";
 import type { UseDataTableReturn } from "./types";
-import { DataTableContext, type DataTableContextValue } from "./context";
+import { DataTableContext, type DataTableRenderContextValue } from "./context";
 
 export interface DataTableRootProps<TRow extends Record<string, unknown>> {
   value: UseDataTableReturn<TRow>;
@@ -24,13 +24,15 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     () => (hierarchyColumn ? [hierarchyColumn, ...userVisibleColumns] : userVisibleColumns),
     [hierarchyColumn, userVisibleColumns],
   );
-  const dataTableValue: DataTableContextValue<TRow> = {
+  const { rowActivation } = value;
+  const dataTableValue: DataTableRenderContextValue<TRow> = {
     columns: value.columns,
     rows: value.rows,
     loading: value.loading,
     error: value.error,
     sortStates: value.sortStates ?? [],
-    onSort: value.onSort,
+    sortMultiple: value.sortMultiple,
+    onSortStatesChange: value.onSortStatesChange,
     visibleColumns,
     isColumnVisible: value.isColumnVisible,
     toggleColumn: value.toggleColumn,
@@ -53,7 +55,12 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
     goToLastPage: value.goToLastPage,
     hasPrevPage: value.hasPrevPage,
     hasNextPage: value.hasNextPage,
-    onClickRow: value.onClickRow,
+    rowActivation,
+    hasActionsColumn:
+      (rowActivation !== undefined && rowActivation.type !== "legacy") ||
+      !!value.rowActions?.length,
+    // Preserve the deprecated onClickRow field for useDataTableContext() consumers.
+    onClickRow: rowActivation?.type === "legacy" ? rowActivation.onClick : undefined,
     rowActions: value.rowActions,
     rowSelection: value.rowSelection,
     selectedIds: value.selectedIds,
@@ -97,6 +104,7 @@ function DataTableRoot<TRow extends Record<string, unknown>>({
             instead of letting it ride the page's scroll container. */}
         <div
           data-slot="data-table"
+          tabIndex={value.onSortStatesChange ? -1 : undefined}
           className={cn(
             "astw:flex astw:flex-col astw:min-h-0 astw:overflow-clip astw:border astw:border-border astw:rounded-md astw:bg-card",
             // A generic Toolbar becomes the table's top edge: preserve its top

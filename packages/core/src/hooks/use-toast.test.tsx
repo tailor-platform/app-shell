@@ -1,4 +1,5 @@
 import { act, cleanup, render, renderHook, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { type ToastT, toast as sonnerToast } from "sonner";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeProvider } from "@/contexts/theme-context";
@@ -373,39 +374,33 @@ describe("useToast with <AppShell toastDefaults>", () => {
     expect([...valid, emptyError, emptyAction]).toHaveLength(5);
   });
 
-  it("keeps the toast object across AppShell renders with an inline toastDefaults", async () => {
-    const seen = new Set<ReturnType<typeof useToast>>();
+  it("applies updated AppShell toastDefaults to new toasts", async () => {
+    const user = userEvent.setup();
     const Page = () => {
-      seen.add(useToast());
-      return <div>Toast page</div>;
+      const { error } = useToast();
+      return (
+        <button type="button" onClick={() => error("Could not archive")}>
+          Show error toast
+        </button>
+      );
     };
-    // Stable across renders, so only `toastDefaults` can change the configurations.
     const modules = [
       defineModule({ path: "toast", meta: { title: "Toast" }, component: Page, resources: [] }),
     ];
+    const initialEntries = ["/toast"];
     const renderShell = (duration: number) => (
-      <AppShellTestingProvider initialEntries={["/toast"]}>
+      <AppShellTestingProvider initialEntries={initialEntries}>
         <AppShell title="Test" modules={modules} toastDefaults={{ error: { duration } }}>
           <SidebarLayout />
         </AppShell>
       </AppShellTestingProvider>
     );
 
-    const { findByText, rerender } = render(renderShell(10_000));
-    await findByText("Toast page");
-    rerender(renderShell(10_000));
-    rerender(renderShell(10_000));
-    await findByText("Toast page");
-    expect(seen.size).toBe(1);
-
-    // A changed value still reaches `useToast`.
+    const { findByRole, rerender } = render(renderShell(10_000));
+    await findByRole("button", { name: "Show error toast" });
     rerender(renderShell(7000));
-    await waitFor(() => expect(seen.size).toBe(2));
-    const latest = Array.from(seen).at(-1)!;
-    await act(async () => {
-      latest.error("Changed");
-    });
-    expect(activeToast("Changed")).toMatchObject({ duration: 7000, closeButton: true });
+    await user.click(await findByRole("button", { name: "Show error toast" }));
+    expect(activeToast("Could not archive")).toMatchObject({ duration: 7000, closeButton: true });
   });
 
   it("returns the same toast object while the config does not change", () => {

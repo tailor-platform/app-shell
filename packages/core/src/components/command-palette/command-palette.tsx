@@ -575,7 +575,7 @@ export function CommandPaletteContent({ navItems, extraRoutes = [] }: CommandPal
   return (
     <Dialog.Root open={paletteOpen} onOpenChange={handleOpenChange}>
       <Dialog.Content
-        className="astw:p-0 astw:gap-0 astw:sm:max-w-2xl astw:lg:max-w-4xl astw:overflow-hidden astw:top-[30%] astw:translate-y-[-30%]"
+        className="astw:p-0 astw:gap-0 astw:max-w-[calc(100%-2rem)] astw:sm:max-w-2xl astw:lg:max-w-4xl astw:overflow-hidden astw:top-[30%] astw:translate-y-[-30%]"
         onKeyDown={handleKeyDown}
         aria-describedby={undefined}
       >

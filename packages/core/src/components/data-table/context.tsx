@@ -3,6 +3,7 @@ import type {
   Column,
   DataTableTreeRow,
   RowAction,
+  RowActivation,
   RowExpansionOptions,
   RowSelectionOptions,
   SubRowsOptions,
@@ -28,7 +29,10 @@ export interface DataTableContextValue<TRow extends Record<string, unknown>> {
   loading: boolean;
   error: Error | null;
   sortStates: SortState[];
-  onSort?: (field: string, direction?: "Asc" | "Desc") => void;
+  /** Whether multiple sort keys are enabled. Defaults to false for hand-built contexts. */
+  sortMultiple?: boolean;
+  /** Replace the ordered sort keys atomically. Omit to disable sorting. */
+  onSortStatesChange?: (sortStates: SortState[]) => void;
 
   // Pagination (derived from data)
   pageInfo: PageInfo;
@@ -66,6 +70,7 @@ export interface DataTableContextValue<TRow extends Record<string, unknown>> {
   setPin: (key: string, side: "left" | "right" | "none" | null) => void;
 
   // Row interaction
+  /** @deprecated Configure `rowInteraction` on `useDataTable()` instead. */
   onClickRow?: (row: TRow) => void;
   rowActions?: RowAction<TRow>[];
 
@@ -163,8 +168,14 @@ export function selectionInTreeColumn(
   );
 }
 
+export type DataTableRenderContextValue<TRow extends Record<string, unknown>> =
+  DataTableContextValue<TRow> & {
+    rowActivation?: RowActivation<TRow>;
+    hasActionsColumn: boolean;
+  };
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const DataTableContext = createContext<DataTableContextValue<any> | null>(null);
+const DataTableContext = createContext<DataTableRenderContextValue<any> | null>(null);
 
 export { DataTableContext };
 

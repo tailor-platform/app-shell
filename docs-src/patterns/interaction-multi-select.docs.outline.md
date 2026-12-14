@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/interaction/multi-select
 name: Multi Select
-group: interaction-multi-select
+slug: interaction/multi-select
 title: Multi Select
-category: pattern
-subcategory: interaction
 description: Bulk operations on selected DataTable rows, from a bar that takes over the table footer
 requiredImports: [DataTable, useDataTable, Button, Dialog]
 tags: [bulk, selection, bulk-actions, footer, multi-select, batch]

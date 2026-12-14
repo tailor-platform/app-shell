@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/form/composer
 name: Composer
-group: form-composer
+slug: form/composer
 title: Composer
-category: pattern
-subcategory: form
 description: Free-text composer — a multi-line input above a trailing action row, for notes, replies, and comments submitted in place
 requiredImports: [Card, Form, Field, Textarea, Button, Checkbox]
 tags: [composer, textarea, note, reply, comment, actions, discard, send]

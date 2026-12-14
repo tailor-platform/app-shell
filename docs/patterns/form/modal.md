@@ -219,10 +219,10 @@ placeholder.
   most common thing to get wrong here. The exception is a value the component must read _during
   render_ — a submit gate, a dependent placeholder, a live character count. That state is
   load-bearing, not mirrored; see `form/composer`.
-- **`Field.Control` is already a styled input.** Write `<Field.Control />`, not
-  `<Field.Control render={<Input />} />`. Every other control — `Select`, `Combobox`,
-  `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker` — goes directly under
-  `Field.Root`. Passing one to `Field.Control`'s `render` draws a second frame around it.
+- **Every control goes directly under `Field.Root`** — `Input`, `Select`, `Combobox`,
+  `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`. Never pass one to
+  `Field.Control`'s `render`: `render={<Input />}` is deprecated, and a select or picker gets a
+  second frame around it.
 - **Object items need `itemToStringValue`.** Items shaped `{ value, label }` submit `value`
   automatically; any other object submits as a JSON string unless you supply it.
 - **Server errors go through `Form`'s `errors` prop**, keyed by field `name` — not a toast or a
@@ -241,4 +241,5 @@ placeholder.
 - Reaching for React Hook Form on a form this size — `onFormSubmit` already covers it
 - Holding a `Select`/`Combobox` value in `useState` just to submit it — `Field.Root` already does
 - Wrapping a `Select`/`Combobox` in `Field.Control` (`render={<Select />}`) — a double frame
+- Wrapping `Input` in `Field.Control` (`render={<Input />}`) — deprecated; `Input` goes directly under `Field.Root`
 - Surfacing API validation failures in a toast or banner instead of routing them via `errors`

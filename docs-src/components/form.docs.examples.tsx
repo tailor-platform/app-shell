@@ -1,5 +1,14 @@
 import { useId, useRef, useState } from "react";
-import { Button, Combobox, Field, Fieldset, Form, Select, Text } from "@tailor-platform/app-shell";
+import {
+  Button,
+  Combobox,
+  Field,
+  Fieldset,
+  Form,
+  Input,
+  Select,
+  Text,
+} from "@tailor-platform/app-shell";
 
 export function BasicUsage() {
   const [submitted, setSubmitted] = useState<{ email: string } | null>(null);
@@ -12,7 +21,7 @@ export function BasicUsage() {
     >
       <Field.Root name="email">
         <Field.Label>Email</Field.Label>
-        <Field.Control type="email" required />
+        <Input type="email" required />
         <Field.Description>We'll never share your email.</Field.Description>
         <Field.Error match="valueMissing">Email is required.</Field.Error>
         <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>

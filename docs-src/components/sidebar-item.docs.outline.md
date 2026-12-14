@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: sidebar-item
+slug: sidebar-item
 title: SidebarItem
 description: Individual navigation item for customizing sidebar with icons, active states, and external links
 sources:

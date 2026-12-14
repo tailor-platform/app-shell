@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: use-app-shell
+slug: use-app-shell
 title: useAppShell
 description: Hook to access AppShell context data and configuration
 sources:

@@ -21,7 +21,7 @@ test("document paths select their section, including nested API pages", () => {
     ["/components/button", sections[1]],
     ["/api/guards/hidden", sections[1]],
     ["/api/router/use-location", sections[1]],
-    ["/patterns/form-composer", sections[2]],
+    ["/patterns/form/composer", sections[2]],
     ["/pages/standard-page", sections[2]],
   ]) {
     assert.equal(sectionForPath(pathname), expected, pathname);

@@ -9,8 +9,8 @@ export type UnitKind = "code-backed" | "prose";
 export interface OutlineFrontmatter {
   /** REQUIRED. Whether this unit owns exported symbols. Never inferred. */
   kind: UnitKind;
-  /** REQUIRED. Slug — output is `<category>/<group>.md`. */
-  group: string;
+  /** REQUIRED. Canonical doc slug — output is `<category>/<slug>.md`. */
+  slug: string;
   /** REQUIRED. */
   title: string;
   /** REQUIRED. One line; feeds the generated frontmatter and the consumer skill. */
@@ -27,13 +27,8 @@ export interface OutlineFrontmatter {
 
   // Presentation metadata for pattern and page units — consumed by the
   // generated `app-shell-patterns` skill (see skill.ts).
-  /** Catalogue-era display path, e.g. `pattern/form/composer`. */
-  slug?: string;
-  /** Display name in the skill's pattern table. */
+  /** Display name in the skill's pattern/page tables. */
   name?: string;
-  category?: string;
-  /** Groups rows within the skill's pattern/page tables. */
-  subcategory?: string;
   requiredImports?: string[];
   tags?: string[];
   do?: string[];

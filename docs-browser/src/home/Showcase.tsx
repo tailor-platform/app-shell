@@ -529,7 +529,7 @@ export function Showcase() {
           onPointerCancel={endPointer}
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
-          className={`relative ${expanded ? "h-full" : "h-[520px] sm:h-[680px]"} cursor-grab touch-none overflow-clip [&_*]:touch-none bg-(--h-canvas) select-none active:cursor-grabbing [&_input]:select-text [&_textarea]:select-text`}
+          className={`group/canvas relative ${expanded ? "h-full" : "h-[520px] sm:h-[680px]"} cursor-grab touch-none overflow-clip [&_*]:touch-none bg-(--h-canvas) select-none active:cursor-grabbing [&_input]:select-text [&_textarea]:select-text`}
           style={{
             // Fine dots on a wide grid that scales with zoom (never tighter than 18px).
             backgroundImage: "radial-gradient(var(--h-canvas-dot) 0.75px, transparent 0.9px)",
@@ -581,9 +581,11 @@ export function Showcase() {
             ))}
           </div>
 
+          {/* Controls and hint fade in while the pointer is over the canvas (or focus is
+              inside it). Touch screens have no hover, so they always show there. */}
           <div
             data-canvas-ui
-            className="absolute right-4 bottom-4 flex items-center gap-1 rounded-[10px] border border-(--h-line) bg-(--h-card) p-1 text-(--h-sub) shadow-(--h-inner)"
+            className="absolute right-4 bottom-4 flex items-center gap-1 rounded-[10px] border border-(--h-line) bg-(--h-card) p-1 text-(--h-sub) shadow-(--h-inner) transition-opacity duration-200 pointer-fine:opacity-0 pointer-fine:group-hover/canvas:opacity-100 pointer-fine:group-focus-within/canvas:opacity-100"
           >
             <button
               type="button"
@@ -637,7 +639,7 @@ export function Showcase() {
           </div>
           <span
             data-canvas-ui
-            className="absolute top-3 left-3 rounded-md sm:top-auto sm:bottom-5 sm:left-5 bg-(--h-card) px-2.5 py-1 text-xs text-(--h-faint) shadow-(--h-inner)"
+            className="absolute top-3 left-3 rounded-md sm:top-auto sm:bottom-5 sm:left-5 bg-(--h-card) px-2.5 py-1 text-xs text-(--h-faint) shadow-(--h-inner) transition-opacity duration-200 pointer-fine:opacity-0 pointer-fine:group-hover/canvas:opacity-100 pointer-fine:group-focus-within/canvas:opacity-100"
           >
             <span className="pointer-fine:hidden">Drag to explore · pinch to zoom</span>
             <span className="pointer-coarse:hidden">

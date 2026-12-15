@@ -457,7 +457,7 @@ describe("DefaultSidebar opt-in props", () => {
     renderWithProps(
       {
         iconRail: true,
-        hideHeader: true,
+        header: null,
         children: (
           <SidebarGroup title="Main" icon={<Home />}>
             <SidebarItem to="/dashboard" />

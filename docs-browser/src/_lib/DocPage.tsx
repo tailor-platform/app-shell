@@ -29,27 +29,11 @@ import {
 
 import { type DocUnit, units } from "../docs";
 import { type Example } from "../document-examples";
+import { resolveDocumentLink } from "../document-links";
 import { rehypeDocumentStructure, type TocEntry } from "../document-structure";
 import { ExamplePreview } from "./ExamplePreview";
 
-/** Rewrite a relative `*.md` doc link to its docs-browser route. Links are
- * authored against the generated tree (`docs/…`), which is not the route shape
- * — `docs/api/guards/hidden.md` is served at `/api/guards/hidden`, and the root
- * guides are served under `/guides/`. So resolve in doc-space against the
- * current unit's output path, then look the target up. Returns null for
- * external links, in-page anchors, non-`.md` targets, and docs that aren't
- * units — left untouched, so the raw `.md` stays browsable on GitHub. */
 const routeByOutput = new Map(units.map((u) => [u.output, u.route]));
-
-function mdHrefToRoute(href: string, output: string): string | null {
-  if (/^(https?:|mailto:|#)/.test(href)) return null;
-  const [path, hash] = href.split("#");
-  if (!/\.md$/.test(path)) return null;
-  const target = new URL(path, `http://x/${output}`).pathname.replace(/^\//, "");
-  const route = routeByOutput.get(target);
-  if (!route) return null;
-  return hash ? `${route}#${hash}` : route;
-}
 
 const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
 
@@ -414,8 +398,10 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
       <li className="leading-relaxed" {...props} />
     ),
     a: ({ node, href, ...props }: ComponentProps<"a"> & ExtraProps) => {
-      const to = href ? mdHrefToRoute(href, unit.output) : null;
-      return to ? <Link to={to} {...props} /> : <a href={href} {...props} />;
+      if (!href) return <a {...props} />;
+      const link = resolveDocumentLink(href, unit.output, routeByOutput);
+      if (link.kind === "doc") return <Link to={link.href} {...props} />;
+      return <a href={link.kind === "invalid" ? undefined : link.href} {...props} />;
     },
   } as Components;
 

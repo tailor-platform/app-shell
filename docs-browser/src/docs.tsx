@@ -1,5 +1,6 @@
 import manifestJson from "../../docs-manifest.json";
 import { type Example, prepareExamples } from "./document-examples";
+import { repoFileBaseUrl } from "./document-links";
 
 // Glob the generated docs IN PLACE (repo-root docs/, outside this app). Vite
 // resolves these at build time; in dev they are served straight from source.
@@ -23,6 +24,8 @@ interface ManifestEntry {
 }
 const manifest = manifestJson as { units: Record<string, ManifestEntry> };
 
+export type DocExample = Example & { sourceHref: string };
+
 export interface DocUnit {
   slug: string;
   kind: string;
@@ -35,7 +38,8 @@ export interface DocUnit {
   title: string | null;
   description: string | null;
   markdown: string;
-  examples: Example[];
+  copyMarkdown: string;
+  examples: DocExample[];
 }
 
 const key = (repoRel: string): string => `../../${repoRel}`;
@@ -55,10 +59,6 @@ function frontmatterField(md: string, field: "title" | "description"): string | 
   return line ? line[1].trim() : null;
 }
 
-/** Strip the generated frontmatter block and HTML comments before rendering —
- * react-markdown would otherwise show them as literal text — and drop the
- * leading H1 (the page header renders the title instead, so keeping it would
- * duplicate it). */
 /** Remove HTML comments, repeating until the string stops changing so an
  * overlapping or nested `<!--` can't leave a residual comment opener behind. */
 function stripHtmlComments(s: string): string {
@@ -70,18 +70,12 @@ function stripHtmlComments(s: string): string {
   return s;
 }
 
-function cleanMarkdown(md: string): string {
-  return stripHtmlComments(md.replace(/^---\n[\s\S]*?\n---\n/, ""))
-    .trim()
-    .replace(/^#\s+[^\n]*\r?\n+/, "")
-    .trim();
-}
-
 export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
   const mod = entry.examples ? exampleModule[key(entry.examples)] : undefined;
   const raw = markdown[key(entry.output)] ?? "";
-  const body = cleanMarkdown(raw);
-  const content = mod ? prepareExamples(body, mod) : { markdown: body, examples: [] };
+  const body = stripHtmlComments(raw.replace(/^---\n[\s\S]*?\n---\n/, "")).trim();
+  const content = prepareExamples(body, mod ?? {});
+  const sourceHref = entry.examples ? `${repoFileBaseUrl}/${entry.examples}` : null;
   return {
     slug: entry.slug,
     kind: entry.kind,
@@ -90,6 +84,9 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
     category: categoryOf(entry.output),
     title: frontmatterField(raw, "title"),
     description: frontmatterField(raw, "description"),
-    ...content,
+    copyMarkdown: content.copyMarkdown,
+    examples: sourceHref ? content.examples.map((example) => ({ ...example, sourceHref })) : [],
+    // Keep the H1 in the copied Markdown; the browser renders it in the layout header.
+    markdown: content.markdown.replace(/^#\s+[^\n]*\n+/, "").trim(),
   };
 });

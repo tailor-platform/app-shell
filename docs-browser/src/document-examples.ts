@@ -14,6 +14,7 @@ const ANCHOR = /^<example-preview name="([\w-]+)"><\/example-preview>$/;
 export function prepareExamples(markdown: string, exampleExports: Record<string, unknown>) {
   const lines = markdown.split(/\r?\n/);
   const body: string[] = [];
+  const previewLines = new Set<number>();
   const examples = new Map<string, Example>();
 
   for (let i = 0; i < lines.length; i++) {
@@ -30,8 +31,11 @@ export function prepareExamples(markdown: string, exampleExports: Record<string,
       // Find the end of the current fence before looking for another example.
     }
 
-    const id = body.at(-1) === "" ? ANCHOR.exec(body.at(-2) ?? "")?.[1] : undefined;
+    const id = lines[start - 1] === "" ? ANCHOR.exec(lines[start - 2] ?? "")?.[1] : undefined;
     if (lines[start] === "```tsx" && i < lines.length && id) {
+      // The generated Markdown already contains the snippet; only omit its preview marker.
+      previewLines.add(start - 2);
+      previewLines.add(start - 1);
       const words = id.split(/[-_]/).map((word) => word.charAt(0).toUpperCase() + word.slice(1));
       const name = words.join("");
       const Component = exampleExports[name];
@@ -51,5 +55,9 @@ export function prepareExamples(markdown: string, exampleExports: Record<string,
     body.push(...lines.slice(start, i + 1));
   }
 
-  return { markdown: body.join("\n"), examples: [...examples.values()] };
+  return {
+    markdown: body.join("\n"),
+    copyMarkdown: lines.filter((_, i) => !previewLines.has(i)).join("\n"),
+    examples: [...examples.values()],
+  };
 }

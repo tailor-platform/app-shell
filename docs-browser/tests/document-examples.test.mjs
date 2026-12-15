@@ -38,5 +38,30 @@ test("leaves missing examples, markers inside other fences, and unmatched fences
     ["~~~md", pair("basic-usage", "<Button />"), "~~~"].join("\n"),
     `${anchor("basic-usage")}\n\n\`\`\`tsx\n<Button />`,
   ].join("\n\n");
-  assert.deepEqual(prepareExamples(input, { BasicUsage }), { markdown: input, examples: [] });
+  assert.deepEqual(prepareExamples(input, { BasicUsage }), {
+    markdown: input,
+    copyMarkdown: input.replace(pair("missing", "<Missing />"), tsx("<Missing />")),
+    examples: [],
+  });
+});
+
+test("page copy preserves the title, prose, and fenced code in document order", () => {
+  const literal = ["````md", pair("basic-usage", "<Literal />"), "````"].join("\n");
+  const input = [
+    "# Button",
+    "Intro with a [link](./link.md).",
+    pair("basic-usage", "<Button />"),
+    literal,
+    "Closing prose.",
+  ].join("\n\n");
+  assert.equal(
+    prepareExamples(input, { BasicUsage }).copyMarkdown,
+    [
+      "# Button",
+      "Intro with a [link](./link.md).",
+      tsx("<Button />"),
+      literal,
+      "Closing prose.",
+    ].join("\n\n"),
+  );
 });

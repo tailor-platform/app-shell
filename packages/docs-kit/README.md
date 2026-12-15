@@ -31,12 +31,14 @@ size budget.
 ## CLI
 
 ```bash
-docs-kit sync    # regenerate docs/, the manifest, and the skill (idempotent)
-docs-kit check   # deterministic drift gate; non-zero exit on any blocking finding
+docs-kit sync   # regenerate docs/, the manifest, and the skill (idempotent)
+docs-kit check  # fail on blocking drift or broken local Markdown links
 ```
 
-Run them from the repo root via the workspace scripts: `pnpm docs:sync` /
-`pnpm docs:check`. `--root <dir>` overrides the working directory (defaults to cwd).
+Run them from the repo root with `pnpm docs:sync` or `pnpm docs:check`.
+`--root <dir>` overrides the working directory (defaults to cwd). If the generated
+output is in sync, `check` validates Markdown link paths against the repository.
+It skips external URLs and does not validate heading fragments.
 
 ## Authoring
 

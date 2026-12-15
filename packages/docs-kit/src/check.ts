@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, posix, relative } from "node:path";
 
 import { computeAgents } from "./agents";
+import { checkLinks } from "./check-links";
 import { loadConfig } from "./config";
 import { type Finding, reconcile } from "./coverage";
 import { hash, normalizeText } from "./hash";
@@ -235,6 +236,16 @@ export function check(repoRoot: string): CheckResult {
       slug: rel,
       message: `${rel} has no source — everything under ${rel.split("/")[0]}/ is generated. Author an outline under \`docs-src/\` and run sync.`,
     });
+  }
+
+  // Stale or missing generated Markdown can give misleading link failures.
+  if (!findings.some((f) => f.level === "block")) {
+    findings.push(
+      ...checkLinks(
+        repoRoot,
+        outlines.map(({ mdPath, slug }) => ({ output: mdPath, slug })),
+      ),
+    );
   }
 
   return { findings, ok: !findings.some((f) => f.level === "block") };

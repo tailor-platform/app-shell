@@ -25,7 +25,7 @@ import { DefaultHeader } from "@tailor-platform/app-shell";
 
 ## Usage
 
-`DefaultHeader` goes into `SidebarLayout`'s [`header`](./sidebar-layout.md#header) slot:
+`DefaultHeader` goes into `SidebarLayout`'s [`header`](./sidebar-layout.md#extending-the-built-in-header) slot:
 
 ```tsx
 import { SidebarLayout, AppearanceSwitcher, Button } from "@tailor-platform/app-shell";
@@ -63,11 +63,11 @@ This "the switcher is just another action" contract keeps the API a single slot 
 
 ## When to use which level of customization
 
-| Goal                              | Approach                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| The standard header               | Omit `header` on `SidebarLayout`                                                |
-| Add controls next to the switcher | `header={<SidebarLayout.DefaultHeader actions={[...]} />}`                      |
-| A completely different header     | `header={<MyCustomHeader />}` (see [SidebarLayout](./sidebar-layout.md#header)) |
+| Goal                              | Approach                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------- |
+| The standard header               | Omit `header` on `SidebarLayout`                                                              |
+| Add controls next to the switcher | `header={<SidebarLayout.DefaultHeader actions={[...]} />}`                                    |
+| A completely different header     | `header={<MyCustomHeader />}` (see [SidebarLayout](./sidebar-layout.md#default-content-mode)) |
 
 ## Related Components
 

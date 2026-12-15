@@ -26,4 +26,4 @@ jobs:
           set -euo pipefail
           # tailor-inc/platform-planning is a private repo, so unauthenticated
           # lychee gets 404 on its issue links — exclude it (cannot be validated).
-          find docs -type f -name '*.md' -print0 | xargs -0 lychee --no-progress --exclude 'mailto:' --exclude 'tailor-inc/platform-planning'
+          find docs -type f -name '*.md' -print0 | xargs -0 lychee -vv --no-progress --exclude 'mailto:' --exclude 'tailor-inc/platform-planning'

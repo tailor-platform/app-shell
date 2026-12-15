@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { useT } from "@/i18n-labels";
 import { cn } from "../../lib/utils";
 import { Card } from "../card";
 import { Spinner } from "../spinner";
-import { useRegisterCommandPaletteActions } from "../../contexts/command-palette-context";
 import type { ActionPanelProps, ActionItem } from "./types";
+import { ConfirmationDialog } from "./confirmation-dialog";
 import { Text } from "../text";
 
 const iconSlotClasses = "astw:flex astw:size-4 astw:items-center astw:justify-center";
@@ -27,13 +28,15 @@ const actionRowDestructiveClasses =
 const actionRowDisabledClasses = "astw:pointer-events-none astw:opacity-50";
 
 function ActionRow({ action }: { action: ActionItem }) {
-  const { key, label, icon, onClick, disabled, loading, variant } = action;
-  const isDisabled = Boolean(disabled) || Boolean(loading);
+  const { key, label, icon, onClick, disabled, loading, variant, confirmation } = action;
+  const [pending, setPending] = useState(false);
+  const isLoading = Boolean(loading) || pending;
+  const isDisabled = Boolean(disabled) || isLoading;
 
   const content = (
     <>
       <span className={iconSlotClasses} aria-hidden>
-        {loading ? <Spinner data-testid="action-panel-spinner" /> : icon}
+        {isLoading ? <Spinner data-testid="action-panel-spinner" /> : icon}
       </span>
       <span className="astw:min-w-0 astw:truncate">{label}</span>
     </>
@@ -45,19 +48,31 @@ function ActionRow({ action }: { action: ActionItem }) {
     variant === "destructive" && !isDisabled && actionRowDestructiveClasses,
   );
 
-  return (
+  const row = (
     <button
       type="button"
       className={rowClasses}
-      onClick={isDisabled ? undefined : onClick}
+      onClick={isDisabled || confirmation ? undefined : onClick}
       disabled={isDisabled}
       aria-disabled={isDisabled}
-      aria-busy={loading}
+      aria-busy={isLoading}
       data-slot="action-panel-item"
       data-key={key}
     >
       {content}
     </button>
+  );
+
+  // Keep the controller mounted until execution settles, even if the action's confirmation is removed.
+  return (confirmation && onClick) || pending ? (
+    <ConfirmationDialog
+      action={action}
+      pending={pending}
+      onPendingChange={setPending}
+      trigger={row}
+    />
+  ) : (
+    row
   );
 }
 
@@ -75,14 +90,13 @@ function ActionRow({ action }: { action: ActionItem }) {
  * When an action has `loading: true`, the row shows a spinner in the icon slot and is
  * non-interactive (useful for backend-driven actions: parent sets loading from mutation/request state).
  *
- * **CommandPalette integration** — Actions that are enabled (not `disabled`,
- * not `loading`, and have an `onClick` handler) are automatically registered
- * to the CommandPalette so users can discover and trigger them via keyboard
- * shortcut. The actions are grouped under the panel's `title`. Registration
- * is cleaned up when the ActionPanel unmounts.
+ * Set an action's `confirmation` to ask before executing its `onClick`. Confirmed
+ * callbacks are awaited: fulfillment closes the dialog, while failure stays open for retry.
+ * Return the Promise and throw a user-facing Error to display its message.
  *
- * NOTE: This component must be rendered inside `AppShell` (which provides
- * `CommandPaletteProvider`). Rendering it outside that tree will throw.
+ * Actions are not registered to the CommandPalette. To expose actions there,
+ * register them explicitly with `useRegisterCommandPaletteActions` inside `AppShell`.
+ * ActionPanel itself can be rendered outside `AppShell`.
  *
  * @example
  * ```tsx
@@ -113,20 +127,6 @@ export function ActionPanel({ title, actions, emptyContent, className }: ActionP
     actions.length === 0 &&
     resolvedEmptyContent != null &&
     typeof resolvedEmptyContent !== "boolean";
-
-  // Register enabled actions to the CommandPalette context so they are
-  // searchable and triggerable from the palette.
-  useRegisterCommandPaletteActions(
-    title,
-    actions
-      .filter((a) => !a.disabled && !a.loading && a.onClick)
-      .map((a) => ({
-        key: a.key,
-        label: a.label,
-        icon: a.icon,
-        onSelect: a.onClick!,
-      })),
-  );
 
   return (
     <Card.Root className={cn("astw:min-w-69.5 astw:w-full", className)}>

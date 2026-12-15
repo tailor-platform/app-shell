@@ -57,7 +57,7 @@ const DocumentProgressPage = () => {
         <p className="mb-4 text-muted-foreground text-sm">
           Domain-agnostic — any set of status segments plus an explicit percentage.
         </p>
-        <Grid minChildWidth={320} gap={4}>
+        <Grid columns={{ minWidth: 320 }} gap={4}>
           {/* Arbitrary lifecycle: shipped / returned / pending */}
           <DocumentProgressCard
             title="Shipment status"
@@ -105,7 +105,7 @@ const DocumentProgressPage = () => {
           Received / returned / yet-to-receive, derived in the consumer (see{" "}
           <code>PurchaseOrderFulfilment</code> in this file and the component docs).
         </p>
-        <Grid minChildWidth={320} gap={4}>
+        <Grid columns={{ minWidth: 320 }} gap={4}>
           {/* Matches the Figma baseline — nothing received yet */}
           <PurchaseOrderFulfilment received={0} returned={0} yetToReceive={40} />
 

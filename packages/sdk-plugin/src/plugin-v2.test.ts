@@ -58,6 +58,7 @@ describe("appShellPlugin sdk v2 compatibility", () => {
           pluginAttachments: new Map(),
         },
       ],
+      auths: {},
       baseDir: "/tmp",
       configPath: "/tmp/tailor.config.ts",
       pluginConfig: {

@@ -228,21 +228,23 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
-          className="astw:cursor-pointer astw:w-full astw:border-t astw:border-border astw:py-4 astw:text-label-md astw:text-center astw:text-foreground astw:opacity-60 astw:transition-colors astw:hover:opacity-100 astw:hover:bg-secondary/50 astw:focus:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-inset"
+          className="astw:cursor-pointer astw:w-full astw:border-t astw:border-border astw:py-4 astw:text-label-md astw:text-center astw:text-foreground astw:opacity-60 astw:transition-colors astw:hover:opacity-100 astw:hover:bg-accent astw:focus:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-inset"
         >
           {overflowLabel === "count" ? `+${overflowCount}` : `${overflowCount} more activities`}
         </button>
       )}
 
       <Dialog.Root open={dialogOpen} onOpenChange={setDialogOpen}>
-        <Dialog.Content className="astw:max-w-md astw:max-h-[85vh] astw:flex astw:flex-col">
+        <Dialog.Content className="astw:max-h-[85vh] astw:flex astw:flex-col">
           <Dialog.Header>
             <Dialog.Title>All activities</Dialog.Title>
           </Dialog.Header>
-          <div
+          {/* `Dialog.Body` scrolls the list while the title stays in view.
+              Its left edge is pulled back in to keep the list where it was. */}
+          <Dialog.Body
             onScroll={handleScroll}
             className={cn(
-              "astw:overflow-y-auto astw:flex-1 astw:min-h-0 astw:-mr-6 astw:pr-6 astw:pl-1",
+              "astw:ml-0 astw:pl-1",
               "astw:[scrollbar-width:thin]",
               "astw:[&::-webkit-scrollbar]:w-1.5",
               "astw:[&::-webkit-scrollbar-track]:bg-transparent",
@@ -254,7 +256,7 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
             )}
           >
             {renderList(items, children, groupBy)}
-          </div>
+          </Dialog.Body>
         </Dialog.Content>
       </Dialog.Root>
     </>

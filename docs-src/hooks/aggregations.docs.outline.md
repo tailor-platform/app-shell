@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: aggregations
+slug: aggregations
 title: Value aggregations
 description: Reusable selector-based sum, average, minimum, maximum, and non-null count over row collections, with optional result-only transformation
 sources:
@@ -11,9 +11,15 @@ sources:
 
 `aggregations` creates reusable callbacks that select values from a row collection and aggregate them. Each callback accepts `{ rows: readonly TRow[] }`; the module has no dependency on React, DataTable, or column definitions.
 
+## Import
+
 ```tsx
 import { aggregations, type Aggregation } from "@tailor-platform/app-shell";
+```
 
+## Basic usage
+
+```tsx
 type Line = { quantity: number | null };
 
 const sum = aggregations.sum((row: Line) => row.quantity);

@@ -9,13 +9,10 @@ export interface CellContextMenuState {
   headerLabel: string;
   value: unknown;
   filterConfig?: DataTableFilterConfig;
+  rowLinkTo?: string;
 }
 
-interface CellContextMenuPayload {
-  headerLabel: string;
-  value: unknown;
-  filterConfig?: DataTableFilterConfig;
-}
+type CellContextMenuPayload = Omit<CellContextMenuState, "anchor">;
 
 function createContextMenuAnchor(x: number, y: number, size = 0) {
   return {

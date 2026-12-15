@@ -263,7 +263,7 @@ function ComboboxChip({ className, ...props }: React.ComponentProps<typeof BaseC
     <BaseCombobox.Chip
       data-slot="combobox-chip"
       className={cn(
-        "astw:bg-secondary astw:text-secondary-foreground astw:flex astw:cursor-default astw:items-center astw:gap-1 astw:rounded-md astw:px-1.5 astw:py-0.5 astw:text-body-md astw:outline-none",
+        "astw:bg-neutral-solid astw:text-neutral-contrast astw:flex astw:cursor-default astw:items-center astw:gap-1 astw:rounded-md astw:px-1.5 astw:py-0.5 astw:text-body-md astw:outline-none",
         "astw:data-highlighted:bg-primary astw:data-highlighted:text-primary-foreground",
         "astw:focus-within:bg-primary astw:focus-within:text-primary-foreground",
         className,
@@ -283,8 +283,11 @@ function ComboboxChipRemove({
     <BaseCombobox.ChipRemove
       data-slot="combobox-chip-remove"
       className={cn(
-        "astw:rounded-sm astw:p-0.5 astw:text-inherit astw:outline-none",
-        "astw:hover:bg-secondary-foreground/20",
+        // The `::after` extends the 16×16 button to a 24×24 hit area (WCAG 2.5.8
+        // target size) that stays inside the 24px chip; the button's box, hover
+        // background and focus ring keep their size.
+        "astw:relative astw:after:absolute astw:after:-inset-1 astw:rounded-sm astw:p-0.5 astw:text-inherit astw:outline-none",
+        "astw:hover:bg-neutral-contrast/20",
         className,
       )}
       {...props}

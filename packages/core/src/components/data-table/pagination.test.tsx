@@ -27,6 +27,7 @@ function makeControl(overrides?: Partial<CollectionControl>): CollectionControl 
     clearFilters: vi.fn(),
     sortStates: [],
     setSort: vi.fn(),
+    setSortStates: vi.fn(),
     clearSort: vi.fn(),
     pageSize: 10,
     setPageSize: vi.fn(),
@@ -46,10 +47,12 @@ function TestPagination({
   data,
   control,
   onSelectionChange,
+  pageSizeOptions,
 }: {
   data: DataTableData<TestRow>;
   control: CollectionControl;
   onSelectionChange?: (ids: string[]) => void;
+  pageSizeOptions?: number[];
 }) {
   const table = useDataTable<TestRow>({
     columns: testColumns,
@@ -60,7 +63,7 @@ function TestPagination({
   return (
     <DataTable.Root value={table}>
       <DataTable.Footer>
-        <DataTable.Pagination />
+        <DataTable.Pagination pageSizeOptions={pageSizeOptions} />
       </DataTable.Footer>
     </DataTable.Root>
   );
@@ -107,6 +110,49 @@ describe("DataTable.Pagination", () => {
 
     expect(screen.queryByLabelText("First page")).not.toBeNull();
     expect(screen.queryByLabelText("Last page")).toBeNull();
+  });
+
+  it("names the page-size select with the Rows per page label", () => {
+    render(
+      <TestPagination data={dataWithTotal} control={makeControl()} pageSizeOptions={[10, 20]} />,
+      { wrapper },
+    );
+
+    expect(screen.getByRole("combobox", { name: "Rows per page" })).not.toBeNull();
+  });
+
+  it("hides the short page text from assistive tech", () => {
+    render(<TestPagination data={dataWithTotal} control={makeControl()} />, {
+      wrapper,
+    });
+
+    // A narrow footer shows "1/5" in place of "Page 1 / 5"; only the full
+    // text should be announced.
+    const short = screen.getByText("1/5");
+    const full = screen.getByText("Page 1 / 5");
+    expect(short.getAttribute("aria-hidden")).toBe("true");
+    expect(full.getAttribute("aria-hidden")).toBeNull();
+    // jsdom has no container queries, so check the classes that swap them.
+    expect(short.className).toContain("astw:hidden");
+    expect(short.className).toContain("astw:@max-[480px]/data-table-footer:inline");
+    expect(full.className).toContain("astw:@max-[480px]/data-table-footer:sr-only");
+  });
+
+  it("drops the page-size switcher and shrinks the page buttons in a narrow footer", () => {
+    const { container } = render(
+      <TestPagination data={dataWithTotal} control={makeControl()} pageSizeOptions={[10, 20]} />,
+      { wrapper },
+    );
+
+    // jsdom has no container queries, so check the classes that apply them.
+    const select = screen.getByRole("combobox", { name: "Rows per page" });
+    const switcher = container.querySelector('[class*="data-table-footer:hidden"]');
+    expect(switcher?.contains(select)).toBe(true);
+    for (const name of ["First page", "Previous page", "Next page", "Last page"]) {
+      expect(screen.getByLabelText(name).className).toContain(
+        "astw:@max-[480px]/data-table-footer:size-7",
+      );
+    }
   });
 
   it("still shows Previous/Next buttons when total is not provided", () => {
@@ -292,7 +338,14 @@ describe("row info text", () => {
     render(<TestPagination data={dataWithRows} control={makeControl()} />, {
       wrapper,
     });
-    expect(screen.getByText("50 row(s)")).not.toBeNull();
+    expect(screen.getByText("50 rows")).not.toBeNull();
+  });
+
+  it("uses the singular for a single row", () => {
+    render(<TestPagination data={{ ...dataWithRows, total: 1 }} control={makeControl()} />, {
+      wrapper,
+    });
+    expect(screen.getByText("1 row")).not.toBeNull();
   });
 
   it("shows total rows when total is provided and selection enabled but nothing selected", () => {
@@ -300,10 +353,13 @@ describe("row info text", () => {
       <TestPagination data={dataWithRows} control={makeControl()} onSelectionChange={vi.fn()} />,
       { wrapper },
     );
-    expect(screen.getByText("50 row(s)")).not.toBeNull();
+    expect(screen.getByText("50 rows")).not.toBeNull();
   });
 
-  it("shows 'Y of X row(s) selected' when rows are selected and total is provided", async () => {
+  it.each([
+    { locale: "en", full: "1 of 50 rows selected", short: "1/50 selected" },
+    { locale: "ja", full: "50 行中 1 行を選択中", short: "1/50 行を選択中" },
+  ])("shows the selected count with a short form ($locale)", async ({ locale, full, short }) => {
     const user = userEvent.setup();
 
     function TestWithTable() {
@@ -323,17 +379,24 @@ describe("row info text", () => {
       );
     }
 
-    render(<TestWithTable />, { wrapper });
+    render(<TestWithTable />, { wrapper: createAppShellWrapper(locale) });
 
     // Click the first row's checkbox to select it
     const checkboxes = screen.getAllByRole("checkbox");
     // checkboxes[0] is the "select all" checkbox, [1] is the first row
     await user.click(checkboxes[1]);
 
-    expect(screen.getByText("1 of 50 row(s) selected")).not.toBeNull();
+    // A narrow footer shows the short form; only the full text is announced.
+    const fullText = screen.getByText(full);
+    const shortText = screen.getByText(short);
+    expect(fullText.getAttribute("aria-hidden")).toBeNull();
+    expect(fullText.className).toContain("astw:@max-[480px]/data-table-footer:sr-only");
+    expect(shortText.getAttribute("aria-hidden")).toBe("true");
+    expect(shortText.className).toContain("astw:hidden");
+    expect(shortText.className).toContain("astw:@max-[480px]/data-table-footer:inline");
   });
 
-  it("shows 'Y row(s) selected' when rows are selected and no total", async () => {
+  it("shows 'Y row(s) selected' by count when rows are selected and no total", async () => {
     const user = userEvent.setup();
 
     function TestWithTable() {
@@ -357,8 +420,10 @@ describe("row info text", () => {
 
     const checkboxes = screen.getAllByRole("checkbox");
     await user.click(checkboxes[1]);
+    expect(screen.getByText("1 row selected")).not.toBeNull();
 
-    expect(screen.getByText("1 row(s) selected")).not.toBeNull();
+    await user.click(checkboxes[2]);
+    expect(screen.getByText("2 rows selected")).not.toBeNull();
   });
 
   it("shows nothing when no total and no selection enabled", () => {

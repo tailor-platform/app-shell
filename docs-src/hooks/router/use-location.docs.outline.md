@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: router/use-location
+slug: router/use-location
 title: useLocation
 description: Hook to access current location object with pathname, search, and state
 ---
@@ -31,15 +31,9 @@ interface Location {
 
 ### Access Current Path
 
-```typescript
-import { useLocation } from "@tailor-platform/app-shell";
+Import `Text` and `useLocation` from `@tailor-platform/app-shell`. This preview reads the documentation page's current route without navigating.
 
-function Breadcrumb() {
-  const location = useLocation();
-
-  return <div>Current path: {location.pathname}</div>;
-}
-```
+<!-- example: current-path -->
 
 ### Check Active Route
 

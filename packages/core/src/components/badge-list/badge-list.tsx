@@ -93,6 +93,8 @@ export interface BadgeListProps {
   resolveLabel?: (value: string) => string;
   /** Additional className applied to each Badge element. */
   badgeClassName?: string;
+  /** Optional overflow click boundary supplied by the owning container. */
+  onOverflowClick?: React.MouseEventHandler<HTMLElement>;
 }
 
 /**
@@ -105,6 +107,7 @@ export function BadgeList({
   maxVisible,
   resolveLabel: resolveLabelProp,
   badgeClassName,
+  onOverflowClick,
 }: BadgeListProps): React.ReactNode {
   const values = toValueArray(value);
   const nonEmpty = values.filter((v) => v != null && v !== "");
@@ -142,8 +145,11 @@ export function BadgeList({
       {overflow.length > 0 && (
         <Popover.Root>
           <Popover.Trigger
+            onClick={onOverflowClick}
             openOnHover
-            className="astw:cursor-default astw:rounded-md astw:px-2 astw:py-0.5 astw:text-label-sm astw:text-muted-foreground astw:hover:bg-muted astw:transition-colors"
+            // The pseudo element extends the 20px-tall trigger's hit area to 24px
+            // (WCAG 2.5.8 target size) without changing the badge row's height.
+            className="astw:relative astw:cursor-default astw:rounded-md astw:px-2 astw:py-0.5 astw:text-label-sm astw:text-muted-foreground astw:hover:bg-muted astw:transition-colors astw:after:absolute astw:after:inset-x-0 astw:after:-inset-y-0.5"
           >
             +{overflow.length}
           </Popover.Trigger>

@@ -1,5 +1,262 @@
 # @tailor-platform/app-shell
 
+## 1.23.0
+
+### Minor Changes
+
+- 994a699: Add optional per-action confirmation dialogs to `ActionPanel`. Configure `confirmation` and keep the operation in `onClick`; `variant: "destructive"` also styles the confirm button.
+  Confirmed callbacks are awaited, with duplicate-execution and dismissal guards while pending. Fulfillment closes the dialog; throwing or rejecting keeps it open with an inline error for retry. Return the Promise and throw a safe, user-facing Error on failure.
+
+  ```tsx
+  <ActionPanel
+    title="Order Actions"
+    actions={[
+      {
+        key: "delete",
+        label: "Delete order",
+        icon: <Trash2 />,
+        variant: "destructive",
+        confirmation: {
+          title: "Delete order ORD-1024?",
+          description: "This removes the order and cannot be undone.",
+          cancelLabel: "Keep order",
+        },
+        onClick: async () => {
+          await deleteOrder(orderId);
+        },
+      },
+    ]}
+  />
+  ```
+
+  The exported `ConfirmationDialogOptions` type requires `title` and `description`. `confirmLabel` defaults to the action label and stays visible beside a spinner while pending. `cancelLabel` defaults to localized “Cancel”. Actions without confirmation retain their existing click behavior. Confirmation applies only to the panel row, not to callbacks registered independently with the CommandPalette.
+
+### Patch Changes
+
+- 41d9a6b: Raise the minimum React Router version to 8.5.1 to address three high-severity vulnerabilities.
+
+## 1.22.0
+
+### Minor Changes
+
+- 9b110a5: The package now ships its docs at `dist/docs/`, with a guide at `dist/docs/AGENTS.md` that indexes them and lists the house rules, so coding agents can read the docs for the installed version without a skill having to trigger. Point your `AGENTS.md` at the guide with an `@` import (Claude Code, Amp and Gemini CLI load it directly; other agents follow the path):
+
+  ```md
+  @node_modules/@tailor-platform/app-shell/dist/docs/AGENTS.md
+  ```
+
+  See the new Coding Agents guide for the details.
+
+  The `app-shell-patterns` skill no longer carries its own copy of the docs. It reads them from the installed package, and its `references/` folder now holds pointers to the new location. If you keep a copy of the skill in your repo, replace it with the one in the installed package's `skills/` folder.
+- a4898de: Add `DataTable.SortSettings`, a "Sort" toolbar control next to `DataTable.ColumnSettings`. Its popover lists the active sort keys in priority order, each with an Ascending / Descending select and a remove button, adds keys from a searchable list of sortable columns, and clears them all. With `sort: { multiple: true }`, drag a key's handle (or focus it and press Arrow Up / Arrow Down) to change its priority. The trigger shows how many keys are active.
+
+  ```tsx
+  <Toolbar.Group>
+    <DataTable.SortSettings />
+    <DataTable.ColumnSettings />
+  </Toolbar.Group>
+  ```
+
+  Sorted column headers now show stacked up/down carets with the active direction highlighted, replacing the single ▲/▼ glyph. In forced-colors mode, only the active caret is shown. The caret slot is reserved on every sortable header, so applying a sort no longer widens the column; unsorted sortable headers are about 8px wider than before as a result.
+
+  **Breaking:** `useDataTable`, `UseDataTableReturn`, and `DataTableContextValue` replace `onSort(field, direction)` with `onSortStatesChange(nextStates)`. Every header and SortSettings action now replaces the ordered keys in one call. `CollectionControl.setSortStates` is required and must reset pagination; its existing `setSort` and `clearSort` methods remain available. On metadata-backed controls, `sortStates` and `setSortStates` share the same field-name type, so the current keys can be reordered without a cast.
+
+  ```ts
+  // Before
+  table.onSort?.("name", "Desc");
+  // After: update the existing key without dropping other keys or changing priority.
+  table.onSortStatesChange?.(
+    table.sortStates.map((sort) => (sort.field === "name" ? { ...sort, direction: "Desc" } : sort)),
+  );
+  ```
+
+  `useDataTable` also returns `sortMultiple`. In single-sort mode, adding a new field replaces existing keys; changing direction or removing an existing field preserves the other keys, including persisted multiple keys. See the [migration guide](../docs/migrations.md#1220-datatable-sorting-uses-one-ordered-state-callback) for custom control and hand-built root migrations.
+- bcce0a6: Add `typeOptions.currencySign` to DataTable money columns and `meta.currencySign` to DescriptionCard money fields, accepting `"standard"` (the default) or `"accounting"`.
+  For example, `typeOptions: { currency: "USD", currencySign: "accounting", locale: "en-US" }` displays negative amounts as `($12.35)` in DataTable. Use `meta: { currencySign: "accounting" }` in DescriptionCard for accounting notation in the environment's locale.
+- a878213: Breaking change: remove automatic CommandPalette registration from `ActionPanel`. Panel rows keep their existing behavior, and the panel can now render outside `AppShell`.
+  Apps that need panel actions in the palette must register them explicitly with `useRegisterCommandPaletteActions` inside `AppShell`.
+
+  Before:
+
+  ```tsx
+  <ActionPanel title="Order Actions" actions={actions} />
+  ```
+
+  After, inside the component that renders the panel:
+
+  ```tsx
+  useRegisterCommandPaletteActions(
+    "Order Actions",
+    actions.flatMap((action) =>
+      !action.disabled && !action.loading && action.onClick
+        ? [{ key: action.key, label: action.label, icon: action.icon, onSelect: action.onClick }]
+        : [],
+    ),
+  );
+
+  return <ActionPanel title="Order Actions" actions={actions} />;
+  ```
+
+  Import `useRegisterCommandPaletteActions` from `@tailor-platform/app-shell`. The filter preserves the previous eligibility rules; register only a subset if desired.
+- 268c833: Add `Stepper` for showing progress through a fixed sequence of steps: the steps of a wizard form, the stages of an approval flow, the quality gates of a project. Pass the `steps` in order (each with an `id`, a required `label`, and either an optional `description` under it or a custom `render({ label, status })` for the text area) and one `progress` value: `not-started`, or `started` with `passedSteps`, an ordered prefix of `"complete"` / `"skipped"` results. The prefix length determines the current step; a result for every step means the flow is complete. This prevents a current or future step from also being marked skipped. The steps sit in a row that scrolls sideways when they don't fit and, below 400px of container width, shows only its markers with "Step 2 of 4" and the current step's label, and each marker names its step in a tooltip. `onStepClick` makes completed and skipped steps clickable, and its ids are inferred from `steps`.
+
+  `description` and `render` are mutually exclusive. The standard layout only adds an optional `description` below the label. Use `render` only when a custom text-area layout is needed. Return non-interactive content only: Stepper owns passed-step buttons, markers, connectors, and progress announcements. Custom passed-step buttons include their visible text, common label, and status in the accessible name. Below 400px, captions and tooltips use the required `label` instead of custom content.
+
+  For local wizard navigation, `useStepper` manages typed progress with `next`, `back`, `skip`, and `moveStep`. `next()` completes the flow on the last step. The return type is a discriminated union: narrow with `flow.hasNext` to call `next` / `skip`, which are `undefined` once complete. `hasNext` stays true on the last step; call `next()` after successful final submission, whose state belongs to the page. `hasPrevious` indicates whether Back can move to or reopen a step. `back` and `moveStep` remain available after completion. Use `moveStep(id, { skipped: true })` to skip the current step through the destination's predecessor; the default completes them. Server-owned flows can pass `progress` directly.
+
+  ```tsx
+  import { Stepper, useStepper } from "@tailor-platform/app-shell";
+
+  const flow = useStepper({
+    steps: [
+      { id: "supplier", label: "Supplier", description: "Choose a supplier" },
+      { id: "delivery", label: "Delivery" },
+      { id: "review", label: "Review", render: ({ label }) => <span>{label} — Ready</span> },
+    ],
+    initialStepId: "delivery",
+  });
+
+  <Stepper
+    aria-label="New purchase order"
+    steps={flow.steps}
+    progress={flow.progress}
+    onStepClick={flow.moveStep}
+  />;
+  ```
+- 8a193ac: Error toasts, and toasts with an `action`, now stay until the user closes them. `useToast` gives `toast.error(...)`, the error state of `toast.promise(...)`, and any call with an `action` the defaults `duration: Infinity` and `closeButton: true`. Before, Sonner closed every toast after 4 seconds, so a failed save could disappear before the user read it, and an Undo could vanish while the user reached for it.
+
+  This changes what users see after the update. To keep the previous behavior, or to set your own defaults, use the new `toastDefaults` prop of `AppShell`. A field set there replaces that field only; fields and kinds left out keep the new default. An empty object such as `error: {}` is a type error. See the migration guide (`docs/migrations.md`, 1.22.0).
+
+  ```tsx
+  // The previous behavior (4 seconds, no close button) for both kinds
+  <AppShell
+    toastDefaults={{
+      error: { duration: 4000, closeButton: false },
+      action: { duration: 4000, closeButton: false },
+    }}
+    modules={modules}
+  />
+  ```
+
+  A `duration` or `closeButton` passed to the call still wins:
+
+  ```ts
+  toast.error("Retrying in 5s", { duration: 5000 }); // closes after 5 seconds
+  ```
+
+  A call without an `action` that updates one of these toasts by `id` resets `duration` and `closeButton` to Sonner's defaults unless it passes its own. `toast.custom`, toasts with `dismissible: false`, and success, info, warning and plain toasts without an `action` keep Sonner's defaults. The position (bottom right), the number of visible toasts (3) and the z-index are unchanged. A `toast` imported from `sonner` directly does not get the new defaults.
+
+  The toast docs (`patterns/interaction-toast`, `api/use-toast`) now describe the real position, count and durations. They used to say top right, one at a time, and 3 seconds for success.
+- 6ce3d2b: Add `Card.Header.action` for controls beside the title and `Card.Footer` for footer content with consistent padding and a top border.
+  Header descriptions and children keep their existing below-title layout; action groups wrap in narrow cards. Footer content is start-aligned by default; use `className="justify-end"` for right-aligned actions.
+
+  ```tsx
+  <Card.Root>
+    <Card.Header title="Order details" action={<Button type="button">Edit</Button>} />
+    <Card.Content>{/* Order details */}</Card.Content>
+    <Card.Footer className="justify-end">
+      <Button type="button" variant="outline">
+        Cancel
+      </Button>
+      <Button type="button">Save</Button>
+    </Card.Footer>
+  </Card.Root>
+  ```
+
+### Patch Changes
+
+- 7bd022e: DataTable's built-in header now shows a faint sort caret on every sortable column, which gets stronger on hover and keyboard focus, so you can tell sortable columns from non-sortable ones without clicking. In a multi-sort, secondary keys show their direction dimmed so the primary key stands out, and `DataTable.SortSettings` shows their order. Custom `header(ctx)` renderers are unaffected.
+- 30a0197: The sidebar's item list and the icon rail's group flyout scroll more quietly.
+
+  - The scrollbar is thin with no track, and shows only while the list is scrolling.
+  - In the default inset sidebar, it sits on the sidebar's edge instead of 8px inside it, including when the sidebar is resizable.
+  - The resize handle's hit area now starts at the sidebar's edge instead of overlapping its last 6px, so it no longer covers the scrollbar. The handle's pill stays where it was.
+  - While there is more to scroll, the bottom of the list fades out, like the top of the page content does.
+
+  The global scrollbar style and every other scroll area are unchanged.
+- 88e13ce: The shell no longer shifts when a page jumps to an anchor, calls `scrollIntoView` or focuses a field below the fold. On long forms, the hidden inputs inside `Select` and `Combobox` made the shell's outer frame taller than the window, and those jumps scrolled the frame itself, pushing the header out of view. The content scroll area now contains those inputs, and the frame can no longer be scrolled.
+- dda13c7: Expand public API documentation with more complete reference coverage and usage examples.
+- 3cfe6b0: Give small controls a 24×24px hit area (WCAG 2.5.8 target size) without changing their look: `Checkbox` (16px box), the date field segments, `Dialog`'s close button, `Combobox` chip remove buttons, `DescriptionCard`'s copy button, `DataTable`'s sub-row caret and `BadgeList`'s "+N" trigger.
+  Capsule `Tabs` with `size="xs"` now use a 24px tab inside 2px of track padding; the 28px track is unchanged, the active capsule is 4px taller.
+
+## 1.21.0
+
+### Minor Changes
+
+- c90cdf6: Add `AppShellTestingProvider` for memory-routing tests of applications using the recommended file-based routing API. Render the existing application, with its pages configured by the Vite plugin, inside the provider instead of rebuilding its route tree as test modules.
+  The provider requires `initialEntries: string[]`, leaves the browser URL unchanged, and lets tests use the application's main-entry `AppShell`, `AppShellProps`, and `AppShellRegister` augmentation.
+  
+  For example, when `src/App.tsx` is the configured entrypoint:
+  
+  ```tsx
+  import { render } from "@testing-library/react";
+  import { AppShellTestingProvider } from "@tailor-platform/app-shell/testing";
+  import App from "../src/App";
+  
+  render(
+    <AppShellTestingProvider initialEntries={["/dashboard"]}>
+      <App />
+    </AppShellTestingProvider>,
+  );
+  ```
+  
+  Keep `appShellRoutes()` active in Vitest by reusing the application's Vite config, with `root`, `pagesDir`, and `entrypoint` pointing to the same application files. The provider selects memory routing only; it does not discover or register pages. With `entrypoint: "src/App.tsx"`, importing a new `AppShell` directly in a test file does not inject the application's pages. See the [Testing guide](https://github.com/tailor-platform/app-shell/blob/main/docs/concepts/testing.md#file-based-routing-integration-tests) for the full setup.
+  
+  For new application tests, prefer the provider-based setup above. When migrating tests that construct AppShell props, use `AppShellProps` from the main entry, move `initialEntries` into the provider, and remove `memory` from AppShell. `TestRouter` and `TestRouterProps` are unchanged and remain supported for focused component unit tests.
+  
+  `AppShell` and `TestAppShellProps` from `@tailor-platform/app-shell/testing` are now deprecated but remain available for compatibility.
+- f782c48: Add `MemoryAuthProvider` and `createMemoryAuthClient` to the `/testing` entry point for isolated authentication UI tests using the real providers and hooks, without OAuth, network requests, or persisted sessions.
+  
+  Use `MemoryAuthProvider` for initial state fixtures, or supply a memory client and call `setState` to control loading, authentication, and error transitions. The testing guide includes guard, login/logout, and Suspense recipes.
+  
+  ```tsx
+  import { MemoryAuthProvider } from "@tailor-platform/app-shell/testing";
+  
+  <MemoryAuthProvider initialState={{ isReady: true, isAuthenticated: true, error: null }}>
+    <ProfilePage />
+  </MemoryAuthProvider>;
+  ```
+- b3734c4: Add `DataTable.Table`'s `emptyContent` and `errorContent` props to replace empty and error messages with text or custom markup, for example `<DataTable.Table emptyContent="No requests awaiting approval" errorContent="Unable to load requests" />`. Omitting either prop preserves its existing default message.
+  
+  Empty and error states now fill the available body area when the table root has a fixed height or fills a bounded flex parent, while headers, footers, and data rows keep their natural heights. Their content stays centered in the visible viewport even when columns overflow horizontally, and oversized custom content can be scrolled independently of the columns.
+- 8ab89c9: Ship a second agent skill, `skills/app-shell-upgrade/`, for upgrading `@tailor-platform/app-shell`. It carries the migration list and a step-by-step procedure: select the entries between the old and new versions, detect and apply each one, then verify. `app-shell-patterns` no longer includes `references/migrations.md` and now points to `app-shell-upgrade` instead. Its description also now lists the screens and patterns it covers, so agents load it more reliably.
+  
+  If your app keeps a copy of `app-shell-patterns` (for example under `.claude/skills/`), copy `app-shell-upgrade` next to it from the installed package.
+- 0b6e1c8: Expose the 1-based `sortIndex` (undefined when unsorted) and active-key `sortCount` in sortable DataTable `header(ctx)` and `headerProps(ctx)` callbacks, without changing built-in header visuals. After narrowing with `ctx.sortable`, read `ctx.sortIndex` and `ctx.sortCount` to access sort priority without using table context.
+  
+  Add `aria-sort="ascending"` or `"descending"` to the primary sorted header, including custom headers. Unsorted and secondary headers omit the attribute; use the existing `useDataTable().sortStates` array to read all active sorts.
+- b4ede51: Add the optional `RangeCalendar.onSelectionStateChange` callback with `selection-start`, `range-complete`, and `selection-cancel` events.
+  Only `range-complete` carries the selected `DateRange`; the existing `onChange` callback remains unchanged.
+  Export `RangeCalendarSelectionEvent` for explicitly typed selection event handlers.
+  
+  ```tsx
+  import { RangeCalendar } from "@tailor-platform/app-shell";
+  
+  <RangeCalendar
+    aria-label="Date range"
+    onSelectionStateChange={(event) => {
+      if (event.type === "range-complete") {
+        console.log(event.value);
+      }
+    }}
+  />;
+  ```
+
+### Patch Changes
+
+- b4ede51: Use a two-click range calendar with highlighted dates for date and datetime "between" filters in the Add filter panel.
+  Remove redundant From/To date summaries while keeping separate start/end time inputs, timezone conversion, and reversed-range validation.
+  Preserve unchanged datetime bounds' seconds and fractions, block applying unfinished selections, and reset drafts on Clear all.
+- 1b8514a: Correct the DatePicker documentation and migration examples to use `useTimeZone().today()` instead of a standalone `today` import.
+  Keep date constraints aligned with AppShell's configured timezone, and clarify how to obtain the current date and time without adding public exports.
+- e4b5616: Keep the `DataTable` footer usable at phone widths. `DataTable.Pagination` now wraps its controls onto more lines instead of letting the frame clip them, so **Next** and **Last** stay tappable. When the footer is narrower than 480px, the **Rows per page** label is hidden and the page text is shortened to `1 / 5` (both stay available to screen readers, and the label now names the page-size select). The bulk-action bar also moves every action into the **More actions** menu at that width, so it keeps to one line and the table rows stay visible. The menu button gets an outline at that width, so it stands out more than **Clear**.
+- f1e9a31: Clarify English date filter labels in operator lists and filter chips with "on or after" / "on or before".
+  The labels now explicitly state that `gte` / `lte` include the selected date; Japanese labels and filter semantics are unchanged.
+- 923933d: Replace static documentation snippets with runnable, self-contained examples for components and hooks, including forms, data tables, and AI chat.
+  Improve the documentation browser with grouped sidebar navigation, a global header, and a neutral preview background.
+- 9b02ecd: Document accessible form-control testing and provider fixtures using the public testing entry point.
+  Add guidance for memory routing, application-owned mocks, validation, portals, and segmented date inputs.
+
 ## 1.20.0
 
 ### Minor Changes

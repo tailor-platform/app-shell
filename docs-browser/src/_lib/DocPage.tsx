@@ -82,9 +82,9 @@ function ExpandedExamplePanes({
   };
 
   return (
-    <div
+    <Dialog.Body
       ref={panes}
-      className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:overflow-hidden"
+      className="col-start-1 row-start-2 mx-0! min-w-0 p-0! lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden!"
       style={{ "--preview-width": `${width}%` } as CSSProperties}
     >
       <section
@@ -123,18 +123,18 @@ function ExpandedExamplePanes({
           }}
         />
       </div>
-      <section className="min-w-0 bg-muted lg:overflow-auto">
-        <div className="flex items-center justify-between gap-2 px-4 pt-2">
+      <section className="min-w-0 bg-muted lg:flex lg:flex-col lg:overflow-auto">
+        <div className="flex items-center justify-between gap-2 px-4 pt-2 lg:shrink-0">
           <Text.h3 variant="label-md">Code</Text.h3>
           <div className="flex items-center gap-1">
             <ExampleCodeActions example={example} />
           </div>
         </div>
-        <pre className={codeBlockClass}>
+        <pre className={`${codeBlockClass} lg:grow lg:shrink-0`}>
           <code>{example.code}</code>
         </pre>
       </section>
-    </div>
+    </Dialog.Body>
   );
 }
 
@@ -210,7 +210,7 @@ function ExampleTabs({ example }: { example: DocExample }) {
           ref={popup}
           initialFocus={popup}
           finalFocus={trigger}
-          className="inset-0! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-child]:static! [&>button:last-child]:col-start-1 [&>button:last-child]:row-start-1 [&>button:last-child]:mr-3 [&>button:last-child]:[place-self:center_end]"
+          className="inset-0! grid! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-of-type]:static! [&>button:last-of-type]:col-start-1 [&>button:last-of-type]:row-start-1 [&>button:last-of-type]:mr-3 [&>button:last-of-type]:[place-self:center_end]"
         >
           <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
             <Dialog.Title>{example.label}</Dialog.Title>

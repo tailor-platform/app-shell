@@ -234,9 +234,9 @@ const openFlyout = (title: string) =>
 describe("DefaultSidebar opt-in props", () => {
   const renderWithProps = (
     props: React.ComponentProps<typeof DefaultSidebar>,
-    { defaultOpen = true }: { defaultOpen?: boolean } = {},
+    { defaultOpen = true, width = 1280 }: { defaultOpen?: boolean; width?: number } = {},
   ) => {
-    stubDesktopViewport();
+    vi.spyOn(window, "innerWidth", "get").mockReturnValue(width);
     return render(
       <MemoryRouter initialEntries={["/dashboard/overview"]}>
         <AppShellConfigContext.Provider value={{ configurations: testConfig }}>
@@ -267,23 +267,27 @@ describe("DefaultSidebar opt-in props", () => {
     expect(document.querySelector('[data-slot="sidebar-header"]')).not.toBeNull();
   });
 
-  it("omits the sidebar header when hideHeader is set", () => {
-    renderWithProps({ hideHeader: true, children: <SidebarItem to="/dashboard" /> });
-    expect(document.querySelector('[data-slot="sidebar-header"]')).toBeNull();
-  });
-
-  it("keeps an explicit header above navigation when the stock header is hidden", () => {
-    renderWithProps({
-      hideHeader: true,
-      header: <button type="button">Choose section</button>,
-      children: <SidebarItem to="/dashboard" />,
-    });
-
-    const header = screen.getByRole("button", { name: "Choose section" });
-    expect(header.nextElementSibling?.getAttribute("data-slot")).toBe("sidebar-content");
+  it("omits the stock header and its toggle when header is null", () => {
+    renderWithProps({ header: null, children: <SidebarItem to="/dashboard" /> });
     expect(document.querySelector('[data-slot="sidebar-header"]')).toBeNull();
     expect(screen.queryByRole("button", { name: "Toggle Sidebar" })).toBeNull();
     expect(screen.getByRole("button", { name: /search/i })).toBeDefined();
+  });
+
+  it("renders a custom tablet header in the drawer but not in the rail", async () => {
+    renderWithProps(
+      {
+        header: <button type="button">Choose section</button>,
+        footer: <SidebarTrigger />,
+        children: <SidebarItem to="/dashboard" />,
+      },
+      { width: 1024 },
+    );
+    expect(screen.queryByRole("button", { name: "Choose section" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
+    const drawer = await screen.findByRole("dialog", { name: "Sidebar" });
+    expect(within(drawer).getByRole("button", { name: "Choose section" })).toBeDefined();
   });
 
   it("preserves the stock toggle beside an ordinary custom header", () => {
@@ -344,7 +348,7 @@ describe("DefaultSidebar opt-in props", () => {
         <AppShellConfigContext.Provider value={{ configurations: testConfig }}>
           <CommandPaletteProvider>
             <SidebarProvider>
-              <DefaultSidebar iconRail hideHeader footer={<SidebarTrigger />}>
+              <DefaultSidebar iconRail header={null} footer={<SidebarTrigger />}>
                 <SidebarItem to="/dashboard" />
               </DefaultSidebar>
             </SidebarProvider>
@@ -366,7 +370,7 @@ describe("DefaultSidebar opt-in props", () => {
     renderWithProps(
       {
         iconRail: true,
-        hideHeader: true,
+        header: null,
         children: (
           <SidebarSection title="Services">
             <SidebarItem to="/dashboard" />
@@ -390,7 +394,7 @@ describe("DefaultSidebar opt-in props", () => {
     renderWithProps(
       {
         iconRail: true,
-        hideHeader: true,
+        header: null,
         children: (
           <>
             <SidebarItem to="/features" title="features" />
@@ -422,7 +426,7 @@ describe("DefaultSidebar opt-in props", () => {
     renderWithProps(
       {
         iconRail: true,
-        hideHeader: true,
+        header: null,
         children: (
           <SidebarGroup title="Main" icon={<Home />}>
             <SidebarItem to="/dashboard" />
@@ -473,7 +477,7 @@ describe("DefaultSidebar opt-in props", () => {
         <AppShellConfigContext.Provider value={{ configurations: testConfig }}>
           <CommandPaletteProvider>
             <SidebarProvider defaultOpen={false}>
-              <DefaultSidebar iconRail hideHeader>
+              <DefaultSidebar iconRail header={null}>
                 <SidebarGroup title="Main" icon={<Home />} to={to}>
                   <SidebarItem to="/dashboard" />
                   <SidebarItem to="/products" />
@@ -582,7 +586,7 @@ describe("DefaultSidebar opt-in props", () => {
     renderWithProps(
       {
         iconRail: true,
-        hideHeader: true,
+        header: null,
         children: (
           <SidebarGroup title="Main" icon={<Home />} to="/main">
             <SidebarItem to="/dashboard" />
@@ -623,7 +627,7 @@ describe("DefaultSidebar opt-in props", () => {
     renderWithProps(
       {
         iconRail: true,
-        hideHeader: true,
+        header: null,
         children: (
           <SidebarGroup title="Main" icon={<Home />} to="/main">
             <SidebarItem to="/dashboard" />
@@ -703,7 +707,7 @@ describe("DefaultSidebar opt-in props", () => {
         <AppShellConfigContext.Provider value={{ configurations: testConfig }}>
           <CommandPaletteProvider>
             <SidebarProvider>
-              <DefaultSidebar iconRail hideHeader>
+              <DefaultSidebar iconRail header={null}>
                 <SidebarGroup title="Main" icon={<Home />}>
                   <SidebarItem to="/dashboard" />
                   <SidebarItem to="/products" />

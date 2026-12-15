@@ -74,7 +74,7 @@ function App() {
 
 ## Custom sidebar header
 
-Pass `header` to `GlobalHeaderLayout.DefaultSidebar` to place application-specific controls above its scrolling navigation. The stock title/toggle row stays hidden and the bottom collapse toggle is unchanged. The custom content also appears in the icon rail and mobile/tablet drawers.
+Pass `header` to `GlobalHeaderLayout.DefaultSidebar` to place application-specific controls above its scrolling navigation. Omit it or pass `null` to leave the header empty. The stock title/toggle row stays hidden and the bottom collapse toggle is unchanged. On tablets, custom content appears in the open drawer, not in the collapsed icon rail.
 
 ```tsx
 <GlobalHeaderLayout
@@ -118,14 +118,14 @@ Custom sidebars can read the effective, normalized `sidebarBehaviour` through [`
 
 `GlobalHeaderLayout` exposes the same composition pieces as `SidebarLayout`, plus the opinionated header and sidebar defaults:
 
-| Export                                | Description                                                                                                    |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `GlobalHeaderLayout.DefaultHeader`    | The app-wide header (`GlobalHeader`) with app title + breadcrumb on the left and `actions` on the right.       |
-| `GlobalHeaderLayout.DefaultSidebar`   | `DefaultSidebar` with `hideHeader` and `iconRail` forced on; explicit `header` content stays above navigation. |
-| `GlobalHeaderLayout.ContentContainer` | The stock main content column.                                                                                 |
-| `GlobalHeaderLayout.Outlet`           | The current route outlet.                                                                                      |
-| `GlobalHeaderLayout.Trigger`          | The built-in sidebar toggle button.                                                                            |
-| `GlobalHeaderLayout.Breadcrumb`       | The route-driven breadcrumb component (`DynamicBreadcrumb`).                                                   |
+| Export                                | Description                                                                                              |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `GlobalHeaderLayout.DefaultHeader`    | The app-wide header (`GlobalHeader`) with app title + breadcrumb on the left and `actions` on the right. |
+| `GlobalHeaderLayout.DefaultSidebar`   | `DefaultSidebar` with the stock header row omitted and icon-rail mode enabled.                           |
+| `GlobalHeaderLayout.ContentContainer` | The stock main content column.                                                                           |
+| `GlobalHeaderLayout.Outlet`           | The current route outlet.                                                                                |
+| `GlobalHeaderLayout.Trigger`          | The built-in sidebar toggle button.                                                                      |
+| `GlobalHeaderLayout.Breadcrumb`       | The route-driven breadcrumb component (`DynamicBreadcrumb`).                                             |
 
 ## `GlobalHeader`
 

@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useContext } from "react";
 import { Await, useLocation } from "react-router";
 import { ChevronRight, SearchIcon } from "lucide-react";
 import { Collapsible } from "@base-ui/react/collapsible";
@@ -14,6 +14,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarHeader,
+  SidebarRailContext,
   SidebarTrigger,
   useSidebar,
 } from "./primitives";
@@ -87,8 +88,8 @@ const SearchEntry = () => {
 
 export type DefaultSidebarProps = {
   /**
-   * Header content. With `hideHeader`, renders directly above the navigation
-   * without the stock title/toggle row, including responsive rails and drawers.
+   * Header content. Omit for the built-in row, or pass `null` to hide the row.
+   * On tablet, custom content is shown in the drawer, not the icon rail.
    */
   header?: React.ReactNode;
 
@@ -102,14 +103,6 @@ export type DefaultSidebarProps = {
    * Auto-generation is completely disabled when children is specified.
    */
   children?: React.ReactNode;
-
-  /**
-   * Hide the stock header row (org title + collapse toggle), but keep any explicit
-   * `header` content. Use when a global top bar already owns the stock chrome.
-   *
-   * @default false
-   */
-  hideHeader?: boolean;
 
   /**
    * Hide the built-in Search entry. Use when the command palette is already
@@ -154,39 +147,52 @@ export type DefaultSidebarProps = {
  * </DefaultSidebar>
  * ```
  */
-export const DefaultSidebar = (props: DefaultSidebarProps) => {
+export const DefaultSidebar = (props: DefaultSidebarProps) => <DefaultSidebarBase {...props} />;
+
+function DefaultSidebarHeader({
+  header,
+  showStockHeader,
+}: {
+  header: React.ReactNode;
+  showStockHeader: boolean;
+}) {
   const { title, icon } = useAppShellConfig();
+  const { isTablet, canCollapse } = useSidebar();
+  const inIconRail = useContext(SidebarRailContext);
+
+  if (header === null || (isTablet && inIconRail)) return null;
+  if (isTablet || !showStockHeader) return header;
+
+  return (
+    <div className="astw:flex astw:justify-between astw:items-center">
+      {header ?? (
+        <SidebarHeader>
+          {icon}
+          <Text.h1 variant="heading-sm" className="astw:mb-2 astw:mt-2 astw:px-2">
+            {title}
+          </Text.h1>
+        </SidebarHeader>
+      )}
+      {canCollapse && (
+        <div className="astw:hidden astw:md:block">
+          <SidebarTrigger className="astw:-ml-1" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const DefaultSidebarBase = ({
+  showStockHeader = true,
+  ...props
+}: DefaultSidebarProps & { showStockHeader?: boolean }) => {
   const { pathname: currentPath } = useLocation();
   const { isMobile, isTablet, canCollapse } = useSidebar();
-
-  const DefaultHeader = (
-    <SidebarHeader>
-      {icon}
-      <Text.h1
-        variant="heading-sm"
-        className={cn("astw:mb-2 astw:mt-2 astw:px-2", isTablet && "astw:hidden")}
-      >
-        {title}
-      </Text.h1>
-    </SidebarHeader>
-  );
-  const DefaultFooter = null;
-
   const collapsibleMode = resolveCollapsibleMode(canCollapse, isMobile, isTablet, props.iconRail);
 
   return (
     <Sidebar variant="inset" collapsible={collapsibleMode}>
-      {props.hideHeader && props.header}
-      {!props.hideHeader && !isTablet && (
-        <div className="astw:flex astw:justify-between astw:items-center">
-          {props.header ?? DefaultHeader}
-          {canCollapse && (
-            <div className="astw:hidden astw:md:block">
-              <SidebarTrigger className="astw:-ml-1" />
-            </div>
-          )}
-        </div>
-      )}
+      <DefaultSidebarHeader header={props.header} showStockHeader={showStockHeader} />
       <SidebarContent>
         {props.children ? (
           // New API: children-based explicit definition
@@ -203,7 +209,7 @@ export const DefaultSidebar = (props: DefaultSidebarProps) => {
           </Suspense>
         )}
       </SidebarContent>
-      {props.footer ?? DefaultFooter}
+      {props.footer}
     </Sidebar>
   );
 };

@@ -534,10 +534,10 @@
       "claims": [],
       "symbols": ["DefaultSidebar", "DefaultSidebarProps"],
       "hashes": {
-        "typeSurface": "48705640a924a509",
-        "outline": "7c244598d4e454d4",
+        "typeSurface": "e51ae6e5ce2d8eb4",
+        "outline": "48e18d6cc847a0c3",
         "snapshot": null,
-        "outputMd": "b13a8a3cc5425bb9",
+        "outputMd": "35bbbeba8d85fc76",
         "examples": null
       }
     },
@@ -841,9 +841,9 @@
       "symbols": ["GlobalHeaderLayout", "GlobalHeaderLayoutProps"],
       "hashes": {
         "typeSurface": "70edbc7c68dcc7aa",
-        "outline": "ea2ec82890443d19",
+        "outline": "071e18badc000c00",
         "snapshot": null,
-        "outputMd": "2977d517d97144f1",
+        "outputMd": "9880acd5fd743ed0",
         "examples": null
       }
     },
@@ -1130,9 +1130,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "80dfe11d696ce694",
+        "outline": "ffa038f56d8a2028",
         "snapshot": null,
-        "outputMd": "af237de157fd8691",
+        "outputMd": "2004faaa5f22f056",
         "examples": null
       }
     },
@@ -1317,9 +1317,9 @@
       "symbols": ["SidebarLayout", "SidebarLayoutProps"],
       "hashes": {
         "typeSurface": "bbc777033634cea5",
-        "outline": "751ddd6bd3fe3ba6",
+        "outline": "1ade521787ed567b",
         "snapshot": null,
-        "outputMd": "af971809e42dfdb8",
+        "outputMd": "5afe7eb7efd9b903",
         "examples": null
       }
     },
@@ -1843,13 +1843,13 @@
     "packages/core/skills/app-shell-patterns/references/components/data-table.md": "06f3ce2174fda10a",
     "packages/core/skills/app-shell-patterns/references/components/date-picker.md": "d4b478c7ba8304d5",
     "packages/core/skills/app-shell-patterns/references/components/default-header.md": "375e55f4b12fa2be",
-    "packages/core/skills/app-shell-patterns/references/components/default-sidebar.md": "b13a8a3cc5425bb9",
+    "packages/core/skills/app-shell-patterns/references/components/default-sidebar.md": "35bbbeba8d85fc76",
     "packages/core/skills/app-shell-patterns/references/components/description-card.md": "a347fd1f4ccd433e",
     "packages/core/skills/app-shell-patterns/references/components/dialog.md": "5ff9a70e8eea88dd",
     "packages/core/skills/app-shell-patterns/references/components/document-progress-card.md": "d0fb940f685f8869",
     "packages/core/skills/app-shell-patterns/references/components/filter-rail.md": "224745760083ee35",
     "packages/core/skills/app-shell-patterns/references/components/form.md": "d14175ebbcef80fe",
-    "packages/core/skills/app-shell-patterns/references/components/global-header-layout.md": "2977d517d97144f1",
+    "packages/core/skills/app-shell-patterns/references/components/global-header-layout.md": "9880acd5fd743ed0",
     "packages/core/skills/app-shell-patterns/references/components/grid.md": "9051eb53dde4179f",
     "packages/core/skills/app-shell-patterns/references/components/input.md": "a3a6c9679af99d37",
     "packages/core/skills/app-shell-patterns/references/components/item-list.md": "0190e797cd8ed318",
@@ -1860,7 +1860,7 @@
     "packages/core/skills/app-shell-patterns/references/components/sheet.md": "0f16983ba71be0bf",
     "packages/core/skills/app-shell-patterns/references/components/sidebar-group.md": "370eccb532278bd1",
     "packages/core/skills/app-shell-patterns/references/components/sidebar-item.md": "9236c03e53aa79f2",
-    "packages/core/skills/app-shell-patterns/references/components/sidebar-layout.md": "af971809e42dfdb8",
+    "packages/core/skills/app-shell-patterns/references/components/sidebar-layout.md": "5afe7eb7efd9b903",
     "packages/core/skills/app-shell-patterns/references/components/sidebar-section.md": "281cfa2dcbff14be",
     "packages/core/skills/app-shell-patterns/references/components/spinner.md": "e05d94ba9c3d17da",
     "packages/core/skills/app-shell-patterns/references/components/table.md": "f85ec64ceb7f4acf",
@@ -1909,7 +1909,7 @@
     "packages/core/skills/app-shell-patterns/references/patterns/interaction-toast.md": "f68bdab855730f48",
     "packages/core/skills/app-shell-patterns/references/pages/document-collection.md": "e79d9120d86db198",
     "packages/core/skills/app-shell-patterns/references/pages/document-detail.md": "e07c7fee2478a21d",
-    "packages/core/skills/app-shell-patterns/references/migrations.md": "2b1c0ad9006a3c55",
+    "packages/core/skills/app-shell-patterns/references/migrations.md": "bdf0c893590a1434",
     "packages/core/skills/app-shell-patterns/SKILL.md": "5e3664f725b4d546"
   }
 }

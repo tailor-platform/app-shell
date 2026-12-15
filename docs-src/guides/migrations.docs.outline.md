@@ -15,6 +15,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
 | 1.21.0        | [Testing helpers deprecated in favour of TestingProvider](#1210-testing-helpers-deprecated-in-favour-of-testingprovider)     |
 | 1.20.0        | [z-index tokens renamed; old names are aliases](#1200-z-index-tokens-renamed-old-names-are-aliases)                          |
 | 1.18.0        | [Destructive colours now resolve to the danger roles](#1180-destructive-colours-now-resolve-to-the-danger-roles)             |
@@ -29,6 +30,22 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+
+## 1.24.0: `DefaultSidebar` removes `hideHeader`
+
+**Applies to:** apps passing `hideHeader` or `header={null}` to `DefaultSidebar`, `SidebarLayout.DefaultSidebar`, or `GlobalHeaderLayout.DefaultSidebar`.
+
+Search for `hideHeader` on these components. Replace it with `header={null}` to hide the entire header row, including its toggle. If visibility is conditional, pass `null` when hidden and your custom header (or `undefined` for the default) otherwise.
+
+```tsx
+// Before
+<SidebarLayout.DefaultSidebar hideHeader />
+
+// After
+<SidebarLayout.DefaultSidebar header={null} />
+```
+
+`header={null}` no longer falls back to the built-in title and toggle. If you relied on that fallback, omit `header` or pass `undefined`. `GlobalHeaderLayout.DefaultSidebar` still omits the stock row by default; pass `header` to render custom content above the navigation. On tablets, a custom sidebar header appears in the open drawer, not in the collapsed icon rail.
 
 ## 1.21.0: testing helpers deprecated in favour of TestingProvider
 

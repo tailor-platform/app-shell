@@ -58,7 +58,7 @@ describe("GlobalHeaderLayout", () => {
     });
   });
 
-  it("bakes hideHeader + iconRail into the default sidebar", async () => {
+  it("omits the stock header row and collapses the default sidebar to an icon rail", async () => {
     stubDesktopViewport();
     renderLayout({ defaultOpen: false });
 
@@ -66,15 +66,18 @@ describe("GlobalHeaderLayout", () => {
       expect(document.querySelector('[data-slot="sidebar"]')).not.toBeNull();
     });
 
-    // hideHeader → no sidebar header row; iconRail → collapses to the icon rail.
     expect(document.querySelector('[data-slot="sidebar-header"]')).toBeNull();
     const sidebar = document.querySelector('[data-slot="sidebar"]')!;
     expect(sidebar.getAttribute("data-collapsible")).toBe("icon");
   });
 
-  it.each([1280, 1024, 375])(
-    "keeps an explicit sidebar header available in the rail and full menu at %ipx",
-    async (width) => {
+  it.each([
+    { width: 1280, showInRail: true, opensDrawer: false },
+    { width: 1024, showInRail: false, opensDrawer: true },
+    { width: 375, showInRail: true, opensDrawer: true },
+  ])(
+    "renders an explicit sidebar header in the full menu at $width px (in rail: $showInRail)",
+    async ({ width, showInRail, opensDrawer }) => {
       vi.spyOn(window, "innerWidth", "get").mockReturnValue(width);
       const onChoose = vi.fn();
       renderLayout({
@@ -90,19 +93,18 @@ describe("GlobalHeaderLayout", () => {
         ),
       });
 
-      const header = await screen.findByRole("button", { name: "Choose section" });
-      expect(header.nextElementSibling?.getAttribute("data-slot")).toBe("sidebar-content");
+      const toggle = await screen.findByRole("button", { name: "Toggle Sidebar" });
+      expect(screen.queryByRole("button", { name: "Choose section" }) !== null).toBe(showInRail);
       expect(document.querySelector('[data-slot="sidebar-header"]')).toBeNull();
-      fireEvent.click(header);
-      expect(onChoose).toHaveBeenCalledTimes(1);
 
-      fireEvent.click(screen.getByRole("button", { name: "Toggle Sidebar" }));
-      const menu =
-        width < 1200
-          ? await screen.findByRole("dialog", { name: "Sidebar" })
-          : document.querySelector('[data-slot="sidebar"]')!;
-      fireEvent.click(within(menu as HTMLElement).getByRole("button", { name: "Choose section" }));
-      expect(onChoose).toHaveBeenCalledTimes(2);
+      fireEvent.click(toggle);
+      const menu = opensDrawer
+        ? await screen.findByRole("dialog", { name: "Sidebar" })
+        : document.querySelector<HTMLElement>('[data-slot="sidebar"][data-state="expanded"]')!;
+      const header = within(menu).getByRole("button", { name: "Choose section" });
+      expect(header.nextElementSibling?.getAttribute("data-slot")).toBe("sidebar-content");
+      fireEvent.click(header);
+      expect(onChoose).toHaveBeenCalledOnce();
     },
   );
 

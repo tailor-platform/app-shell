@@ -523,16 +523,10 @@ const PATHS = [
   },
 ];
 
-export function StartHere({ compact = false }: { compact?: boolean }) {
+export function StartHere() {
   return (
-    // Compact: just the cards, placed directly under the canvas (a page version).
-    <section className={`${CONTAINER} pb-28`} aria-label={compact ? "Start here" : undefined}>
-      {!compact && (
-        <div className="mb-8 flex flex-col gap-3.5">
-          <Label>Start here</Label>
-          <Heading>Four ways in</Heading>
-        </div>
-      )}
+    // Just the cards, placed directly under the canvas; no heading of its own.
+    <section className={`${CONTAINER} pb-28`} aria-label="Start here">
       <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
         {PATHS.map(({ kicker, title, body, cta, to, icon: Icon, tone }) => (
           <Link

@@ -36,8 +36,9 @@ export function ShowcaseAurora() {
         color1={dark ? "#f7f7f7" : "#9ea4ff"}
         color2="#535ae8"
         speed={0.4}
-        // Band sits just above the first-screen fold.
-        bandHeight={0.6}
+        // Height from the bottom of the box (0–1): centred on the canvas, which sits
+        // above the entry cards.
+        bandHeight={0.43}
         brightness={dark ? 1.35 : 1.4}
         opacity={dark ? 0.9 : 1}
         enableMouseInteraction={false}

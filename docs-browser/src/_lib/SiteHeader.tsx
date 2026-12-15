@@ -42,7 +42,7 @@ function MobileMenu({ active }: { active: Section | null }) {
   return (
     <Sheet.Root side="right" open={open} onOpenChange={setOpen}>
       <Sheet.Trigger
-        render={<button type="button" aria-label="Open menu" className={`${ICON} lg:hidden`} />}
+        render={<button type="button" aria-label="Open menu" className={`${ICON} xl:hidden`} />}
       >
         <MenuIcon className="size-5" aria-hidden />
       </Sheet.Trigger>
@@ -177,7 +177,7 @@ export function SiteHeader({
           {title}
         </Link>
 
-        <nav aria-label="Documentation section" className="flex items-center gap-0.5 max-lg:hidden">
+        <nav aria-label="Documentation section" className="flex items-center gap-0.5 max-xl:hidden">
           {sections.map((section) => {
             const on = active === section;
             return (
@@ -195,7 +195,7 @@ export function SiteHeader({
             href="https://docs.tailor.tech"
             target="_blank"
             rel="noreferrer"
-            className={`${ITEM} text-foreground/80 max-xl:hidden`}
+            className={`${ITEM} text-foreground/80 max-2xl:hidden`}
           >
             Tailor Platform docs <ArrowUpRightIcon className="size-3.5 opacity-60" aria-hidden />
           </a>
@@ -229,12 +229,12 @@ export function SiteHeader({
             target="_blank"
             rel="noreferrer"
             title="Release notes on GitHub"
-            className={`${ITEM} text-[13px] text-muted-foreground tabular-nums max-lg:hidden`}
+            className={`${ITEM} text-[13px] text-muted-foreground tabular-nums max-xl:hidden`}
           >
             v{version.split(".").slice(0, 2).join(".")}
             <ArrowUpRightIcon className="size-3.5 opacity-60" aria-hidden />
           </a>
-          <span className="contents max-lg:hidden">
+          <span className="contents max-xl:hidden">
             <Divider />
             <a href={repository.url} aria-label="AppShell on GitHub" className={ICON}>
               <GitHubMark />

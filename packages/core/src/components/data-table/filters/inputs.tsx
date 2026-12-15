@@ -33,7 +33,7 @@ function BetweenInputGroup({
     "astw:border-input astw:has-focus-visible:border-ring astw:has-focus-visible:ring-ring/50";
   const rowError = "astw:border-danger-solid astw:has-focus-visible:ring-danger-solid/30";
   const labelCell =
-    "astw:text-secondary-foreground astw:text-body-sm astw:px-2.5 astw:border-r astw:border-input astw:bg-muted astw:rounded-l-md astw:h-full astw:flex astw:items-center astw:justify-center astw:shrink-0 astw:min-w-14";
+    "astw:text-foreground astw:text-body-sm astw:px-2.5 astw:border-r astw:border-input astw:bg-muted astw:rounded-l-md astw:h-full astw:flex astw:items-center astw:justify-center astw:shrink-0 astw:min-w-14";
   const inputCell =
     "astw:h-full astw:text-body-md astw:border-0 astw:shadow-none astw:focus-visible:ring-0";
   return (

@@ -12,3 +12,34 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* Pages own their padding, so the shell's scrollbar breakout is unnecessary. */
+.docs-content {
+  padding: 0;
+}
+
+.docs-content > [data-appshell-scroll-container] {
+  margin-right: 0;
+  padding-right: 0;
+}
+
+/* Prose links need a visible affordance without restyling links inside live examples. */
+[data-doc-link]:any-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+[data-doc-link]:any-link code {
+  color: inherit;
+}
+
+[data-doc-link]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Keep link targets clear of the shell's scroll fade. */
+.doc-article > :is(h1, h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: 2.25rem;
+}

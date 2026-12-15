@@ -40,6 +40,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build preview sites
+        env:
+          VITE_DOCS_PREVIEW_PR_NUMBER: ${{ env.PR_NUMBER }}
         run: |
           pnpm exec turbo run build --filter=./docs-browser --filter=./examples/vite-app
           test -s docs-browser/dist/index.html

@@ -19,9 +19,17 @@ import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
 ## Basic usage
 
-The example also imports `Button` and `Text` from AppShell. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Only columns with `edit` open a cell editor. Try editing a quantity, adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle). **Discard changes** restores the original rows and order.
+The editable example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
 
-<!-- example: basic-usage | Editable order lines with a computed subtotal, row actions, and a committed-change indicator. -->
+**Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API; its `mockServerRows` ref only stores the simulated server data. A real app sends the changeset to its backend and does not need that ref. **Discard changes** restores the last saved rows and order.
+
+<!-- example: basic-usage | Editable order lines with async cell validation and an application-owned save. -->
+
+### Read-only
+
+Omit `edit` on all columns, set `orderer: false`, and leave out row and save controls. The same table can still show formatted numbers and computed subtotals.
+
+<!-- example: read-only | Display the saved order lines without editors, reorder handles, or save controls. -->
 
 ### Rows and identity
 
@@ -41,7 +49,7 @@ The example also imports `Button` and `Text` from AppShell. Pass the loaded rows
 
 Use `LineItemsColumn<TRow>` to type column definitions you declare separately. Column IDs must be unique. The set of `accessorKey` properties is fixed for the hook's lifetime; remount to change it. Use `type` and `typeOptions` for display (`text`, `number`, `money`, `date`, `badge`, or `link`), or override the output with `render(row)`. Display formatting does not constrain editing. `align`, `width` (in pixels), `headerProps`, and `cellProps` control presentation.
 
-Choose `edit.editorType` to match the property: `text` for strings, `number` for numbers, `date` for date strings, or `combobox` for fixed string choices. A combobox needs `editorOptions.options: [{ value, label }]`; when displayed as a badge, those options supply the labels rather than `badgeLabelMap`. For a read-only table, omit `edit`, set `orderer: false`, and leave out mutation controls.
+Choose `edit.editorType` to match the property: `text` for strings, `number` for numbers, `date` for date strings, or `combobox` for fixed string choices. A combobox needs `editorOptions.options: [{ value, label }]`; when displayed as a badge, those options supply the labels rather than `badgeLabelMap`.
 
 - `edit.canEdit(row)` controls whether a cell can be edited in the UI. It does not restrict direct row commands or replace server-side checks.
 - Clearing a nullable field commits `null` by default. For non-nullable fields, provide `clearValue: false` or a synchronous `clearValue: () => value` (for example, `() => undefined` for an optional field).

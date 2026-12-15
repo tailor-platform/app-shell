@@ -1,24 +1,47 @@
-import { Button, LineItems, Text, useLineItems } from "@tailor-platform/app-shell";
+import {
+  Button,
+  CellEditError,
+  LineItems,
+  Text,
+  useLineItems,
+  type LineItemsChangeset,
+} from "@tailor-platform/app-shell";
+import { useRef, useState } from "react";
 
 export function BasicUsage() {
-  const items = useLineItems<{
+  type OrderLine = {
     id?: string;
     item: string | null;
     quantity: number | null;
     unitPrice: number;
-  }>({
-    defaultLines: [
-      { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
-      { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
-    ],
+  };
+  type SavedLine = OrderLine & { id: string };
+  const initialLines: SavedLine[] = [
+    { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
+    { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
+  ];
+  // Only the simulated backend uses this ref. LineItems owns the editable rows.
+  const mockServerRows = useRef(initialLines);
+  const [saveStatus, setSaveStatus] = useState("Not saved.");
+
+  async function validateQuantity(_line: Readonly<OrderLine>, quantity: number | null) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (quantity === null || !Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw new CellEditError("Quantity must be a positive integer.");
+    }
+  }
+
+  const items = useLineItems<OrderLine>({
+    defaultLines: initialLines,
     columns: [
       { accessorKey: "item", label: "Item", edit: { editorType: "text" } },
       {
         accessorKey: "quantity",
         label: "Quantity",
         type: "number",
-        edit: { editorType: "number" },
+        edit: { editorType: "number", onValueCommitted: validateQuantity },
       },
+      { accessorKey: "unitPrice", label: "Unit price", type: "money" },
       {
         id: "subtotal",
         label: "Subtotal",
@@ -34,6 +57,7 @@ export function BasicUsage() {
             variant="ghost"
             size="sm"
             aria-label={`Remove ${line.item ?? "line"}`}
+            disabled={items.isSaveLocked}
             onClick={() => items.removeLine(items.getLineKey(line))}
           >
             Remove
@@ -43,23 +67,108 @@ export function BasicUsage() {
     ],
   });
 
+  async function saveMockLines({ added, updated, removed, order }: LineItemsChangeset<OrderLine>) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const byKey = new Map(mockServerRows.current.map((line) => [line.id, line]));
+    for (const line of removed) byKey.delete(items.getLineKey(line));
+    for (const { lineKey, changes } of updated)
+      byKey.set(lineKey, { ...byKey.get(lineKey)!, ...changes, id: lineKey });
+    for (const line of added)
+      byKey.set(items.getLineKey(line), { ...line, id: crypto.randomUUID() });
+
+    const confirmed = (order ?? [...byKey.keys()]).map((key) => byKey.get(key)!);
+    mockServerRows.current = confirmed;
+    return confirmed;
+  }
+
+  async function handleSave() {
+    setSaveStatus("Confirming input…");
+    try {
+      const prepared = await items.commitChanges();
+      if (prepared.status !== "ready") {
+        setSaveStatus(
+          prepared.status === "invalid"
+            ? "Correct the invalid cells and retry."
+            : "Save interrupted.",
+        );
+        return;
+      }
+
+      try {
+        setSaveStatus("Saving…");
+        const confirmed = await saveMockLines(prepared.changes);
+        items.reset(confirmed);
+        setSaveStatus("Saved.");
+      } finally {
+        prepared.finish();
+      }
+    } catch {
+      setSaveStatus("Could not save the lines. Try again.");
+    }
+  }
+
   return (
     <div className="space-y-3">
       <LineItems.Root value={items}>
         <LineItems.Table aria-label="Order lines" />
       </LineItems.Root>
       <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={items.isSaveLocked} onClick={handleSave}>
+          Save
+        </Button>
         <Button
           type="button"
+          variant="outline"
+          disabled={items.isSaveLocked}
           onClick={() => items.addLine({ item: "New item", quantity: 1, unitPrice: 1 })}
         >
           Add line
         </Button>
-        <Button type="button" variant="outline" onClick={() => items.reset()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={items.isSaveLocked}
+          onClick={() => items.reset()}
+        >
           Discard changes
         </Button>
       </div>
-      <Text render={<output />}>{items.isDirty ? "Unsaved changes" : "No committed changes"}</Text>
+      <Text render={<output aria-label="Committed changes" />}>
+        {items.isDirty ? "Unsaved changes" : "No committed changes"}
+      </Text>
+      <Text render={<output aria-label="Save status" />}>{saveStatus}</Text>
     </div>
+  );
+}
+
+export function ReadOnly() {
+  const items = useLineItems<{
+    id?: string;
+    item: string;
+    quantity: number;
+    unitPrice: number;
+  }>({
+    orderer: false,
+    defaultLines: [
+      { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
+      { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
+    ],
+    columns: [
+      { accessorKey: "item", label: "Item" },
+      { accessorKey: "quantity", label: "Quantity", type: "number" },
+      { accessorKey: "unitPrice", label: "Unit price", type: "money" },
+      {
+        id: "subtotal",
+        label: "Subtotal",
+        type: "money",
+        accessor: (line) => line.quantity * line.unitPrice,
+      },
+    ],
+  });
+
+  return (
+    <LineItems.Root value={items}>
+      <LineItems.Table aria-label="Saved order lines" />
+    </LineItems.Root>
   );
 }

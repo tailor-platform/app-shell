@@ -17,30 +17,47 @@ import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
 ## Basic usage
 
-The example also imports `Button` and `Text` from AppShell. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Only columns with `edit` open a cell editor. Try editing a quantity, adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle). **Discard changes** restores the original rows and order.
+The editable example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
+
+**Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API; its `mockServerRows` ref only stores the simulated server data. A real app sends the changeset to its backend and does not need that ref. **Discard changes** restores the last saved rows and order.
 
 <example-preview name="basic-usage"></example-preview>
 
 ```tsx
 function BasicUsage() {
-  const items = useLineItems<{
+  type OrderLine = {
     id?: string;
     item: string | null;
     quantity: number | null;
     unitPrice: number;
-  }>({
-    defaultLines: [
-      { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
-      { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
-    ],
+  };
+  type SavedLine = OrderLine & { id: string };
+  const initialLines: SavedLine[] = [
+    { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
+    { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
+  ];
+  // Only the simulated backend uses this ref. LineItems owns the editable rows.
+  const mockServerRows = useRef(initialLines);
+  const [saveStatus, setSaveStatus] = useState("Not saved.");
+
+  async function validateQuantity(_line: Readonly<OrderLine>, quantity: number | null) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (quantity === null || !Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw new CellEditError("Quantity must be a positive integer.");
+    }
+  }
+
+  const items = useLineItems<OrderLine>({
+    defaultLines: initialLines,
     columns: [
       { accessorKey: "item", label: "Item", edit: { editorType: "text" } },
       {
         accessorKey: "quantity",
         label: "Quantity",
         type: "number",
-        edit: { editorType: "number" },
+        edit: { editorType: "number", onValueCommitted: validateQuantity },
       },
+      { accessorKey: "unitPrice", label: "Unit price", type: "money" },
       {
         id: "subtotal",
         label: "Subtotal",
@@ -56,6 +73,7 @@ function BasicUsage() {
             variant="ghost"
             size="sm"
             aria-label={`Remove ${line.item ?? "line"}`}
+            disabled={items.isSaveLocked}
             onClick={() => items.removeLine(items.getLineKey(line))}
           >
             Remove
@@ -65,24 +83,117 @@ function BasicUsage() {
     ],
   });
 
+  async function saveMockLines({ added, updated, removed, order }: LineItemsChangeset<OrderLine>) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const byKey = new Map(mockServerRows.current.map((line) => [line.id, line]));
+    for (const line of removed) byKey.delete(items.getLineKey(line));
+    for (const { lineKey, changes } of updated)
+      byKey.set(lineKey, { ...byKey.get(lineKey)!, ...changes, id: lineKey });
+    for (const line of added)
+      byKey.set(items.getLineKey(line), { ...line, id: crypto.randomUUID() });
+
+    const confirmed = (order ?? [...byKey.keys()]).map((key) => byKey.get(key)!);
+    mockServerRows.current = confirmed;
+    return confirmed;
+  }
+
+  async function handleSave() {
+    setSaveStatus("Confirming input…");
+    try {
+      const prepared = await items.commitChanges();
+      if (prepared.status !== "ready") {
+        setSaveStatus(
+          prepared.status === "invalid"
+            ? "Correct the invalid cells and retry."
+            : "Save interrupted.",
+        );
+        return;
+      }
+
+      try {
+        setSaveStatus("Saving…");
+        const confirmed = await saveMockLines(prepared.changes);
+        items.reset(confirmed);
+        setSaveStatus("Saved.");
+      } finally {
+        prepared.finish();
+      }
+    } catch {
+      setSaveStatus("Could not save the lines. Try again.");
+    }
+  }
+
   return (
     <div className="space-y-3">
       <LineItems.Root value={items}>
         <LineItems.Table aria-label="Order lines" />
       </LineItems.Root>
       <div className="flex flex-wrap gap-2">
+        <Button type="button" disabled={items.isSaveLocked} onClick={handleSave}>
+          Save
+        </Button>
         <Button
           type="button"
+          variant="outline"
+          disabled={items.isSaveLocked}
           onClick={() => items.addLine({ item: "New item", quantity: 1, unitPrice: 1 })}
         >
           Add line
         </Button>
-        <Button type="button" variant="outline" onClick={() => items.reset()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={items.isSaveLocked}
+          onClick={() => items.reset()}
+        >
           Discard changes
         </Button>
       </div>
-      <Text render={<output />}>{items.isDirty ? "Unsaved changes" : "No committed changes"}</Text>
+      <Text render={<output aria-label="Committed changes" />}>
+        {items.isDirty ? "Unsaved changes" : "No committed changes"}
+      </Text>
+      <Text render={<output aria-label="Save status" />}>{saveStatus}</Text>
     </div>
+  );
+}
+```
+
+### Read-only
+
+Omit `edit` on all columns, set `orderer: false`, and leave out row and save controls. The same table can still show formatted numbers and computed subtotals.
+
+<example-preview name="read-only"></example-preview>
+
+```tsx
+function ReadOnly() {
+  const items = useLineItems<{
+    id?: string;
+    item: string;
+    quantity: number;
+    unitPrice: number;
+  }>({
+    orderer: false,
+    defaultLines: [
+      { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
+      { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
+    ],
+    columns: [
+      { accessorKey: "item", label: "Item" },
+      { accessorKey: "quantity", label: "Quantity", type: "number" },
+      { accessorKey: "unitPrice", label: "Unit price", type: "money" },
+      {
+        id: "subtotal",
+        label: "Subtotal",
+        type: "money",
+        accessor: (line) => line.quantity * line.unitPrice,
+      },
+    ],
+  });
+
+  return (
+    <LineItems.Root value={items}>
+      <LineItems.Table aria-label="Saved order lines" />
+    </LineItems.Root>
   );
 }
 ```
@@ -105,7 +216,7 @@ function BasicUsage() {
 
 Use `LineItemsColumn<TRow>` to type column definitions you declare separately. Column IDs must be unique. The set of `accessorKey` properties is fixed for the hook's lifetime; remount to change it. Use `type` and `typeOptions` for display (`text`, `number`, `money`, `date`, `badge`, or `link`), or override the output with `render(row)`. Display formatting does not constrain editing. `align`, `width` (in pixels), `headerProps`, and `cellProps` control presentation.
 
-Choose `edit.editorType` to match the property: `text` for strings, `number` for numbers, `date` for date strings, or `combobox` for fixed string choices. A combobox needs `editorOptions.options: [{ value, label }]`; when displayed as a badge, those options supply the labels rather than `badgeLabelMap`. For a read-only table, omit `edit`, set `orderer: false`, and leave out mutation controls.
+Choose `edit.editorType` to match the property: `text` for strings, `number` for numbers, `date` for date strings, or `combobox` for fixed string choices. A combobox needs `editorOptions.options: [{ value, label }]`; when displayed as a badge, those options supply the labels rather than `badgeLabelMap`.
 
 - `edit.canEdit(row)` controls whether a cell can be edited in the UI. It does not restrict direct row commands or replace server-side checks.
 - Clearing a nullable field commits `null` by default. For non-nullable fields, provide `clearValue: false` or a synchronous `clearValue: () => value` (for example, `() => undefined` for an optional field).

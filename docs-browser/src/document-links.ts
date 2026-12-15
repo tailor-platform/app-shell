@@ -1,7 +1,7 @@
 import corePackage from "@tailor-platform/app-shell/package.json" with { type: "json" };
 import { sections } from "./sections.ts";
 
-const repoUrl = `${corePackage.repository.url}/blob/main`;
+export const repoFileBaseUrl = `${corePackage.repository.url}/blob/main`;
 const docOrigin = "https://docs.invalid";
 const sectionRoutes = new Map([
   // Guides keep their existing paths directly under docs/, so the root folder needs an explicit route.
@@ -34,7 +34,7 @@ export function resolveDocumentLink(
     const route = routes.get(target) ?? sectionRoutes.get(target.replace(/\/$/, ""));
     return route
       ? ({ kind: "doc", href: `${route}${search}${hash}` } as const)
-      : ({ kind: "repo", href: `${repoUrl}${pathname}${search}${hash}` } as const);
+      : ({ kind: "repo", href: `${repoFileBaseUrl}${pathname}${search}${hash}` } as const);
   } catch {
     return { kind: "invalid" } as const;
   }

@@ -9,13 +9,14 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Maximize2Icon } from "lucide-react";
+import { ExternalLinkIcon, Maximize2Icon } from "lucide-react";
 import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 
 import {
   Button,
+  buttonVariants,
   Dialog,
   ItemList,
   Layout,
@@ -23,12 +24,12 @@ import {
   Table,
   Tabs,
   Text,
+  Tooltip,
   useLocation,
   useNavigate,
 } from "@tailor-platform/app-shell";
 
-import { type DocUnit, units } from "../docs";
-import { type Example } from "../document-examples";
+import { type DocExample, type DocUnit, units } from "../docs";
 import { resolveDocumentLink } from "../document-links";
 import { rehypeDocumentStructure, type TocEntry } from "../document-structure";
 import { CopyButton } from "./CopyButton";
@@ -41,12 +42,36 @@ const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 
 const MIN_PREVIEW_WIDTH = 25;
 const MAX_PREVIEW_WIDTH = 75;
 
+function ExampleCodeActions({ example }: { example: DocExample }) {
+  return (
+    <>
+      <CopyButton label={`Copy ${example.label} code`} text={example.code} />
+      <Tooltip.Root>
+        <Tooltip.Trigger
+          render={
+            <a
+              href={example.sourceHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${example.label} source on GitHub (new tab)`}
+              className={buttonVariants({ variant: "ghost", size: "icon", className: "size-8!" })}
+            />
+          }
+        >
+          <ExternalLinkIcon aria-hidden="true" />
+        </Tooltip.Trigger>
+        <Tooltip.Content>View source on GitHub</Tooltip.Content>
+      </Tooltip.Root>
+    </>
+  );
+}
+
 function ExpandedExamplePanes({
   attachPreview,
   example,
 }: {
   attachPreview: (slot: HTMLDivElement | null) => void;
-  example: Example;
+  example: DocExample;
 }) {
   const previewId = useId();
   const panes = useRef<HTMLDivElement>(null);
@@ -101,7 +126,9 @@ function ExpandedExamplePanes({
       <section className="min-w-0 bg-muted lg:overflow-auto">
         <div className="flex items-center justify-between gap-2 px-4 pt-2">
           <Text.h3 variant="label-md">Code</Text.h3>
-          <CopyButton label={`Copy ${example.label} code`} text={example.code} />
+          <div className="flex items-center gap-1">
+            <ExampleCodeActions example={example} />
+          </div>
         </div>
         <pre className={codeBlockClass}>
           <code>{example.code}</code>
@@ -111,7 +138,7 @@ function ExpandedExamplePanes({
   );
 }
 
-function ExampleTabs({ example }: { example: Example }) {
+function ExampleTabs({ example }: { example: DocExample }) {
   const [expanded, setExpanded] = useState(false);
   const [previewHeight, setPreviewHeight] = useState(0);
   const popup = useRef<HTMLDivElement>(null);
@@ -142,21 +169,27 @@ function ExampleTabs({ example }: { example: Example }) {
       >
         <div className="min-w-0 rounded-lg border border-border">
           <Tabs.Root defaultValue="preview" variant="capsule" size="sm">
-            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
               <Tabs.List aria-label={`${example.label} example`}>
                 <Tabs.Tab value="preview">Preview</Tabs.Tab>
                 <Tabs.Tab value="code">Code</Tabs.Tab>
               </Tabs.List>
-              <div className="flex shrink-0 items-center gap-1">
-                <CopyButton label={`Copy ${example.label} code`} text={example.code} />
-                <Dialog.Trigger
-                  ref={trigger}
-                  aria-label={`Expand ${example.label} example`}
-                  title="Expand example"
-                  render={<Button variant="ghost" size="icon" className="size-8!" />}
-                >
-                  <Maximize2Icon aria-hidden="true" />
-                </Dialog.Trigger>
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <ExampleCodeActions example={example} />
+                <Tooltip.Root>
+                  <Dialog.Trigger
+                    ref={trigger}
+                    aria-label={`Expand ${example.label} example`}
+                    render={
+                      <Tooltip.Trigger
+                        render={<Button variant="ghost" size="icon" className="size-8!" />}
+                      />
+                    }
+                  >
+                    <Maximize2Icon aria-hidden="true" />
+                  </Dialog.Trigger>
+                  <Tooltip.Content>Open full view</Tooltip.Content>
+                </Tooltip.Root>
               </div>
             </div>
             <Tabs.Panel
@@ -205,7 +238,7 @@ function DocumentBody({
 }: {
   title: string;
   toc: TocEntry[];
-  examples: Example[];
+  examples: DocExample[];
   copyMarkdown: string;
   children: ReactNode;
 }) {
@@ -267,7 +300,7 @@ function DocumentBody({
               <Tabs.Tab value="examples">Examples</Tabs.Tab>
             </Tabs.List>
           ),
-          <CopyButton key="copy" label="Copy as Markdown" text={copyMarkdown} showLabel />,
+          <CopyButton key="copy" label="Copy as Markdown" text={copyMarkdown} buttonLabel="Copy" />,
         ]}
       />
       <Layout.Column>

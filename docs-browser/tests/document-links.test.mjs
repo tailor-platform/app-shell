@@ -14,9 +14,9 @@ test("resolves links relative to the generated Markdown, not the browser route",
     resolve("../quickstart.md?ref=theme#setup").href,
     "/guides/quickstart?ref=theme#setup",
   );
-  assert.deepEqual(resolve("../api/"), { kind: "doc", href: "/components" });
+  assert.deepEqual(resolve("../api/"), { kind: "doc", href: "/api" });
   assert.deepEqual(resolve("../components/"), { kind: "doc", href: "/components" });
-  assert.deepEqual(resolve("../pages/"), { kind: "doc", href: "/patterns" });
+  assert.deepEqual(resolve("../pages/"), { kind: "doc", href: "/pages" });
   assert.deepEqual(resolve("../patterns/"), { kind: "doc", href: "/patterns" });
   assert.equal(resolve("#tokens").href, "#tokens");
   assert.equal(resolve("https://example.com").kind, "external");

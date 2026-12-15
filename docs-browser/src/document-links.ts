@@ -10,6 +10,12 @@ const sectionRoutes = new Map([
   ),
 ]);
 
+/**
+ * Resolve links against the generated Markdown file, not the browser URL.
+ * Known doc outputs and section folders map to internal routes. Other paths
+ * fall back to GitHub's `blob/main` without checking whether the file exists;
+ * Lychee checks Markdown link targets in CI. Fragment and external links pass through.
+ */
 export function resolveDocumentLink(
   href: string,
   output: string,
@@ -20,7 +26,6 @@ export function resolveDocumentLink(
     return { kind: "external", href } as const;
   }
 
-  // Resolve against the generated file, not its docs-browser route.
   try {
     const { origin, pathname, search, hash } = new URL(href, `${docOrigin}/${output}`);
     if (origin !== docOrigin || /%2f|%5c/i.test(pathname)) return { kind: "invalid" } as const;

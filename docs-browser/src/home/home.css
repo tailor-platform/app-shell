@@ -200,3 +200,63 @@
     animation: none;
   }
 }
+
+/* Aurora: blurred glows in the side margins, centred on the canvas (57% down the box,
+   which also holds the hero and the entry cards). Each side mixes the brand blue with
+   a violet and a light highlight, and drifts slowly. The mask keeps only the outer
+   edges and fades the top and bottom. */
+.docs-home .home-aurora {
+  --aurora-core: rgb(83 90 232 / 0.7);
+  --aurora-violet: rgb(138 120 240 / 0.55);
+  --aurora-light: rgb(158 164 255 / 0.7);
+  overflow: clip;
+  mask-image:
+    linear-gradient(90deg, black, transparent 30%, transparent 70%, black),
+    linear-gradient(180deg, transparent 8%, black 30%, black 82%, transparent);
+  mask-composite: intersect;
+}
+
+:root.dark .docs-home .home-aurora {
+  --aurora-core: rgb(83 90 232 / 1);
+  --aurora-violet: rgb(124 104 238 / 0.8);
+  --aurora-light: rgb(226 228 255 / 0.85);
+}
+
+.docs-home .home-aurora-glow {
+  position: absolute;
+  top: 57%;
+  width: 36%;
+  height: 50%;
+  translate: 0 -50%;
+  filter: blur(40px);
+  background:
+    radial-gradient(30% 28% at 50% 50%, var(--aurora-light), transparent 75%),
+    radial-gradient(55% 45% at 45% 38%, var(--aurora-core), transparent 75%),
+    radial-gradient(55% 45% at 55% 66%, var(--aurora-violet), transparent 75%);
+  animation: home-aurora-drift 16s ease-in-out infinite alternate;
+}
+
+.docs-home .home-aurora-left {
+  left: -12%;
+}
+
+.docs-home .home-aurora-right {
+  right: -12%;
+  animation-delay: -8s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes home-aurora-drift {
+  from {
+    transform: translateY(-6%) scale(1) rotate(-6deg);
+  }
+  to {
+    transform: translateY(6%) scale(1.12) rotate(6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-home .home-aurora-glow {
+    animation: none;
+  }
+}

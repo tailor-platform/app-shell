@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: toolbar
+slug: toolbar
 title: Toolbar
 description: Full-width action bars with composable rows, grouped controls, and keyboard navigation
 sources:

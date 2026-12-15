@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: tabs
+slug: tabs
 title: Tabs
 description: Tab navigation with a compound component API
 sources:

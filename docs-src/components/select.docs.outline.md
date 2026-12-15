@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: select
+slug: select
 title: Select
 description: Single or multi-select dropdown with optional async data fetching
 sources:

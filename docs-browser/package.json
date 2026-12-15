@@ -17,6 +17,7 @@
     "react-dom": "catalog:",
     "react-hook-form": "^7.71.2",
     "react-markdown": "^9.1.0",
+    "react-router": "8.5.4",
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "tailwindcss": "catalog:",

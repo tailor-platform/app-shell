@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { badgeVariants } from "./badge";
+import { Badge, badgeVariants } from "./badge";
 
 /**
  * Badge is precompiled with `astw:` utilities. A `bg-{intent}-{role}` class whose
@@ -19,6 +20,7 @@ const variants = [
   "warning",
   "error",
   "info",
+  "neutral",
   "subtle-success",
   "subtle-warning",
   "subtle-error",
@@ -32,7 +34,7 @@ describe("badgeVariants semantic colour classes", () => {
     const tokens = classes
       .map(
         (c) =>
-          /^astw:(?:hover:)?(?:bg|text)-((?:info|success|warning|danger|neutral)-[a-z-]+)$/.exec(
+          /^astw:(?:hover:)?(?:bg|text)-((?:info|success|warning|danger|neutral)-[a-z-]+)(?:\/\d+)?$/.exec(
             c,
           )?.[1],
       )
@@ -42,5 +44,19 @@ describe("badgeVariants semantic colour classes", () => {
     for (const token of tokens) {
       expect(bridge).toContain(`--color-${token}:`);
     }
+  });
+});
+
+describe("Badge data attributes", () => {
+  it("marks the slot and the variant so themes can select them", () => {
+    const { getByText } = render(<Badge variant="neutral">Draft</Badge>);
+    const badge = getByText("Draft");
+    expect(badge.getAttribute("data-slot")).toBe("badge");
+    expect(badge.getAttribute("data-variant")).toBe("neutral");
+  });
+
+  it("reports the default variant when none is given", () => {
+    const { getByText } = render(<Badge>New</Badge>);
+    expect(getByText("New").getAttribute("data-variant")).toBe("default");
   });
 });

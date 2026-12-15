@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: filter-rail
+slug: filter-rail
 title: FilterRail
 description: An always-visible faceted filter rail with user layout settings, driven by the same CollectionControl as DataTable
 sources:

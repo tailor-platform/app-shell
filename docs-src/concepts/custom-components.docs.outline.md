@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: custom-components
+slug: custom-components
 title: Custom Components
 description: When AppShell lacks a component — compose first, and if you must build one, conform to the token system
 ---

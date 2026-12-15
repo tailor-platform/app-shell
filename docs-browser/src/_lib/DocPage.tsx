@@ -9,13 +9,14 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Maximize2Icon } from "lucide-react";
+import { ExternalLinkIcon, Maximize2Icon } from "lucide-react";
 import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 
 import {
   Button,
+  buttonVariants,
   Dialog,
   ItemList,
   Layout,
@@ -23,44 +24,54 @@ import {
   Table,
   Tabs,
   Text,
+  Tooltip,
   useLocation,
   useNavigate,
 } from "@tailor-platform/app-shell";
 
-import { type DocUnit, units } from "../docs";
-import { type Example } from "../document-examples";
+import { type DocExample, type DocUnit, units } from "../docs";
+import { resolveDocumentLink } from "../document-links";
 import { rehypeDocumentStructure, type TocEntry } from "../document-structure";
+import { CopyButton } from "./CopyButton";
+import { ExamplePreview } from "./ExamplePreview";
 
-/** Rewrite a relative `*.md` doc link to its docs-browser route. Links are
- * authored against the generated tree (`docs/…`), which is not the route shape
- * — `docs/api/guards/hidden.md` is served at `/api/guards/hidden`, and the root
- * guides are served under `/guides/`. So resolve in doc-space against the
- * current unit's output path, then look the target up. Returns null for
- * external links, in-page anchors, non-`.md` targets, and docs that aren't
- * units — left untouched, so the raw `.md` stays browsable on GitHub. */
 const routeByOutput = new Map(units.map((u) => [u.output, u.route]));
-
-function mdHrefToRoute(href: string, output: string): string | null {
-  if (/^(https?:|mailto:|#)/.test(href)) return null;
-  const [path, hash] = href.split("#");
-  if (!/\.md$/.test(path)) return null;
-  const target = new URL(path, `http://x/${output}`).pathname.replace(/^\//, "");
-  const route = routeByOutput.get(target);
-  if (!route) return null;
-  return hash ? `${route}#${hash}` : route;
-}
 
 const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
 
 const MIN_PREVIEW_WIDTH = 25;
 const MAX_PREVIEW_WIDTH = 75;
 
+function ExampleCodeActions({ example }: { example: DocExample }) {
+  return (
+    <>
+      <CopyButton label={`Copy ${example.label} code`} text={example.code} />
+      <Tooltip.Root>
+        <Tooltip.Trigger
+          render={
+            <a
+              href={example.sourceHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open ${example.label} source on GitHub (new tab)`}
+              className={buttonVariants({ variant: "ghost", size: "icon", className: "size-8!" })}
+            />
+          }
+        >
+          <ExternalLinkIcon aria-hidden="true" />
+        </Tooltip.Trigger>
+        <Tooltip.Content>View source on GitHub</Tooltip.Content>
+      </Tooltip.Root>
+    </>
+  );
+}
+
 function ExpandedExamplePanes({
   attachPreview,
-  code,
+  example,
 }: {
   attachPreview: (slot: HTMLDivElement | null) => void;
-  code: string;
+  example: DocExample;
 }) {
   const previewId = useId();
   const panes = useRef<HTMLDivElement>(null);
@@ -71,9 +82,9 @@ function ExpandedExamplePanes({
   };
 
   return (
-    <div
+    <Dialog.Body
       ref={panes}
-      className="min-h-0 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:overflow-hidden"
+      className="col-start-1 row-start-2 mx-0! min-w-0 p-0! lg:grid lg:grid-cols-[minmax(0,var(--preview-width))_0.5rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden!"
       style={{ "--preview-width": `${width}%` } as CSSProperties}
     >
       <section
@@ -112,19 +123,22 @@ function ExpandedExamplePanes({
           }}
         />
       </div>
-      <section className="min-w-0 bg-muted lg:overflow-auto">
-        <Text.h3 variant="label-md" className="px-4 pt-3">
-          Code
-        </Text.h3>
-        <pre className={codeBlockClass}>
-          <code>{code}</code>
+      <section className="min-w-0 bg-muted lg:flex lg:flex-col lg:overflow-auto">
+        <div className="flex items-center justify-between gap-2 px-4 pt-2 lg:shrink-0">
+          <Text.h3 variant="label-md">Code</Text.h3>
+          <div className="flex items-center gap-1">
+            <ExampleCodeActions example={example} />
+          </div>
+        </div>
+        <pre className={`${codeBlockClass} lg:grow lg:shrink-0`}>
+          <code>{example.code}</code>
         </pre>
       </section>
-    </div>
+    </Dialog.Body>
   );
 }
 
-function ExampleTabs({ example }: { example: Example }) {
+function ExampleTabs({ example }: { example: DocExample }) {
   const [expanded, setExpanded] = useState(false);
   const [previewHeight, setPreviewHeight] = useState(0);
   const popup = useRef<HTMLDivElement>(null);
@@ -155,19 +169,28 @@ function ExampleTabs({ example }: { example: Example }) {
       >
         <div className="min-w-0 rounded-lg border border-border">
           <Tabs.Root defaultValue="preview" variant="capsule" size="sm">
-            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2">
               <Tabs.List aria-label={`${example.label} example`}>
                 <Tabs.Tab value="preview">Preview</Tabs.Tab>
                 <Tabs.Tab value="code">Code</Tabs.Tab>
               </Tabs.List>
-              <Dialog.Trigger
-                ref={trigger}
-                aria-label={`Expand ${example.label} example`}
-                title="Expand example"
-                render={<Button variant="ghost" size="icon" className="size-8! shrink-0" />}
-              >
-                <Maximize2Icon aria-hidden="true" />
-              </Dialog.Trigger>
+              <div className="ml-auto flex shrink-0 items-center gap-1">
+                <ExampleCodeActions example={example} />
+                <Tooltip.Root>
+                  <Dialog.Trigger
+                    ref={trigger}
+                    aria-label={`Expand ${example.label} example`}
+                    render={
+                      <Tooltip.Trigger
+                        render={<Button variant="ghost" size="icon" className="size-8!" />}
+                      />
+                    }
+                  >
+                    <Maximize2Icon aria-hidden="true" />
+                  </Dialog.Trigger>
+                  <Tooltip.Content>Open full view</Tooltip.Content>
+                </Tooltip.Root>
+              </div>
             </div>
             <Tabs.Panel
               value="preview"
@@ -187,16 +210,21 @@ function ExampleTabs({ example }: { example: Example }) {
           ref={popup}
           initialFocus={popup}
           finalFocus={trigger}
-          className="inset-0! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-child]:static! [&>button:last-child]:col-start-1 [&>button:last-child]:row-start-1 [&>button:last-child]:mr-3 [&>button:last-child]:[place-self:center_end]"
+          className="inset-0! grid! h-dvh max-h-none! max-w-none! translate-none! animate-none! grid-cols-1 grid-rows-[auto_minmax(0,1fr)] gap-0! overflow-hidden! rounded-none! border-0! p-0! transition-opacity duration-150! data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none [&>button:last-of-type]:static! [&>button:last-of-type]:col-start-1 [&>button:last-of-type]:row-start-1 [&>button:last-of-type]:mr-3 [&>button:last-of-type]:[place-self:center_end]"
         >
           <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
             <Dialog.Title>{example.label}</Dialog.Title>
           </Dialog.Header>
-          <ExpandedExamplePanes attachPreview={expandedSlot} code={example.code} />
+          <ExpandedExamplePanes attachPreview={expandedSlot} example={example} />
         </Dialog.Content>
       </Dialog.Root>
       {/* Inline examples must not inherit the fullscreen dialog's nesting context. */}
-      {createPortal(<example.Component />, preview)}
+      {createPortal(
+        <ExamplePreview>
+          <example.Component />
+        </ExamplePreview>,
+        preview,
+      )}
     </>
   );
 }
@@ -205,11 +233,13 @@ function DocumentBody({
   title,
   toc,
   examples,
+  copyMarkdown,
   children,
 }: {
   title: string;
   toc: TocEntry[];
-  examples: Example[];
+  examples: DocExample[];
+  copyMarkdown: string;
   children: ReactNode;
 }) {
   const hasExamples = examples.length > 0;
@@ -259,20 +289,19 @@ function DocumentBody({
 
   const layout = (
     <Layout
-      className={`mx-auto px-4 md:px-8 [&>[data-layout-header]]:border-b [&>[data-layout-header]]:border-border [&>[data-layout-header]]:pb-3 ${toc.length ? "max-w-[88rem]" : "max-w-[66rem]"} ${hasExamples ? "[&>[data-layout-header]>div:first-child]:flex-wrap [&>[data-layout-header]>div:first-child]:gap-2" : ""}`}
+      className={`mx-auto px-4 md:px-8 [&>[data-layout-header]]:border-b [&>[data-layout-header]]:border-border [&>[data-layout-header]]:pb-3 [&>[data-layout-header]>div:first-child]:flex-wrap [&>[data-layout-header]>div:first-child]:gap-2 [&>[data-layout-header]>div:first-child>div:last-child]:flex-wrap ${toc.length ? "max-w-[88rem]" : "max-w-[66rem]"}`}
     >
       <Layout.Header
         title={title}
-        actions={
-          hasExamples
-            ? [
-                <Tabs.List key="view" aria-label="Page view">
-                  <Tabs.Tab value="docs">Docs</Tabs.Tab>
-                  <Tabs.Tab value="examples">Examples</Tabs.Tab>
-                </Tabs.List>,
-              ]
-            : undefined
-        }
+        actions={[
+          hasExamples && (
+            <Tabs.List key="view" aria-label="Page view">
+              <Tabs.Tab value="docs">Docs</Tabs.Tab>
+              <Tabs.Tab value="examples">Examples</Tabs.Tab>
+            </Tabs.List>
+          ),
+          <CopyButton key="copy" label="Copy as Markdown" text={copyMarkdown} buttonLabel="Copy" />,
+        ]}
       />
       <Layout.Column>
         {hasExamples ? (
@@ -331,6 +360,7 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
           title={unit.title ?? unit.slug}
           toc={data?.toc ?? []}
           examples={unit.examples}
+          copyMarkdown={unit.copyMarkdown}
         >
           {children}
         </DocumentBody>
@@ -408,8 +438,12 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
       <li className="leading-relaxed" {...props} />
     ),
     a: ({ node, href, ...props }: ComponentProps<"a"> & ExtraProps) => {
-      const to = href ? mdHrefToRoute(href, unit.output) : null;
-      return to ? <Link to={to} {...props} /> : <a href={href} {...props} />;
+      if (!href) return <a {...props} />;
+      const link = resolveDocumentLink(href, unit.output, routeByOutput);
+      if (link.kind === "doc") return <Link to={link.href} {...props} data-doc-link="" />;
+      return (
+        <a href={link.kind === "invalid" ? undefined : link.href} {...props} data-doc-link="" />
+      );
     },
   } as Components;
 

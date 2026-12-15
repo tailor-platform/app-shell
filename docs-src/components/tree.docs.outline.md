@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: tree
+slug: tree
 title: Tree
 description: Browse, pick one, or tick many items in a hierarchy — inline with Tree, or in a search dialog with TreePicker
 sources:

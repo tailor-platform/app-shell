@@ -50,12 +50,12 @@ const CATEGORY_META: Record<string, { title: string; icon: ReactNode }> = {
   guides: { title: "Guides", icon: <BookOpenIcon /> },
   concepts: { title: "Concepts", icon: <LightbulbIcon /> },
   components: { title: "Components", icon: <ComponentIcon /> },
-  patterns: { title: "Patterns", icon: <LayersIcon /> },
-  pages: { title: "Pages", icon: <PanelsTopLeftIcon /> },
+  patterns: { title: "UI Patterns", icon: <LayersIcon /> },
+  pages: { title: "Page Templates", icon: <PanelsTopLeftIcon /> },
   api: { title: "API", icon: <CodeXmlIcon /> },
 };
 // Sidebar order; any category not listed falls to the end alphabetically.
-const CATEGORY_ORDER = ["guides", "concepts", "components", "patterns", "pages", "api"];
+const CATEGORY_ORDER = ["guides", "concepts", "components", "api", "patterns", "pages"];
 
 function titleOf(u: DocUnit): string {
   return u.title ?? u.slug;
@@ -100,6 +100,7 @@ const CARD_GRID_MAX_COLUMNS = 3;
 const CARD_GRID_COLUMNS = `repeat(auto-fill, minmax(min(100%, max(13rem, calc((100% - ${(CARD_GRID_MAX_COLUMNS - 1) * CARD_GRID_GAP} * var(--spacing, 0.25rem)) / ${CARD_GRID_MAX_COLUMNS}))), 1fr))`;
 
 function SectionPage({ section }: { section: (typeof sections)[number] }) {
+  const hasCategoryHeadings = section.categories.length > 1;
   return (
     <Layout className="mx-auto max-w-[88rem] px-4 md:px-8">
       <Layout.Header title={section.label} />
@@ -107,8 +108,12 @@ function SectionPage({ section }: { section: (typeof sections)[number] }) {
         <div className="space-y-6">
           {section.categories.map((category) => (
             <section key={category}>
-              <Text.h2 variant="heading-sm">{CATEGORY_META[category]?.title ?? category}</Text.h2>
-              <Grid role="list" className="mt-3" columns={CARD_GRID_COLUMNS} gap={CARD_GRID_GAP}>
+              {hasCategoryHeadings && (
+                <Text.h2 variant="heading-sm" className="mb-3">
+                  {CATEGORY_META[category]?.title ?? category}
+                </Text.h2>
+              )}
+              <Grid role="list" columns={CARD_GRID_COLUMNS} gap={CARD_GRID_GAP}>
                 {units
                   .filter((unit) => unit.category === category)
                   .toSorted((a, b) => a.slug.localeCompare(b.slug))
@@ -122,14 +127,14 @@ function SectionPage({ section }: { section: (typeof sections)[number] }) {
                           <Text.span variant="label-md" className="wrap-anywhere">
                             {titleOf(unit)}
                           </Text.span>
-                          {unit.intro && (
+                          {unit.description && (
                             <div className="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">
                               <ReactMarkdown
                                 allowedElements={["p", "em", "strong", "code", "a"]}
                                 components={{ a: ({ children }) => <>{children}</> }}
                                 skipHtml
                               >
-                                {unit.intro}
+                                {unit.description}
                               </ReactMarkdown>
                             </div>
                           )}
@@ -238,7 +243,7 @@ function DocsLayout() {
         </GlobalHeaderLayout.ContentContainer>
       }
       header={
-        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-0">
+        <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2 sm:px-4 lg:flex-nowrap lg:gap-3 lg:py-0">
           <Link
             to="/"
             className="flex shrink-0 items-center gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
@@ -248,7 +253,7 @@ function DocsLayout() {
           </Link>
           <nav
             aria-label="Documentation section"
-            className="order-last flex basis-full gap-1 sm:order-none sm:basis-auto"
+            className="order-last flex basis-full flex-wrap gap-1 lg:order-none lg:basis-auto"
           >
             {sections.map((section) => {
               const active = activeSection === section;
@@ -306,7 +311,6 @@ function DocsLayout() {
 
 const App = () => {
   return (
-    // Keep sample dates stable across browsers, including runners without a local time zone.
     <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage} timeZone="UTC">
       <DocsLayout />
     </AppShell>

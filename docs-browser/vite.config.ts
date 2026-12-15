@@ -35,7 +35,7 @@ export default defineConfig({
     // Core's runtime imports `@tailor-platform/vite-plugin-app-shell/parser`, a
     // dependency of core that resolves via the workspace symlink — no alias
     // needed. Dedupe React so the out-of-tree examples share one copy.
-    dedupe: ["react", "react-dom"],
+    dedupe: ["react", "react-dom", "react-router"],
   },
   server: {
     port: 5177,

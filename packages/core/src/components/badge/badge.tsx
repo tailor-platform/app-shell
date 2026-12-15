@@ -17,7 +17,7 @@ const badgeVariants = cva(
         error:
           "astw:border-transparent astw:bg-danger-solid astw:text-danger-contrast astw:hover:bg-danger-solid-hover",
         neutral:
-          "astw:border-transparent astw:bg-secondary astw:text-secondary-foreground astw:hover:bg-secondary/80",
+          "astw:border-transparent astw:bg-neutral-solid astw:text-neutral-contrast astw:hover:bg-neutral-solid/80",
         info: "astw:border-transparent astw:bg-info-solid astw:text-info-contrast astw:hover:bg-info-solid-hover",
         "subtle-success":
           "astw:border-transparent astw:bg-success-surface astw:text-success-text astw:hover:bg-success-surface-hover",
@@ -75,7 +75,12 @@ function Badge({ className, variant, children, ...props }: BadgeProps) {
   const isOutline = variant?.toString().startsWith("outline-");
 
   return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+    <div
+      data-slot="badge"
+      data-variant={variant ?? "default"}
+      className={cn(badgeVariants({ variant }), className)}
+      {...props}
+    >
       {isOutline && <StatusDot variant={variant as string} />}
       {children}
     </div>

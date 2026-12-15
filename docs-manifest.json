@@ -92,7 +92,7 @@
       "hashes": {
         "typeSurface": "932ff7674cc6df99",
         "outline": "2629b3ec7bb1906c",
-        "snapshot": "39edd53bc6562561",
+        "snapshot": "42c2efa9219f60b5",
         "outputMd": "008761ccc93ef0fe",
         "examples": "69f4f58f039d13fa"
       },
@@ -270,9 +270,9 @@
       "symbols": ["Badge", "BadgeOptions", "BadgeProps", "BadgeVariant", "badgeVariants"],
       "hashes": {
         "typeSurface": "404b610eb5fb6d8b",
-        "outline": "a596a84de4d0e9c6",
+        "outline": "8f004ef6612e6530",
         "snapshot": null,
-        "outputMd": "f274f45e7ad34758",
+        "outputMd": "215b0837fd79bbcf",
         "examples": "e1241d5ce9845e2e"
       },
       "skillReferences": {
@@ -666,9 +666,9 @@
       "symbols": ["DefaultHeader", "DefaultHeaderProps"],
       "hashes": {
         "typeSurface": "dfc505929b8ef505",
-        "outline": "47153adc17b16d96",
+        "outline": "2875bdc87feefe01",
         "snapshot": null,
-        "outputMd": "375e55f4b12fa2be",
+        "outputMd": "0b62919d777813e3",
         "examples": null
       },
       "skillReferences": {
@@ -1335,9 +1335,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "f8da7ca2e5ff8e50",
+        "outline": "0a6babfe2966903e",
         "snapshot": null,
-        "outputMd": "39956ad7cd689821",
+        "outputMd": "43015ce4045e52d8",
         "examples": null
       },
       "skillReferences": {
@@ -1741,9 +1741,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "6e5a194d0fe221ab",
+        "outline": "b51ce2e74995e2e6",
         "snapshot": null,
-        "outputMd": "ba49357df367615b",
+        "outputMd": "ef38af888c2dc6e6",
         "examples": "1ea2346b99b568b7"
       },
       "skillReferences": {

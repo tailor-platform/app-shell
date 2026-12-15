@@ -35,6 +35,7 @@ export interface DocUnit {
   title: string | null;
   description: string | null;
   markdown: string;
+  copyMarkdown: string;
   examples: Example[];
 }
 
@@ -55,10 +56,6 @@ function frontmatterField(md: string, field: "title" | "description"): string | 
   return line ? line[1].trim() : null;
 }
 
-/** Strip the generated frontmatter block and HTML comments before rendering —
- * react-markdown would otherwise show them as literal text — and drop the
- * leading H1 (the page header renders the title instead, so keeping it would
- * duplicate it). */
 /** Remove HTML comments, repeating until the string stops changing so an
  * overlapping or nested `<!--` can't leave a residual comment opener behind. */
 function stripHtmlComments(s: string): string {
@@ -70,18 +67,11 @@ function stripHtmlComments(s: string): string {
   return s;
 }
 
-function cleanMarkdown(md: string): string {
-  return stripHtmlComments(md.replace(/^---\n[\s\S]*?\n---\n/, ""))
-    .trim()
-    .replace(/^#\s+[^\n]*\r?\n+/, "")
-    .trim();
-}
-
 export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
   const mod = entry.examples ? exampleModule[key(entry.examples)] : undefined;
   const raw = markdown[key(entry.output)] ?? "";
-  const body = cleanMarkdown(raw);
-  const content = mod ? prepareExamples(body, mod) : { markdown: body, examples: [] };
+  const body = stripHtmlComments(raw.replace(/^---\n[\s\S]*?\n---\n/, "")).trim();
+  const content = prepareExamples(body, mod ?? {});
   return {
     slug: entry.slug,
     kind: entry.kind,
@@ -91,5 +81,7 @@ export const units: DocUnit[] = Object.values(manifest.units).map((entry) => {
     title: frontmatterField(raw, "title"),
     description: frontmatterField(raw, "description"),
     ...content,
+    // Keep the H1 in the copied Markdown; the browser renders it in the layout header.
+    markdown: content.markdown.replace(/^#\s+[^\n]*\n+/, "").trim(),
   };
 });

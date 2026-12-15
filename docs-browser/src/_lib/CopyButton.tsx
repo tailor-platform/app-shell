@@ -1,17 +1,25 @@
 import { Button, useToast } from "@tailor-platform/app-shell";
 import { CopyIcon } from "lucide-react";
 
-export function CopyButton({ label, text }: { label: string; text: string }) {
+export function CopyButton({
+  label,
+  text,
+  showLabel = false,
+}: {
+  label: string;
+  text: string;
+  showLabel?: boolean;
+}) {
   const toast = useToast();
 
   return (
     <Button
       type="button"
-      variant="ghost"
-      size="icon"
-      className="size-8! shrink-0"
-      aria-label={label}
-      title={label}
+      variant={showLabel ? "outline" : "ghost"}
+      size={showLabel ? "sm" : "icon"}
+      className={showLabel ? undefined : "size-8! shrink-0"}
+      aria-label={showLabel ? undefined : label}
+      title={showLabel ? undefined : label}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -22,6 +30,7 @@ export function CopyButton({ label, text }: { label: string; text: string }) {
       }}
     >
       <CopyIcon aria-hidden="true" />
+      {showLabel && label}
     </Button>
   );
 }

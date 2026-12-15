@@ -200,11 +200,13 @@ function DocumentBody({
   title,
   toc,
   examples,
+  copyMarkdown,
   children,
 }: {
   title: string;
   toc: TocEntry[];
   examples: Example[];
+  copyMarkdown: string;
   children: ReactNode;
 }) {
   const hasExamples = examples.length > 0;
@@ -254,20 +256,19 @@ function DocumentBody({
 
   const layout = (
     <Layout
-      className={`mx-auto px-4 md:px-8 [&>[data-layout-header]]:border-b [&>[data-layout-header]]:border-border [&>[data-layout-header]]:pb-3 ${toc.length ? "max-w-[88rem]" : "max-w-[66rem]"} ${hasExamples ? "[&>[data-layout-header]>div:first-child]:flex-wrap [&>[data-layout-header]>div:first-child]:gap-2" : ""}`}
+      className={`mx-auto px-4 md:px-8 [&>[data-layout-header]]:border-b [&>[data-layout-header]]:border-border [&>[data-layout-header]]:pb-3 [&>[data-layout-header]>div:first-child]:flex-wrap [&>[data-layout-header]>div:first-child]:gap-2 [&>[data-layout-header]>div:first-child>div:last-child]:flex-wrap ${toc.length ? "max-w-[88rem]" : "max-w-[66rem]"}`}
     >
       <Layout.Header
         title={title}
-        actions={
-          hasExamples
-            ? [
-                <Tabs.List key="view" aria-label="Page view">
-                  <Tabs.Tab value="docs">Docs</Tabs.Tab>
-                  <Tabs.Tab value="examples">Examples</Tabs.Tab>
-                </Tabs.List>,
-              ]
-            : undefined
-        }
+        actions={[
+          hasExamples && (
+            <Tabs.List key="view" aria-label="Page view">
+              <Tabs.Tab value="docs">Docs</Tabs.Tab>
+              <Tabs.Tab value="examples">Examples</Tabs.Tab>
+            </Tabs.List>
+          ),
+          <CopyButton key="copy" label="Copy as Markdown" text={copyMarkdown} showLabel />,
+        ]}
       />
       <Layout.Column>
         {hasExamples ? (
@@ -326,6 +327,7 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
           title={unit.title ?? unit.slug}
           toc={data?.toc ?? []}
           examples={unit.examples}
+          copyMarkdown={unit.copyMarkdown}
         >
           {children}
         </DocumentBody>

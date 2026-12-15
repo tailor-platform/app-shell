@@ -1,5 +1,5 @@
 export const sections = [
-  { path: "guides", label: "Guides", categories: ["guides", "concepts"] },
+  { path: "guides", label: "Guide & Concepts", categories: ["guides", "concepts"] },
   { path: "components", label: "Components", categories: ["components"] },
   { path: "api", label: "API", categories: ["api"] },
   { path: "patterns", label: "UI Patterns", categories: ["patterns"] },

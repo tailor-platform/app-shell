@@ -9,6 +9,7 @@ afterEach(() => {
 });
 
 const isPopup = (el: HTMLElement) => el.getAttribute("data-slot") === "dialog-content";
+const getDialogPanel = () => document.querySelector('[data-slot="dialog-content"]') as HTMLElement;
 
 describe("Dialog", () => {
   // ==========================================================================
@@ -226,6 +227,80 @@ describe("Dialog", () => {
     });
   });
 
+  it("sizes the panel with the size prop, defaulting to md", () => {
+    const { rerender } = render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content>
+          <Dialog.Title>Sized</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    expect(getDialogPanel().className).toContain("astw:max-w-[min(32rem,calc(100%-2rem))]");
+
+    rerender(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content size="xl">
+          <Dialog.Title>Sized</Dialog.Title>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    expect(getDialogPanel().className).toContain("astw:max-w-[min(60rem,calc(100%-2rem))]");
+    expect(getDialogPanel().className).not.toContain("32rem");
+  });
+
+  // One cap at every viewport width (no breakpoint), which also keeps the
+  // 1rem margin on screens narrower than the size.
+  it.each(["sm", "md", "lg", "xl"] as const)(
+    "keeps the 1rem side margin at every width for size %s",
+    (size) => {
+      render(
+        <Dialog.Root defaultOpen>
+          <Dialog.Content size={size}>
+            <Dialog.Title>Sized</Dialog.Title>
+          </Dialog.Content>
+        </Dialog.Root>,
+      );
+      const maxWidth = getDialogPanel()
+        .className.split(/\s+/)
+        .filter((c) => c.includes("max-w-"));
+      expect(maxWidth).toHaveLength(1);
+      expect(maxWidth[0]).toMatch(/^astw:max-w-\[min\(\d+rem,calc\(100%-2rem\)\)\]$/);
+    },
+  );
+
+  it("only lets Dialog.Body shrink, so other children keep their height", () => {
+    render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content>
+          <Dialog.Title>Long</Dialog.Title>
+          <Dialog.Body>Body content</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    expect(getDialogPanel().className).toContain(
+      "astw:[&>*:not([data-slot=dialog-body])]:shrink-0",
+    );
+    const body = screen.getByText("Body content");
+    expect(body.className).toContain("astw:flex-1");
+    expect(body.className).toContain("astw:min-h-0");
+  });
+
+  it("caps the panel at the viewport height and scrolls Dialog.Body", () => {
+    render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content>
+          <Dialog.Title>Long</Dialog.Title>
+          <Dialog.Body>Body content</Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Root>,
+    );
+    const panel = document.querySelector('[data-slot="dialog-content"]') as HTMLElement;
+    expect(panel.className).toContain("astw:max-h-[calc(100dvh-2rem)]");
+    const body = screen.getByText("Body content");
+    expect(body!.getAttribute("data-slot")).toBe("dialog-body");
+    expect(body.className).toContain("astw:overflow-y-auto");
+  });
+
   it("closes dialog when pressing Escape", async () => {
     const user = userEvent.setup();
 
@@ -285,18 +360,27 @@ describe("Dialog", () => {
       expect(content.className).not.toContain("astw:overflow-y-auto");
     });
 
-    it("lets className switch to a flex column for a pinned header and footer", async () => {
+    it("scrolls Dialog.Body while the header and footer stay pinned", async () => {
       render(
         <Dialog.Root defaultOpen>
-          <Dialog.Content className="astw:flex astw:flex-col">
-            <Dialog.Title>Pinned</Dialog.Title>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>Pinned</Dialog.Title>
+            </Dialog.Header>
+            <Dialog.Body>Long content</Dialog.Body>
+            <Dialog.Footer>Actions</Dialog.Footer>
           </Dialog.Content>
         </Dialog.Root>,
       );
 
       const content = await screen.findByRole("dialog");
-      expect(content.className).toContain("astw:flex");
-      expect(content.className).not.toMatch(/(^|\s)astw:grid(\s|$)/);
+      expect(content.className).toContain("astw:flex-col");
+      // Every child but the body keeps its height; the body shrinks and scrolls.
+      expect(content.className).toContain("astw:[&>*:not([data-slot=dialog-body])]:shrink-0");
+      const body = screen.getByText("Long content");
+      expect(body.dataset.slot).toBe("dialog-body");
+      expect(body.className).toContain("astw:min-h-0");
+      expect(body.className).toContain("astw:overflow-y-auto");
     });
   });
   // jsdom has no layout, so overflow is simulated by stubbing the popup's

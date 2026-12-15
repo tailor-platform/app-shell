@@ -126,7 +126,20 @@ Field comparison defaults to `Object.is`. Supply a pure `equals(baseline, curren
 
 ## Saving and discarding
 
-Call `commitChanges()` from Save to confirm pending cell drafts and get the net changeset. Persist only a `ready` result. `invalid` means a cell could not be confirmed; `interrupted` means confirmation stopped (for example, an edited cell lost permission). Both release the lock without saving. A concurrent call or unexpected error can reject.
+Call `commitChanges()` from Save. It confirms pending cell drafts and prepares a net changeset; your app performs the backend write. While `isSaveLocked` is true, new edits and mutation commands are blocked. Disable your Save, Add, Remove, and Discard controls during that time.
+
+| Stage or result        | Save lock                                | What happens and what to do                                                                                                                                                  |
+| ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Call `commitChanges()` | Acquired immediately                     | `LineItems` confirms pending drafts and waits for their validation. Do not start a backend write yet.                                                                        |
+| `invalid`              | Released                                 | A cell could not be confirmed. Correct the invalid input and retry.                                                                                                          |
+| `interrupted`          | Released                                 | Confirmation stopped, for example because an edited cell lost permission. Check whether editing is still allowed before retrying.                                            |
+| Promise rejects        | The failed attempt releases its own lock | Handle the error without persisting. A concurrent call rejects without releasing the first attempt's lock.                                                                   |
+| `ready`                | Held                                     | Persist the returned `changes` through your backend. Only `ready` returns `changes` and `finish()`.                                                                          |
+| Backend write succeeds | Still held                               | Call `reset(confirmedLines)` with the full confirmed collection in saved order and a persisted ID on every row. This advances the baseline but does not unlock the document. |
+| Backend write fails    | Still held                               | Show the error and leave local changes intact for retry. Do not call `reset`.                                                                                                |
+| `finish()`             | Released                                 | Call in `finally` for every `ready` result, whether saving succeeds or fails.                                                                                                |
+
+Preparation is not an all-or-nothing edit: drafts that confirmed successfully may already be committed locally even if another draft fails. The saved baseline only advances when you call `reset(confirmedLines)`.
 
 ```tsx
 import type { LineItemsChangeset, UseLineItemsReturn } from "@tailor-platform/app-shell";
@@ -148,7 +161,7 @@ async function saveDocument<TRow extends Record<string, unknown>>(
 }
 ```
 
-`commitChanges()` never writes to the backend or advances the baseline. Before serializing `added` rows, use `items.getLineKey(row)` to correlate each creation with its temporary key in `order`. Translate those keys to persisted IDs when applying the order. On success, pass the **full confirmed collection in saved order**, with IDs on every row, to `reset(confirmedLines)`. On failure, show the error and leave local changes intact for retry. Always call `finish()` in `finally` for a `ready` result, even after `reset(confirmedLines)`; the reset does not unlock the document. Use `isSaveLocked` to disable your Save, Add, Remove, and Discard controls during preparation and persistence. Use `reset()` without arguments to discard local drafts and restore the saved baseline when unlocked.
+Before serializing `added` rows, use `items.getLineKey(row)` to correlate each creation with its temporary key in `order`. Translate those keys to persisted IDs when applying the order. To discard local drafts and restore the saved baseline, call `reset()` without arguments while unlocked.
 
 ## Component props
 

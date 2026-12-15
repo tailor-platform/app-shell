@@ -8,17 +8,44 @@ Inspect net changes with `getChanges()` or use `commitChanges()` to confirm cell
 ```tsx
 import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
-type OrderLine = { id?: string; quantity: number | null };
+type OrderLine = {
+  id?: string;
+  item: string;
+  quantity: number | null;
+  status: "open" | "fulfilled";
+};
 
 function OrderLines({ rows }: { rows: OrderLine[] }) {
   const items = useLineItems<OrderLine>({
     defaultLines: rows,
     columns: [
       {
+        accessorKey: "item",
+        label: "Item",
+        edit: { editorType: "text", clearValue: false },
+      },
+      {
         accessorKey: "quantity",
         label: "Quantity",
         type: "number",
+        typeOptions: { maxDecimals: 2 },
         edit: { editorType: "number" },
+      },
+      {
+        accessorKey: "status",
+        label: "Status",
+        type: "badge",
+        typeOptions: { badgeVariantMap: { open: "info", fulfilled: "success" } },
+        edit: {
+          editorType: "combobox",
+          clearValue: false,
+          editorOptions: {
+            options: [
+              { value: "open", label: "Open" },
+              { value: "fulfilled", label: "Fulfilled" },
+            ],
+          },
+        },
       },
     ],
   });

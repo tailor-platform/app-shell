@@ -400,8 +400,10 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
     a: ({ node, href, ...props }: ComponentProps<"a"> & ExtraProps) => {
       if (!href) return <a {...props} />;
       const link = resolveDocumentLink(href, unit.output, routeByOutput);
-      if (link.kind === "doc") return <Link to={link.href} {...props} />;
-      return <a href={link.kind === "invalid" ? undefined : link.href} {...props} />;
+      if (link.kind === "doc") return <Link to={link.href} {...props} data-doc-link="" />;
+      return (
+        <a href={link.kind === "invalid" ? undefined : link.href} {...props} data-doc-link="" />
+      );
     },
   } as Components;
 

@@ -92,7 +92,7 @@
       "hashes": {
         "typeSurface": "932ff7674cc6df99",
         "outline": "2629b3ec7bb1906c",
-        "snapshot": "39edd53bc6562561",
+        "snapshot": "42c2efa9219f60b5",
         "outputMd": "008761ccc93ef0fe",
         "examples": "69f4f58f039d13fa"
       },
@@ -270,9 +270,9 @@
       "symbols": ["Badge", "BadgeOptions", "BadgeProps", "BadgeVariant", "badgeVariants"],
       "hashes": {
         "typeSurface": "404b610eb5fb6d8b",
-        "outline": "a596a84de4d0e9c6",
+        "outline": "8f004ef6612e6530",
         "snapshot": null,
-        "outputMd": "f274f45e7ad34758",
+        "outputMd": "215b0837fd79bbcf",
         "examples": "e1241d5ce9845e2e"
       },
       "skillReferences": {
@@ -1801,9 +1801,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "6e5a194d0fe221ab",
+        "outline": "3ddb946734679a0b",
         "snapshot": null,
-        "outputMd": "ba49357df367615b",
+        "outputMd": "88c562ad8225d0ea",
         "examples": "1ea2346b99b568b7"
       },
       "skillReferences": {

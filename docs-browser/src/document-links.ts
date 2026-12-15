@@ -4,6 +4,7 @@ import { sections } from "./sections.ts";
 const repoUrl = `${corePackage.repository.url}/blob/main`;
 const docOrigin = "https://docs.invalid";
 const sectionRoutes = new Map([
+  // Guides keep their existing paths directly under docs/, so the root folder needs an explicit route.
   ["docs", "/guides"],
   ...sections.flatMap(({ path, categories }) =>
     categories.map((category): [string, string] => [`docs/${category}`, `/${path}`]),

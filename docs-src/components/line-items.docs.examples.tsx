@@ -6,6 +6,7 @@ import {
   useLineItems,
   type LineItemsChangeset,
 } from "@tailor-platform/app-shell";
+import { XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 export function BasicUsage() {
@@ -55,12 +56,12 @@ export function BasicUsage() {
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="xs"
             aria-label={`Remove ${line.item ?? "line"}`}
             disabled={items.isSaveLocked}
             onClick={() => items.removeLine(items.getLineKey(line))}
           >
-            Remove
+            <XIcon aria-hidden="true" />
           </Button>
         ),
       },

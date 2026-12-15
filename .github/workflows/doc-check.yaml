@@ -1,10 +1,8 @@
 name: Doc Check
 
 on:
+  # A PR can break a link by moving or deleting its target outside docs/.
   pull_request:
-    paths:
-      - "docs/**/*.md"
-      - "aqua.yaml"
   workflow_dispatch:
 
 jobs:
@@ -28,4 +26,4 @@ jobs:
           set -euo pipefail
           # tailor-inc/platform-planning is a private repo, so unauthenticated
           # lychee gets 404 on its issue links — exclude it (cannot be validated).
-          find docs -type f -name '*.md' -print0 | xargs -0 lychee --no-progress --exclude 'mailto:' --exclude 'tailor-inc/platform-planning'
+          find docs -type f -name '*.md' -print0 | xargs -0 lychee --no-progress --root-dir "$PWD" --exclude 'mailto:' --exclude 'tailor-inc/platform-planning'

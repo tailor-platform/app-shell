@@ -14,13 +14,29 @@ test("resolves links relative to the generated Markdown, not the browser route",
     resolve("../quickstart.md?ref=theme#setup").href,
     "/guides/quickstart?ref=theme#setup",
   );
-  assert.equal(resolve("../api/").href, "/components");
-  assert.equal(resolve("../pages/").href, "/patterns");
-  assert.equal(
-    resolve("../../packages/core/CHANGELOG.md").href,
-    "https://github.com/tailor-platform/app-shell/blob/main/packages/core/CHANGELOG.md",
-  );
+  assert.deepEqual(resolve("../api/"), { kind: "doc", href: "/components" });
+  assert.deepEqual(resolve("../components/"), { kind: "doc", href: "/components" });
+  assert.deepEqual(resolve("../pages/"), { kind: "doc", href: "/patterns" });
+  assert.deepEqual(resolve("../patterns/"), { kind: "doc", href: "/patterns" });
   assert.equal(resolve("#tokens").href, "#tokens");
   assert.equal(resolve("https://example.com").kind, "external");
   assert.equal(resolve("../%2Fquickstart.md").kind, "invalid");
+});
+
+test("links to repository files go to GitHub rather than the docs router", () => {
+  const repo = "https://github.com/tailor-platform/app-shell/blob/main";
+  for (const [output, href, path] of [
+    ["docs/migrations.md", "../packages/core/CHANGELOG.md", "packages/core/CHANGELOG.md"],
+    ["docs/migrations.md", "../examples/vite-app/src/index.css", "examples/vite-app/src/index.css"],
+    [
+      "docs/components/data-table.md",
+      "../../examples/vite-app/src/pages/showcase/data-table-lab/inline-editing-demo.tsx",
+      "examples/vite-app/src/pages/showcase/data-table-lab/inline-editing-demo.tsx",
+    ],
+  ]) {
+    assert.deepEqual(resolveDocumentLink(href, output, new Map()), {
+      kind: "repo",
+      href: `${repo}/${path}`,
+    });
+  }
 });

@@ -327,37 +327,18 @@ export function Showcase() {
     zoomTo(next / 100);
   };
 
-  // Full screen: the whole showcase (tabs and canvas) fills the window, and the
-  // browser goes full screen where it can. The page element goes full screen, not
-  // the canvas, so menus and dialogs opened by an example (rendered on <body>)
-  // stay visible. Esc, or leaving browser full screen, exits.
+  // Full screen: the whole showcase (tabs and canvas) fills the browser window,
+  // not the display. Esc exits.
   const [expanded, setExpanded] = useState(false);
-  const toggleExpanded = () => {
-    const next = !expanded;
-    setExpanded(next);
-    if (next) {
-      void document.documentElement.requestFullscreen?.().catch(() => {});
-    } else if (document.fullscreenElement) {
-      void document.exitFullscreen().catch(() => {});
-    }
-  };
+  const toggleExpanded = () => setExpanded((on) => !on);
   useEffect(() => {
     if (!expanded) return;
     const onKey = (e: KeyboardEvent) => {
       // Let open menus and dialogs close first; they stop the event themselves.
-      if (e.key === "Escape" && !e.defaultPrevented && !document.fullscreenElement) {
-        setExpanded(false);
-      }
-    };
-    const onFullscreen = () => {
-      if (!document.fullscreenElement) setExpanded(false);
+      if (e.key === "Escape" && !e.defaultPrevented) setExpanded(false);
     };
     window.addEventListener("keydown", onKey);
-    document.addEventListener("fullscreenchange", onFullscreen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("fullscreenchange", onFullscreen);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [expanded]);
   // Re-centre the current group when entering or leaving full screen (the canvas
   // changes size). Read through a ref so switching tabs doesn't re-run this.

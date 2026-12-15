@@ -239,6 +239,7 @@ function DocsLayout() {
       active={isHome ? null : activeSection}
       badge={buildBadge}
       overlay={isHome}
+      search={isHome}
     />
   );
 

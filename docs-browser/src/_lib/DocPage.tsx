@@ -31,6 +31,7 @@ import { type DocUnit, units } from "../docs";
 import { type Example } from "../document-examples";
 import { resolveDocumentLink } from "../document-links";
 import { rehypeDocumentStructure, type TocEntry } from "../document-structure";
+import { CopyButton } from "./CopyButton";
 import { ExamplePreview } from "./ExamplePreview";
 
 const routeByOutput = new Map(units.map((u) => [u.output, u.route]));
@@ -42,10 +43,10 @@ const MAX_PREVIEW_WIDTH = 75;
 
 function ExpandedExamplePanes({
   attachPreview,
-  code,
+  example,
 }: {
   attachPreview: (slot: HTMLDivElement | null) => void;
-  code: string;
+  example: Example;
 }) {
   const previewId = useId();
   const panes = useRef<HTMLDivElement>(null);
@@ -98,11 +99,12 @@ function ExpandedExamplePanes({
         />
       </div>
       <section className="min-w-0 bg-muted lg:overflow-auto">
-        <Text.h3 variant="label-md" className="px-4 pt-3">
-          Code
-        </Text.h3>
+        <div className="flex items-center justify-between gap-2 px-4 pt-2">
+          <Text.h3 variant="label-md">Code</Text.h3>
+          <CopyButton label={`Copy ${example.label} code`} text={example.code} />
+        </div>
         <pre className={codeBlockClass}>
-          <code>{code}</code>
+          <code>{example.code}</code>
         </pre>
       </section>
     </div>
@@ -145,14 +147,17 @@ function ExampleTabs({ example }: { example: Example }) {
                 <Tabs.Tab value="preview">Preview</Tabs.Tab>
                 <Tabs.Tab value="code">Code</Tabs.Tab>
               </Tabs.List>
-              <Dialog.Trigger
-                ref={trigger}
-                aria-label={`Expand ${example.label} example`}
-                title="Expand example"
-                render={<Button variant="ghost" size="icon" className="size-8! shrink-0" />}
-              >
-                <Maximize2Icon aria-hidden="true" />
-              </Dialog.Trigger>
+              <div className="flex shrink-0 items-center gap-1">
+                <CopyButton label={`Copy ${example.label} code`} text={example.code} />
+                <Dialog.Trigger
+                  ref={trigger}
+                  aria-label={`Expand ${example.label} example`}
+                  title="Expand example"
+                  render={<Button variant="ghost" size="icon" className="size-8!" />}
+                >
+                  <Maximize2Icon aria-hidden="true" />
+                </Dialog.Trigger>
+              </div>
             </div>
             <Tabs.Panel
               value="preview"
@@ -177,7 +182,7 @@ function ExampleTabs({ example }: { example: Example }) {
           <Dialog.Header className="col-start-1 row-start-1 border-b border-border px-4 py-3 pr-12 text-left!">
             <Dialog.Title>{example.label}</Dialog.Title>
           </Dialog.Header>
-          <ExpandedExamplePanes attachPreview={expandedSlot} code={example.code} />
+          <ExpandedExamplePanes attachPreview={expandedSlot} example={example} />
         </Dialog.Content>
       </Dialog.Root>
       {/* Inline examples must not inherit the fullscreen dialog's nesting context. */}

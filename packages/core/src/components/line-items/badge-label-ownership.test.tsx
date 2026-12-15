@@ -88,8 +88,12 @@ describe("LineItems badge label ownership", () => {
     });
     const cells = screen.getAllByRole("cell");
     expect(cells.map((cell) => cell.textContent)).toEqual(["Open", "archived"]);
-    expect(cells[0].querySelector('[class*="bg-success-solid"]')).not.toBeNull();
-    expect(cells[1].querySelector('[class*="bg-secondary"]')).not.toBeNull();
+    expect(cells[0].querySelector('[data-slot="badge"]')?.getAttribute("data-variant")).toBe(
+      "success",
+    );
+    expect(cells[1].querySelector('[data-slot="badge"]')?.getAttribute("data-variant")).toBe(
+      "neutral",
+    );
     expect(screen.getAllByRole("combobox")).toHaveLength(1);
   });
 

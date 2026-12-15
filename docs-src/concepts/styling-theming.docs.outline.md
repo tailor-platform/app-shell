@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: styling-theming
+slug: styling-theming
 title: Styling and Theming
 description: The AppShell design system — Tailwind CSS v4 setup, theming and palettes, the token catalog, typography, and the styling boundary
 ---
@@ -155,7 +155,7 @@ In the default palette, the surface, text and line tokens in this table read the
 | Token                                        | Use                                         | Tailwind                                     |
 | -------------------------------------------- | ------------------------------------------- | -------------------------------------------- |
 | `--primary` / `--primary-foreground`         | primary buttons, emphasis                   | `bg-primary` / `text-primary-foreground`     |
-| `--secondary` / `--secondary-foreground`     | secondary buttons, neutral chips            | `bg-secondary` / `text-secondary-foreground` |
+| `--secondary` / `--secondary-foreground`     | secondary Button only                       | `bg-secondary` / `text-secondary-foreground` |
 | `--accent` / `--accent-foreground`           | hover and selected nav states               | `bg-accent` / `text-accent-foreground`       |
 | `--destructive` / `--destructive-foreground` | deprecated alias of danger solid / contrast | `bg-destructive` / `text-destructive`        |
 
@@ -196,9 +196,9 @@ Each intent has eight roles. The intents are `info`, `success`, `warning`, `dang
 | `contrast`      | `text-info-contrast`    | Text on a filled background         |
 | `indicator`     | `bg-info-indicator`     | Dots and small marks                |
 
-```tsx
-<span className="rounded-md bg-success-surface px-2 py-0.5 text-success-text">Paid</span>
-```
+<!-- example: semantic-color-roles -->
+
+`--secondary` is for the secondary `Button` only. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`. By default these two roles read `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` changes both. To change the Badge and the chips without the Button, set `--neutral-solid` and `--neutral-contrast`. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
 
 The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` roles follow the palette, because they read the system tokens.
 
@@ -224,11 +224,7 @@ Most `surface` and `border` values are translucent tints, so an opacity modifier
 
 For new custom surfaces, use the roles instead of the alert slots:
 
-```tsx
-<div className="rounded-lg border bg-warning-surface text-warning-text border-warning-border">
-  …
-</div>
-```
+<!-- example: warning-surface -->
 
 Across all colour tokens:
 
@@ -297,17 +293,15 @@ Pair a role with a color token from the Color section above. These pairings are 
 
 For headings, body copy, labels, and captions, use the [`Text`](../components/text.md) component. Do not style a bare `p`, `h1` to `h6`, or `span` with `text-sm`, `text-xs`, or `font-*`. The `prefer-text-components` rule in `@tailor-platform/eslint-plugin-app-shell` reports a size on these elements, and a weight, line height, or letter spacing that is set without a role. It is not in `recommended`, so enable it in your `oxlint.config.ts`. A form field label is [`Field.Label`](../components/form.md), which already has the `label-md` role. `Text` applies the same roles with a `variant` prop. It renders a default element for each role (`h2` for headings, `p` for body text, `span` for the others). To set the element, such as the heading level, use an element component (`Text.h1` to `Text.h6`, `Text.p`, `Text.span`, `Text.div`):
 
-```tsx
-<Text.h3 variant="heading-md">Line items</Text.h3>
-<Text variant="body-md" className="text-muted-foreground">Description copy</Text>
-<Text variant="body-sm" className="text-muted-foreground">Updated 2h ago</Text>
-```
+Import `Text` from `@tailor-platform/app-shell`:
+
+<!-- example: text-typography -->
 
 Use the role utility when you style an element that you render yourself, such as a table header cell or a link:
 
-```tsx
-<th className="text-label-md text-muted-foreground">Amount</th>
-```
+The surrounding table uses `Table` from `@tailor-platform/app-shell`; the header cell itself is ordinary markup:
+
+<!-- example: table-header-role -->
 
 On an `h1` to `h6` element, the `cream` and `bloom` palettes replace the role's line height and letter spacing, including `leading-none`; see "Change a role" below. AppShell's own components use the roles: content text renders with `Text`, and controls use the role utility.
 
@@ -406,9 +400,9 @@ Higher shadow reads as "more transient" — match it to the component's lifetime
 | State change (toggle, select) | `duration-200 ease-in-out` |
 | Entrance, dialog open         | `duration-300 ease-out`    |
 
-```tsx
-<div className="transition-colors duration-150 ease-out motion-reduce:transition-none" />
-```
+This example uses `Button` from `@tailor-platform/app-shell`. Hover or keyboard-focus it to see the surface transition:
+
+<!-- example: reduced-motion -->
 
 Always give motion a reduced-motion escape (`motion-reduce:transition-none`, or a `@media (prefers-reduced-motion: reduce)` block in CSS). AppShell components handle this internally; custom components must do the same.
 
@@ -429,9 +423,9 @@ The old names are aliases with the same values and will be removed in the next m
 
 These exist as raw `:root` variables in the shipped base layer, but are **not** bridged into Tailwind — `z-portal` is not a class. Reference the variable:
 
-```tsx
-<div className="z-(--z-portal)" />
-```
+The following overlap is contained in an isolated stacking context; it illustrates the token without creating a real page-level portal:
+
+<!-- example: z-index-token -->
 
 **Popup or overlay.** The portal band has one token. Whether the page behind a layer stays usable is a separate axis, set by the component and its `modal` prop:
 
@@ -463,11 +457,9 @@ These exist as raw `:root` variables in the shipped base layer, but are **not** 
 | 18px: `text-lg`, `text-heading-md`                                  | `size-5`   |
 | 24px (title): `text-2xl`, `text-heading-lg`                         | `size-6`   |
 
-```tsx
-import { Check } from "lucide-react";
+Import `Check` from `lucide-react` and `Text` from `@tailor-platform/app-shell`:
 
-<Check className="size-4" />;
-```
+<!-- example: icon-sizing -->
 
 ### Breakpoints
 
@@ -586,7 +578,7 @@ Write **plain Tailwind utilities** in your application code. Three rules cover e
 </div>
 ```
 
-When no prop exists and you genuinely have to override a value a component sets, add Tailwind's [importance modifier](https://tailwindcss.com/docs/styling-with-utility-classes#important-modifier) — a trailing `!`. It is the last resort, not the first: a plain utility silently loses (see below). Check for a prop before reaching for it. Sitting a table flush inside a card, for example, used to need `className="px-0!"`; it is now a prop:
+When no prop exists and you genuinely have to override a value a component sets, add Tailwind's [importance modifier](https://tailwindcss.com/docs/styling-with-utility-classes#using-the-important-modifier) — a trailing `!`. It is the last resort, not the first: a plain utility silently loses (see below). Check for a prop before reaching for it. Sitting a table flush inside a card, for example, used to need `className="px-0!"`; it is now a prop:
 
 ```tsx
 <Card.Root>

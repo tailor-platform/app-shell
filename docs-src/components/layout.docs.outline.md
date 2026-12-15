@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: layout
+slug: layout
 title: Layout
 description: Responsive column layout component for organizing page content in 1, 2, or 3 columns
 sources:
@@ -17,6 +17,8 @@ sources:
 import { Layout } from "@tailor-platform/app-shell";
 ```
 
+The examples below also import `Button` and `Text` from `@tailor-platform/app-shell`.
+
 ## Basic Usage
 
 The column count is auto-detected from the number of `Layout.Column` children:
@@ -27,16 +29,17 @@ The column count is auto-detected from the number of `Layout.Column` children:
 
 ### Layout Props
 
-| Prop        | Type                | Default      | Description                                                                             |
-| ----------- | ------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| `className` | `string`            | -            | Additional CSS classes for container                                                    |
-| `style`     | `CSSProperties`     | -            | Inline styles for the layout container                                                  |
-| `children`  | `Layout.Column[]`   | **Required** | `Layout.Header` and/or `Layout.Column` components                                       |
-| `fill`      | `boolean`           | `false`      | Fill the available height instead of growing with content (see [Fill Mode](#fill-mode)) |
-| `columns`   | `1 \| 2 \| 3`       | -            | **(Deprecated)** Auto-detected from `Layout.Column` children count when omitted         |
-| `title`     | `string`            | -            | **(Deprecated)** Use `<Layout.Header title="...">` instead                              |
-| `actions`   | `React.ReactNode[]` | -            | **(Deprecated)** Use `<Layout.Header actions={[...]}>` instead                          |
-| `gap`       | `number`            | `4`          | **(Deprecated)** Use `className` (e.g. `className="gap-6"`) instead                     |
+| Prop        | Type                   | Default      | Description                                                                             |
+| ----------- | ---------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| `className` | `string`               | -            | Additional CSS classes for container                                                    |
+| `style`     | `CSSProperties`        | -            | Inline styles for the layout container                                                  |
+| `children`  | `Layout.Column[]`      | **Required** | `Layout.Header` and/or `Layout.Column` components                                       |
+| `fill`      | `boolean`              | `false`      | Fill the available height instead of growing with content (see [Fill Mode](#fill-mode)) |
+| `maxWidth`  | `"md" \| "lg" \| "xl"` | -            | Centre the page and cap its width (see [Max Width](#max-width))                         |
+| `columns`   | `1 \| 2 \| 3`          | -            | **(Deprecated)** Auto-detected from `Layout.Column` children count when omitted         |
+| `title`     | `string`               | -            | **(Deprecated)** Use `<Layout.Header title="...">` instead                              |
+| `actions`   | `React.ReactNode[]`    | -            | **(Deprecated)** Use `<Layout.Header actions={[...]}>` instead                          |
+| `gap`       | `number`               | `4`          | **(Deprecated)** Use `className` (e.g. `className="gap-6"`) instead                     |
 
 ### Layout.Header Props
 
@@ -140,14 +143,7 @@ Left sidebar, main content, right sidebar:
 
 When more than 3 `Layout.Column` children are provided, all columns share equal width:
 
-```tsx
-<Layout>
-  <Layout.Column>{/* 25% */}</Layout.Column>
-  <Layout.Column>{/* 25% */}</Layout.Column>
-  <Layout.Column>{/* 25% */}</Layout.Column>
-  <Layout.Column>{/* 25% */}</Layout.Column>
-</Layout>
-```
+<!-- example: four-columns -->
 
 **Responsive behavior:**
 
@@ -158,21 +154,7 @@ When more than 3 `Layout.Column` children are provided, all columns share equal 
 
 Use `Layout.Header` to add a page-level header with title, actions, and optional full-width content:
 
-```tsx
-<Layout>
-  <Layout.Header
-    title="Order #12345"
-    actions={[
-      <Button key="edit">Edit</Button>,
-      <Button key="delete" variant="destructive">
-        Delete
-      </Button>,
-    ]}
-  />
-  <Layout.Column>{/* ... */}</Layout.Column>
-  <Layout.Column>{/* ... */}</Layout.Column>
-</Layout>
-```
+<!-- example: page-header -->
 
 The header displays:
 
@@ -184,16 +166,7 @@ The header displays:
 
 Children render full-width below the title and actions row, such as a line of context about the record:
 
-```tsx
-<Layout>
-  <Layout.Header title="Order #12345" actions={[<Button key="edit">Edit</Button>]}>
-    <Text.p variant="body-sm" className="text-muted-foreground">
-      Acme Metals · Due 30 Nov 2026
-    </Text.p>
-  </Layout.Header>
-  <Layout.Column>…</Layout.Column>
-</Layout>
-```
+<!-- example: header-with-children -->
 
 ## Area Mode
 
@@ -208,16 +181,7 @@ By default, column widths are determined by position (first, second, third). You
 
 If any `Layout.Column` has an `area` prop, all columns switch to area-based widths. Columns without an `area` default to flexible (`1fr`).
 
-```tsx
-<Layout>
-  <Layout.Column area="left">
-    <nav>Sidebar</nav>
-  </Layout.Column>
-  <Layout.Column area="main">
-    <Text.h2>Content</Text.h2>
-  </Layout.Column>
-</Layout>
-```
+<!-- example: area-mode -->
 
 Columns are rendered in source order — place them in the visual order you want.
 
@@ -255,16 +219,43 @@ Use `fill` for pages whose main content manages its own scrolling (typically a `
 
 > Because the shell is viewport-bounded, page content scrolls inside the content area rather than on the document. If you have code that read `window`/document scroll, reach for the content scroll container instead — see [Accessing the content scroll container](./sidebar-layout.md#accessing-the-content-scroll-container).
 
+## Max Width
+
+By default a layout spans the whole content area. On wide screens a form stretched that far leaves long empty rows and puts Save far from the fields. Set `maxWidth` to centre the page and cap its width — the header and the columns together, so the title and actions line up with the content:
+
+| Value  | Width          | Use for                                                                                       |
+| ------ | -------------- | --------------------------------------------------------------------------------------------- |
+| `"md"` | 48rem (768px)  | Single-column forms, settings pages                                                           |
+| `"lg"` | 64rem (1024px) | Two-column forms                                                                              |
+| `"xl"` | 80rem (1280px) | Document forms with line items (PO, invoice), and forms with a section nav column beside them |
+
+```tsx
+<Layout maxWidth="lg">
+  <Layout.Header
+    title="New purchase order"
+    actions={[
+      <Button key="save" type="submit" form="po-form">
+        Create
+      </Button>,
+    ]}
+  />
+  <Layout.Column>
+    <Form id="po-form" onFormSubmit={save}>
+      {/* fields */}
+    </Form>
+  </Layout.Column>
+</Layout>
+```
+
+> These names are page widths, not the `size` steps of `Sheet`: `Layout maxWidth="md"` is 48rem, while `Sheet.Content size="md"` is 32rem.
+
+Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
+
 ## Gap Spacing
 
 Use the `gap` prop to control the space between columns. Supported steps are `4`, `6` and `8`:
 
-```tsx
-<Layout gap={6}>
-  <Layout.Column>{/* ... */}</Layout.Column>
-  <Layout.Column>{/* ... */}</Layout.Column>
-</Layout>
-```
+<!-- example: gap-spacing -->
 
 ## Examples
 
@@ -480,18 +471,11 @@ The Layout component validates its children:
 
 Add custom classes to the layout container. Keep to properties the layout doesn't set itself — it manages its own vertical padding and column gap (`gap`):
 
-```tsx
-<Layout className="bg-muted rounded-lg">{/* ... */}</Layout>
-```
+<!-- example: custom-layout -->
 
 Add custom classes to individual columns:
 
-```tsx
-<Layout>
-  <Layout.Column className="bg-card shadow-sm">{/* Main content with background */}</Layout.Column>
-  <Layout.Column className="space-y-4">{/* Sidebar with extra spacing */}</Layout.Column>
-</Layout>
-```
+<!-- example: column-styling -->
 
 ## Best Practices
 

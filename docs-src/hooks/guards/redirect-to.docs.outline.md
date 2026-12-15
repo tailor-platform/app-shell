@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: guards/redirect-to
+slug: guards/redirect-to
 title: redirectTo
 description: Guard function that redirects to another page
 ---
@@ -223,7 +223,9 @@ const guards = [
 ```typescript
 const dashboardModule = defineModule({
   path: "dashboard",
+  meta: { title: "Dashboard" },
   component: DashboardPage,
+  resources: [],
   guards: [
     ({ context }) => {
       if (!context.currentUser) {

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: grid
+slug: grid
 title: Grid
 description: Generic CSS-Grid layout primitive for equal or custom-width columns with responsive reflow, auto-fit, and spanning
 sources:
@@ -19,6 +19,8 @@ sources:
 import { Grid } from "@tailor-platform/app-shell";
 ```
 
+The examples below also import `Card` and `Text` from `@tailor-platform/app-shell`.
+
 ## Basic Usage
 
 <!-- example: basic-usage -->
@@ -36,19 +38,19 @@ Plain children occupy a single cell. Wrap a child in `Grid.Item` only when it ne
 
 ### Grid Props
 
-| Prop            | Type                                                                | Default    | Description                                                                                              |
-| --------------- | ------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| `columns`       | `number \| string \| Responsive<number \| string>`                  | -          | A number creates that many equal columns; a string is a verbatim `grid-template-columns` value           |
-| `rows`          | `number \| string \| Responsive<number \| string>`                  | -          | Same shape as `columns`, for `grid-template-rows`                                                        |
-| `gap`           | `number \| Responsive<number>`                                      | `3` (12px) | Gap between rows and columns, in spacing-scale units (`4` → `1rem`)                                      |
-| `gapX`          | `number \| Responsive<number>`                                      | -          | Horizontal (column) gap override                                                                         |
-| `gapY`          | `number \| Responsive<number>`                                      | -          | Vertical (row) gap override                                                                              |
-| `minChildWidth` | `number \| string`                                                  | -          | Auto-fit: each item is at least this wide and as many as fit are placed per row. **Overrides `columns`** |
-| `flow`          | `"row" \| "column" \| "dense" \| "row-dense" \| "column-dense"`     | `"row"`    | `grid-auto-flow` — placement direction and dense packing                                                 |
-| `align`         | `"start" \| "center" \| "end" \| "stretch" \| "baseline"`           | -          | `align-items` — block-axis alignment of items within their tracks                                        |
-| `justify`       | `"start" \| "center" \| "end" \| "between" \| "around" \| "evenly"` | -          | `justify-content` — inline-axis distribution of tracks within the grid                                   |
-| `className`     | `string`                                                            | -          | Additional CSS classes                                                                                   |
-| `children`      | `React.ReactNode`                                                   | -          | Grid items (any elements, or `Grid.Item`)                                                                |
+| Prop            | Type                                                                          | Default    | Description                                                                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `columns`       | `number \| string \| Responsive<number \| string> \| { max } \| { minWidth }` | -          | Column sizing: a count, a verbatim `grid-template-columns`, a breakpoint map, `{ max }` (container-based) or `{ minWidth }` (auto-fit). See [Sizing columns](#sizing-columns) |
+| `rows`          | `number \| string \| Responsive<number \| string>`                            | -          | Same shape as `columns`, for `grid-template-rows`                                                                                                                             |
+| `gap`           | `number \| Responsive<number>`                                                | `3` (12px) | Gap between rows and columns, in spacing-scale units (`4` → `1rem`)                                                                                                           |
+| `gapX`          | `number \| Responsive<number>`                                                | -          | Horizontal (column) gap override                                                                                                                                              |
+| `gapY`          | `number \| Responsive<number>`                                                | -          | Vertical (row) gap override                                                                                                                                                   |
+| `minChildWidth` | `number \| string`                                                            | -          | **(Deprecated)** Use `columns={{ minWidth }}`; behaves the same and overrides a plain `columns`                                                                               |
+| `flow`          | `"row" \| "column" \| "dense" \| "row-dense" \| "column-dense"`               | `"row"`    | `grid-auto-flow` — placement direction and dense packing                                                                                                                      |
+| `align`         | `"start" \| "center" \| "end" \| "stretch" \| "baseline"`                     | -          | `align-items` — block-axis alignment of items within their tracks                                                                                                             |
+| `justify`       | `"start" \| "center" \| "end" \| "between" \| "around" \| "evenly"`           | -          | `justify-content` — inline-axis distribution of tracks within the grid                                                                                                        |
+| `className`     | `string`                                                                      | -          | Additional CSS classes                                                                                                                                                        |
+| `children`      | `React.ReactNode`                                                             | -          | Grid items (any elements, or `Grid.Item`)                                                                                                                                     |
 
 All standard HTML `<div>` props are also accepted.
 
@@ -69,52 +71,53 @@ All standard HTML `<div>` props are also accepted.
 
 `columns`, `rows`, `gap`, `gapX`, `gapY`, and every `Grid.Item` prop accept either a single value (applied at all breakpoints) or a breakpoint object. Breakpoints align with Tailwind: `initial` (base), `sm`, `md`, `lg`, `xl`, `2xl`.
 
-```tsx
-// 1 column on mobile, 2 from md, 4 from xl
-<Grid columns={{ initial: 1, md: 2, xl: 4 }} gap={4}>
-  {/* … */}
-</Grid>
-```
+<!-- example: responsive-values -->
 
 ## Sizing columns
 
-There are three ways to size columns; pick whichever fits.
+`columns` takes one sizing strategy. TypeScript rejects mixing them (for example `{ max: 3, md: 2 }`).
 
-```tsx
-// 1. Equal columns
-<Grid columns={4} gap={4}>{/* … */}</Grid>
+| `columns`               | Columns                                                           | Reflows by           |
+| ----------------------- | ----------------------------------------------------------------- | -------------------- |
+| `3`                     | That many equal columns                                           | —                    |
+| `"280px 1fr"`           | Custom tracks (verbatim `grid-template-columns`)                  | —                    |
+| `{ initial: 1, md: 3 }` | Per breakpoint                                                    | Viewport width       |
+| `{ max: 3 }`            | Up to 3 equal columns; empty tracks are kept                      | The grid's own width |
+| `{ minWidth: 240 }`     | As many columns at least 240px wide as fit; empty tracks collapse | The grid's own width |
 
-// 2. Custom track widths (verbatim grid-template-columns)
-<Grid columns="280px 1fr" gap={6}>{/* … */}</Grid>
+<!-- example: column-sizing -->
 
-// 3. Auto-fit — as many ≥240px columns as fit, no breakpoints needed
-<Grid minChildWidth={240} gap={4}>{/* … */}</Grid>
-```
+`{ minWidth }` accepts a number (pixels) or a CSS length such as `"16rem"`; it is shorthand for `columns="repeat(auto-fit, minmax(240px, 1fr))"`. It replaces the deprecated `minChildWidth` prop, which still works.
 
-`minChildWidth` accepts a number (pixels) or a string (e.g. `"16rem"`) and takes precedence over `columns` when set.
+## Container-based columns
+
+`columns={{ max }}` sizes the grid by **its own width**, not the viewport. That is what a form or a field group needs: the same grid shows two columns on a page, two in a large dialog and one in a small one, without breakpoint props.
+
+<!-- example: max-columns -->
+
+| Grid width      | Columns shown |
+| --------------- | ------------- |
+| under 400px     | 1             |
+| 400px and wider | up to 2       |
+| 640px and wider | up to 3       |
+| 880px and wider | up to 4       |
+
+`max` (`1 | 2 | 3 | 4`) is the most the grid ever shows; it steps down below each width. In this mode:
+
+- **Spans clamp to the columns shown.** An auto-placed `Grid.Item colSpan={2}` covers both columns of a two-column grid and the only column of a one-column grid, so nothing overflows. `colSpan="full"` always covers the whole row. An item with `colStart` or `colEnd` keeps normal CSS Grid placement and isn't clamped. Responsive `colSpan` objects aren't clamped either; use a plain number.
+- **Fields fill their cell.** A `Field.Root` placed directly in the grid (or in a `Grid.Item`) stretches its control to the cell width, so a `Select` or `Combobox` lines up with the inputs beside it.
+- **The grid renders a wrapper.** It is a `<div data-slot="grid-container">` that the width is measured from; it takes the full width of its parent. `ref`, `className`, `style` and other native props (`id`, `hidden`, `data-*`, ARIA attributes, event handlers) go on this wrapper, so a width, margins or a placement class (such as `col-span-2` in a parent grid) size the area the columns follow.
+- **Pick one `columns` strategy per Grid.** Switching between `{ max }` and another strategy at runtime adds or removes the wrapper, so React remounts the cells and they lose their state (typed text in uncontrolled inputs, focus).
 
 ## Spanning with Grid.Item
 
-```tsx
-<Grid columns={4} gap={4}>
-  <Grid.Item colSpan={2}>Wide card</Grid.Item>
-  <Card.Root>Normal</Card.Root>
-  <Grid.Item colSpan={{ initial: "full", md: 1 }} rowSpan={2}>
-    Tall
-  </Grid.Item>
-  <Grid.Item colSpan="full">Full-width footer row</Grid.Item>
-</Grid>
-```
+<!-- example: spanning -->
 
 ## Alignment
 
 `align` aligns items within their row (visible when row height exceeds the item), `justify` distributes the columns when they are narrower than the container (e.g. fixed-width tracks), and `flow` controls placement order:
 
-```tsx
-<Grid columns="repeat(3, 96px)" gap={4} justify="between" align="center">
-  {/* fixed-width columns spread across the container */}
-</Grid>
-```
+<!-- example: alignment -->
 
 > **Note:** `justify` only has a visible effect when the tracks do not fill the container. With fluid `columns={n}` (which uses `1fr` tracks) the columns always fill the width, so `justify` is a no-op — use fixed-width tracks to distribute columns. Likewise, `flow="…-dense"` only differs from the default when items span multiple cells and leave gaps to backfill.
 
@@ -133,7 +136,7 @@ There are three ways to size columns; pick whichever fits.
 ### Auto-fitting card gallery
 
 ```tsx
-<Grid minChildWidth={240} gap={6}>
+<Grid columns={{ minWidth: 240 }} gap={6}>
   {products.map((p) => (
     <Card.Root key={p.sku}>
       <Card.Header title={p.name} description={p.sku} />
@@ -144,31 +147,19 @@ There are three ways to size columns; pick whichever fits.
 
 ### Sidebar + content (custom widths)
 
-```tsx
-<Grid columns="280px 1fr" gap={6}>
-  <Card.Root>{/* filters */}</Card.Root>
-  <Card.Root>{/* results */}</Card.Root>
-</Grid>
-```
+<!-- example: sidebar-content -->
 
 ### Dashboard with a featured panel
 
-```tsx
-<Grid columns={{ initial: 1, md: 4 }} gap={4}>
-  <Grid.Item colSpan={{ initial: "full", md: 2 }}>
-    <Card.Root>Featured</Card.Root>
-  </Grid.Item>
-  <Card.Root>Stat</Card.Root>
-  <Card.Root>Stat</Card.Root>
-</Grid>
-```
+<!-- example: featured-panel -->
 
 ## Styling
 
-`Grid` is a presentational primitive: it renders a single `<div data-slot="grid">` (and `<div data-slot="grid-item">` for cells) styled with the library's internal `astw:`-prefixed utilities. Dynamic templates are applied via CSS custom properties, so arbitrary column counts and responsive values work without extra configuration. Pass `className` (**plain** utilities — see [Styling AppShell components](../concepts/styling-theming.md#styling-appshell-components)) or `style` to extend. Use `columns` and `gap` for the grid itself.
+`Grid` is a presentational primitive: it renders a single `<div data-slot="grid">`, wrapped in a `<div data-slot="grid-container">` when `columns` is `{ max }`, and `<div data-slot="grid-item">` for cells, styled with the library's internal `astw:`-prefixed utilities. Dynamic templates are applied via CSS custom properties, so arbitrary column counts and responsive values work without extra configuration. Pass `className` (**plain** utilities — see [Styling AppShell components](../concepts/styling-theming.md#styling-appshell-components)) or `style` to extend. Use `columns` and `gap` for the grid itself.
 
 ## Related Components
 
 - [Layout](./layout.md) - Page-level scaffold (header + sidebars + main)
 - [Card](./card.md) - Common child of a grid cell
+- [Form](./form.md) - `Field` and `Fieldset`, laid out with `columns={{ max }}`
 - [MetricCard](./metric-card.md) - KPI cards for dashboard grids

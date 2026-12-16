@@ -36,6 +36,27 @@ function LoadingCity({ value }: { value?: string }) {
   );
 }
 
+type CityForm = { address: { city: string } };
+
+// React Hook Form writes register()'d inputs through the DOM (defaults, setValue,
+// reset), outside Base UI's field state. The counter forces a rerender.
+function RegisterCityHarness({ form }: { form: { current?: UseFormReturn<CityForm> } }) {
+  const methods = useForm<CityForm>({ defaultValues: { address: { city: "Kyoto" } } });
+  const [, setRenders] = React.useState(0);
+  form.current = methods;
+  return (
+    <>
+      <Field.Root name="city">
+        <Field.Label>City</Field.Label>
+        <Input {...methods.register("address.city")} />
+      </Field.Root>
+      <button type="button" onClick={() => setRenders((count) => count + 1)}>
+        Rerender
+      </button>
+    </>
+  );
+}
+
 describe("Input inside Field.Root", () => {
   it("links the label, description and error", () => {
     render(
@@ -230,6 +251,41 @@ describe("Input with React Hook Form register and a different field name", () =>
     render(<Harness />);
     await userEvent.type(screen.getByLabelText("City"), "Osaka");
     expect(form.current?.getValues("address.city")).toBe("Osaka");
+  });
+});
+
+describe("Input with React Hook Form defaults, setValue and reset", () => {
+  it("keeps the DOM and the form in step across blur and rerender", async () => {
+    const form: { current?: UseFormReturn<CityForm> } = {};
+    render(<RegisterCityHarness form={form} />);
+    const input = () => screen.getByLabelText("City") as HTMLInputElement;
+    const blurAndRerender = async () => {
+      await userEvent.click(input());
+      await userEvent.tab();
+      await userEvent.click(screen.getByText("Rerender"));
+    };
+
+    expect(input().value).toBe("Kyoto");
+
+    act(() => form.current!.setValue("address.city", "Nagoya"));
+    await blurAndRerender();
+    expect(input().value).toBe("Nagoya");
+    expect(form.current!.getValues("address.city")).toBe("Nagoya");
+
+    await userEvent.type(input(), "!");
+    await blurAndRerender();
+    expect(input().value).toBe("Nagoya!");
+    expect(form.current!.getValues("address.city")).toBe("Nagoya!");
+
+    act(() => form.current!.reset());
+    await blurAndRerender();
+    expect(input().value).toBe("Kyoto");
+    expect(form.current!.getValues("address.city")).toBe("Kyoto");
+
+    act(() => form.current!.reset({ address: { city: "Sendai" } }));
+    await blurAndRerender();
+    expect(input().value).toBe("Sendai");
+    expect(form.current!.getValues("address.city")).toBe("Sendai");
   });
 });
 

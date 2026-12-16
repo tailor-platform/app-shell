@@ -5,6 +5,8 @@ import {
   useRef,
   useState,
   type ComponentType,
+  type FocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
   type PointerEvent,
 } from "react";
@@ -12,8 +14,8 @@ import { LocateFixedIcon, MaximizeIcon, MinimizeIcon, MinusIcon, PlusIcon } from
 
 import { Link } from "@tailor-platform/app-shell";
 
+import { ExamplePreview } from "../_lib/ExamplePreview";
 import { type DocUnit, units } from "../docs";
-import { IsolatedRouter } from "./IsolatedRouter";
 import { ErpFrame, type NavKey, StockLevels } from "./erp";
 import {
   BillOfMaterials,
@@ -211,7 +213,8 @@ const FRAMES: Record<Group, Frame[]> = {
   pages: framesFor("pages"),
 };
 
-const MIN_ZOOM = 0.1;
+// Low enough for "Fit current group" to fit the widest group on a phone.
+const MIN_ZOOM = 0.08;
 const MAX_ZOOM = 1.5;
 // Every tab (and the first view) opens at this zoom, centred on its group.
 const DEFAULT_ZOOM = 0.32;
@@ -221,9 +224,20 @@ const clamp = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 // scroll they snap to the next multiple of 5 (32% → 35% or 30%), so 100% is
 // always reachable.
 const ZOOM_STEP = 5;
+// How far one arrow-key press moves the canvas, and the gap kept around a revealed control.
+const PAN_STEP = 80;
+const REVEAL_GAP = 24;
 
 // ✅ Reusable Component: one example as a canvas frame (label above, live UI inside).
-function CanvasFrame({ frame, width }: { frame: Frame; width: number }) {
+function CanvasFrame({
+  frame,
+  width,
+  onReveal,
+}: {
+  frame: Frame;
+  width: number;
+  onReveal: (target: Element) => void;
+}) {
   return (
     <div data-frame style={{ width }} className="flex flex-col gap-2.5">
       <div className="flex items-baseline gap-2 px-1 text-[13px]">
@@ -237,29 +251,27 @@ function CanvasFrame({ frame, width }: { frame: Frame; width: number }) {
         <span className="truncate text-(--h-faint)">{frame.label}</span>
       </div>
       <div className="home-canvas-frame">
-        {frame.app ? (
-          <IsolatedRouter>
+        <ExamplePreview onFragment={onReveal}>
+          {frame.app ? (
             <ErpFrame active={frame.app.active} crumb={frame.app.crumb}>
               <frame.Component />
             </ErpFrame>
-          </IsolatedRouter>
-        ) : (
-          <div className="max-h-[900px] overflow-auto bg-background p-6 text-foreground">
-            <IsolatedRouter>
+          ) : (
+            <div className="max-h-[900px] overflow-auto bg-background p-6 text-foreground">
               <frame.Component />
-            </IsolatedRouter>
-          </div>
-        )}
+            </div>
+          )}
+        </ExamplePreview>
       </div>
     </div>
   );
 }
 
-function Column({ col }: { col: Col }) {
+function Column({ col, onReveal }: { col: Col; onReveal: (target: Element) => void }) {
   return (
     <div className="flex flex-col gap-14">
       {col.frames.map((frame) => (
-        <CanvasFrame key={frame.key} frame={frame} width={col.width} />
+        <CanvasFrame key={frame.key} frame={frame} width={col.width} onReveal={onReveal} />
       ))}
     </div>
   );
@@ -271,6 +283,7 @@ export function Showcase() {
   const [active, setActive] = useState<Group>(GROUPS[0].id);
   const [animate, setAnimate] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const groupRefs = useRef<Partial<Record<Group, HTMLDivElement | null>>>({});
 
   // Centre a group in the canvas at the default zoom.
@@ -288,6 +301,92 @@ export function Showcase() {
       y: START.y - el.offsetTop * zoom,
     });
   }, []);
+
+  // Zoom so the whole current group is visible, centred. A group too tall for the
+  // smallest zoom starts at its top edge.
+  const fitGroup = () => {
+    const el = groupRefs.current[active];
+    const vp = viewport.current;
+    if (!el || !vp) return;
+    const gap = vp.clientWidth < 640 ? 12 : START.x;
+    const zoom = clamp(
+      Math.min(
+        1,
+        (vp.clientWidth - gap * 2) / el.offsetWidth,
+        (vp.clientHeight - gap * 2) / el.offsetHeight,
+      ),
+    );
+    setAnimate(true);
+    setView({
+      zoom,
+      x: Math.max(gap, (vp.clientWidth - el.offsetWidth * zoom) / 2) - el.offsetLeft * zoom,
+      y: Math.max(gap, (vp.clientHeight - el.offsetHeight * zoom) / 2) - el.offsetTop * zoom,
+    });
+  };
+
+  // Move the canvas just enough to show a control inside it. The canvas is clipped,
+  // so the browser can't scroll to a focused control (or a #fragment) by itself.
+  const revealed = useRef<Element | null>(null);
+  const reveal = useCallback((target: Element) => {
+    const vp = viewport.current;
+    const st = stage.current;
+    if (!vp || !st) return;
+    // Scrolls a tall example to the target first; the canvas then moves to it.
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // Measure in canvas units, so a move still in progress doesn't skew the result.
+    const origin = st.getBoundingClientRect();
+    const scale = origin.width / st.offsetWidth;
+    const rect = target.getBoundingClientRect();
+    const box = {
+      left: (rect.left - origin.left) / scale,
+      top: (rect.top - origin.top) / scale,
+      width: rect.width / scale,
+      height: rect.height / scale,
+    };
+    const shift = (start: number, size: number, room: number) => {
+      if (start < REVEAL_GAP || size > room - REVEAL_GAP * 2) return REVEAL_GAP - start;
+      return Math.min(0, room - REVEAL_GAP - (start + size));
+    };
+    revealed.current = target;
+    setAnimate(false);
+    setView((v) => ({
+      ...v,
+      x: v.x + shift(v.x + box.left * v.zoom, box.width * v.zoom, vp.clientWidth),
+      y: v.y + shift(v.y + box.top * v.zoom, box.height * v.zoom, vp.clientHeight),
+    }));
+  }, []);
+  // Focusing an off-canvas control can scroll the page away from the canvas; bring the
+  // page back once the control is in view.
+  useLayoutEffect(() => {
+    revealed.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    revealed.current = null;
+  }, [view]);
+
+  const onFocus = (e: FocusEvent<HTMLDivElement>) => {
+    const target = e.target;
+    // Skip portals (menus, dialogs), the canvas itself, its own controls, and clicks.
+    if (target === e.currentTarget || !e.currentTarget.contains(target)) return;
+    if (target.closest("[data-canvas-ui]") || !target.matches(":focus-visible")) return;
+    reveal(target);
+  };
+
+  // With the canvas itself focused, arrow keys pan and + / − zoom.
+  const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
+    const pan = {
+      ArrowLeft: [PAN_STEP, 0],
+      ArrowRight: [-PAN_STEP, 0],
+      ArrowUp: [0, PAN_STEP],
+      ArrowDown: [0, -PAN_STEP],
+    }[e.key];
+    if (pan) {
+      setAnimate(false);
+      setView((v) => ({ ...v, x: v.x + pan[0], y: v.y + pan[1] }));
+    } else if (e.key === "+" || e.key === "=") stepZoom(1);
+    else if (e.key === "-") stepZoom(-1);
+    else return;
+    e.preventDefault();
+  };
 
   // Open on the first group (Pages).
   useLayoutEffect(() => {
@@ -503,14 +602,18 @@ export function Showcase() {
         <div
           ref={viewport}
           role="region"
-          aria-label="Canvas of live examples. Drag to explore."
+          aria-label="Canvas of live examples. Drag or use the arrow keys to explore, plus and minus to zoom."
+          // Focusable so the keyboard can pan it, like any scrollable region.
+          tabIndex={0}
+          onFocus={onFocus}
+          onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endPointer}
           onPointerCancel={endPointer}
           onClickCapture={onClickCapture}
           onDragStart={(e) => e.preventDefault()}
-          className={`group/canvas relative ${expanded ? "h-full" : "h-[520px] sm:h-[680px]"} cursor-grab touch-none overflow-clip [&_*]:touch-none bg-(--h-canvas) select-none active:cursor-grabbing [&_input]:select-text [&_textarea]:select-text`}
+          className={`group/canvas relative ${expanded ? "h-full" : "h-[520px] sm:h-[680px]"} cursor-grab touch-none overflow-clip outline-none after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-2 focus-visible:after:ring-(--h-accent) focus-visible:after:ring-inset [&_*]:touch-none bg-(--h-canvas) select-none active:cursor-grabbing [&_input]:select-text [&_textarea]:select-text`}
           style={{
             // Fine dots on a wide grid that scales with zoom (never tighter than 18px).
             backgroundImage: "radial-gradient(var(--h-canvas-dot) 0.75px, transparent 0.9px)",
@@ -519,6 +622,7 @@ export function Showcase() {
           }}
         >
           <div
+            ref={stage}
             className="absolute top-0 left-0 flex origin-top-left items-start gap-40"
             style={{
               transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})`,
@@ -541,13 +645,18 @@ export function Showcase() {
                       {FRAMES[id]
                         .filter((f) => f.size === "xwide")
                         .map((frame) => (
-                          <CanvasFrame key={frame.key} frame={frame} width={XWIDE} />
+                          <CanvasFrame
+                            key={frame.key}
+                            frame={frame}
+                            width={XWIDE}
+                            onReveal={reveal}
+                          />
                         ))}
                       <div className="flex items-start gap-14">
                         {columnsFor(id, FRAMES[id])
                           .filter((col) => col.span === "wide")
                           .map((col, c) => (
-                            <Column key={c} col={col} />
+                            <Column key={c} col={col} onReveal={reveal} />
                           ))}
                       </div>
                     </div>
@@ -555,7 +664,7 @@ export function Showcase() {
                   {columnsFor(id, FRAMES[id])
                     .filter((col) => col.span !== "wide")
                     .map((col, c) => (
-                      <Column key={c} col={col} />
+                      <Column key={c} col={col} onReveal={reveal} />
                     ))}
                 </div>
               </div>
@@ -598,7 +707,7 @@ export function Showcase() {
               type="button"
               aria-label="Fit current group"
               title="Fit current group"
-              onClick={() => jumpTo(active)}
+              onClick={fitGroup}
               className="flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-(--h-tint)"
             >
               <LocateFixedIcon className="size-4" aria-hidden />

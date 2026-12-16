@@ -1,0 +1,48 @@
+name: Build preview sites
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build; omit to build the triggering revision.
+        type: string
+      pr-number:
+        description: PR number to display in the docs browser badge; omit outside PRs.
+        type: string
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+        with:
+          run_install: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build preview sites
+        env:
+          VITE_DOCS_PREVIEW_PR_NUMBER: ${{ inputs.pr-number }}
+        run: |
+          pnpm exec turbo run build --filter=./docs-browser --filter=./examples/vite-app
+          test -s docs-browser/dist/index.html
+          test -s examples/vite-app/dist/index.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-sites
+          path: |
+            docs-browser/dist
+            examples/vite-app/dist
+          if-no-files-found: error
+          retention-days: 1

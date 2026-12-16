@@ -43,11 +43,13 @@ If you need more detail on specific files, inspect them individually.
 
 ### Step 2: Determine Bump Type
 
-Based on the changes, determine the semver bump type:
+Choose the bump type using AppShell's SemVer policy:
 
-- **patch**: Bug fixes, minor improvements, non-breaking changes
-- **minor**: New features, new components, new hooks, new utilities (backward-compatible)
-- **major**: Breaking changes (removed/renamed exports, changed behavior, API incompatibilities)
+- **patch**: Backward-compatible bug fixes and small improvements.
+- **minor**: New features and, as a project-specific exception to strict SemVer, the default for changes that may break backward compatibility. Pair the bump with a migration guide entry.
+- **major**: Use only when a human maintainer explicitly decides to make a major release. Never infer a major bump from a breaking change alone.
+
+For changes that may break backward compatibility, add an entry to the [migration guide source](../../../docs-src/guides/migrations.docs.outline.md) that explains who is affected, what can break, and how to migrate. Follow [Resync Docs](../resync-docs/SKILL.md) to regenerate [`docs/migrations.md`](../../../docs/migrations.md); don't edit the generated guide directly. If there is no practical migration path, ask a human maintainer how to proceed rather than choosing `major` yourself.
 
 ### Step 3: Write the Changeset File
 
@@ -67,7 +69,7 @@ The file format is:
 
 - Write 2-3 lines describing the change from an end-user perspective
 - For API-level changes, include minimal code examples showing how to use the new API
-- For breaking changes, provide before/after migration examples
+- For potentially breaking changes, call out the compatibility impact and provide before/after migration examples where useful
 - For a UI-foundation dependency bump (`@base-ui/react` and similar), state the from→to versions and list each behaviour or test-visible change. Find them by reviewing the snapshot diffs in the PR: an updated snapshot is a render change that consumer tests can hit too. "Picks up upstream fixes" is not enough on its own.
 - Include usage examples for new components, hooks, or utilities
 
@@ -102,11 +104,11 @@ import { DescriptionCard } from "@tailor-platform/app-shell";
 Fix sidebar not collapsing properly on mobile viewports when navigating between pages.
 ```
 
-#### Example — Major (breaking change):
+#### Example — Minor (breaking change, paired with a migration guide entry):
 
 ````markdown
 ---
-"@tailor-platform/app-shell": major
+"@tailor-platform/app-shell": minor
 ---
 
 Replace `accessControl` with a `guards` array on `defineModule` and `defineResource`. Guards run in order, and the first non-`pass` result stops the chain.

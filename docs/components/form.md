@@ -506,7 +506,7 @@ function MyForm() {
 }
 ```
 
-The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describedby`) and visual state (`data-invalid`, `data-dirty`, `data-touched`) — it does not interfere with RHF's value management or validation lifecycle.
+The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describedby`) and visual state (`data-invalid`, `data-dirty`, `data-touched`) — it does not interfere with RHF's value management or validation lifecycle. An `Input` spread with `register()` keeps the registered name on the element, so the `Field.Root` `name` does not have to match the path. Constraint attributes on a control (`required`, `min`, `type="email"`) still run Field validation and block submit; prefer RHF rules or a resolver.
 
 ---
 

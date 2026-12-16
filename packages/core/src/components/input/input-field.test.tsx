@@ -27,6 +27,15 @@ function SubmitForm({
   );
 }
 
+function LoadingCity({ value }: { value?: string }) {
+  return (
+    <Field.Root name="city">
+      <Field.Label>City</Field.Label>
+      <Input value={value} readOnly />
+    </Field.Root>
+  );
+}
+
 describe("Input inside Field.Root", () => {
   it("links the label, description and error", () => {
     render(
@@ -47,12 +56,32 @@ describe("Input inside Field.Root", () => {
   it("takes the field's name and disabled state", () => {
     render(
       <Field.Root name="field-name" disabled>
-        <Input name="own-name" data-testid="input" />
+        <Input data-testid="input" />
       </Field.Root>,
     );
     const input = screen.getByTestId("input") as HTMLInputElement;
     expect(input.name).toBe("field-name");
     expect(input.disabled).toBe(true);
+  });
+
+  it("keeps its own name on the element, and submits under the field's name", async () => {
+    const onFormSubmit = vi.fn();
+    render(
+      <SubmitForm onFormSubmit={onFormSubmit}>
+        <Field.Root name="field-name">
+          <Input name="own-name" data-testid="input" defaultValue="x" />
+        </Field.Root>
+      </SubmitForm>,
+    );
+    expect(screen.getByTestId("input").getAttribute("name")).toBe("own-name");
+    await userEvent.click(screen.getByText("Submit"));
+    expect(onFormSubmit.mock.calls[0][0]).toEqual({ "field-name": "x" });
+  });
+
+  it("shows a controlled value that arrives after a first render with undefined", () => {
+    const { rerender } = render(<LoadingCity />);
+    rerender(<LoadingCity value="Tokyo" />);
+    expect((screen.getByLabelText("City") as HTMLInputElement).value).toBe("Tokyo");
   });
 
   it("keeps its own name when the field has none", () => {
@@ -183,6 +212,27 @@ describe("Input with React Hook Form register", () => {
   });
 });
 
+describe("Input with React Hook Form register and a different field name", () => {
+  it("still updates the registered path", async () => {
+    const form: { current?: UseFormReturn<{ address: { city: string } }> } = {};
+    function Harness() {
+      const methods = useForm<{ address: { city: string } }>({
+        defaultValues: { address: { city: "" } },
+      });
+      form.current = methods;
+      return (
+        <Field.Root name="city">
+          <Field.Label>City</Field.Label>
+          <Input {...methods.register("address.city")} />
+        </Field.Root>
+      );
+    }
+    render(<Harness />);
+    await userEvent.type(screen.getByLabelText("City"), "Osaka");
+    expect(form.current?.getValues("address.city")).toBe("Osaka");
+  });
+});
+
 describe("Input rendered by Field.Control", () => {
   it("stays a single control and warns once per page", async () => {
     const onFormSubmit = vi.fn();
@@ -243,6 +293,19 @@ describe("Input onValueChange", () => {
 });
 
 describe("Input outside Field.Root", () => {
+  it("renders the same plain input as before", () => {
+    const { container } = render(<Input name="search" />);
+    const input = container.querySelector("input")!;
+    expect(input.id).toBe("");
+    expect(input.getAttribute("data-slot")).toBe("input");
+  });
+
+  it("shows a controlled value that arrives after a first render with undefined", () => {
+    const { rerender } = render(<Input aria-label="City" value={undefined} readOnly />);
+    rerender(<Input aria-label="City" value="Tokyo" readOnly />);
+    expect((screen.getByLabelText("City") as HTMLInputElement).value).toBe("Tokyo");
+  });
+
   it("keeps its own name and disabled state", () => {
     render(<Input name="search" data-testid="input" />);
     const input = screen.getByTestId("input") as HTMLInputElement;

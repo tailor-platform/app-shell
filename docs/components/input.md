@@ -39,7 +39,7 @@ Accepts all standard HTML `<input>` props.
 
 ## In a form
 
-Place `Input` directly under `Field.Root`. The field's label, description and error are linked to it, it takes the field's `name` and `disabled` state, and `Form`'s `onFormSubmit` receives its value. It keeps its own `name` when the field has none.
+Place `Input` directly under `Field.Root`. The field's label, description and error are linked to it, it takes the field's `disabled` state, and `Form`'s `onFormSubmit` receives its value under the field's `name`. The element itself takes the field's `name` unless the `Input` has its own, such as one from React Hook Form's `register()`.
 
 <example-preview name="in-a-field"></example-preview>
 

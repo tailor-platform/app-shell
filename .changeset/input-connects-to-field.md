@@ -2,7 +2,7 @@
 "@tailor-platform/app-shell": minor
 ---
 
-`Input` now connects to `Field.Root` like every other AppShell control. Inside a field it links the label, description and error, takes the field's `name` and `disabled` state, and registers its value with `Form`:
+`Input` now connects to `Field.Root` like every other AppShell control. Inside a field it links the label, description and error, takes the field's `disabled` state, and registers its value with `Form` under the field's `name`. An `Input` with its own `name`, such as one from React Hook Form's `register()`, keeps it on the element:
 
 ```tsx
 <Field.Root name="email">
@@ -12,7 +12,7 @@
 </Field.Root>
 ```
 
-Before, an `Input` inside a field silently got none of this. Outside a `Field.Root` nothing changes, apart from an auto-generated `id`.
+Before, an `Input` inside a field silently got none of this. Outside a `Field.Root` nothing changes.
 
 `<Field.Control render={<Input />} />` is deprecated. It keeps working with a single control and the same values, and logs a console warning once per page; place `<Input />` directly under `Field.Root` instead. `Input` also gains `onValueChange`.
 

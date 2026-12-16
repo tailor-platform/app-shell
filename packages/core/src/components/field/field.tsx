@@ -112,7 +112,7 @@ function Root({
       invalid={!!error || !!invalid}
       {...props}
     >
-      {children}
+      <InputWiringContext.Provider value="field">{children}</InputWiringContext.Provider>
     </BaseField.Root>
   );
 }

@@ -8,7 +8,7 @@ import { InputWiringContext } from "./input-wiring";
  */
 export function StandaloneInput(props: InputProps) {
   return (
-    <InputWiringContext.Provider value="standalone">
+    <InputWiringContext.Provider value="none">
       <Input {...props} />
     </InputWiringContext.Provider>
   );

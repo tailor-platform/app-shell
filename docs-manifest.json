@@ -525,9 +525,9 @@
       ],
       "hashes": {
         "typeSurface": "a30b1143c96a26fe",
-        "outline": "485bf92a75ca5dd7",
+        "outline": "cc86a537df3c2765",
         "snapshot": "557d832d7c6f6d42",
-        "outputMd": "c7cdc6755748cb83",
+        "outputMd": "2d10701740650275",
         "examples": "f5f613473dc02539"
       },
       "skillReferences": {
@@ -2295,7 +2295,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "d67f4f15b97496b8"
+        "hash": "8b9dfebc9fd9baeb"
       }
     },
     "app-shell-upgrade": {

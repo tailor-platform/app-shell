@@ -165,9 +165,7 @@ const SHIPPING_FIELDS: DataCardFieldConfig<PurchaseOrder>[] = [
     edit: {
       editorType: "combobox",
       editorOptions: { options: WAREHOUSES, required: true },
-      onValueCommitted: (_po, value) => {
-        if (value === "tokyo") throw new Error("Tokyo Central is closed for stocktake.");
-      },
+      validate: (value) => (value === "tokyo" ? "Tokyo Central is closed for stocktake." : null),
     },
   },
   {

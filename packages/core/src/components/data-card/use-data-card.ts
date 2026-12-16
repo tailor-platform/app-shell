@@ -12,7 +12,7 @@ type AnyEditor = {
   editorType: string;
   editorOptions?: { required?: boolean };
   canEdit?: (data: never) => boolean;
-  onValueCommitted?: (data: never, value: never) => void | Promise<void>;
+  validate?: (value: never, data: never) => string | null | Promise<string | null>;
 };
 
 /** A field with an `edit` config, seen without its per-key value typing. */
@@ -43,10 +43,6 @@ export function getEditableFields<TData extends Record<string, unknown>>(
     if (canEdit?.(data) ?? true) editable.push(field as EditableFieldView);
   }
   return editable;
-}
-
-function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error && error.message !== "" ? error.message : fallback;
 }
 
 /**
@@ -134,12 +130,13 @@ export function useDataCard<TData extends Record<string, unknown>>({
           nextErrors[field.key] = t("required");
           continue;
         }
-        if (!(field.key in changes) || !field.edit.onValueCommitted) continue;
-        try {
-          await (field.edit.onValueCommitted as (d: TData, v: unknown) => unknown)(data, value);
-        } catch (error) {
-          nextErrors[field.key] = errorMessage(error, t("invalid"));
-        }
+        if (!(field.key in changes) || !field.edit.validate) continue;
+        const validate = field.edit.validate as (
+          value: unknown,
+          data: TData,
+        ) => string | null | Promise<string | null>;
+        const message = await validate(value, data);
+        if (message) nextErrors[field.key] = message;
       }
 
       if (Object.keys(nextErrors).length > 0) {
@@ -150,7 +147,7 @@ export function useDataCard<TData extends Record<string, unknown>>({
       setErrorsState({});
       return changes;
     } catch (error) {
-      // Anything unexpected (a throwing `canEdit`) must not leave the card locked.
+      // Anything unexpected (a `validate` that throws) must not leave the card locked.
       lock(false);
       throw error;
     }

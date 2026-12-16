@@ -280,7 +280,7 @@ describe("DataCard", () => {
     expect(document.activeElement).toBe(control("Ship to"));
   });
 
-  it("shows the message thrown by onValueCommitted and does not save", async () => {
+  it("shows the message returned by validate and does not save", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     const fields: DataCardFieldConfig<Order>[] = [
@@ -289,9 +289,7 @@ describe("DataCard", () => {
         label: "Ship to",
         edit: {
           editorType: "text",
-          onValueCommitted: (_order, value) => {
-            if (value === "Mars") throw new Error("We don't ship there.");
-          },
+          validate: (value) => (value === "Mars" ? "We don't ship there." : null),
         },
       },
     ];
@@ -303,6 +301,56 @@ describe("DataCard", () => {
 
     await waitFor(() => expect(screen.getByText("We don't ship there.")).toBeDefined());
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("waits for an async validate, given the other unsaved changes", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const validate = vi.fn(async (value: string, order: Readonly<Order>) =>
+      order.status === "changed" && value === "Mars" ? "Not for this status." : null,
+    );
+    const fields: DataCardFieldConfig<Order>[] = [
+      { key: "status", label: "Status", edit: { editorType: "text" } },
+      { key: "shipTo", label: "Ship to", edit: { editorType: "text", validate } },
+    ];
+    renderCard(<OrderCard fields={fields} onSave={onSave} />);
+    await user.click(button("Edit"));
+    await user.clear(control("Status"));
+    await user.type(control("Status"), "changed");
+    await user.clear(control("Ship to"));
+    await user.type(control("Ship to"), "Mars");
+    await user.click(button("Save"));
+    await waitFor(() => expect(screen.getByText("Not for this status.")).toBeDefined());
+    expect(onSave).not.toHaveBeenCalled();
+
+    await user.clear(control("Ship to"));
+    await user.type(control("Ship to"), "Moon");
+    await user.click(button("Save"));
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith({ status: "changed", shipTo: "Moon" }, expect.anything()),
+    );
+  });
+
+  it("releases the lock when validate throws", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fields: DataCardFieldConfig<Order>[] = [
+      {
+        key: "shipTo",
+        label: "Ship to",
+        edit: { editorType: "text", validate: () => Promise.reject(new Error("offline")) },
+      },
+    ];
+    renderCard(<OrderCard fields={fields} onSave={onSave} />);
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Save"));
+
+    await waitFor(() => expect(log).toHaveBeenCalled());
+    expect((button("Save") as HTMLButtonElement).disabled).toBe(false);
+    expect(onSave).not.toHaveBeenCalled();
+    log.mockRestore();
   });
 
   it("disables the buttons and marks the card busy while saving", async () => {

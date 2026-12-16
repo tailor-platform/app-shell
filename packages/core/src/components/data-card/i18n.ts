@@ -6,7 +6,6 @@ export const dataCardLabels = defineI18nLabels({
     cancel: "Cancel",
     save: "Save",
     required: "This field is required.",
-    invalid: "This value can't be saved.",
     noOptions: "No results.",
   },
   ja: {
@@ -14,7 +13,6 @@ export const dataCardLabels = defineI18nLabels({
     cancel: "キャンセル",
     save: "保存",
     required: "この項目は必須です。",
-    invalid: "この値は保存できません。",
     noOptions: "該当する項目がありません。",
   },
 });

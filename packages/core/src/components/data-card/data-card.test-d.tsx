@@ -39,8 +39,10 @@ describe("DataCard types", () => {
           editorType: "combobox",
           editorOptions: { options: [{ value: "osaka", label: "Osaka DC" }], required: true },
           canEdit: (data) => data.status === "draft",
-          onValueCommitted: (_data, value) => {
+          validate: (value, data) => {
             expectTypeOf(value).toEqualTypeOf<string>();
+            expectTypeOf(data).toEqualTypeOf<Readonly<Order>>();
+            return null;
           },
         },
       },
@@ -86,8 +88,9 @@ describe("DataCard types", () => {
         label: "Due",
         edit: {
           editorType: "date",
-          onValueCommitted: (_data, value) => {
+          validate: async (value) => {
             expectTypeOf(value).toEqualTypeOf<string | null>();
+            return value === null ? "Pick a date" : null;
           },
         },
       },

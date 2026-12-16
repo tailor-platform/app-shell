@@ -21,11 +21,13 @@ interface EditorBase<TData, TValue> {
    */
   canEdit?: (data: TData) => boolean;
   /**
-   * Checks a changed value during `commitChanges()`, before it is accepted.
-   * Throw (or reject) to keep the draft and show the error's message under
-   * the field. Not persistence: saving stays with `onSave` or the page.
+   * Checks a changed value when the card is saved, during `commitChanges()`.
+   * Return a message to show it under the field and stop the save, or `null`
+   * when the value is valid, as with `validate` on `Field.Root`. May be async,
+   * for a check on the server; catch a failed request and return a message,
+   * as a throw only stops the save. `data` includes the other unsaved changes.
    */
-  onValueCommitted?: (data: Readonly<TData>, value: TValue) => void | Promise<void>;
+  validate?: (value: TValue, data: Readonly<TData>) => string | null | Promise<string | null>;
 }
 
 interface RequiredOption {
@@ -196,10 +198,11 @@ export interface UseDataCardReturn<TData extends Record<string, unknown>> {
   /** Blocks edits while changes are prepared and saved. */
   readonly isSaveLocked: boolean;
   /**
-   * Locks, then validates required fields and runs `onValueCommitted` for the
+   * Locks, then validates required fields and runs `validate` for the
    * changed ones. Returns the changes and stays locked on success; returns
    * `null` and releases the lock when a field is invalid. Never persists.
-   * Throws when called while already locked.
+   * Throws when called while already locked, and releases the lock and
+   * rethrows when a `validate` throws instead of returning a message.
    */
   commitChanges: () => Promise<Partial<TData> | null>;
   /** Adopts a confirmed record as the saved record and drops unsaved changes. Does not release the lock. */

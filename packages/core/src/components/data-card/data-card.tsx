@@ -57,7 +57,7 @@ function focusable(root: HTMLElement | null, within?: string): HTMLElement | und
  * rather than rethrow, as a rethrow would surface as an unhandled rejection.
  */
 function reportSaveFailure(error: unknown) {
-  console.error("[DataCard] onSave failed:", error);
+  console.error("[DataCard] Save failed:", error);
 }
 
 const labelText = (label: DataCardFieldLabel) => (typeof label === "string" ? label : label.value);

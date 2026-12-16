@@ -186,6 +186,7 @@ The secondary Button and the neutral Badge and Alert read the same `--secondary`
 - New `--brand-{surface,surface-hover,border,solid,solid-hover,text,contrast,indicator}` roles read steps 3, 4, 6, 9, 10, 11, contrast and 9. They are bridged as `brand-*` utilities.
 - `--primary` and `--primary-foreground` alias `--brand-solid` and `--brand-contrast`. `--secondary` and `--secondary-foreground` alias `--brand-surface` and `--brand-text` and are deprecated.
 - The secondary Button reads `brand-surface`, `brand-text` and `brand-surface-hover`.
-- The neutral fills (`surface`, `surface-hover`, `solid`, `solid-hover`, `contrast`) read the gray scale per mode. In the default palette they keep the same values. The neutral text, border and indicator still read the system tokens.
+- Each palette sets a 12-step neutral scale, `--primitive-neutral-{1..12}`, from Radix: `gray` (default), `mauve` (bloom) and `sand` (cream). The neutral fills read steps 3 (`surface`), 4 (`surface-hover`), 5 (`solid`), 6 (`solid-hover`) and 12 (`contrast`). The neutral text, border and indicator still read the system tokens.
+- The system tokens of the default palette still read the Tailwind gray scale (`--primitive-gray-{50..950}`), because Radix `gray` has other values (text `#202020` instead of `#0a0a0a`). Moving them to the neutral scale is a later step.
 
 The brand surface roles use opaque steps, not alpha steps as the hue roles do, because the default palette's gray scale has no alpha steps. The Theme Generator proposes the same eight brand roles on alpha steps. Which one to use is open. `--ring` still mixes `--primary`; moving it to a brand step is a later step.

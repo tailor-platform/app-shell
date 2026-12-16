@@ -21,6 +21,19 @@
   --primitive-brand-11: #454acb;
   --primitive-brand-12: #232966;
   --primitive-brand-contrast: #ffffff;
+  /* Neutral scale: Radix sand, 12 steps. The neutral roles (7) read it. */
+  --primitive-neutral-1: #fdfdfc;
+  --primitive-neutral-2: #f9f9f8;
+  --primitive-neutral-3: #f1f0ef;
+  --primitive-neutral-4: #e9e8e6;
+  --primitive-neutral-5: #e2e1de;
+  --primitive-neutral-6: #dad9d6;
+  --primitive-neutral-7: #cfceca;
+  --primitive-neutral-8: #bcbbb5;
+  --primitive-neutral-9: #8d8d86;
+  --primitive-neutral-10: #82827c;
+  --primitive-neutral-11: #63635e;
+  --primitive-neutral-12: #21201c;
   --accent: rgb(245, 238, 228);
   --accent-foreground: rgba(16, 18, 43, 1);
 
@@ -74,6 +87,19 @@
   --primitive-brand-11: #a3acff;
   --primitive-brand-12: #dadffe;
   --primitive-brand-contrast: rgba(16, 18, 43, 1);
+  /* Neutral scale: Radix sand dark, 12 steps. The neutral roles (7) read it. */
+  --primitive-neutral-1: #111110;
+  --primitive-neutral-2: #191918;
+  --primitive-neutral-3: #222221;
+  --primitive-neutral-4: #2a2a28;
+  --primitive-neutral-5: #31312e;
+  --primitive-neutral-6: #3b3a37;
+  --primitive-neutral-7: #494844;
+  --primitive-neutral-8: #62605b;
+  --primitive-neutral-9: #6f6d66;
+  --primitive-neutral-10: #7c7b74;
+  --primitive-neutral-11: #b5b3ad;
+  --primitive-neutral-12: #eeeeec;
   --accent: rgb(50, 44, 38);
   --accent-foreground: rgba(247, 244, 238, 1);
 

@@ -101,6 +101,22 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalled();
   });
 
+  it("secondary variant reads the bridged brand surface roles", () => {
+    const bridge = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../../assets/theme.bridge.css"),
+      "utf8",
+    );
+    render(<Button variant="secondary">Secondary</Button>);
+    const classes = screen.getByRole("button").className.split(/\s+/);
+
+    expect(classes).toContain("astw:bg-brand-surface");
+    expect(classes).toContain("astw:text-brand-text");
+    expect(classes).toContain("astw:hover:bg-brand-surface-hover");
+    for (const token of ["brand-surface", "brand-text", "brand-surface-hover"]) {
+      expect(bridge).toContain(`--color-${token}:`);
+    }
+  });
+
   it("destructive variant uses only bridged danger utilities", () => {
     // Precompiled `astw:` utilities emit no CSS when their token is missing
     // from the Tailwind bridge, so check every danger class the variant uses.
@@ -141,7 +157,7 @@ describe("Button", () => {
     expect(screen.getByRole("button").className).toContain("border");
 
     rerender(<Button variant="secondary">Secondary</Button>);
-    expect(screen.getByRole("button").className).toContain("bg-secondary");
+    expect(screen.getByRole("button").className).toContain("bg-brand-surface");
 
     rerender(<Button variant="ghost">Ghost</Button>);
     expect(screen.getByRole("button").className).toContain("hover:bg-accent");

@@ -14,8 +14,8 @@ const assetsDir = join(dirname(fileURLToPath(import.meta.url)), "../src/assets")
 const bridge = readFileSync(join(assetsDir, "theme.bridge.css"), "utf8");
 const defaultTheme = readFileSync(join(assetsDir, "themes/default.css"), "utf8");
 
-/** Semantic colour roles: 5 intents x 8 roles, named `--{intent}-{role}`. */
-const SEMANTIC_PREFIX = "(?:info|success|warning|danger|neutral)";
+/** Semantic colour roles: 6 intents x 8 roles, named `--{intent}-{role}`. */
+const SEMANTIC_PREFIX = "(?:brand|info|success|warning|danger|neutral)";
 
 /** Token names defined in the default palette for a given prefix, e.g. `alert`. */
 function definedTokens(prefix: string): string[] {
@@ -65,8 +65,8 @@ describe("theme bridge", () => {
   });
 
   it("bridges all 40 semantic colour roles", () => {
-    // 5 intents x 8 roles, pinned for the same reason as the alert count.
-    expect(bridgedTokens(SEMANTIC_PREFIX).size).toBe(40);
+    // 6 intents x 8 roles, pinned for the same reason as the alert count.
+    expect(bridgedTokens(SEMANTIC_PREFIX).size).toBe(48);
   });
 
   it.each([

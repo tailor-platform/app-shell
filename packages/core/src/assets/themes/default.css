@@ -8,10 +8,26 @@
   color-scheme: light;
 
   /* ── 1. BRAND ─────────────────────────────────────────────────────────── */
-  --primary: var(--primitive-gray-900);
-  --primary-foreground: var(--primitive-gray-50);
-  --secondary: var(--primitive-gray-100);
-  --secondary-foreground: var(--primitive-gray-900);
+  /* Brand scale: 12 steps + contrast. The default palette is monochrome, so
+     its steps read the gray scale. The brand roles (7) read these steps. */
+  --primitive-brand-1: var(--primitive-gray-50);
+  --primitive-brand-2: var(--primitive-gray-100);
+  --primitive-brand-3: var(--primitive-gray-100);
+  --primitive-brand-4: var(--primitive-gray-200);
+  --primitive-brand-5: var(--primitive-gray-200);
+  --primitive-brand-6: var(--primitive-gray-300);
+  --primitive-brand-7: var(--primitive-gray-400);
+  --primitive-brand-8: var(--primitive-gray-500);
+  --primitive-brand-9: var(--primitive-gray-900);
+  --primitive-brand-10: var(--primitive-gray-800);
+  --primitive-brand-11: var(--primitive-gray-900);
+  --primitive-brand-12: var(--primitive-gray-950);
+  --primitive-brand-contrast: var(--primitive-gray-50);
+  --primary: var(--brand-solid);
+  --primary-foreground: var(--brand-contrast);
+  /* Deprecated: aliases of the brand surface role. Read --brand-surface. */
+  --secondary: var(--brand-surface);
+  --secondary-foreground: var(--brand-text);
   --accent: rgb(237, 237, 237);
   --accent-foreground: var(--primitive-gray-950);
 
@@ -66,10 +82,23 @@
   color-scheme: dark;
 
   /* ── 1. BRAND (dark) ──────────────────────────────────────────────────── */
-  --primary: var(--primitive-gray-200);
-  --primary-foreground: var(--primitive-gray-900);
-  --secondary: var(--primitive-gray-800);
-  --secondary-foreground: var(--primitive-gray-50);
+  --primitive-brand-1: var(--primitive-gray-950);
+  --primitive-brand-2: var(--primitive-gray-900);
+  --primitive-brand-3: var(--primitive-gray-800);
+  --primitive-brand-4: var(--primitive-gray-700);
+  --primitive-brand-5: var(--primitive-gray-700);
+  --primitive-brand-6: var(--primitive-gray-600);
+  --primitive-brand-7: var(--primitive-gray-500);
+  --primitive-brand-8: var(--primitive-gray-400);
+  --primitive-brand-9: var(--primitive-gray-200);
+  --primitive-brand-10: var(--primitive-gray-300);
+  --primitive-brand-11: var(--primitive-gray-50);
+  --primitive-brand-12: var(--primitive-gray-50);
+  --primitive-brand-contrast: var(--primitive-gray-900);
+  --primary: var(--brand-solid);
+  --primary-foreground: var(--brand-contrast);
+  --secondary: var(--brand-surface);
+  --secondary-foreground: var(--brand-text);
   --accent: rgb(48, 48, 48);
   --accent-foreground: var(--primitive-gray-50);
 
@@ -378,23 +407,33 @@
  *
  * Declared for both `:root` and `.dark` so a nested `.dark` wrapper re-resolves
  * the roles against its own hue scales (6). The values are identical in both
- * selectors; only the hue scales differ per mode. The one per-mode exception,
- * `--warning-text`, is declared in the `.dark` rule after this block.
+ * selectors; only the scales differ per mode. The per-mode exceptions,
+ * `--warning-text` and the neutral fills, are declared in the `.dark` rule
+ * after this block.
  *
- * Roles: `--{info|success|warning|danger|neutral}-{surface|surface-hover|
+ * Roles: `--{brand|info|success|warning|danger|neutral}-{surface|surface-hover|
  * border|solid|solid-hover|text|contrast|indicator}`. Hue intents read the hue
- * scales; `neutral` reads the system tokens. `--status-*` and `--alert-*` below
- * are aliases of these roles, so both families agree by construction.
+ * scales; `brand` reads the palette's brand scale (`--primitive-brand-*`);
+ * `neutral` fills read the gray scale, and its text and border read the
+ * system tokens. `--status-*` and `--alert-*` below are aliases of these roles, so both families agree by construction.
  */
 :root,
 .dark {
-  --neutral-surface: var(--muted);
-  --neutral-surface-hover: var(--accent);
+  --brand-surface: var(--primitive-brand-3);
+  --brand-surface-hover: var(--primitive-brand-4);
+  --brand-border: var(--primitive-brand-6);
+  --brand-solid: var(--primitive-brand-9);
+  --brand-solid-hover: var(--primitive-brand-10);
+  --brand-text: var(--primitive-brand-11);
+  --brand-contrast: var(--primitive-brand-contrast);
+  --brand-indicator: var(--primitive-brand-9);
+  --neutral-surface: var(--primitive-gray-100);
+  --neutral-surface-hover: color-mix(in srgb, var(--primitive-gray-100), var(--primitive-gray-200));
   --neutral-border: var(--border);
-  --neutral-solid: var(--secondary);
-  --neutral-solid-hover: var(--accent);
+  --neutral-solid: var(--primitive-gray-100);
+  --neutral-solid-hover: color-mix(in srgb, var(--primitive-gray-100), var(--primitive-gray-200));
   --neutral-text: var(--foreground);
-  --neutral-contrast: var(--secondary-foreground);
+  --neutral-contrast: var(--primitive-gray-900);
   --neutral-indicator: var(--muted-foreground);
   --info-surface: var(--primitive-blue-a3);
   --info-surface-hover: var(--primitive-blue-a4);
@@ -459,6 +498,21 @@
 .dark {
   /* Warning text: step 12 on the light surface, step 11 on the dark one. */
   --warning-text: var(--primitive-amber-11);
+  /* Neutral fills read the gray scale per mode, so a palette's brand colour
+     does not reach them. */
+  --neutral-surface: var(--primitive-gray-800);
+  --neutral-surface-hover: color-mix(
+    in srgb,
+    var(--primitive-gray-800) 62%,
+    var(--primitive-gray-700)
+  );
+  --neutral-solid: var(--primitive-gray-800);
+  --neutral-solid-hover: color-mix(
+    in srgb,
+    var(--primitive-gray-800) 62%,
+    var(--primitive-gray-700)
+  );
+  --neutral-contrast: var(--primitive-gray-50);
 }
 
 /*

@@ -7,10 +7,20 @@
   color-scheme: light;
 
   /* ── 1. BRAND ─────────────────────────────────────────────────────────── */
-  --primary: rgba(83, 90, 232, 1);
-  --primary-foreground: rgba(255, 255, 255, 1);
-  --secondary: rgb(216, 217, 244);
-  --secondary-foreground: rgba(23, 23, 23, 1);
+  /* Brand scale from #535ae8 (Radix generator). --primary, --secondary and the brand roles read it. */
+  --primitive-brand-1: #f7f8f9;
+  --primitive-brand-2: #f1f3fa;
+  --primitive-brand-3: #e8ebfa;
+  --primitive-brand-4: #dbe2fe;
+  --primitive-brand-5: #cdd6ff;
+  --primitive-brand-6: #bbc8ff;
+  --primitive-brand-7: #a6b4f9;
+  --primitive-brand-8: #8898f1;
+  --primitive-brand-9: #535ae8;
+  --primitive-brand-10: #494fd0;
+  --primitive-brand-11: #454acb;
+  --primitive-brand-12: #232966;
+  --primitive-brand-contrast: #ffffff;
   --accent: rgb(233, 234, 248);
   --accent-foreground: rgba(16, 18, 43, 1);
 
@@ -50,10 +60,20 @@
   color-scheme: dark;
 
   /* ── 1. BRAND (dark) ─────────────────────────────────────────────────── */
-  --primary: rgba(131, 138, 247, 1);
-  --primary-foreground: rgba(16, 18, 43, 1);
-  --secondary: rgb(45, 48, 72);
-  --secondary-foreground: rgba(248, 249, 252, 1);
+  /* Brand scale from #838af7. Dark text on step 9: white is below 4.5:1. */
+  --primitive-brand-1: #080913;
+  --primitive-brand-2: #141523;
+  --primitive-brand-3: #202245;
+  --primitive-brand-4: #282a60;
+  --primitive-brand-5: #333571;
+  --primitive-brand-6: #3e4281;
+  --primitive-brand-7: #4c5097;
+  --primitive-brand-8: #5c61b5;
+  --primitive-brand-9: #838af7;
+  --primitive-brand-10: #787eea;
+  --primitive-brand-11: #a3acff;
+  --primitive-brand-12: #dadffe;
+  --primitive-brand-contrast: rgba(16, 18, 43, 1);
   --accent: rgb(50, 53, 72);
   --accent-foreground: rgba(248, 249, 252, 1);
 

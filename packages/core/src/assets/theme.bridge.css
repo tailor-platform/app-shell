@@ -237,6 +237,14 @@
   --color-alert-info-foreground-muted: var(--alert-info-foreground-muted);
   --color-alert-info-border: var(--alert-info-border);
 
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-surface-hover: var(--brand-surface-hover);
+  --color-brand-border: var(--brand-border);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-solid-hover: var(--brand-solid-hover);
+  --color-brand-text: var(--brand-text);
+  --color-brand-contrast: var(--brand-contrast);
+  --color-brand-indicator: var(--brand-indicator);
   --color-neutral-surface: var(--neutral-surface);
   --color-neutral-surface-hover: var(--neutral-surface-hover);
   --color-neutral-border: var(--neutral-border);

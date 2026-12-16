@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 import { Button } from "../button";
 import { Card } from "../card";
 import { Field } from "../field";
-import { Grid } from "../grid";
 import { Text } from "../text";
 import { Tooltip } from "../tooltip";
 import { getNestedValue, renderField } from "../description-card/field-renderers";
 import { FieldEditor } from "./editors";
 import { useDataCardT } from "./i18n";
+import { GRID_CLASS, spanClass } from "./layout";
 import { getEditableFields, isDivider, type EditableFieldView } from "./use-data-card";
 import type { DataCardField, DataCardFieldLabel, DataCardProps } from "./types";
 
@@ -112,10 +112,20 @@ interface FieldCellProps {
   editing: boolean;
   locked: boolean;
   error?: string;
+  className?: string;
   onChange: (value: unknown) => void;
 }
 
-function FieldCell({ field, data, editor, editing, locked, error, onChange }: FieldCellProps) {
+function FieldCell({
+  field,
+  data,
+  editor,
+  editing,
+  locked,
+  error,
+  className,
+  onChange,
+}: FieldCellProps) {
   const label = labelText(field.label);
   const { hint, icon } = typeof field.label === "string" ? {} : field.label;
   const showEditor = editing && editor != null;
@@ -124,7 +134,11 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
   const labelId = React.useId();
 
   return (
-    <Field.Root invalid={showEditor && error != null} data-data-card-field="">
+    <Field.Root
+      invalid={showEditor && error != null}
+      data-data-card-field=""
+      className={cn("astw:min-w-0 astw:items-stretch", className)}
+    >
       <div className={LABEL_ROW}>
         <Field.Label
           id={labelId}
@@ -361,31 +375,26 @@ export function DataCard<TData extends Record<string, unknown>>({
         {sections.map((fields, index) => (
           <React.Fragment key={index}>
             {index > 0 && <hr className="astw:h-px astw:border-none astw:bg-border" />}
-            <Grid maxColumns={maxColumns} gapX={6} gapY={4}>
-              {fields.map((field, fieldIndex) => {
-                const cell = (
-                  <FieldCell
-                    key={`${field.key}-${fieldIndex}`}
-                    field={field}
-                    data={record}
-                    editor={editorFor.get(field.key)}
-                    editing={editing}
-                    locked={locked}
-                    error={errors[field.key]}
-                    onChange={(next) =>
-                      card.updateField(field.key as keyof TData & string, next as never)
-                    }
-                  />
-                );
-                return field.colSpan == null ? (
-                  cell
-                ) : (
-                  <Grid.Item key={`${field.key}-${fieldIndex}`} colSpan={field.colSpan}>
-                    {cell}
-                  </Grid.Item>
-                );
-              })}
-            </Grid>
+            <div
+              data-slot="data-card-grid"
+              className={cn("astw:grid astw:gap-x-6 astw:gap-y-4", GRID_CLASS[maxColumns])}
+            >
+              {fields.map((field, fieldIndex) => (
+                <FieldCell
+                  key={`${field.key}-${fieldIndex}`}
+                  field={field}
+                  data={record}
+                  editor={editorFor.get(field.key)}
+                  editing={editing}
+                  locked={locked}
+                  error={errors[field.key]}
+                  className={spanClass(field.colSpan, maxColumns)}
+                  onChange={(next) =>
+                    card.updateField(field.key as keyof TData & string, next as never)
+                  }
+                />
+              ))}
+            </div>
           </React.Fragment>
         ))}
       </div>
@@ -399,7 +408,7 @@ export function DataCard<TData extends Record<string, unknown>>({
         data-slot="data-card"
         data-mode={editing ? "edit" : "view"}
         aria-busy={locked || undefined}
-        className={cn(className)}
+        className={cn("astw:@container", className)}
         style={style}
         onKeyDown={handleKeyDown}
       >

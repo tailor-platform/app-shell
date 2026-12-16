@@ -6,6 +6,7 @@ import { cn } from "../../lib/utils";
 import type { DescriptionCardProps, FieldConfig, FieldDefinition, ResolvedField } from "./types";
 import { isDivider, isFieldDefinition } from "./types";
 import { renderField, shouldHideField, isFullWidthField, getNestedValue } from "./field-renderers";
+import { LabelTooltip } from "./label-tooltip";
 import { Text } from "../text";
 
 // ============================================================================
@@ -91,11 +92,18 @@ function resolveFieldsWithSections<TData extends object>(
 
 interface DescriptionItemProps {
   label: string;
+  tooltip?: string;
   children: React.ReactNode;
   fullWidth?: boolean;
 }
 
-function DescriptionItem({ label, children, fullWidth }: DescriptionItemProps) {
+function DescriptionItem({ label, tooltip, children, fullWidth }: DescriptionItemProps) {
+  const labelText = (
+    <Text.p variant="label-md" className="astw:text-muted-foreground astw:leading-none">
+      {label}
+    </Text.p>
+  );
+
   return (
     <div
       className={cn(
@@ -103,9 +111,15 @@ function DescriptionItem({ label, children, fullWidth }: DescriptionItemProps) {
         fullWidth && "astw:col-span-full",
       )}
     >
-      <Text.p variant="label-md" className="astw:text-muted-foreground astw:leading-none">
-        {label}
-      </Text.p>
+      {tooltip ? (
+        <div className="astw:flex astw:items-center astw:gap-1">
+          {labelText}
+          {/* Taller than the label; the margin keeps values level with fields that have no tooltip */}
+          <LabelTooltip label={label} tooltip={tooltip} className="astw:-my-1" />
+        </div>
+      ) : (
+        labelText
+      )}
       <div className="astw:min-w-0">{children}</div>
     </div>
   );
@@ -177,7 +191,7 @@ export function DescriptionCard<TData extends object = Record<string, unknown>>(
         {regularFields.length > 0 && (
           <div className={gridClasses}>
             {regularFields.map((field) => (
-              <DescriptionItem key={field.id} label={field.label}>
+              <DescriptionItem key={field.id} label={field.label} tooltip={field.meta?.tooltip}>
                 {renderField(field)}
               </DescriptionItem>
             ))}
@@ -188,7 +202,12 @@ export function DescriptionCard<TData extends object = Record<string, unknown>>(
         {fullWidthFields.length > 0 && (
           <div className={gridClasses}>
             {fullWidthFields.map((field) => (
-              <DescriptionItem key={field.id} label={field.label} fullWidth>
+              <DescriptionItem
+                key={field.id}
+                label={field.label}
+                tooltip={field.meta?.tooltip}
+                fullWidth
+              >
                 {renderField(field)}
               </DescriptionItem>
             ))}

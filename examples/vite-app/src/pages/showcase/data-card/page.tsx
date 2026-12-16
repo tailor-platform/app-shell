@@ -116,9 +116,12 @@ const labelOf = (options: { value: string; label: string }[]) => (value: string 
 const DETAIL_FIELDS: DataCardFieldConfig<PurchaseOrder>[] = [
   {
     key: "status",
-    label: { value: "Status", hint: "Changes as the order moves through approval." },
+    label: "Status",
     type: "badge",
-    meta: { badgeVariantMap: { CONFIRMED: "outline-info" } },
+    meta: {
+      tooltip: "Changes as the order moves through approval.",
+      badgeVariantMap: { CONFIRMED: "outline-info" },
+    },
   },
   { key: "number", label: "PO number", meta: { copyable: true } },
   {
@@ -165,6 +168,7 @@ const SHIPPING_FIELDS: DataCardFieldConfig<PurchaseOrder>[] = [
     edit: {
       editorType: "combobox",
       editorOptions: { options: WAREHOUSES, required: true },
+      tooltip: "Tokyo Central is closed for stocktake.",
       validate: (value) => (value === "tokyo" ? "Tokyo Central is closed for stocktake." : null),
     },
   },
@@ -175,9 +179,9 @@ const SHIPPING_FIELDS: DataCardFieldConfig<PurchaseOrder>[] = [
   },
   {
     key: "total",
-    label: { value: "Total", hint: "Calculated from the lines." },
+    label: "Total",
     type: "money",
-    meta: { currencyKey: "currency" },
+    meta: { tooltip: "Calculated from the lines.", currencyKey: "currency" },
   },
 ];
 

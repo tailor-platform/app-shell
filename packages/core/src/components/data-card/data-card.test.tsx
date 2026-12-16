@@ -31,7 +31,7 @@ const ORDER: Order = {
 };
 
 const FIELDS: DataCardFieldConfig<Order>[] = [
-  { key: "status", label: { value: "Status", hint: "Set by the approval flow." } },
+  { key: "status", label: "Status", meta: { tooltip: "Set by the approval flow." } },
   {
     key: "shipTo",
     label: "Ship to",
@@ -183,11 +183,37 @@ describe("DataCard", () => {
     expect(screen.getByRole("group", { name: "Created by" }).textContent).toBe("Priya Nair");
   });
 
-  it("shows a label hint in both modes", async () => {
+  it("shows meta.tooltip in both modes", async () => {
     const user = userEvent.setup();
     renderCard(<OrderCard onSave={() => {}} />);
     expect(button("Status: Set by the approval flow.")).toBeDefined();
     await user.click(button("Edit"));
+    expect(button("Status: Set by the approval flow.")).toBeDefined();
+  });
+
+  it("shows edit.tooltip only while the field has an editor", async () => {
+    const user = userEvent.setup();
+    const fields: DataCardFieldConfig<Order>[] = [
+      {
+        key: "shipTo",
+        label: "Ship to",
+        meta: { tooltip: "Where the goods go." },
+        edit: { editorType: "text", tooltip: "Use the warehouse code." },
+      },
+      {
+        key: "status",
+        label: "Status",
+        meta: { tooltip: "Set by the approval flow." },
+        edit: { editorType: "text", tooltip: "Pick a status.", canEdit: () => false },
+      },
+    ];
+    renderCard(<OrderCard fields={fields} onSave={() => {}} />);
+    expect(button("Ship to: Where the goods go.")).toBeDefined();
+
+    await user.click(button("Edit"));
+    expect(button("Ship to: Use the warehouse code.")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Ship to: Where the goods go." })).toBeNull();
+    // `canEdit` keeps this one read-only, so its display tooltip stays
     expect(button("Status: Set by the approval flow.")).toBeDefined();
   });
 

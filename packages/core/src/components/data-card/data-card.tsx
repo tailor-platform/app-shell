@@ -1,5 +1,4 @@
 import * as React from "react";
-import { InfoIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "../button";
@@ -8,11 +7,12 @@ import { Field } from "../field";
 import { Text } from "../text";
 import { Tooltip } from "../tooltip";
 import { getNestedValue, renderField } from "../description-card/field-renderers";
+import { LabelTooltip } from "../description-card/label-tooltip";
 import { FieldEditor } from "./editors";
 import { useDataCardT } from "./i18n";
 import { GRID_CLASS, spanClass } from "./layout";
 import { getEditableFields, isDivider, type EditableFieldView } from "./use-data-card";
-import type { DataCardField, DataCardFieldLabel, DataCardProps } from "./types";
+import type { DataCardField, DataCardProps } from "./types";
 
 // ============================================================================
 // Layout contract
@@ -23,7 +23,7 @@ import type { DataCardField, DataCardFieldLabel, DataCardProps } from "./types";
 // the modes, or fields move:
 //
 // - the label row has a fixed height whatever it holds (label, required
-//   marker, hint, icon);
+//   marker, tooltip);
 // - view values sit in `ValueSlot`, which reserves an input's height;
 // - the header's action area has a fixed height and the title never wraps.
 //
@@ -47,7 +47,7 @@ function focusable(root: HTMLElement | null, within?: string): HTMLElement | und
     (element) =>
       element.tabIndex >= 0 &&
       !element.matches(':disabled, input[type="hidden"]') &&
-      !element.closest('[aria-hidden="true"], [data-slot="data-card-label-hint"]'),
+      !element.closest('[aria-hidden="true"], [data-slot="label-tooltip"]'),
   );
 }
 
@@ -59,8 +59,6 @@ function focusable(root: HTMLElement | null, within?: string): HTMLElement | und
 function reportSaveFailure(error: unknown) {
   console.error("[DataCard] Save failed:", error);
 }
-
-const labelText = (label: DataCardFieldLabel) => (typeof label === "string" ? label : label.value);
 
 // ============================================================================
 // Field parts
@@ -85,26 +83,6 @@ function ValueSlot({ labelId, children }: { labelId: string; children: React.Rea
   );
 }
 
-function LabelHint({ label, hint, icon }: { label: string; hint: string; icon?: React.ReactNode }) {
-  return (
-    <Tooltip.Root>
-      <Tooltip.Trigger
-        render={
-          <button
-            type="button"
-            data-slot="data-card-label-hint"
-            aria-label={`${label}: ${hint}`}
-            className="astw:inline-flex astw:size-4 astw:shrink-0 astw:items-center astw:justify-center astw:rounded-sm astw:text-muted-foreground astw:hover:text-foreground"
-          />
-        }
-      >
-        {icon ?? <InfoIcon className="astw:size-3.5" aria-hidden="true" />}
-      </Tooltip.Trigger>
-      <Tooltip.Content position={{ side: "top" }}>{hint}</Tooltip.Content>
-    </Tooltip.Root>
-  );
-}
-
 interface FieldCellProps {
   field: AnyField;
   data: Record<string, unknown>;
@@ -126,9 +104,9 @@ function FieldCell({
   className,
   onChange,
 }: FieldCellProps) {
-  const label = labelText(field.label);
-  const { hint, icon } = typeof field.label === "string" ? {} : field.label;
+  const { label } = field;
   const showEditor = editing && editor != null;
+  const tooltip = (showEditor ? editor.edit.tooltip : undefined) ?? field.meta?.tooltip;
   const value = getNestedValue(data, field.key);
   const { render } = field;
   const labelId = React.useId();
@@ -147,15 +125,7 @@ function FieldCell({
         >
           {label}
         </Field.Label>
-        {hint ? (
-          <LabelHint label={label} hint={hint} icon={icon} />
-        ) : (
-          icon && (
-            <span className="astw:inline-flex astw:shrink-0 astw:text-muted-foreground">
-              {icon}
-            </span>
-          )
-        )}
+        {tooltip && <LabelTooltip label={label} tooltip={tooltip} />}
       </div>
       {showEditor ? (
         <>

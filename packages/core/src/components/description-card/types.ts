@@ -30,7 +30,8 @@ export type DateFormat = "short" | "medium" | "long" | "relative";
 // ============================================================================
 
 /**
- * Metadata for field-specific rendering options
+ * Display settings for a field. `tooltip` applies to every field; the others
+ * apply to the built-in `type` renderers.
  */
 export interface FieldMeta {
   /** Show copy button for this field */
@@ -62,7 +63,7 @@ export interface FieldMeta {
   referenceIdKey?: string;
   /** Base URL pattern for reference links (use {id} as placeholder) */
   referenceUrlPattern?: string;
-  /** Tooltip text */
+  /** Hint shown in a tooltip from an info icon next to the label. Applies to every `type` and to `render`. */
   tooltip?: string;
   /** Truncate text after this many lines (shows tooltip with full text) */
   truncateLines?: number;
@@ -101,13 +102,14 @@ export interface FieldDefinition<TData extends object = Record<string, unknown>>
   key: string;
   /** Display label for the field */
   label: string;
-  /** Type-specific metadata */
+  /** Display settings, such as a tooltip or the options of a `type` */
   meta?: FieldMeta;
   /** Behavior when value is empty (defaults to "dash") */
   emptyBehavior?: EmptyBehavior;
   /**
    * Draws the field from `data` instead of using `type`. Wins over `type` and
-   * replaces the built-in output, so `meta` is not applied. Still runs when the
+   * replaces the built-in output, so `meta` is not applied apart from
+   * `meta.tooltip`, which belongs to the label. Still runs when the
    * value at `key` is empty; `emptyBehavior: "hide"` is checked first.
    */
   render?: FieldRender<TData>;
@@ -163,7 +165,7 @@ export interface ResolvedField {
   value: unknown;
   /** Empty behavior */
   emptyBehavior: EmptyBehavior;
-  /** Field metadata */
+  /** Display settings */
   meta?: FieldMeta;
   /** Full data object (for accessing related keys) */
   data: Record<string, unknown>;

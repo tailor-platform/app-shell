@@ -5,6 +5,7 @@
  */
 
 import { describe, expectTypeOf, it } from "vitest";
+import { DescriptionCard } from "../description-card";
 import { DataCard, useDataCard, type DataCardFieldConfig } from "./index";
 
 type Order = {
@@ -29,7 +30,7 @@ describe("DataCard types", () => {
         type: "badge",
         meta: { badgeLabelMap: { draft: "Draft" } },
       },
-      { key: "address.city", label: { value: "City", hint: "From the address book." } },
+      { key: "address.city", label: "City", meta: { tooltip: "From the address book." } },
       { type: "divider" },
       {
         key: "shipTo",
@@ -39,6 +40,7 @@ describe("DataCard types", () => {
           editorType: "combobox",
           editorOptions: { options: [{ value: "osaka", label: "Osaka DC" }], required: true },
           canEdit: (data) => data.status === "draft",
+          tooltip: "Only open warehouses are listed.",
           validate: (value, data) => {
             expectTypeOf(value).toEqualTypeOf<string>();
             expectTypeOf(data).toEqualTypeOf<Readonly<Order>>();
@@ -48,6 +50,15 @@ describe("DataCard types", () => {
       },
       { key: "quantity", label: "Quantity", edit: { editorType: "number" } },
     ];
+    expectTypeOf(fields).toBeArray();
+  });
+
+  it("shares one fields array with DescriptionCard", () => {
+    const fields: DataCardFieldConfig<Order>[] = [
+      { key: "status", label: "Status", meta: { tooltip: "Set by the approval flow." } },
+      { key: "shipTo", label: "Ship to", colSpan: "full", edit: { editorType: "text" } },
+    ];
+    <DescriptionCard data={order} title="Order" fields={fields} />;
     expectTypeOf(fields).toBeArray();
   });
 

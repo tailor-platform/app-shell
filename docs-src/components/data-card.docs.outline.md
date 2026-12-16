@@ -37,17 +37,17 @@ Each card holds the whole record, but only its own fields change, so build the c
 
 ## Fields
 
-A field takes `DescriptionCard`'s settings — `key`, `label`, `type`, `meta`, `render` — and `{ type: "divider" }` starts a new group. `emptyBehavior: "hide"` isn't supported, as hiding a field would move the others.
+A field takes `DescriptionCard`'s settings — `key`, `label`, `type`, `meta`, `render` — and `{ type: "divider" }` starts a new group. One `fields` array works for both cards. `emptyBehavior: "hide"` isn't supported, as hiding a field would move the others.
 
-| Setting   | Type                                                                           | Description                                                                                           |
-| --------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `key`     | `string`                                                                       | The property shown. Display-only fields may use a dot path; editable fields name a top-level property |
-| `label`   | `string \| { value: string; hint?: string; icon?: ReactNode }`                 | The label. `hint` shows in a tooltip in both modes; `icon` sits next to the label                     |
-| `type`    | `"text" \| "badge" \| "money" \| "date" \| "link" \| "address" \| "reference"` | How the value is shown, as in `DescriptionCard`. Default: `"text"`                                    |
-| `meta`    | `FieldMeta`                                                                    | Display options for the `type`, as in `DescriptionCard`                                               |
-| `render`  | `(data) => ReactNode`                                                          | Draws the value yourself in view mode                                                                 |
-| `colSpan` | `number \| "full"`                                                             | Columns the field covers, at most those shown                                                         |
-| `edit`    | see below                                                                      | Makes the field editable. Leave it out for a display-only field                                       |
+| Setting   | Type                                                                           | Description                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `key`     | `string`                                                                       | The property shown. Display-only fields may use a dot path; editable fields name a top-level property                              |
+| `label`   | `string`                                                                       | The label                                                                                                                          |
+| `type`    | `"text" \| "badge" \| "money" \| "date" \| "link" \| "address" \| "reference"` | How the value is shown, as in `DescriptionCard`. Default: `"text"`                                                                 |
+| `meta`    | `FieldMeta`                                                                    | Display settings, as in `DescriptionCard`: the options of the `type`, and `tooltip` for a hint from an info icon next to the label |
+| `render`  | `(data) => ReactNode`                                                          | Draws the value yourself in view mode                                                                                              |
+| `colSpan` | `number \| "full"`                                                             | Columns the field covers, at most those shown                                                                                      |
+| `edit`    | see below                                                                      | Makes the field editable. Leave it out for a display-only field                                                                    |
 
 ### `edit`
 
@@ -59,6 +59,7 @@ The editor kinds a field accepts follow its value type: `string` takes `text`, `
 | `editorOptions` | depends on `editorType`                                      | `required` for all; `placeholder`; `rows` (textarea); `min` / `max` / `step` (number); `options` (combobox, required)                                                                                |
 | `canEdit`       | `(data) => boolean`                                          | Whether the field can be edited, checked against the saved record so an unsaved edit never adds or removes editors. When `false` it keeps its value and is left out of validation and of the changes |
 | `validate`      | `(value, data) => string \| null \| Promise<string \| null>` | Checks a changed value on save. Return a message to show it under the field and stop the save, or `null` when it's valid. For a server check, catch a failed request and return a message too        |
+| `tooltip`       | `string`                                                     | Replaces `meta.tooltip` while the field shows its editor, for guidance on what to enter                                                                                                              |
 
 When no field can be edited, the card has no Edit button.
 

@@ -12,6 +12,7 @@ type AnyEditor = {
   editorType: string;
   editorOptions?: { required?: boolean };
   canEdit?: (data: never) => boolean;
+  tooltip?: string;
   validate?: (value: never, data: never) => string | null | Promise<string | null>;
 };
 

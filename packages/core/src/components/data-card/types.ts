@@ -28,6 +28,11 @@ interface EditorBase<TData, TValue> {
    * as a throw only stops the save. `data` includes the other unsaved changes.
    */
   validate?: (value: TValue, data: Readonly<TData>) => string | null | Promise<string | null>;
+  /**
+   * Replaces `meta.tooltip` while the field shows its editor, for guidance on
+   * what to enter. A field `canEdit` blocks keeps showing `meta.tooltip`.
+   */
+  tooltip?: string;
 }
 
 interface RequiredOption {
@@ -104,27 +109,14 @@ export type DataCardEditor<TData, TValue> = [NonNullable<TValue>] extends [never
       : never;
 
 /**
- * A field label. Use the object form to add a hint (shown in a tooltip in
- * both modes) or an icon next to the label. Neither affects editability.
- */
-export type DataCardFieldLabel =
-  | string
-  | {
-      value: string;
-      hint?: string;
-      icon?: ReactNode;
-    };
-
-/**
  * Display settings, the same as a `DescriptionCard` field so one `fields`
  * array can describe both cards. `emptyBehavior: "hide"` isn't supported:
  * hiding a field would move the others when editing starts.
  */
 type DisplayField<TData extends Record<string, unknown>> = Omit<
   FieldDefinition<TData>,
-  "label" | "emptyBehavior"
+  "emptyBehavior"
 > & {
-  label: DataCardFieldLabel;
   /** Columns the field covers, never more than the card currently shows. */
   colSpan?: number | "full";
 };

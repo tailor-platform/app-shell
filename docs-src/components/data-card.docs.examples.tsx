@@ -29,8 +29,9 @@ const WAREHOUSES = [
 const FIELDS: DataCardFieldConfig<Order>[] = [
   {
     key: "status",
-    label: { value: "Status", hint: "Changes as the order moves through approval." },
+    label: "Status",
     type: "badge",
+    meta: { tooltip: "Changes as the order moves through approval." },
   },
   { key: "supplier", label: "Supplier" },
   {

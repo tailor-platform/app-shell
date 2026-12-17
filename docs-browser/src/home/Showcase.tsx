@@ -27,6 +27,7 @@ import {
   SupplierFilters,
 } from "./examples";
 import { MatrixPurchaseOrder, PurchaseOrderDetail, SupplierList } from "./pages";
+import { useCanvasPopups } from "./useCanvasPopups";
 
 // Live examples laid out on a pannable canvas. Each frame renders an example that
 // already ships with the docs, so the home page shows real AppShell UI.
@@ -285,6 +286,7 @@ export function Showcase() {
   const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const groupRefs = useRef<Partial<Record<Group, HTMLDivElement | null>>>({});
+  useCanvasPopups(viewport, view.zoom);
 
   // Centre a group in the canvas at the default zoom.
   const jumpTo = useCallback((group: Group, smooth = true) => {

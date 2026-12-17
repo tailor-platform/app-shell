@@ -209,3 +209,27 @@
     linear-gradient(180deg, transparent 4%, black 24%, black 80%, transparent);
   mask-composite: intersect;
 }
+
+/* Popups opened from the canvas (see useCanvasPopups.ts) match its zoom. `zoom` rather
+   than a transform, so the popup is still measured and placed at its visible size. The
+   sizes Base UI hands down are in screen pixels, so they are converted first. Submenus
+   open in a portal nested inside the tagged one. */
+:is([data-canvas-popup], [data-canvas-popup] [data-base-ui-portal]) > [data-side] {
+  --canvas-anchor-width: calc(var(--anchor-width) / var(--canvas-zoom));
+  --canvas-available-width: calc(var(--available-width) / var(--canvas-zoom));
+  --canvas-available-height: calc(var(--available-height) / var(--canvas-zoom));
+}
+
+:is([data-canvas-popup], [data-canvas-popup] [data-base-ui-portal]) > [data-side] > [data-side] {
+  --anchor-width: var(--canvas-anchor-width);
+  --available-width: var(--canvas-available-width);
+  --available-height: var(--canvas-available-height);
+  zoom: var(--canvas-zoom);
+}
+
+/* A Select can open over its trigger, lining up the chosen item (`data-side="none"`).
+   Base UI misplaces that inside a scaled parent. Leaving it no room makes it fall back
+   to opening below, which is placed correctly; the margin goes away with the fallback. */
+[data-canvas-popup] > [data-side="none"] {
+  margin-bottom: 100vh;
+}

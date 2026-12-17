@@ -117,7 +117,7 @@ type DisplayField<TData extends Record<string, unknown>> = Omit<
   FieldDefinition<TData>,
   "emptyBehavior"
 > & {
-  /** Columns the field covers, never more than the card currently shows. */
+  /** Grid columns the field covers, as `colSpan` on `Grid.Item`. */
   colSpan?: number | "full";
 };
 
@@ -213,10 +213,7 @@ export interface DataCardProps<TData extends Record<string, unknown>> {
   value: UseDataCardReturn<TData>;
   /** Card title */
   title: ReactNode;
-  /**
-   * The most columns to show. Columns are added as the card widens, at the
-   * same widths as `DescriptionCard`. Default: `3`.
-   */
+  /** The most columns to show, as `maxColumns` on `Grid`. Default: `3`. */
   maxColumns?: 1 | 2 | 3 | 4;
   /**
    * Saves this card on its own. When set, the card shows Edit / Save /

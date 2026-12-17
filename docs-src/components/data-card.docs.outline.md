@@ -46,7 +46,7 @@ A field takes `DescriptionCard`'s settings — `key`, `label`, `type`, `meta`, `
 | `type`    | `"text" \| "badge" \| "money" \| "date" \| "link" \| "address" \| "reference"` | How the value is shown, as in `DescriptionCard`. Default: `"text"`                                                                 |
 | `meta`    | `FieldMeta`                                                                    | Display settings, as in `DescriptionCard`: the options of the `type`, and `tooltip` for a hint from an info icon next to the label |
 | `render`  | `(data) => ReactNode`                                                          | Draws the value yourself in view mode                                                                                              |
-| `colSpan` | `number \| "full"`                                                             | Columns the field covers, at most those shown                                                                                      |
+| `colSpan` | `number \| "full"`                                                             | Grid columns the field covers, as on `Grid.Item`                                                                                   |
 | `edit`    | see below                                                                      | Makes the field editable. Leave it out for a display-only field                                                                    |
 
 ### `edit`
@@ -71,11 +71,12 @@ When no field can be edited, the card has no Edit button.
 
 ## Layout
 
-Columns are added as the card widens, at the same card widths as `DescriptionCard`: two from 400px, three from 600px and four from 800px, up to `maxColumns` (default 3). The two cards line up when stacked on a page.
+The fields sit in a [`Grid`](./grid.md) with `maxColumns` (default 3): it shows as many columns as fit, from one on a narrow card up to that number, and `colSpan` never exceeds the columns shown.
 
 The label row and the value slot have a fixed height in both modes, and the title stays on one line, so fields don't move. A textarea grows its own cell; put it last, in a group of its own.
 
 ## Related
 
 - [`DescriptionCard`](./description-card.md) — the same display settings, for a card that's never edited
+- [`Grid`](./grid.md) — `maxColumns` and `colSpan`
 - The [`forms`](../patterns/forms.md) pattern — for a whole record or a form with its own URL

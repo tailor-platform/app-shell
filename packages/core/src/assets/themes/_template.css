@@ -34,22 +34,10 @@
   color-scheme: light;
 
   /* ── 1. BRAND — required; set explicitly for light and dark ─────────── */
-  /* Brand scale: 12 steps from the brand colour (step 9) + text on step 9.
-     --primary, --secondary and the --brand-* roles read these steps; do not
-     set them. The Theme Generator writes this scale. */
-  --primitive-brand-1: /* ... */;
-  --primitive-brand-2: /* ... */;
-  --primitive-brand-3: /* surface: secondary Button fill */;
-  --primitive-brand-4: /* surface hover */;
-  --primitive-brand-5: /* ... */;
-  --primitive-brand-6: /* border */;
-  --primitive-brand-7: /* ... */;
-  --primitive-brand-8: /* ... */;
-  --primitive-brand-9: /* the brand colour: primary Button fill */;
-  --primitive-brand-10: /* step 9 hover */;
-  --primitive-brand-11: /* text on steps 3 and 4 */;
-  --primitive-brand-12: /* ... */;
-  --primitive-brand-contrast: /* text on step 9 */;
+  --primary: /* brand action color */;
+  --primary-foreground: /* contrast text on primary */;
+  --secondary: /* fill of the secondary Button only */;
+  --secondary-foreground: /* contrast text on secondary */;
   --accent: /* menu/sidebar hover & selection — tune by eye */;
   --accent-foreground: /* contrast text on accent */;
 
@@ -89,10 +77,10 @@
   color-scheme: dark;
 
   /* ── 1. BRAND (dark) ─────────────────────────────────────────────────── */
-  --primitive-brand-1: /* ... */;
-  /* ... the same 12 steps + contrast, generated for the dark page ... */
-  --primitive-brand-12: /* ... */;
-  --primitive-brand-contrast: /* text on step 9 */;
+  --primary: /* lighter/desaturated for dark surfaces */;
+  --primary-foreground: /* dark text on light primary */;
+  --secondary: /* dark fill of the secondary Button only */;
+  --secondary-foreground: /* light text on secondary */;
   --accent: /* sidebar/menu selection on dark — tune by eye */;
   --accent-foreground: /* light text on accent */;
 

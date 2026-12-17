@@ -8,39 +8,10 @@
   color-scheme: light;
 
   /* ── 1. BRAND ─────────────────────────────────────────────────────────── */
-  /* Brand scale: 12 steps + contrast. The default palette is monochrome, so
-     its steps read the gray scale. The brand roles (7) read these steps. */
-  --primitive-brand-1: var(--primitive-gray-50);
-  --primitive-brand-2: var(--primitive-gray-100);
-  --primitive-brand-3: var(--primitive-gray-100);
-  --primitive-brand-4: var(--primitive-gray-200);
-  --primitive-brand-5: var(--primitive-gray-200);
-  --primitive-brand-6: var(--primitive-gray-300);
-  --primitive-brand-7: var(--primitive-gray-400);
-  --primitive-brand-8: var(--primitive-gray-500);
-  --primitive-brand-9: var(--primitive-gray-900);
-  --primitive-brand-10: var(--primitive-gray-800);
-  --primitive-brand-11: var(--primitive-gray-900);
-  --primitive-brand-12: var(--primitive-gray-950);
-  --primitive-brand-contrast: var(--primitive-gray-50);
-  /* Neutral scale: Radix gray, 12 steps. The neutral roles (7) read it. */
-  --primitive-neutral-1: #fcfcfc;
-  --primitive-neutral-2: #f9f9f9;
-  --primitive-neutral-3: #f0f0f0;
-  --primitive-neutral-4: #e8e8e8;
-  --primitive-neutral-5: #e0e0e0;
-  --primitive-neutral-6: #d9d9d9;
-  --primitive-neutral-7: #cecece;
-  --primitive-neutral-8: #bbbbbb;
-  --primitive-neutral-9: #8d8d8d;
-  --primitive-neutral-10: #838383;
-  --primitive-neutral-11: #646464;
-  --primitive-neutral-12: #202020;
-  --primary: var(--brand-solid);
-  --primary-foreground: var(--brand-contrast);
-  /* Deprecated: aliases of the brand surface role. Read --brand-surface. */
-  --secondary: var(--brand-surface);
-  --secondary-foreground: var(--brand-text);
+  --primary: var(--primitive-gray-900);
+  --primary-foreground: var(--primitive-gray-50);
+  --secondary: var(--primitive-gray-100);
+  --secondary-foreground: var(--primitive-gray-900);
   --accent: rgb(237, 237, 237);
   --accent-foreground: var(--primitive-gray-950);
 
@@ -95,36 +66,10 @@
   color-scheme: dark;
 
   /* ── 1. BRAND (dark) ──────────────────────────────────────────────────── */
-  --primitive-brand-1: var(--primitive-gray-950);
-  --primitive-brand-2: var(--primitive-gray-900);
-  --primitive-brand-3: var(--primitive-gray-800);
-  --primitive-brand-4: var(--primitive-gray-700);
-  --primitive-brand-5: var(--primitive-gray-700);
-  --primitive-brand-6: var(--primitive-gray-600);
-  --primitive-brand-7: var(--primitive-gray-500);
-  --primitive-brand-8: var(--primitive-gray-400);
-  --primitive-brand-9: var(--primitive-gray-200);
-  --primitive-brand-10: var(--primitive-gray-300);
-  --primitive-brand-11: var(--primitive-gray-50);
-  --primitive-brand-12: var(--primitive-gray-50);
-  --primitive-brand-contrast: var(--primitive-gray-900);
-  /* Neutral scale: Radix gray dark, 12 steps. The neutral roles (7) read it. */
-  --primitive-neutral-1: #111111;
-  --primitive-neutral-2: #191919;
-  --primitive-neutral-3: #222222;
-  --primitive-neutral-4: #2a2a2a;
-  --primitive-neutral-5: #313131;
-  --primitive-neutral-6: #3a3a3a;
-  --primitive-neutral-7: #484848;
-  --primitive-neutral-8: #606060;
-  --primitive-neutral-9: #6e6e6e;
-  --primitive-neutral-10: #7b7b7b;
-  --primitive-neutral-11: #b4b4b4;
-  --primitive-neutral-12: #eeeeee;
-  --primary: var(--brand-solid);
-  --primary-foreground: var(--brand-contrast);
-  --secondary: var(--brand-surface);
-  --secondary-foreground: var(--brand-text);
+  --primary: var(--primitive-gray-200);
+  --primary-foreground: var(--primitive-gray-900);
+  --secondary: var(--primitive-gray-800);
+  --secondary-foreground: var(--primitive-gray-50);
   --accent: rgb(48, 48, 48);
   --accent-foreground: var(--primitive-gray-50);
 
@@ -433,32 +378,23 @@
  *
  * Declared for both `:root` and `.dark` so a nested `.dark` wrapper re-resolves
  * the roles against its own hue scales (6). The values are identical in both
- * selectors; only the scales differ per mode. The one per-mode exception,
+ * selectors; only the hue scales differ per mode. The one per-mode exception,
  * `--warning-text`, is declared in the `.dark` rule after this block.
  *
- * Roles: `--{brand|info|success|warning|danger|neutral}-{surface|surface-hover|
+ * Roles: `--{info|success|warning|danger|neutral}-{surface|surface-hover|
  * border|solid|solid-hover|text|contrast|indicator}`. Hue intents read the hue
- * scales; `brand` reads the palette's brand scale (`--primitive-brand-*`);
- * `neutral` fills read the palette's neutral scale (`--primitive-neutral-*`),
- * and its text and border read the system tokens. `--status-*` and `--alert-*` below are aliases of these roles, so both families agree by construction.
+ * scales; `neutral` reads the system tokens. `--status-*` and `--alert-*` below
+ * are aliases of these roles, so both families agree by construction.
  */
 :root,
 .dark {
-  --brand-surface: var(--primitive-brand-3);
-  --brand-surface-hover: var(--primitive-brand-4);
-  --brand-border: var(--primitive-brand-6);
-  --brand-solid: var(--primitive-brand-9);
-  --brand-solid-hover: var(--primitive-brand-10);
-  --brand-text: var(--primitive-brand-11);
-  --brand-contrast: var(--primitive-brand-contrast);
-  --brand-indicator: var(--primitive-brand-9);
-  --neutral-surface: var(--primitive-neutral-3);
-  --neutral-surface-hover: var(--primitive-neutral-4);
+  --neutral-surface: var(--muted);
+  --neutral-surface-hover: var(--accent);
   --neutral-border: var(--border);
-  --neutral-solid: var(--primitive-neutral-5);
-  --neutral-solid-hover: var(--primitive-neutral-6);
+  --neutral-solid: var(--secondary);
+  --neutral-solid-hover: var(--accent);
   --neutral-text: var(--foreground);
-  --neutral-contrast: var(--primitive-neutral-12);
+  --neutral-contrast: var(--secondary-foreground);
   --neutral-indicator: var(--muted-foreground);
   --info-surface: var(--primitive-blue-a3);
   --info-surface-hover: var(--primitive-blue-a4);

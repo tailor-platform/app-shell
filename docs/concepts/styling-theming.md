@@ -88,7 +88,7 @@ Theme tokens live in `packages/core/src/assets/themes/`. Copy `_template.css` to
 
 | Section               | Required?             | What to set                                                                                                                                            |
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **1. Brand**          | Yes                   | The brand scale `--primitive-brand-{1..12}` + `-contrast`, the neutral scale `--primitive-neutral-{1..12}`, and `accent` (+ foreground) — both modes   |
+| **1. Brand**          | Yes                   | `primary`, `secondary`, `accent` (+ foregrounds) — both modes                                                                                          |
 | **2. Shell gradient** | Branded palettes only | `--shell-gradient-base`, `--shell-gradient-tint`                                                                                                       |
 | **3. System**         | Tune or copy default  | Surfaces: background, card, popover, muted, borders                                                                                                    |
 | **4. Palette**        | Optional              | Radius, chart colors, shadows                                                                                                                          |
@@ -172,7 +172,7 @@ In the default palette, the surface, text and line tokens in this table read the
 | Token                                        | Use                                         | Tailwind                                     |
 | -------------------------------------------- | ------------------------------------------- | -------------------------------------------- |
 | `--primary` / `--primary-foreground`         | primary buttons, emphasis                   | `bg-primary` / `text-primary-foreground`     |
-| `--secondary` / `--secondary-foreground`     | deprecated alias of brand surface / text    | `bg-secondary` / `text-secondary-foreground` |
+| `--secondary` / `--secondary-foreground`     | secondary Button only                       | `bg-secondary` / `text-secondary-foreground` |
 | `--accent` / `--accent-foreground`           | hover and selected nav states               | `bg-accent` / `text-accent-foreground`       |
 | `--destructive` / `--destructive-foreground` | deprecated alias of danger solid / contrast | `bg-destructive` / `text-destructive`        |
 
@@ -180,7 +180,7 @@ In the default palette, the surface, text and line tokens in this table read the
 
 `--destructive` and `--destructive-foreground` are aliases of the danger `solid` and `contrast` roles ([semantic color roles](#semantic-color-roles)), so `bg-destructive` is the danger solid fill in both modes and `Button variant="destructive"` reads the danger roles directly. `text-destructive` still works and resolves to the solid. For text, use `text-danger-text`, which meets 4.5:1 on `--card` and `--background`; the solid is `#dc2626` in dark mode, 3.71:1 on the dark card. To recolour destructive actions, override `--danger-solid` (and the other danger roles), not `--destructive`.
 
-For hover on a brand fill, use the `brand` roles: `hover:bg-brand-solid-hover` and `hover:bg-brand-surface-hover`. `--primary` has no hover token; `hover:bg-primary/90` still works.
+There are no `-hover` or `-active` brand tokens. Express interaction states with Tailwind variants and opacity — `hover:bg-primary/90`, `active:bg-primary/80` — which is what AppShell's own components do.
 
 #### Status
 
@@ -200,7 +200,7 @@ These are fill and indicator colors. `--status-default` follows `--muted-foregro
 
 #### Semantic color roles
 
-Each intent has eight roles. The intents are `brand`, `info`, `success`, `warning`, `danger` and `neutral`. `brand` reads the palette's brand scale, the hue intents read internal color scales, and the `neutral` fills read the palette's neutral scale. Every role is a token named `--{intent}-{role}` and a Tailwind color named `{intent}-{role}`:
+Each intent has eight roles. The intents are `info`, `success`, `warning`, `danger` and `neutral`. The hue intents read internal color scales; `neutral` reads the system tokens. Every role is a token named `--{intent}-{role}` and a Tailwind color named `{intent}-{role}`:
 
 | Role            | Tailwind                | Use for                             |
 | --------------- | ----------------------- | ----------------------------------- |
@@ -225,13 +225,11 @@ function SemanticColorRoles() {
 }
 ```
 
-A palette sets its brand colour as a 12-step scale, `--primitive-brand-{1..12}` and `--primitive-brand-contrast`. The `brand` roles read its steps: `surface` reads 3, `surface-hover` 4, `border` 6, `solid` and `indicator` 9, `solid-hover` 10 and `text` 11. `--primary` and `--primary-foreground` are aliases of `--brand-solid` and `--brand-contrast`. The secondary `Button` reads `brand-surface`, `brand-text` and `brand-surface-hover`. `--secondary` and `--secondary-foreground` are deprecated aliases of `--brand-surface` and `--brand-text`.
+`--secondary` is for the secondary `Button` only. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`. By default these two roles read `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` changes both. To change the Badge and the chips without the Button, set `--neutral-solid` and `--neutral-contrast`. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
 
-The `neutral` Badge, the `neutral` Alert and the selected chips of a multiple `Combobox` read the `neutral` roles. Their fills read the palette's neutral scale, `--primitive-neutral-{1..12}`: `surface` reads 3, `surface-hover` 4, `solid` 5, `solid-hover` 6 and `contrast` 12. The default palette uses Radix `gray`, `bloom` uses `mauve` and `cream` uses `sand`, so a palette's brand colour does not reach them. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
+The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` roles follow the palette, because they read the system tokens.
 
-The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` fills are a gray in every shipped palette, tinted slightly in `bloom` and `cream`. The `neutral` text and border follow the palette, because they read `--foreground` and `--border`.
-
-**Contrast.** AppShell's thresholds are 4.5:1 for text (WCAG 1.4.3) and 3:1 for non-text (WCAG 1.4.11). In every shipped palette (`default`, `cream`, `bloom`), in light and dark mode, on `--card` and `--background`, `text` on `surface` and `contrast` on `solid` and `solid-hover` are at least 4.5:1 for the `info`, `success`, `warning`, `danger` and `neutral` intents, `text` on `surface-hover` is at least 4.5:1 for `neutral`, and `danger` `solid` (the invalid-input border) is at least 3:1. A browser test checks this in Chromium against the built stylesheet. Known exceptions:
+**Contrast.** AppShell's thresholds are 4.5:1 for text (WCAG 1.4.3) and 3:1 for non-text (WCAG 1.4.11). In every shipped palette (`default`, `cream`, `bloom`), in light and dark mode, on `--card` and `--background`, `text` on `surface` and `contrast` on `solid` and `solid-hover` are at least 4.5:1 for all five intents, `text` on `surface-hover` is at least 4.5:1 for `neutral`, and `danger` `solid` (the invalid-input border) is at least 3:1. A browser test checks this in Chromium against the built stylesheet. Known exceptions:
 
 - `text` on `surface-hover` is below 4.5:1 for `danger` and `success` in light mode. This is on purpose: a lighter step would make the tinted background hard to tell apart from the page, and the hover harder to see. The test holds it at 4.2:1 or more.
 - In `cream` and `bloom`, the main content area is transparent over the shell gradient. At the top of the `bloom` light gradient, `text` on `surface` is 4.49:1 for `success` and 4.48:1 for `danger`. Put status content on a card when it needs to pass.

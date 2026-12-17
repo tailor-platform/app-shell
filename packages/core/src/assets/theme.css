@@ -8,9 +8,7 @@
  * Palette tiers:
  *
  *   1. BRAND          — required per mode (light + dark):
- *                       the brand scale --primitive-brand-{1..12} + -contrast,
- *                       and accent (+ foreground). --primary, --secondary and
- *                       the --brand-* roles read the scale; do not set them.
+ *                       primary, secondary, accent (+ foregrounds each).
  *                       Tune accent by eye for menu/sidebar selection.
  *   2. SHELL GRADIENT — optional; branded palettes only (bloom, cream).
  *   3. SYSTEM         — surfaces & chrome; copy default or tune for brand tint

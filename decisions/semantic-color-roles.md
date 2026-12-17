@@ -138,7 +138,7 @@ Three open points from the remaining-work issue ([platform-planning#2208](https:
 
 ### Status colours are the same in every palette
 
-`cream` and `bloom` do not set the hue roles, and they will not. The info, success, warning and danger roles have the same values in every shipped palette. A palette changes brand and surface colours; a status colour keeps one meaning across products. Material Design 3 treats error the same way: it calls error a static colour that does not change even in dynamic colour schemes. The neutral roles still follow the palette, because they read the system tokens. (Superseded for the neutral fills: see "Brand scale and gray neutral fills" below.) A palette that needs other status colours overrides the roles (`--{intent}-{role}`), as `_template.css` says.
+`cream` and `bloom` do not set the hue roles, and they will not. The info, success, warning and danger roles have the same values in every shipped palette. A palette changes brand and surface colours; a status colour keeps one meaning across products. Material Design 3 treats error the same way: it calls error a static colour that does not change even in dynamic colour schemes. The neutral roles still follow the palette, because they read the system tokens. A palette that needs other status colours overrides the roles (`--{intent}-{role}`), as `_template.css` says.
 
 ### Literal values stay literal
 
@@ -175,18 +175,3 @@ This supersedes "The `cream` and `bloom` palettes and their tinted shell backgro
 - The DataTable filter input label reads `--foreground`.
 
 The neutral roles still default to `--secondary` and `--secondary-foreground`, so the Badge and the chip look the same as before in every palette. Two colours change: the ActivityCard hover (`#ededed` instead of about `#fafafa` in default light) and the filter label (`#0a0a0a` instead of `#171717`). The default values of the neutral solid roles are not changed here; changing them would change the look of `cream` and `bloom`.
-
-## Brand scale and gray neutral fills (proposed)
-
-> Status: **Proposed in a draft pull request. Not decided.**
-
-The secondary Button and the neutral Badge and Alert read the same `--secondary`, so the neutral components take the palette's brand tint (lavender in bloom, beige in cream). This step separates them:
-
-- A palette sets its brand colour as a 12-step scale, `--primitive-brand-{1..12}` and `--primitive-brand-contrast`. The default palette maps the steps to the gray scale. bloom and cream use a scale generated from `#535ae8` (light) and `#838af7` (dark) with the Radix generator.
-- New `--brand-{surface,surface-hover,border,solid,solid-hover,text,contrast,indicator}` roles read steps 3, 4, 6, 9, 10, 11, contrast and 9. They are bridged as `brand-*` utilities.
-- `--primary` and `--primary-foreground` alias `--brand-solid` and `--brand-contrast`. `--secondary` and `--secondary-foreground` alias `--brand-surface` and `--brand-text` and are deprecated.
-- The secondary Button reads `brand-surface`, `brand-text` and `brand-surface-hover`.
-- Each palette sets a 12-step neutral scale, `--primitive-neutral-{1..12}`, from Radix: `gray` (default), `mauve` (bloom) and `sand` (cream). The neutral fills read steps 3 (`surface`), 4 (`surface-hover`), 5 (`solid`), 6 (`solid-hover`) and 12 (`contrast`). The neutral text, border and indicator still read the system tokens.
-- The system tokens of the default palette still read the Tailwind gray scale (`--primitive-gray-{50..950}`), because Radix `gray` has other values (text `#202020` instead of `#0a0a0a`). Moving them to the neutral scale is a later step.
-
-The brand surface roles use opaque steps, not alpha steps as the hue roles do, because the default palette's gray scale has no alpha steps. The Theme Generator proposes the same eight brand roles on alpha steps. Which one to use is open. `--ring` still mixes `--primary`; moving it to a brand step is a later step.

@@ -1181,12 +1181,12 @@ If an existing backend stores document dates as datetime instants, a shared busi
 
 ### String Filter Case Sensitivity
 
-String filters are **case-insensitive by default** — they use the Tailor Platform `regex` operator with an `(?i)` prefix. The filter chip renders a **"Case sensitive"** checkbox that lets users opt into exact-case matching.
+When you add a string filter through the DataTable UI, it starts **case-insensitive**: the UI sets `caseSensitive: false`. Use the **"Case sensitive"** checkbox in the filter chip to match case.
 
-To control this behavior programmatically, pass `caseSensitive: true` to `CollectionControl.addFilter`:
+When adding a filter programmatically with `CollectionControl.addFilter`, pass `caseSensitive: false` to match case-insensitively:
 
 ```tsx
-control.addFilter("title", "contains", "acme", { caseSensitive: true });
+control.addFilter("title", "contains", "acme", { caseSensitive: false });
 ```
 
 You can also set `caseSensitive` directly on a `Filter` object when using `params.initialFilters` in `useCollectionVariables`:
@@ -1199,7 +1199,7 @@ const { variables, control } = useCollectionVariables({
 });
 ```
 
-When `caseSensitive` is omitted or `false`, the filter is case-insensitive. When `true`, the filter matches the exact case of the input.
+Only an explicit `caseSensitive: false` uses the Tailor Platform `regex` operator with an `(?i)` prefix. When `caseSensitive` is `true` or omitted, the filter uses its original operator and matches case.
 
 ## `RowAction`
 
@@ -1407,7 +1407,7 @@ All options accepted by `useCollectionVariables` are accepted here too. `tableMe
 | Sort       | `s`                    | `?s=createdAt:desc`   |
 | Filter     | `f.<field>:<operator>` | `?f.status:eq=ACTIVE` |
 
-When a filter explicitly sets `caseSensitive`, the value keeps its existing URL key and a separate `f.<field>:<operator>:cs` parameter stores `true` or `false`, for example `?f.title:contains=Alice&f.title:contains:cs=false`. `cs` is short for `caseSensitive`; named flags are independent of their order in the URL. Both values survive a refresh or shared link. Filters without an explicit setting keep the original URL format and behavior; older URLs remain supported.
+When a filter explicitly sets `caseSensitive`, the value keeps its existing URL key and a separate `f.<field>:<operator>:cs` parameter stores `true` or `false`, for example `?f.title:contains=Alice&f.title:contains:cs=false`. `cs` is short for `caseSensitive`; named flags are independent of their order in the URL. Both the filter value and the setting survive a refresh or shared link. URLs without `:cs`, including older links, leave `caseSensitive` unset. String filters from these URLs use their original operators and match case.
 
 Cursor position is deliberately not persisted — `CollectionControl` owns it internally. A refresh or a shared link restores filters, sort and page size, and returns to the first page.
 

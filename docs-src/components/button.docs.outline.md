@@ -31,6 +31,19 @@ All standard HTML `<button>` props are also accepted.
 
 <!-- example: variants -->
 
+| Variant   | Colour                       | Use                                         |
+| --------- | ---------------------------- | ------------------------------------------- |
+| `default` | `--primary` fill             | The main action of a view                   |
+| `danger`  | danger `solid` fill          | An action that deletes or cannot be undone  |
+| `outline` | neutral, border only         | Actions next to the main action             |
+| `subtle`  | neutral `solid` fill         | Low-emphasis actions that still need a fill |
+| `ghost`   | neutral, no fill until hover | Toolbar and icon actions                    |
+| `link`    | `--primary` text             | An action that reads as inline text         |
+
+`subtle`, `outline` and `ghost` are the three neutral variants. They differ only in how they are filled.
+
+**Deprecated names.** `destructive` is the old name of `danger` and renders the same. `secondary` is the old name of `subtle`. It still reads `--secondary` and `--secondary-foreground`, and `subtle` reads `--neutral-solid` and `--neutral-contrast`. The two look the same unless a theme sets these tokens to different colours. Both old names are removed in the next major.
+
 ## Sizes
 
 <!-- example: sizes -->
@@ -49,10 +62,10 @@ This is the Base UI render pattern — the button's class names and event handle
 
 <!-- example: form-actions -->
 
-### Destructive Confirmation
+### Danger Action
 
 ```tsx
-<Button variant="destructive" onClick={handleDelete}>
+<Button variant="danger" onClick={handleDelete}>
   Delete Order
 </Button>
 ```

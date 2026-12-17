@@ -528,7 +528,11 @@ function RowActionsMenu<TRow extends Record<string, unknown>>({
                     action.onClick(row);
                   }
                 }}
-                className={cn(action.variant === "destructive" && "astw:text-danger-text")}
+                className={cn(
+                  // "destructive" is the deprecated name for "danger".
+                  (action.variant === "danger" || action.variant === "destructive") &&
+                    "astw:text-danger-text",
+                )}
               >
                 {action.icon}
                 {action.label}

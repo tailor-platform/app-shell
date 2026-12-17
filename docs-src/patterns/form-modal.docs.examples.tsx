@@ -168,7 +168,7 @@ export function ModalFormConfirm() {
               <Dialog.Close render={<Button type="button" variant="outline" />}>
                 Keep editing
               </Dialog.Close>
-              <Button type="button" variant="destructive" onClick={close}>
+              <Button type="button" variant="danger" onClick={close}>
                 Discard
               </Button>
             </Dialog.Footer>

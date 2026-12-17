@@ -450,7 +450,7 @@ function DocumentCollection() {
         {
           id: "cancel",
           label: "Cancel orders",
-          variant: "destructive",
+          variant: "danger",
           // `ids` is a click-time copy of the whole selection, including rows
           // on pages that were never loaded. Destructive, so it only opens the
           // confirm.
@@ -506,7 +506,7 @@ function DocumentCollection() {
           </Dialog.Header>
           <Dialog.Footer>
             <Dialog.Close render={<Button variant="outline" />}>Keep orders</Dialog.Close>
-            <Button variant="destructive" onClick={() => void confirmCancel()}>
+            <Button variant="danger" onClick={() => void confirmCancel()}>
               Cancel orders
             </Button>
           </Dialog.Footer>

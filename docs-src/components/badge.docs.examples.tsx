@@ -7,11 +7,11 @@ export function BasicUsage() {
       <Badge>Default</Badge>
       <Badge variant="success">Success</Badge>
       <Badge variant="warning">Warning</Badge>
-      <Badge variant="error">Error</Badge>
+      <Badge variant="danger">Error</Badge>
       <Badge variant="info">Info</Badge>
       <Badge variant="subtle-success">Subtle Success</Badge>
       <Badge variant="subtle-warning">Subtle Warning</Badge>
-      <Badge variant="subtle-error">Subtle Error</Badge>
+      <Badge variant="subtle-danger">Subtle Error</Badge>
       <Badge variant="subtle-info">Subtle Info</Badge>
       <Badge variant="subtle-neutral">Subtle Neutral</Badge>
     </div>
@@ -24,12 +24,12 @@ export function SolidAndSubtleVariants() {
       <Badge variant="default">Default</Badge>
       <Badge variant="success">Approved</Badge>
       <Badge variant="warning">Pending</Badge>
-      <Badge variant="error">Rejected</Badge>
+      <Badge variant="danger">Rejected</Badge>
       <Badge variant="neutral">Draft</Badge>
       <Badge variant="info">New</Badge>
       <Badge variant="subtle-success">Matched</Badge>
       <Badge variant="subtle-warning">Needs Attention</Badge>
-      <Badge variant="subtle-error">Needs Review</Badge>
+      <Badge variant="subtle-danger">Needs Review</Badge>
       <Badge variant="subtle-info">In Progress</Badge>
       <Badge variant="subtle-neutral">Archived</Badge>
     </div>
@@ -41,7 +41,7 @@ export function OutlineVariants() {
     <div className="flex flex-wrap gap-2">
       <Badge variant="outline-success">Active</Badge>
       <Badge variant="outline-warning">In Progress</Badge>
-      <Badge variant="outline-error">Failed</Badge>
+      <Badge variant="outline-danger">Failed</Badge>
       <Badge variant="outline-info">Info</Badge>
       <Badge variant="outline-neutral">Inactive</Badge>
     </div>
@@ -54,7 +54,7 @@ export function OrderStatuses() {
     processing: "outline-info",
     shipped: "outline-success",
     delivered: "success",
-    cancelled: "outline-error",
+    cancelled: "outline-danger",
   };
 
   return (
@@ -79,7 +79,7 @@ export function WithIcons() {
         <AlertCircle aria-hidden className="mr-1 size-3" />
         Review
       </Badge>
-      <Badge variant="error">
+      <Badge variant="danger">
         <XCircle aria-hidden className="mr-1 size-3" />
         Blocked
       </Badge>
@@ -91,7 +91,7 @@ export function DynamicVariants() {
   function ProductBadge({ product }: { product: { name: string; stock: number } }) {
     let variant: BadgeVariant = "success";
     if (product.stock === 0) {
-      variant = "error";
+      variant = "danger";
     } else if (product.stock < 10) {
       variant = "warning";
     }

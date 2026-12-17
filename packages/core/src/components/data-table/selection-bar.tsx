@@ -33,6 +33,11 @@ export const NARROW_FOOTER_SR_ONLY = "astw:@max-[480px]/data-table-footer:sr-onl
  */
 export const NARROW_FOOTER_ONLY = "astw:hidden astw:@max-[480px]/data-table-footer:inline";
 
+/** Whether an action is a danger action. "destructive" is the deprecated name for "danger". */
+function isDangerAction(action: SelectionAction): boolean {
+  return action.variant === "danger" || action.variant === "destructive";
+}
+
 /** Whether the footer around `ref` is narrower than `NARROW_FOOTER_WIDTH`. */
 function useIsNarrowFooter(ref: RefObject<HTMLElement | null>): boolean {
   const [narrow, setNarrow] = useState(false);
@@ -180,7 +185,7 @@ export function DataTableSelectionBar<TRow extends Record<string, unknown>>() {
             <Button
               key={action.id}
               size="sm"
-              variant={action.variant === "destructive" ? "destructive" : "outline"}
+              variant={isDangerAction(action) ? "danger" : "outline"}
               disabled={busy}
               onClick={() => run(action)}
             >
@@ -218,7 +223,7 @@ export function DataTableSelectionBar<TRow extends Record<string, unknown>>() {
                     key={action.id}
                     disabled={busy}
                     onClick={() => run(action)}
-                    className={cn(action.variant === "destructive" && "astw:text-danger-text")}
+                    className={cn(isDangerAction(action) && "astw:text-danger-text")}
                   >
                     {action.icon}
                     {action.label}

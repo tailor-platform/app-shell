@@ -155,13 +155,13 @@ In the default palette, the surface, text and line tokens in this table read the
 | Token                                        | Use                                         | Tailwind                                     |
 | -------------------------------------------- | ------------------------------------------- | -------------------------------------------- |
 | `--primary` / `--primary-foreground`         | primary buttons, emphasis                   | `bg-primary` / `text-primary-foreground`     |
-| `--secondary` / `--secondary-foreground`     | secondary Button only                       | `bg-secondary` / `text-secondary-foreground` |
+| `--secondary` / `--secondary-foreground`     | default of the neutral solid and contrast   | `bg-secondary` / `text-secondary-foreground` |
 | `--accent` / `--accent-foreground`           | hover and selected nav states               | `bg-accent` / `text-accent-foreground`       |
 | `--destructive` / `--destructive-foreground` | deprecated alias of danger solid / contrast | `bg-destructive` / `text-destructive`        |
 
-**Deprecated.** `--destructive`, `--destructive-foreground` and their utilities remain for existing code and will be removed in the next major. New code uses the danger roles: `bg-danger-solid`, `text-danger-contrast`, and `text-danger-text` for text. `Button variant="destructive"` is not deprecated yet; the next major renames it to `danger`.
+**Deprecated.** `--destructive`, `--destructive-foreground` and their utilities remain for existing code and will be removed in the next major. New code uses the danger roles: `bg-danger-solid`, `text-danger-contrast`, and `text-danger-text` for text. `Button variant="destructive"` is deprecated too; use `variant="danger"`.
 
-`--destructive` and `--destructive-foreground` are aliases of the danger `solid` and `contrast` roles ([semantic color roles](#semantic-color-roles)), so `bg-destructive` is the danger solid fill in both modes and `Button variant="destructive"` reads the danger roles directly. `text-destructive` still works and resolves to the solid. For text, use `text-danger-text`, which meets 4.5:1 on `--card` and `--background`; the solid is `#dc2626` in dark mode, 3.71:1 on the dark card. To recolour destructive actions, override `--danger-solid` (and the other danger roles), not `--destructive`.
+`--destructive` and `--destructive-foreground` are aliases of the danger `solid` and `contrast` roles ([semantic color roles](#semantic-color-roles)), so `bg-destructive` is the danger solid fill in both modes and `Button variant="danger"` reads the danger roles directly. `text-destructive` still works and resolves to the solid. For text, use `text-danger-text`, which meets 4.5:1 on `--card` and `--background`; the solid is `#dc2626` in dark mode, 3.71:1 on the dark card. To recolour destructive actions, override `--danger-solid` (and the other danger roles), not `--destructive`.
 
 There are no `-hover` or `-active` brand tokens. Express interaction states with Tailwind variants and opacity — `hover:bg-primary/90`, `active:bg-primary/80` — which is what AppShell's own components do.
 
@@ -177,7 +177,7 @@ There are no `-hover` or `-active` brand tokens. Express interaction states with
 | `--status-attention` | warning, needs attention                             | `bg-status-attention` | `bg-warning-solid`     |
 | `--status-danger`    | error, blocked                                       | `bg-status-danger`    | `bg-danger-solid`      |
 
-Prefer `Badge` with a semantic variant (`success`, `warning`, `error`, `info`, `neutral`) over applying a fill directly — the variants already pair fill and foreground correctly.
+Prefer `Badge` with a semantic variant (`success`, `warning`, `danger`, `info`, `neutral`) over applying a fill directly — the variants already pair fill and foreground correctly.
 
 These are fill and indicator colors. `--status-default` follows `--muted-foreground`, so it is theme-dependent and translucent in `cream` and `bloom`; the four hue tokens are opaque in every palette. Do not use them as text color: `--status-completed`, `--status-danger` and `--status-neutral` are below 4.5:1 on a dark card, and `--status-attention` is below 3:1 on a light one. For text, use `text-{intent}-text`.
 
@@ -198,7 +198,7 @@ Each intent has eight roles. The intents are `info`, `success`, `warning`, `dang
 
 <!-- example: semantic-color-roles -->
 
-`--secondary` is for the secondary `Button` only. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`. By default these two roles read `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` changes both. To change the Badge and the chips without the Button, set `--neutral-solid` and `--neutral-contrast`. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
+The `subtle` `Button`, the `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`. By default these two roles read `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` changes all of them. `--secondary` itself is read only by the deprecated `secondary` `Button`. To change the Badge, the chips and the `subtle` `Button` without the `secondary` `Button`, set `--neutral-solid` and `--neutral-contrast`. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
 
 The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` roles follow the palette, because they read the system tokens.
 
@@ -210,7 +210,7 @@ The hue roles have the same values in every shipped palette. `cream` and `bloom`
 
 Most `surface` and `border` values are translucent tints, so an opacity modifier compounds rather than replaces — `bg-info-surface/50` halves the tint's alpha instead of setting it to 50%. Some light-mode values are opaque instead of translucent: the `warning` surface, surface-hover and border, the `info` border and the `danger` surface-hover. They do not blend with a tinted parent. All dark-mode values are translucent.
 
-`Badge`, `Alert`, `CsvImporter` and `MetricCard` read these roles directly, not `--status-*` or `--alert-*`. To recolour them, override the roles. `Badge` `error` and `subtle-error`, and `Alert` `error`, follow `--danger-*`. `Button variant="destructive"`, invalid input borders and error text follow `--danger-*` too, and `--destructive` is an alias of `--danger-solid`.
+`Badge`, `Alert`, `CsvImporter` and `MetricCard` read these roles directly, not `--status-*` or `--alert-*`. To recolour them, override the roles. `Badge` `danger` and `subtle-danger`, and `Alert` `danger`, follow `--danger-*`. `Button variant="danger"`, invalid input borders and error text follow `--danger-*` too, and `--destructive` is an alias of `--danger-solid`.
 
 #### Sidebar & charts
 
@@ -231,7 +231,7 @@ Across all colour tokens:
 ```tsx
 // Good — semantic token pairs, and a variant where one exists
 <div className="bg-card text-card-foreground">…</div>
-<Button variant="destructive">Delete</Button>
+<Button variant="danger">Delete</Button>
 <Badge variant="warning">Pending review</Badge>
 
 // Bad — raw colors bypass the theme
@@ -570,7 +570,7 @@ Write **plain Tailwind utilities** in your application code. Three rules cover e
 // Props, not utilities, for a component's own appearance
 <Sheet.Content size="lg" />
 <Layout gap={6} />
-<Button variant="destructive">Delete</Button>
+<Button variant="danger">Delete</Button>
 
 // Ordinary utilities on your own markup and on documented hooks
 <div className="flex flex-col gap-4">
@@ -612,7 +612,7 @@ This is the reason rule 3 sends you to props rather than to a more specific clas
 
 (For this particular case, use `padding="none"`.)
 
-State variants make it worse rather than better: `Button`'s `ghost` variant sets a hover color, and a `:hover` rule outranks an unprefixed utility on **specificity**, not merely order — so a plain `text-destructive` on a ghost button is red only until the pointer reaches it. `variant="destructive"` is the supported way to express that; where no such prop exists, `!` wins in every state because importance beats specificity.
+State variants make it worse rather than better: `Button`'s `ghost` variant sets a hover color, and a `:hover` rule outranks an unprefixed utility on **specificity**, not merely order — so a plain `text-destructive` on a ghost button is red only until the pointer reaches it. `variant="danger"` is the supported way to express that; where no such prop exists, `!` wins in every state because importance beats specificity.
 
 ### Styling by state (data attributes)
 
@@ -657,9 +657,9 @@ These are visual-composition rules every screen must follow, regardless of patte
 
 **Emphasis budget.** Attention is a budget you spend once per scan region.
 
-- **One primary action per view.** A screen (or a card/section) has at most one filled/primary `Button`; everything else is `outline`, `secondary`, or `ghost`. If two things look equally important, neither reads as important.
+- **One primary action per view.** A screen (or a card/section) has at most one filled/primary `Button`; everything else is `outline`, `subtle`, or `ghost`. If two things look equally important, neither reads as important.
 - **Badges** encode status by semantic color, with a clear primary/secondary split:
-  - A record's **primary / lifecycle status** (PO status, SO status) → a **filled semantic** variant (`success` / `warning` / `error` / `info` / `neutral`) — one per row in a list, one in a detail header.
+  - A record's **primary / lifecycle status** (PO status, SO status) → a **filled semantic** variant (`success` / `warning` / `danger` / `info` / `neutral`) — one per row in a list, one in a detail header.
   - **Secondary statuses** (delivery, billing, fulfilment) and dense supporting columns → **`outline-*`** (with status dot).
   - **Tags / labels** ("New", "Returned") → **`subtle-*`**.
   - Reserve **`default`** (brand fill) for non-status emphasis — never the brand color as a routine status. The defect to avoid: making _every_ chip a loud fill, or giving secondary statuses the same weight as the primary one. (Variants: [`Badge`](../components/badge.md).)
@@ -689,19 +689,19 @@ These are visual-composition rules every screen must follow, regardless of patte
 
 ### Semantic decisions
 
-| Intent                             | Pick                                                                                                    |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Destructive action (delete, void)  | `Button variant="destructive"`; `bg-danger-solid` on custom surface; confirm in a dialog at `shadow-lg` |
-| Non-blocking caution               | `Badge variant="warning"`, or `bg-warning-surface text-warning-text`                                    |
-| Confirmation / completed state     | `Badge variant="success"`, or `bg-success-surface text-success-text`                                    |
-| Informational callout              | `Badge variant="info"`, or `Alert variant="info"`                                                       |
-| Neutral callout                    | `Badge variant="neutral"`, or `Alert variant="neutral"`                                                 |
-| Persistent panel (sidebar, header) | `shadow-sm`                                                                                             |
-| Hovered / sticky surface           | `shadow-md`                                                                                             |
-| Popover / menu / tooltip           | `bg-popover`, `shadow-md`, `duration-150`                                                               |
-| Modal / sheet / dialog             | `shadow-lg`, `duration-300` entrance                                                                    |
-| Hover / focus transition           | `duration-150 ease-out`                                                                                 |
-| State change (toggle, select)      | `duration-200 ease-in-out`                                                                              |
-| Two-column detail at <1024         | right column collapses below main — do not override                                                     |
-| Inline ID, code, table number      | `font-mono text-code-sm` (identifiers) / `text-label-md tabular-nums` (figures)                         |
-| Timestamp, label, subtle metadata  | `text-body-sm text-muted-foreground`                                                                    |
+| Intent                             | Pick                                                                                               |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Destructive action (delete, void)  | `Button variant="danger"`; `bg-danger-solid` on custom surface; confirm in a dialog at `shadow-lg` |
+| Non-blocking caution               | `Badge variant="warning"`, or `bg-warning-surface text-warning-text`                               |
+| Confirmation / completed state     | `Badge variant="success"`, or `bg-success-surface text-success-text`                               |
+| Informational callout              | `Badge variant="info"`, or `Alert variant="info"`                                                  |
+| Neutral callout                    | `Badge variant="neutral"`, or `Alert variant="neutral"`                                            |
+| Persistent panel (sidebar, header) | `shadow-sm`                                                                                        |
+| Hovered / sticky surface           | `shadow-md`                                                                                        |
+| Popover / menu / tooltip           | `bg-popover`, `shadow-md`, `duration-150`                                                          |
+| Modal / sheet / dialog             | `shadow-lg`, `duration-300` entrance                                                               |
+| Hover / focus transition           | `duration-150 ease-out`                                                                            |
+| State change (toggle, select)      | `duration-200 ease-in-out`                                                                         |
+| Two-column detail at <1024         | right column collapses below main — do not override                                                |
+| Inline ID, code, table number      | `font-mono text-code-sm` (identifiers) / `text-label-md tabular-nums` (figures)                    |
+| Timestamp, label, subtle metadata  | `text-body-sm text-muted-foreground`                                                               |

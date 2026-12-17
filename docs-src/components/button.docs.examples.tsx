@@ -7,7 +7,7 @@ export function BasicUsage() {
     <div className="flex gap-2">
       <Button>Click me</Button>
       <Button variant="outline">Outline</Button>
-      <Button variant="destructive">Delete</Button>
+      <Button variant="danger">Delete</Button>
     </div>
   );
 }
@@ -16,9 +16,9 @@ export function Variants() {
   return (
     <div className="flex flex-wrap gap-2">
       <Button variant="default">Primary Action</Button>
-      <Button variant="destructive">Delete</Button>
+      <Button variant="danger">Delete</Button>
       <Button variant="outline">Secondary Action</Button>
-      <Button variant="secondary">Tertiary</Button>
+      <Button variant="subtle">Tertiary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="link">Link Style</Button>
     </div>

@@ -31,7 +31,7 @@ export function Structure() {
       </Toolbar.Row>
       <Toolbar.Row aria-label="Active filters">
         <Toolbar.Group>
-          <Button variant="secondary">Status: Open</Button>
+          <Button variant="subtle">Status: Open</Button>
         </Toolbar.Group>
       </Toolbar.Row>
     </Toolbar.Root>

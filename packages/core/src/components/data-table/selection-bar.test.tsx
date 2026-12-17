@@ -194,6 +194,23 @@ describe("DataTable selection actions", () => {
     expect(onClick.mock.calls[0][0]).not.toBe(onClick.mock.calls[1][0]);
   });
 
+  it.each(["danger", "destructive"] as const)(
+    "renders an inline %s action as a danger Button",
+    (variant) => {
+      const actions: SelectionAction[] = [
+        archive(),
+        { id: "delete", label: "Delete", variant, onClick: vi.fn() },
+      ];
+      render(<Harness rowSelection={{ actions, defaultSelectedIds: ["1"] }} />, { wrapper });
+      expect(within(getBar()).getByRole("button", { name: "Delete" }).className).toContain(
+        "astw:bg-danger-solid",
+      );
+      expect(within(getBar()).getByRole("button", { name: "Archive" }).className).not.toContain(
+        "astw:bg-danger-solid",
+      );
+    },
+  );
+
   it("moves actions past the third into a More actions menu with the complete ID payload", async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();

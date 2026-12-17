@@ -145,15 +145,12 @@ export function SiteHeader({
   active,
   badge,
   overlay = false,
-  search = true,
 }: {
   title: string | undefined;
   active: Section | null;
   badge: Badge;
   /** Sticky over the page with a progressive edge blur instead of a border. */
   overlay?: boolean;
-  /** Docs pages search from the sidebar, so the header drops its own search there. */
-  search?: boolean;
 }) {
   const openCommandPalette = useOpenCommandPalette();
   // Production builds show the version; local and PR previews show their tag instead.
@@ -205,22 +202,18 @@ export function SiteHeader({
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
-          {search && (
-            <>
-              <button
-                type="button"
-                onClick={() => openCommandPalette()}
-                className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-muted pr-1.5 pl-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring max-sm:w-8 max-sm:justify-center max-sm:p-0 sm:w-48 lg:w-60"
-              >
-                <SearchIcon className="size-4 shrink-0" aria-hidden />
-                <span className="max-sm:sr-only">Search docs…</span>
-                <kbd className="ml-auto inline-flex h-5 items-center rounded-md border border-border bg-background px-1.5 text-[11px] font-medium max-sm:hidden">
-                  ⌘K
-                </kbd>
-              </button>
-              <Divider />
-            </>
-          )}
+          <button
+            type="button"
+            onClick={() => openCommandPalette()}
+            className="inline-flex h-8 items-center gap-2 rounded-[10px] bg-muted pr-1.5 pl-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring max-sm:w-8 max-sm:justify-center max-sm:p-0 sm:w-48 lg:w-60"
+          >
+            <SearchIcon className="size-4 shrink-0" aria-hidden />
+            <span className="max-sm:sr-only">Search docs…</span>
+            <kbd className="ml-auto inline-flex h-5 items-center rounded-md border border-border bg-background px-1.5 text-[11px] font-medium max-sm:hidden">
+              ⌘K
+            </kbd>
+          </button>
+          <Divider />
           {showBuildBadge &&
             (badge.href ? (
               <a href={badge.href} className={`${tag} hover:underline`}>

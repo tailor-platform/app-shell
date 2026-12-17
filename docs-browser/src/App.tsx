@@ -239,7 +239,6 @@ function DocsLayout() {
       active={isHome ? null : activeSection}
       badge={buildBadge}
       overlay={isHome}
-      search={isHome}
     />
   );
 
@@ -265,7 +264,8 @@ function DocsLayout() {
       }
       header={header}
       sidebar={
-        <GlobalHeaderLayout.DefaultSidebar>
+        // Search lives in the header on every page, so the sidebar drops its own.
+        <GlobalHeaderLayout.DefaultSidebar hideSearch>
           {modules
             .filter((module) => activeSection.categories.includes(module.path))
             .map((module, index) => (

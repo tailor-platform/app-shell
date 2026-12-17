@@ -31,7 +31,10 @@ import { defineConfig } from "oxlint";
 
 export default defineConfig({
   extends: [recommended],
-  rules: { "@tailor-platform/app-shell/prefer-text-components": "warn" },
+  rules: {
+    "@tailor-platform/app-shell/prefer-text-components": "warn",
+    "@tailor-platform/app-shell/no-field-control-input": "warn",
+  },
 });
 ```
 
@@ -43,3 +46,6 @@ export default defineConfig({
   - When the class string has a role utility, the rule does not check the other classes.
   - It has no autofix. A size does not decide the role: `text-sm` can be `body-md`, `label-md` or `heading-sm`.
   - `Text.p` and the other element components are available from `@tailor-platform/app-shell` 1.19.0. In an app on an earlier version, the rule names components that do not exist yet, so upgrade AppShell before you enable it.
+- `@tailor-platform/app-shell/no-field-control-input` — reports `<Field.Control render={<Input />} />`. From `@tailor-platform/app-shell` 1.24.0, `Input` connects to `Field.Root` by itself, so place `<Input />` directly under `<Field.Root>` and move the `Field.Control` props onto it. The pattern still works but logs a deprecation warning, and will stop being supported in the next major version.
+  - It matches the element written as `Field.Control`, with an `Input` element passed directly to `render`. A render function, and `Field` or `Input` imported under another name, are not checked.
+  - In an app on AppShell before 1.24.0, `Input` does not connect to fields yet, so upgrade AppShell before you enable it.

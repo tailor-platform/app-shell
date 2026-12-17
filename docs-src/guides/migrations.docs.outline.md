@@ -15,6 +15,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.24.0        | [`Input` connects to `Field.Root`](#1240-input-connects-to-fieldroot)                                                        |
 | 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
 | 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
 | 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
@@ -35,6 +36,39 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+
+## 1.24.0: `Input` connects to `Field.Root`
+
+**Applies to:** apps that render `Input` inside a `Field.Root`, directly or through a component of their own, or wrap it in `Field.Control` (`<Field.Control render={<Input />} />`).
+
+`Input` now connects to the nearest `Field.Root`, like `Select`, `Textarea` and the other AppShell controls. Inside a field it gets the label, description and error wiring, inherits the field's `disabled` state, and registers its value with `Form` under the field's `name`. An `Input` with its own `name`, such as one from React Hook Form's `register()`, keeps that name on the element. Outside a `Field.Root` nothing changes. Most apps need no change; check these cases:
+
+- **`<Field.Control render={<Input />} />` is deprecated.** It still works: the field keeps one control and the same values. It logs a console warning once per page. Replace it with `<Input />` directly under `Field.Root`, moving the `Field.Control` props onto it. The `no-field-control-input` rule in `@tailor-platform/eslint-plugin-app-shell` finds these.
+- **Constraints now block `onFormSubmit`.** Inside a `Form`, an `Input` with `required`, `type="email"`, `type="url"`, `min`, `max`, `step` or `pattern` blocks submission while its value is invalid, even with `noValidate`. A `type="number"` input without `step` rejects decimals. Add `step` or remove a constraint you don't mean to enforce, and show the reason with `Field.Error`.
+- **Values you mirrored in state now also reach `onFormSubmit`.** If your submit handler merged `onFormSubmit` values with state, or fell back to the old value (`values.name ?? record.name`), the typed value now wins.
+- **Several `Input`s in one `Field.Root` share one id**, and only the last one's value is submitted. Give each input its own `Field.Root`, or move the list out of the `Field.Root` and label it with `aria-labelledby`.
+- **An `Input` inside another control's `Field.Root` takes over the field.** For example, a search box inside your own picker: the field's label points at the search box and its value is the search text. Move the search box out of the `Field.Root`.
+- **Tests that mock `@tailor-platform/app-shell`** and render `Input` as a plain `<input>` no longer match the real behaviour. Update the mock, or render the real `Input`.
+
+To find these, search for `<Input` inside `Field.Root`, and for `render={<Input`.
+
+Before:
+
+```tsx
+<Field.Root name="email">
+  <Field.Label>Email</Field.Label>
+  <Field.Control render={<Input />} type="email" />
+</Field.Root>
+```
+
+After:
+
+```tsx
+<Field.Root name="email">
+  <Field.Label>Email</Field.Label>
+  <Input type="email" />
+</Field.Root>
+```
 
 ## 1.24.0: `DefaultSidebar` removes `hideHeader`
 

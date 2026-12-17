@@ -73,14 +73,14 @@ A compound component that groups all parts of a form field and manages its valid
 
 ### Sub-components
 
-| Sub-component       | Description                                                                                                            |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `Field.Root`        | Context boundary for a single field. Manages validation state.                                                         |
-| `Field.Label`       | Accessible label; `htmlFor` is resolved automatically via context.                                                     |
-| `Field.Control`     | Styled text `<input>`. `Select`, `Combobox`, and the other self-wired controls go directly under `Field.Root` instead. |
-| `Field.Description` | Supplementary help text; automatically linked via `aria-describedby`.                                                  |
-| `Field.Error`       | Validation error message. Use `match` to target specific validity states.                                              |
-| `Field.Validity`    | Render-prop access to the field's `ValidityState` for fully custom validation UI.                                      |
+| Sub-component       | Description                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `Field.Root`        | Context boundary for a single field. Manages validation state.                                                      |
+| `Field.Label`       | Accessible label; `htmlFor` is resolved automatically via context.                                                  |
+| `Field.Control`     | Wires a native or custom element into the field. For a text input, put `Input` directly under `Field.Root` instead. |
+| `Field.Description` | Supplementary help text; automatically linked via `aria-describedby`.                                               |
+| `Field.Error`       | Validation error message. Use `match` to target specific validity states.                                           |
+| `Field.Validity`    | Render-prop access to the field's `ValidityState` for fully custom validation UI.                                   |
 
 ### Field.Root Props
 
@@ -107,15 +107,17 @@ A compound component that groups all parts of a form field and manages its valid
 
 ### Using Another AppShell Component as the Control
 
-`Field.Control` is a text input. It is the control for plain text-like fields, and you can pass it a native element such as `render={<textarea />}`. The controls in the last row of the table below go **directly under `Field.Root`**, as a sibling of `Field.Label`. Each one registers itself with the `Field` context, so it gets label association, `aria-describedby`, `disabled`, and validation state without `Field.Control`.
+Every AppShell control, `Input` included, goes **directly under `Field.Root`**, as a sibling of `Field.Label`. Each one registers itself with the `Field` context, so it gets label association, `aria-describedby`, `disabled`, and validation state without `Field.Control`. `Field.Control` is for an element that does not connect itself: a native element such as `render={<textarea />}`, or an input component of your own.
 
 | Control                                                                                                                                                 | Where it goes                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Plain text, email, number, password, … input                                                                                                            | `<Field.Control type="…" />`                      |
-| Native element (`<textarea>`, `<input type="…">`)                                                                                                       | `<Field.Control render={<textarea />} />`         |
+| Text, email, number, password, … input                                                                                                                  | `<Input type="…" />`                              |
+| Native element (`<textarea>`, `<select>`) or your own input component                                                                                   | `<Field.Control render={<textarea />} />`         |
 | `Select`, `Combobox`, `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`, `DateRangePicker` (and their `.Async`), `Tree` (checkbox mode) | Directly under `Field.Root` — not `Field.Control` |
 
-`Input` is the exception. It is a plain `<input>` that does not connect to `Field.Root`, so inside a field use `<Field.Control />` in its place.
+`<Field.Control type="…" />` still renders a styled text input, so existing forms keep working, but prefer `Input`. `<Field.Control render={<Input />} />` is deprecated: it works, logs a console warning once per page, and the `no-field-control-input` lint rule in `@tailor-platform/eslint-plugin-app-shell` reports it.
+
+Inside a `Form`, a field's constraint attributes (`required`, `type`, `min`, `max`, `step`, `pattern`) block `onFormSubmit` while the value is invalid, even with `noValidate`.
 
 Do not pass the self-wired controls to `Field.Control`'s `render` prop. They draw their own frame, so `<Field.Control render={<Select />} />` renders a second border around the select. `Field.Control` also passes them `<input>` props they don't take. `Field.Control` logs a console warning when it is given one of these controls directly as an element. A wrapper component or the function form of `render` is not detected.
 
@@ -294,7 +296,7 @@ function MyForm() {
 }
 ```
 
-The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describedby`) and visual state (`data-invalid`, `data-dirty`, `data-touched`) — it does not interfere with RHF's value management or validation lifecycle.
+The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describedby`) and visual state (`data-invalid`, `data-dirty`, `data-touched`) — it does not interfere with RHF's value management or validation lifecycle. An `Input` spread with `register()` keeps the registered name on the element, so the `Field.Root` `name` does not have to match the path. Constraint attributes on a control (`required`, `min`, `type="email"`) still run Field validation and block submit; prefer RHF rules or a resolver.
 
 ---
 

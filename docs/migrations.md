@@ -16,6 +16,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | 1.24.0        | [`Input` connects to `Field.Root`](#1240-input-connects-to-fieldroot)                                                        |
+| 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
 | 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
 | 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
 | 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                 |
@@ -68,6 +69,22 @@ After:
   <Input type="email" />
 </Field.Root>
 ```
+
+## 1.24.0: `DefaultSidebar` removes `hideHeader`
+
+**Applies to:** apps passing `hideHeader` or `header={null}` to `DefaultSidebar`, `SidebarLayout.DefaultSidebar`, or `GlobalHeaderLayout.DefaultSidebar`.
+
+Search for `hideHeader` on these components. Replace it with `header={null}` to hide the entire header row, including its toggle. If visibility is conditional, pass `null` when hidden and your custom header (or `undefined` for the default) otherwise.
+
+```tsx
+// Before
+<SidebarLayout.DefaultSidebar hideHeader />
+
+// After
+<SidebarLayout.DefaultSidebar header={null} />
+```
+
+`header={null}` no longer falls back to the built-in title and toggle. If you relied on that fallback, omit `header` or pass `undefined`. `GlobalHeaderLayout.DefaultSidebar` still omits the stock row by default; pass `header` to render custom content above the navigation. On tablets, a custom sidebar header appears in the open drawer, not in the collapsed icon rail.
 
 ## 1.24.0: scroll a dialog's content in `Dialog.Body`
 

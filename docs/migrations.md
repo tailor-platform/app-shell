@@ -13,28 +13,70 @@ This page is deliberately narrow. It is **not** a changelog — see [`packages/c
 
 Each entry states which versions are affected, what breaks, how to detect it, and what to change. Entries stay here permanently; they are not pruned when they get old, because apps upgrade across arbitrary version gaps.
 
-| Version       | Change                                                                                                                       |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
-| 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
-| 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
-| 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                 |
-| 1.22.0        | [ActionPanel no longer registers CommandPalette actions](#1220-actionpanel-no-longer-registers-commandpalette-actions)       |
-| 1.22.0        | [Error and action toasts stay until the user closes them](#1220-error-and-action-toasts-stay-until-the-user-closes-them)     |
-| 1.21.0        | [Testing helpers deprecated in favour of TestingProvider](#1210-testing-helpers-deprecated-in-favour-of-testingprovider)     |
-| 1.20.0        | [z-index tokens renamed; old names are aliases](#1200-z-index-tokens-renamed-old-names-are-aliases)                          |
-| 1.18.0        | [Destructive colours now resolve to the danger roles](#1180-destructive-colours-now-resolve-to-the-danger-roles)             |
-| 1.17.0        | [Status and alert tokens now resolve to the colour roles](#1170-status-and-alert-tokens-now-resolve-to-the-colour-roles)     |
-| 1.15.0        | [Base UI 1.8.0 breaks closed-`Select` and dialog-click tests](#1150-base-ui-180-breaks-closed-select-and-dialog-click-tests) |
-| 1.12.0        | [`DateField` / `DatePicker` field chrome moved to `Field.Root`](#1120-datefield--datepicker-field-chrome-moved-to-fieldroot) |
-| 1.11.0        | [React 19.2.7 and React Router v8 required](#1110-react-1927-and-react-router-v8-are-now-required)                           |
-| 1.11.0        | [Non-modal `Sheet` renders no backdrop](#1110-non-modal-sheet-no-longer-renders-a-backdrop)                                  |
-| 1.8.0         | [`stream` removed from `useAIChat()`](#180-stream-removed-from-useaichat)                                                    |
-| 1.5.0 → 1.7.0 | [Remove the theme bridge workaround](#150--170-remove-the-theme-bridge-workaround)                                           |
-| 1.5.0         | [`loader` removed from file-based pages](#150-loader-removed-from-file-based-page-definitions)                               |
-| 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
-| 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
-| before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+| Version       | Change                                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1.24.0        | [Variants named `danger` and `subtle`; old names are deprecated](#1240-variants-named-danger-and-subtle-old-names-are-deprecated) |
+| 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                                  |
+| 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                        |
+| 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)          |
+| 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                      |
+| 1.22.0        | [ActionPanel no longer registers CommandPalette actions](#1220-actionpanel-no-longer-registers-commandpalette-actions)            |
+| 1.22.0        | [Error and action toasts stay until the user closes them](#1220-error-and-action-toasts-stay-until-the-user-closes-them)          |
+| 1.21.0        | [Testing helpers deprecated in favour of TestingProvider](#1210-testing-helpers-deprecated-in-favour-of-testingprovider)          |
+| 1.20.0        | [z-index tokens renamed; old names are aliases](#1200-z-index-tokens-renamed-old-names-are-aliases)                               |
+| 1.18.0        | [Destructive colours now resolve to the danger roles](#1180-destructive-colours-now-resolve-to-the-danger-roles)                  |
+| 1.17.0        | [Status and alert tokens now resolve to the colour roles](#1170-status-and-alert-tokens-now-resolve-to-the-colour-roles)          |
+| 1.15.0        | [Base UI 1.8.0 breaks closed-`Select` and dialog-click tests](#1150-base-ui-180-breaks-closed-select-and-dialog-click-tests)      |
+| 1.12.0        | [`DateField` / `DatePicker` field chrome moved to `Field.Root`](#1120-datefield--datepicker-field-chrome-moved-to-fieldroot)      |
+| 1.11.0        | [React 19.2.7 and React Router v8 required](#1110-react-1927-and-react-router-v8-are-now-required)                                |
+| 1.11.0        | [Non-modal `Sheet` renders no backdrop](#1110-non-modal-sheet-no-longer-renders-a-backdrop)                                       |
+| 1.8.0         | [`stream` removed from `useAIChat()`](#180-stream-removed-from-useaichat)                                                         |
+| 1.5.0 → 1.7.0 | [Remove the theme bridge workaround](#150--170-remove-the-theme-bridge-workaround)                                                |
+| 1.5.0         | [`loader` removed from file-based pages](#150-loader-removed-from-file-based-page-definitions)                                    |
+| 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                                   |
+| 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                             |
+| before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                            |
+
+## 1.24.0: variants named `danger` and `subtle`; old names are deprecated
+
+**Applies to:** apps that use `Button variant="destructive"` or `variant="secondary"`, a `Badge` or `Alert` `error` variant, or `variant: "destructive"` on an `ActionPanel` action or a DataTable row or selection action.
+
+1.24.0 adds variant names that use the same words as the colour roles. The old names keep working and are deprecated. They will be removed in the next major. Nothing errors.
+
+| Component                           | Deprecated name                          | New name                                    |
+| ----------------------------------- | ---------------------------------------- | ------------------------------------------- |
+| `Button`                            | `destructive`                            | `danger`                                    |
+| `Button`                            | `secondary`                              | `subtle`                                    |
+| `Badge`                             | `error`, `subtle-error`, `outline-error` | `danger`, `subtle-danger`, `outline-danger` |
+| `Alert`                             | `error`                                  | `danger`                                    |
+| `ActionPanel` and DataTable actions | `destructive`                            | `danger`                                    |
+
+The new names render the same as the old names in every shipped palette. Two things can change when you rename:
+
+- **`subtle` reads the neutral roles.** `Button variant="secondary"` reads `--secondary` and `--secondary-foreground`. `Button variant="subtle"` reads `--neutral-solid` and `--neutral-contrast`, the same roles as the `neutral` `Badge`. These roles default to `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` sees no change. In a theme that sets `--neutral-solid` to a different colour, the renamed button takes that colour.
+- **`data-variant` on `Badge` holds the name you pass.** A selector such as `[data-slot="badge"][data-variant="error"]` does not match a badge renamed to `danger`.
+
+`toast.error`, `toastDefaults.error`, the `CsvImporter` `level` and the `useAIChat()` `status` are not renamed. They name an event or a state, not a colour variant.
+
+How to detect it: search the app for `variant="destructive"`, `variant: "destructive"`, `variant="secondary"`, `variant="error"`, `subtle-error` and `outline-error`. Check the values of `badgeVariantMap` too.
+
+What to change:
+
+```tsx
+// Before
+<Button variant="destructive">Delete</Button>
+<Button variant="secondary">Export</Button>
+<Badge variant="subtle-error">Rejected</Badge>
+<Alert.Root variant="error">…</Alert.Root>
+
+// After
+<Button variant="danger">Delete</Button>
+<Button variant="subtle">Export</Button>
+<Badge variant="subtle-danger">Rejected</Badge>
+<Alert.Root variant="danger">…</Alert.Root>
+```
+
+The decision record is `decisions/semantic-color-roles.md`.
 
 ## 1.24.0: `DefaultSidebar` removes `hideHeader`
 

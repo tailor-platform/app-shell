@@ -3,7 +3,7 @@ import { Button, Dialog } from "@tailor-platform/app-shell";
 export function InteractionConfirm() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger render={<Button variant="destructive" />}>Delete</Dialog.Trigger>
+      <Dialog.Trigger render={<Button variant="danger" />}>Delete</Dialog.Trigger>
       <Dialog.Content>
         <Dialog.Header>
           <Dialog.Title>Delete order ORD-1024?</Dialog.Title>
@@ -13,7 +13,7 @@ export function InteractionConfirm() {
         </Dialog.Header>
         <Dialog.Footer>
           <Dialog.Close render={<Button variant="outline" />}>Cancel</Dialog.Close>
-          <Dialog.Close render={<Button variant="destructive" />}>Delete</Dialog.Close>
+          <Dialog.Close render={<Button variant="danger" />}>Delete</Dialog.Close>
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>

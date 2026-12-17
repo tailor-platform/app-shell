@@ -25,7 +25,7 @@ export function Variants() {
         <Alert.Title>Warning</Alert.Title>
         <Alert.Description>Proceed with caution.</Alert.Description>
       </Alert.Root>
-      <Alert.Root variant="error">
+      <Alert.Root variant="danger">
         <Alert.Title>Error</Alert.Title>
         <Alert.Description>Something went wrong.</Alert.Description>
       </Alert.Root>

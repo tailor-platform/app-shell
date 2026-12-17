@@ -22,7 +22,7 @@ const actionRowBaseClasses = cn(
 const actionRowInteractiveClasses =
   "astw:hover:bg-accent astw:hover:text-accent-foreground astw:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-offset-2";
 
-const actionRowDestructiveClasses =
+const actionRowDangerClasses =
   "astw:text-danger-text astw:hover:bg-danger-surface astw:hover:text-danger-text";
 
 const actionRowDisabledClasses = "astw:pointer-events-none astw:opacity-50";
@@ -45,7 +45,8 @@ function ActionRow({ action }: { action: ActionItem }) {
   const rowClasses = cn(
     actionRowBaseClasses,
     isDisabled ? actionRowDisabledClasses : actionRowInteractiveClasses,
-    variant === "destructive" && !isDisabled && actionRowDestructiveClasses,
+    // "destructive" is the deprecated name for "danger".
+    (variant === "danger" || variant === "destructive") && !isDisabled && actionRowDangerClasses,
   );
 
   const row = (

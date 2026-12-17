@@ -46,12 +46,12 @@ _Generated from the type surface — first-party props only._
 
 ### AlertProps
 
-| Prop           | Type                                                               | Default     | Description                                          |
-| -------------- | ------------------------------------------------------------------ | ----------- | ---------------------------------------------------- |
-| `action?`      | `React.ReactNode`                                                  | -           | Action element rendered below the description        |
-| `dismissible?` | `boolean`                                                          | -           | Shows a dismiss button; hides the alert when clicked |
-| `onDismiss?`   | `() => void`                                                       | -           | Callback invoked when the dismiss button is clicked  |
-| `variant?`     | `"error" \| "neutral" \| "success" \| "warning" \| "info" \| null` | `"neutral"` | Visual style and automatic icon                      |
+| Prop           | Type                                                                           | Default     | Description                                          |
+| -------------- | ------------------------------------------------------------------------------ | ----------- | ---------------------------------------------------- |
+| `action?`      | `React.ReactNode`                                                              | -           | Action element rendered below the description        |
+| `dismissible?` | `boolean`                                                                      | -           | Shows a dismiss button; hides the alert when clicked |
+| `onDismiss?`   | `() => void`                                                                   | -           | Callback invoked when the dismiss button is clicked  |
+| `variant?`     | `"error" \| "neutral" \| "success" \| "warning" \| "danger" \| "info" \| null` | `"neutral"` | Visual style and automatic icon                      |
 
 ## Exports
 
@@ -83,7 +83,7 @@ function Variants() {
         <Alert.Title>Warning</Alert.Title>
         <Alert.Description>Proceed with caution.</Alert.Description>
       </Alert.Root>
-      <Alert.Root variant="error">
+      <Alert.Root variant="danger">
         <Alert.Title>Error</Alert.Title>
         <Alert.Description>Something went wrong.</Alert.Description>
       </Alert.Root>
@@ -96,13 +96,15 @@ function Variants() {
 }
 ```
 
-| Variant   | Automatic Icon      | Color palette   |
-| --------- | ------------------- | --------------- |
-| `neutral` | Message circle icon | Muted surface   |
-| `success` | Check circle icon   | Green           |
-| `warning` | Alert triangle icon | Yellow          |
-| `error`   | X circle icon       | Red/destructive |
-| `info`    | Info icon           | Blue            |
+| Variant   | Automatic Icon      | Color palette |
+| --------- | ------------------- | ------------- |
+| `neutral` | Message circle icon | Muted surface |
+| `success` | Check circle icon   | Green         |
+| `warning` | Alert triangle icon | Yellow        |
+| `danger`  | X circle icon       | Red           |
+| `info`    | Info icon           | Blue          |
+
+**Deprecated name.** `error` is the old name of `danger`. It renders the same and is removed in the next major.
 
 ## With Action Button
 

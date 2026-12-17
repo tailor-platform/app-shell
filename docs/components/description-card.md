@@ -92,7 +92,7 @@ Displays value as a Badge component with variant mapping. Accepts a single value
       pending: "subtle-warning",
       approved: "subtle-success",
       shipped: "success",
-      cancelled: "subtle-error",
+      cancelled: "subtle-danger",
     },
   },
 }
@@ -118,7 +118,11 @@ function ArrayBadges() {
           label: "Tags",
           type: "badge",
           meta: {
-            badgeVariantMap: { urgent: "error", fragile: "warning", international: "outline-info" },
+            badgeVariantMap: {
+              urgent: "danger",
+              fragile: "warning",
+              international: "outline-info",
+            },
             maxVisible: 2,
           },
         },
@@ -418,7 +422,7 @@ function CompleteExample() {
               pending: "subtle-warning",
               shipped: "subtle-success",
               delivered: "success",
-              cancelled: "subtle-error",
+              cancelled: "subtle-danger",
             },
           },
         },

@@ -175,3 +175,39 @@ This supersedes "The `cream` and `bloom` palettes and their tinted shell backgro
 - The DataTable filter input label reads `--foreground`.
 
 The neutral roles still default to `--secondary` and `--secondary-foreground`, so the Badge and the chip look the same as before in every palette. Two colours change: the ActivityCard hover (`#ededed` instead of about `#fafafa` in default light) and the filter label (`#0a0a0a` instead of `#171717`). The default values of the neutral solid roles are not changed here; changing them would change the look of `cream` and `bloom`.
+
+## Update 2026-12-17: variant names use the intent words
+
+The colour roles name six intents: the theme's main colour (`--primary`), `neutral`, `info`, `success`, `warning` and `danger`. The component variants used other words for two of them: `destructive` and `error` for `danger`, and `secondary` for the neutral fill of the Button. One colour had up to three names.
+
+A variant name can contain three kinds of words. They stay separate:
+
+| Kind           | Words                                             | Source                                                     |
+| -------------- | ------------------------------------------------- | ---------------------------------------------------------- |
+| Intent         | `neutral`, `info`, `success`, `warning`, `danger` | The colour roles                                           |
+| Fill style     | `subtle`, `outline`, `ghost`, `link`              | The component                                              |
+| No colour word | `default`                                         | The component. It is the theme's main colour (`--primary`) |
+
+A variant uses the intent word when it selects a colour, and a fill-style word when it selects how the colour is drawn.
+
+| Intent                       | Set by           | Button                       | Badge and Alert              |
+| ---------------------------- | ---------------- | ---------------------------- | ---------------------------- |
+| main colour (`--primary`)    | the theme        | `default`, `link`            | `default` (Badge only)       |
+| `neutral`                    | the theme        | `subtle`, `outline`, `ghost` | `neutral`                    |
+| `info`, `success`, `warning` | same every theme | none                         | `info`, `success`, `warning` |
+| `danger`                     | same every theme | `danger`                     | `danger`                     |
+
+- `Button` adds `danger` and `subtle`. `destructive` and `secondary` are deprecated. This replaces "is not deprecated yet" under "Update 2026-10-06".
+- `Badge` adds `danger`, `subtle-danger` and `outline-danger`, and `Alert` adds `danger`. The `error` names are deprecated. This replaces "it is a candidate for the next major" under "Target shape".
+- `ActionPanel` actions and DataTable actions accept `variant: "danger"`. `"destructive"` is deprecated.
+- The deprecated names keep working in 1.x and are removed in the next major.
+- The main colour keeps the variant name `default` and the token `--primary`. It is not named `brand`, because the main colour of the default palette is a gray (`--primitive-gray-900`), not a brand colour.
+- The neutral Button fill is named `subtle`, not `neutral`. `subtle`, `outline` and `ghost` all read neutral colours and differ only in fill style. Badge already uses `subtle-` for a low-emphasis fill.
+- `toast.error`, `toastDefaults.error`, the CsvImporter `level` and the `useAIChat` `status` are not renamed. They name an event or a state, not a colour, and toasts are not coloured by type.
+
+`subtle` reads `--neutral-solid` and `--neutral-contrast`, like the `neutral` Badge. `secondary` still reads `--secondary` and `--secondary-foreground`, so the 2026-12-06 decision holds: a theme that sets `--secondary` and `--neutral-solid` to different colours keeps its look. The two variants look the same in every shipped palette. AppShell's own components that use the `secondary` Button are not changed here, so no colour changes in this update.
+
+Open questions for the next major:
+
+- The neutral `solid` is a light fill, and the `solid` of the other intents is the strong step 9. So the `subtle` Button reads the neutral `solid`, but the `subtle-neutral` Badge reads the neutral `surface`. Aligning them changes the look of `cream` and `bloom`.
+- After `secondary` is removed, a theme cannot set the Button fill apart from the `neutral` Badge. If themes still need this, it needs its own token.

@@ -22,7 +22,7 @@ Each entry below is a file at `<category>/<slug>.md` in the folder this guide is
 
 - Build UI from AppShell components. Don't use raw HTML elements or another UI library where an AppShell component exists.
 - Match a whole screen to a page doc first, then each part to one pattern. Don't mix two patterns that solve the same problem.
-- One primary (filled) `Button` per view. Everything else is `outline`, `secondary` or `ghost`.
+- One primary (filled) `Button` per view. Everything else is `outline`, `subtle` or `ghost`.
 - An action lives in one place: the primary action and status in `Layout.Header`, workflow actions in `ActionPanel`, back and navigation in the breadcrumb.
 - Creating or editing a document is a routed full-page form (`form/single-page`, `form/sectioned` or `form/wizard`). `form/modal` is for small entities with a handful of fields.
 - Forms use `Form` and `Field` and submit through `onFormSubmit`, never a bare `<form onSubmit>`. See `components/form`, and "Form state" in `patterns/form/modal` for the rules every form pattern shares.

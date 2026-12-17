@@ -1109,7 +1109,7 @@ export function BadgeCells() {
           badgeVariantMap: {
             shipped: "success",
             processing: "outline-warning",
-            cancelled: "subtle-error",
+            cancelled: "subtle-danger",
           },
           badgeLabelMap: { shipped: "Shipped", processing: "Processing", cancelled: "Cancelled" },
           defaultBadgeVariant: "outline-neutral",
@@ -1600,7 +1600,7 @@ export function BulkDeleteConfirmation() {
         {
           id: "delete",
           label: "Delete selected",
-          variant: "destructive",
+          variant: "danger",
           onClick: (ids) => setDeleteTargetIds(ids),
         },
       ],
@@ -1639,7 +1639,7 @@ export function BulkDeleteConfirmation() {
           </Dialog.Header>
           <Dialog.Footer>
             <Dialog.Close render={<Button type="button" variant="outline" />}>Cancel</Dialog.Close>
-            <Button type="button" variant="destructive" onClick={confirmDelete}>
+            <Button type="button" variant="danger" onClick={confirmDelete}>
               Delete orders
             </Button>
           </Dialog.Footer>

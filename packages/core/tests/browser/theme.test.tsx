@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { Alert, Button, Text } from "@tailor-platform/app-shell";
+import { Alert, Badge, Button, Text } from "@tailor-platform/app-shell";
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyPalette, contrastOn } from "./theme-utils";
 
@@ -82,7 +82,24 @@ for (const palette of palettes) {
       expect(parseFloat(div.letterSpacing)).toBeCloseTo(0.35);
     });
 
-    it.each(["info", "success", "warning", "error"] as const)(
+    it("renders the subtle Button the same as the deprecated secondary Button", () => {
+      const view = render(
+        <>
+          <Button variant="subtle" data-testid="subtle">
+            Export
+          </Button>
+          <Button variant="secondary" data-testid="secondary">
+            Export
+          </Button>
+        </>,
+      );
+      const subtle = getComputedStyle(view.getByTestId("subtle"));
+      const secondary = getComputedStyle(view.getByTestId("secondary"));
+      expect(subtle.backgroundColor).toBe(secondary.backgroundColor);
+      expect(subtle.color).toBe(secondary.color);
+    });
+
+    it.each(["info", "success", "warning", "danger", "error"] as const)(
       "keeps %s Alert text readable on a card",
       (variant) => {
         const view = render(
@@ -132,6 +149,32 @@ describe.each(["light", "dark"] as const)("consumer overrides / %s", (mode) => {
       const style = getComputedStyle(view.getByTestId(id));
       expect(style.fontSize).toBe("18px");
       expect(style.lineHeight).toBe("27px");
+    }
+  });
+});
+
+describe.each(["light", "dark"] as const)("neutral fill overrides / %s", (mode) => {
+  beforeEach(() => applyPalette("default", mode));
+
+  it("keeps the secondary Button on --secondary and the subtle Button on the neutral roles", () => {
+    html.style.setProperty("--secondary", "rgb(1 2 3)");
+    html.style.setProperty("--neutral-solid", "rgb(4 5 6)");
+    const view = render(
+      <>
+        <Button variant="secondary" data-testid="secondary">
+          Export
+        </Button>
+        <Button variant="subtle" data-testid="subtle">
+          Export
+        </Button>
+        <Badge variant="neutral" data-testid="badge">
+          Draft
+        </Badge>
+      </>,
+    );
+    expect(getComputedStyle(view.getByTestId("secondary")).backgroundColor).toBe("rgb(1, 2, 3)");
+    for (const id of ["subtle", "badge"]) {
+      expect(getComputedStyle(view.getByTestId(id)).backgroundColor).toBe("rgb(4, 5, 6)");
     }
   });
 });

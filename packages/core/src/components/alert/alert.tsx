@@ -11,6 +11,11 @@ import {
 import { cn } from "../../lib/utils";
 import { Text } from "../text";
 
+// `danger` is the current name. `error` is a deprecated name that renders the
+// same way and is removed in the next major. See
+// decisions/semantic-color-roles.md.
+const dangerClasses = "astw:bg-danger-surface astw:text-danger-text astw:border-danger-border";
+
 const alertVariants = cva(
   "astw:relative astw:w-full astw:rounded-lg astw:border astw:px-4 astw:py-3 astw:text-body-md astw:grid astw:grid-cols-[calc(var(--spacing)*4.5)_1fr_auto] astw:gap-x-3 astw:gap-y-0.5 astw:items-center astw:[&>svg]:size-[17.5px] astw:[&>svg]:self-center astw:[&>svg]:shrink-0 astw:[&>svg]:text-current",
   {
@@ -23,7 +28,9 @@ const alertVariants = cva(
           "astw:bg-neutral-surface astw:text-neutral-text astw:border-neutral-border astw:*:data-[slot=alert-description]:text-muted-foreground",
         success: "astw:bg-success-surface astw:text-success-text astw:border-success-border",
         warning: "astw:bg-warning-surface astw:text-warning-text astw:border-warning-border",
-        error: "astw:bg-danger-surface astw:text-danger-text astw:border-danger-border",
+        danger: dangerClasses,
+        /** @deprecated Use `danger`. */
+        error: dangerClasses,
         info: "astw:bg-info-surface astw:text-info-text astw:border-info-border",
       },
     },
@@ -40,6 +47,7 @@ const variantIcons: Record<
   neutral: MessageCircleIcon,
   success: CheckCircleIcon,
   warning: AlertTriangleIcon,
+  danger: XCircleIcon,
   error: XCircleIcon,
   info: InfoIcon,
 };

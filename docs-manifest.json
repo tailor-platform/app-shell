@@ -806,9 +806,9 @@
       "symbols": ["Dialog"],
       "hashes": {
         "typeSurface": "970c4f4b295f98ac",
-        "outline": "6dd4297fa5977518",
+        "outline": "759e01bb901ccbac",
         "snapshot": "f42862fe75de5e2d",
-        "outputMd": "311ebae23e4227ab",
+        "outputMd": "097ac39f6a80a2d2",
         "examples": "bd813bb21937fe11"
       },
       "skillReferences": {
@@ -826,9 +826,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "27c5b4070c547451",
+        "outline": "2fc7963b32e84ba7",
         "snapshot": null,
-        "outputMd": "619f4c2a61d60923",
+        "outputMd": "081386e80c862df0",
         "examples": "aaa5dfa2cd5b39e7"
       },
       "skillReferences": {
@@ -846,9 +846,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "79d7dfd50f5104a3",
+        "outline": "fa3e424eba3b4202",
         "snapshot": null,
-        "outputMd": "69e76d430fae0d2b",
+        "outputMd": "ddb79a92fd4d2cf3",
         "examples": null
       },
       "skillReferences": {
@@ -930,9 +930,9 @@
       "symbols": ["Field", "Fieldset", "Form", "FormProps"],
       "hashes": {
         "typeSurface": "1f163cea5d23f327",
-        "outline": "60950c797463236b",
+        "outline": "aafeac30491540f6",
         "snapshot": "5d7a7904c5256f29",
-        "outputMd": "c97c3d6e426d8b29",
+        "outputMd": "b7f12b352c177c80",
         "examples": "c56460c1a93d532b"
       },
       "skillReferences": {
@@ -950,7 +950,7 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "e8755c2129ab3b5a",
+        "outline": "348ef7ddf641303d",
         "snapshot": null,
         "outputMd": "ed187ac3a0773d3d",
         "examples": "abd682c0980d1e21"
@@ -959,84 +959,24 @@
         "app-shell-patterns": ["patterns/form/composer.md"]
       }
     },
-    "form/modal": {
-      "slug": "form/modal",
+    "forms": {
+      "slug": "forms",
       "kind": "prose",
-      "outline": "docs-src/patterns/form-modal.docs.outline.md",
-      "output": "docs/patterns/form/modal.md",
-      "examples": "docs-src/patterns/form-modal.docs.examples.tsx",
+      "outline": "docs-src/patterns/forms.docs.outline.md",
+      "output": "docs/patterns/forms.md",
+      "examples": "docs-src/patterns/forms.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "93fe10b347a3e5ed",
+        "outline": "4617a14705a98861",
         "snapshot": null,
-        "outputMd": "ec3547e4eea56eb4",
-        "examples": "2d4e2f50bb0d2ef7"
+        "outputMd": "8d4bd377f4badddb",
+        "examples": "965dddd81658f5ef"
       },
       "skillReferences": {
-        "app-shell-patterns": ["patterns/form/modal.md"]
-      }
-    },
-    "form/sectioned": {
-      "slug": "form/sectioned",
-      "kind": "prose",
-      "outline": "docs-src/patterns/form-sectioned.docs.outline.md",
-      "output": "docs/patterns/form/sectioned.md",
-      "examples": "docs-src/patterns/form-sectioned.docs.examples.tsx",
-      "sources": [],
-      "claims": [],
-      "symbols": [],
-      "hashes": {
-        "typeSurface": null,
-        "outline": "f54338f47adcfba3",
-        "snapshot": null,
-        "outputMd": "d31cd3ae6ad0790c",
-        "examples": "e66de48697da4786"
-      },
-      "skillReferences": {
-        "app-shell-patterns": ["patterns/form/sectioned.md"]
-      }
-    },
-    "form/single-page": {
-      "slug": "form/single-page",
-      "kind": "prose",
-      "outline": "docs-src/patterns/form-single-page.docs.outline.md",
-      "output": "docs/patterns/form/single-page.md",
-      "examples": "docs-src/patterns/form-single-page.docs.examples.tsx",
-      "sources": [],
-      "claims": [],
-      "symbols": [],
-      "hashes": {
-        "typeSurface": null,
-        "outline": "9dd56bf09f37cb4b",
-        "snapshot": null,
-        "outputMd": "10a0f4d91a120752",
-        "examples": "c160f4883aff98f3"
-      },
-      "skillReferences": {
-        "app-shell-patterns": ["patterns/form/single-page.md"]
-      }
-    },
-    "form/wizard": {
-      "slug": "form/wizard",
-      "kind": "prose",
-      "outline": "docs-src/patterns/form-wizard.docs.outline.md",
-      "output": "docs/patterns/form/wizard.md",
-      "examples": "docs-src/patterns/form-wizard.docs.examples.tsx",
-      "sources": [],
-      "claims": [],
-      "symbols": [],
-      "hashes": {
-        "typeSurface": null,
-        "outline": "0b32b9a3e5bcacb8",
-        "snapshot": null,
-        "outputMd": "cc1f836348e860c8",
-        "examples": "15d25c39f98b949c"
-      },
-      "skillReferences": {
-        "app-shell-patterns": ["patterns/form/wizard.md"]
+        "app-shell-patterns": ["patterns/forms.md"]
       }
     },
     "global-header-layout": {
@@ -1781,9 +1721,9 @@
       ],
       "hashes": {
         "typeSurface": "b5e79a5bd50a4ddf",
-        "outline": "b01db22bcca57870",
+        "outline": "ecc2c667bc5d5c4c",
         "snapshot": "1fbf52f6178108d9",
-        "outputMd": "d5c7b0b998c78ef5",
+        "outputMd": "da4ef21a58445ec0",
         "examples": "f2c6254ee13bdf34"
       },
       "skillReferences": {
@@ -2329,7 +2269,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "19378e7eba500390"
+        "hash": "dfc6ea71b539da90"
       }
     },
     "app-shell-upgrade": {
@@ -2344,7 +2284,7 @@
     "output": "packages/core/dist/docs/AGENTS.md",
     "template": {
       "path": "docs-src/agents/AGENTS.guide.template.md",
-      "hash": "3e897d8cdfa66c8b"
+      "hash": "8f1ff527346d7234"
     }
   }
 }

@@ -970,10 +970,10 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "d3ec080d71c221c4",
+        "outline": "4617a14705a98861",
         "snapshot": null,
-        "outputMd": "a0664d834d8e36d2",
-        "examples": "c8279af2a6dbad5c"
+        "outputMd": "8d4bd377f4badddb",
+        "examples": "965dddd81658f5ef"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/forms.md"]

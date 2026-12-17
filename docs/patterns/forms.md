@@ -109,6 +109,150 @@ grid shows; it shows fewer as its own width shrinks (one below 400px, two from 4
 - Put `Grid.Item` around the `Field.Root`, as a direct child of the `Grid`. A span wider than the
   columns shown clamps, so `colSpan={2}` in a one-column dialog takes that one column.
 
+Every field type at the width its value needs:
+
+<example-preview name="field-types"></example-preview>
+
+```tsx
+function FieldTypes() {
+  // Files are kept by the hook, not by the Form: save them with `applyChanges`.
+  const files = useAttachment({ accept: ".pdf,image/*" });
+  return (
+    <Form
+      className="flex flex-col gap-6"
+      onFormSubmit={(values) => window.alert(`Saving ${Object.keys(values).length} fields`)}
+    >
+      <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
+        <Field.Root name="item">
+          <Field.Label>Item name</Field.Label>
+          <Field.Control required placeholder="Cotton Wreath Hoodie" />
+          <Field.Error match="valueMissing">Enter a name.</Field.Error>
+        </Field.Root>
+        <Field.Root name="email">
+          <Field.Label>Supplier email</Field.Label>
+          <Field.Control type="email" placeholder="orders@example.com" />
+          <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
+        </Field.Root>
+        <Field.Root name="quantity">
+          <Field.Label>Quantity</Field.Label>
+          <Field.Control type="number" min={1} required defaultValue="120" />
+          <Field.Description>Units, minimum 1.</Field.Description>
+        </Field.Root>
+        <Field.Root name="paymentTerms">
+          <Field.Label>Payment terms</Field.Label>
+          <Select items={["Net 15", "Net 30", "Net 60"]} placeholder="Select terms" />
+        </Field.Root>
+        <Field.Root name="departments">
+          <Field.Label>Departments</Field.Label>
+          <Select
+            items={["Merchandising", "Operations", "Wholesale", "Retail"]}
+            multiple
+            placeholder="Select departments"
+          />
+        </Field.Root>
+        <Field.Root name="buyer">
+          <Field.Label>Buyer</Field.Label>
+          <Combobox items={BUYERS} placeholder="Search people" />
+        </Field.Root>
+        <Field.Root name="tags">
+          <Field.Label>Tags</Field.Label>
+          <Combobox items={["Seasonal", "Reorder", "Sample"]} multiple placeholder="Add tags" />
+        </Field.Root>
+        <Field.Root name="carrier">
+          <Field.Label>Carrier</Field.Label>
+          <Autocomplete
+            items={["Yamato Transport", "Sagawa Express", "DHL"]}
+            placeholder="Type or pick a carrier"
+          />
+        </Field.Root>
+        <Field.Root name="orderDate">
+          <Field.Label>Order date</Field.Label>
+          <DateField />
+        </Field.Root>
+        <Field.Root name="expectedDelivery">
+          <Field.Label>Expected delivery</Field.Label>
+          <DatePicker />
+        </Field.Root>
+        <Grid.Item colSpan={2}>
+          <Field.Root name="deliveryWindow">
+            <Field.Label>Delivery window</Field.Label>
+            <DateRangePicker />
+          </Field.Root>
+        </Grid.Item>
+        <Grid.Item colSpan="full">
+          <Fieldset.Root className="flex flex-col gap-2">
+            <Fieldset.Legend>Notify on receipt</Fieldset.Legend>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Checkbox name="notifyBuyer" label="Buyer" defaultChecked />
+              <Checkbox name="notifyWarehouse" label="Warehouse" />
+              <Checkbox name="notifyFinance" label="Finance" />
+            </div>
+          </Fieldset.Root>
+        </Grid.Item>
+        <Grid.Item colSpan="full">
+          <Fieldset.Root className="flex flex-col gap-2">
+            <Fieldset.Legend>Documents</Fieldset.Legend>
+            <Attachment
+              {...files.props}
+              uploadLabel="Upload documents"
+              uploadHint="PDF or images"
+            />
+          </Fieldset.Root>
+        </Grid.Item>
+        <Grid.Item colSpan="full">
+          <Field.Root name="notes">
+            <Field.Label>Notes</Field.Label>
+            <Textarea placeholder="Anything the warehouse should know" />
+          </Field.Root>
+        </Grid.Item>
+      </Grid>
+      <div className="flex justify-end">
+        <Button type="submit">Save</Button>
+      </div>
+    </Form>
+  );
+}
+```
+
+### Keep related fields together
+
+Fields that only make sense as a group, such as an address, go in a `Fieldset` with its own `Grid`,
+inside a `Grid.Item colSpan={2}`. The inner grid follows the width of its cell, so the same block
+works in any section, dialog or sheet.
+
+<example-preview name="address-block"></example-preview>
+
+```tsx
+function AddressBlock() {
+  return (
+    <Form
+      className="flex flex-col gap-6"
+      onFormSubmit={(values) => window.alert(`Saving ${Object.keys(values).length} fields`)}
+    >
+      <Grid columns={{ max: 2 }} gapX={6} gapY={6}>
+        <Field.Root name="billTo">
+          <Field.Label>Bill to</Field.Label>
+          <Select items={["Tokyo office", "New York office"]} defaultValue="Tokyo office" />
+        </Field.Root>
+        <Field.Root name="taxCode">
+          <Field.Label>Tax code</Field.Label>
+          <Select items={["Standard 10%", "Reduced 8%", "Exempt"]} defaultValue="Standard 10%" />
+        </Field.Root>
+        <Grid.Item colSpan={2}>
+          <AddressFields prefix="billing" legend="Billing address" />
+        </Grid.Item>
+        <Grid.Item colSpan={2}>
+          <AddressFields prefix="delivery" legend="Delivery address" />
+        </Grid.Item>
+      </Grid>
+      <div className="flex justify-end">
+        <Button type="submit">Save</Button>
+      </div>
+    </Form>
+  );
+}
+```
+
 ### Labels and required fields
 
 - Put `required` on the control (`isRequired` on `DatePicker` and `DateField`). That is what is

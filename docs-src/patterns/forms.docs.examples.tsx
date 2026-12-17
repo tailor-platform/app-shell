@@ -1,10 +1,15 @@
 import { useState } from "react";
 
 import {
+  Attachment,
+  Autocomplete,
   Button,
   Card,
+  Checkbox,
   Combobox,
+  DateField,
   DatePicker,
+  DateRangePicker,
   Dialog,
   Field,
   Fieldset,
@@ -16,6 +21,7 @@ import {
   Stepper,
   Text,
   Textarea,
+  useAttachment,
   useStepper,
   parseDate,
 } from "@tailor-platform/app-shell";
@@ -28,6 +34,177 @@ const WAREHOUSES = [
   { id: 2, name: "Osaka DC" },
   { id: 3, name: "Nagoya DC" },
 ];
+
+// ─── Every field type ──────────────────────────────────────────────────────
+
+/**
+ * Each control with the width its value needs. Short values and picks take one
+ * column, a date range takes two, and a checkbox group, a file upload and free
+ * text take the full row.
+ */
+export function FieldTypes() {
+  // Files are kept by the hook, not by the Form: save them with `applyChanges`.
+  const files = useAttachment({ accept: ".pdf,image/*" });
+  return (
+    <Form
+      className="flex flex-col gap-6"
+      onFormSubmit={(values) => window.alert(`Saving ${Object.keys(values).length} fields`)}
+    >
+      <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
+        <Field.Root name="item">
+          <Field.Label>Item name</Field.Label>
+          <Field.Control required placeholder="Cotton Wreath Hoodie" />
+          <Field.Error match="valueMissing">Enter a name.</Field.Error>
+        </Field.Root>
+        <Field.Root name="email">
+          <Field.Label>Supplier email</Field.Label>
+          <Field.Control type="email" placeholder="orders@example.com" />
+          <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
+        </Field.Root>
+        <Field.Root name="quantity">
+          <Field.Label>Quantity</Field.Label>
+          <Field.Control type="number" min={1} required defaultValue="120" />
+          <Field.Description>Units, minimum 1.</Field.Description>
+        </Field.Root>
+        <Field.Root name="paymentTerms">
+          <Field.Label>Payment terms</Field.Label>
+          <Select items={["Net 15", "Net 30", "Net 60"]} placeholder="Select terms" />
+        </Field.Root>
+        <Field.Root name="departments">
+          <Field.Label>Departments</Field.Label>
+          <Select
+            items={["Merchandising", "Operations", "Wholesale", "Retail"]}
+            multiple
+            placeholder="Select departments"
+          />
+        </Field.Root>
+        <Field.Root name="buyer">
+          <Field.Label>Buyer</Field.Label>
+          <Combobox items={BUYERS} placeholder="Search people" />
+        </Field.Root>
+        <Field.Root name="tags">
+          <Field.Label>Tags</Field.Label>
+          <Combobox items={["Seasonal", "Reorder", "Sample"]} multiple placeholder="Add tags" />
+        </Field.Root>
+        <Field.Root name="carrier">
+          <Field.Label>Carrier</Field.Label>
+          <Autocomplete
+            items={["Yamato Transport", "Sagawa Express", "DHL"]}
+            placeholder="Type or pick a carrier"
+          />
+        </Field.Root>
+        <Field.Root name="orderDate">
+          <Field.Label>Order date</Field.Label>
+          <DateField />
+        </Field.Root>
+        <Field.Root name="expectedDelivery">
+          <Field.Label>Expected delivery</Field.Label>
+          <DatePicker />
+        </Field.Root>
+        <Grid.Item colSpan={2}>
+          <Field.Root name="deliveryWindow">
+            <Field.Label>Delivery window</Field.Label>
+            <DateRangePicker />
+          </Field.Root>
+        </Grid.Item>
+        <Grid.Item colSpan="full">
+          <Fieldset.Root className="flex flex-col gap-2">
+            <Fieldset.Legend>Notify on receipt</Fieldset.Legend>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <Checkbox name="notifyBuyer" label="Buyer" defaultChecked />
+              <Checkbox name="notifyWarehouse" label="Warehouse" />
+              <Checkbox name="notifyFinance" label="Finance" />
+            </div>
+          </Fieldset.Root>
+        </Grid.Item>
+        <Grid.Item colSpan="full">
+          <Fieldset.Root className="flex flex-col gap-2">
+            <Fieldset.Legend>Documents</Fieldset.Legend>
+            <Attachment
+              {...files.props}
+              uploadLabel="Upload documents"
+              uploadHint="PDF or images"
+            />
+          </Fieldset.Root>
+        </Grid.Item>
+        <Grid.Item colSpan="full">
+          <Field.Root name="notes">
+            <Field.Label>Notes</Field.Label>
+            <Textarea placeholder="Anything the warehouse should know" />
+          </Field.Root>
+        </Grid.Item>
+      </Grid>
+      <div className="flex justify-end">
+        <Button type="submit">Save</Button>
+      </div>
+    </Form>
+  );
+}
+
+// ─── Address block ─────────────────────────────────────────────────────────
+
+/**
+ * Fields that belong together: a `Fieldset` with its own `Grid`, which follows
+ * the width of the cell it sits in. `prefix` keeps the field names unique.
+ */
+function AddressFields({ prefix, legend }: { prefix: string; legend: string }) {
+  return (
+    <Fieldset.Root className="flex flex-col gap-4">
+      <Fieldset.Legend>{legend}</Fieldset.Legend>
+      <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
+        <Grid.Item colSpan={2}>
+          <Field.Root name={`${prefix}Street`}>
+            <Field.Label>Street</Field.Label>
+            <Field.Control required placeholder="1-2-3 Umeda" />
+            <Field.Error match="valueMissing">Enter a street.</Field.Error>
+          </Field.Root>
+        </Grid.Item>
+        <Field.Root name={`${prefix}City`}>
+          <Field.Label>City</Field.Label>
+          <Field.Control required placeholder="Osaka" />
+          <Field.Error match="valueMissing">Enter a city.</Field.Error>
+        </Field.Root>
+        <Field.Root name={`${prefix}Postcode`}>
+          <Field.Label>Postcode</Field.Label>
+          <Field.Control placeholder="530-0001" />
+        </Field.Root>
+        <Field.Root name={`${prefix}Country`}>
+          <Field.Label>Country</Field.Label>
+          <Select items={["Japan", "United States", "Vietnam"]} defaultValue="Japan" />
+        </Field.Root>
+      </Grid>
+    </Fieldset.Root>
+  );
+}
+
+export function AddressBlock() {
+  return (
+    <Form
+      className="flex flex-col gap-6"
+      onFormSubmit={(values) => window.alert(`Saving ${Object.keys(values).length} fields`)}
+    >
+      <Grid columns={{ max: 2 }} gapX={6} gapY={6}>
+        <Field.Root name="billTo">
+          <Field.Label>Bill to</Field.Label>
+          <Select items={["Tokyo office", "New York office"]} defaultValue="Tokyo office" />
+        </Field.Root>
+        <Field.Root name="taxCode">
+          <Field.Label>Tax code</Field.Label>
+          <Select items={["Standard 10%", "Reduced 8%", "Exempt"]} defaultValue="Standard 10%" />
+        </Field.Root>
+        <Grid.Item colSpan={2}>
+          <AddressFields prefix="billing" legend="Billing address" />
+        </Grid.Item>
+        <Grid.Item colSpan={2}>
+          <AddressFields prefix="delivery" legend="Delivery address" />
+        </Grid.Item>
+      </Grid>
+      <div className="flex justify-end">
+        <Button type="submit">Save</Button>
+      </div>
+    </Form>
+  );
+}
 
 // ─── Small modal ────────────────────────────────────────────────────────────
 

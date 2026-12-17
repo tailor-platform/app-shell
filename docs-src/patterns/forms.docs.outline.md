@@ -122,6 +122,18 @@ grid shows; it shows fewer as its own width shrinks (one below 400px, two from 4
 - Put `Grid.Item` around the `Field.Root`, as a direct child of the `Grid`. A span wider than the
   columns shown clamps, so `colSpan={2}` in a one-column dialog takes that one column.
 
+Every field type at the width its value needs:
+
+<!-- example: field-types -->
+
+### Keep related fields together
+
+Fields that only make sense as a group, such as an address, go in a `Fieldset` with its own `Grid`,
+inside a `Grid.Item colSpan={2}`. The inner grid follows the width of its cell, so the same block
+works in any section, dialog or sheet.
+
+<!-- example: address-block -->
+
 ### Labels and required fields
 
 - Put `required` on the control (`isRequired` on `DatePicker` and `DateField`). That is what is

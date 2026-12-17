@@ -29,7 +29,6 @@ function BasicUsage() {
       <Sheet.Content>
         <Sheet.Header>
           <Sheet.Title>Settings</Sheet.Title>
-          <Sheet.Description>Manage your preferences.</Sheet.Description>
         </Sheet.Header>
         <Sheet.Footer>
           <Sheet.Close render={<Button variant="outline" />}>Close</Sheet.Close>
@@ -225,7 +224,6 @@ function FilterPanel() {
       <Sheet.Content>
         <Sheet.Header>
           <Sheet.Title>Filter Orders</Sheet.Title>
-          <Sheet.Description>Narrow down orders by criteria.</Sheet.Description>
         </Sheet.Header>
         <div className="p-4 flex flex-col gap-4">
           <Input aria-label="Customer name" placeholder="Customer name" />

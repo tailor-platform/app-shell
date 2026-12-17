@@ -184,8 +184,8 @@ time, and the record is unblocked only once every one is released.
 
 ### 4. Line items
 
-`Card.Root` → `Card.Header` (title, plus a one-line description where the
-columns need explaining) → `Card.Content padding="none"` → `Table.Root`.
+`Card.Root` → `Card.Header` (title, plus a description only when it holds a
+value, such as the line count) → `Card.Content padding="none"` → `Table.Root`.
 
 Fetch the line items with the record, sorted explicitly so the order is stable
 across reloads, and render them as a plain `Table`. For the typical document —
@@ -997,10 +997,7 @@ export default function PurchaseOrderDetailPage({
                 acting on it means opening the journal entry's own page. */}
             <Tabs.Panel value="journal">
               <Card.Root>
-                <Card.Header
-                  title="Journal entry"
-                  description="Booked when this order was posted."
-                />
+                <Card.Header title="Journal entry" />
                 <Card.Content padding="none">
                   <Table.Root>
                     <Table.Header>

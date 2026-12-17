@@ -9,9 +9,9 @@ const WAREHOUSES = [
 ];
 
 const SECTIONS = [
-  { id: "identity", title: "Identity", description: "How the product is named and referenced." },
-  { id: "pricing", title: "Pricing", description: "List price and the currency it is quoted in." },
-  { id: "inventory", title: "Inventory", description: "Opening stock and replenishment trigger." },
+  { id: "identity", title: "Identity" },
+  { id: "pricing", title: "Pricing" },
+  { id: "inventory", title: "Inventory" },
 ];
 
 const anchorIdFor = (id: string) => `section-${id}`;
@@ -55,7 +55,7 @@ export function FormSectioned() {
           </nav>
 
           <Card.Root id={anchorIdFor("identity")}>
-            <Card.Header title={SECTIONS[0].title} description={SECTIONS[0].description} />
+            <Card.Header title={SECTIONS[0].title} />
             <Card.Content>
               <Fieldset.Root className="grid gap-4 md:grid-cols-2">
                 <Field.Root name="name">
@@ -77,7 +77,7 @@ export function FormSectioned() {
           </Card.Root>
 
           <Card.Root id={anchorIdFor("pricing")}>
-            <Card.Header title={SECTIONS[1].title} description={SECTIONS[1].description} />
+            <Card.Header title={SECTIONS[1].title} />
             <Card.Content>
               <Fieldset.Root className="grid gap-4 md:grid-cols-2">
                 <Field.Root name="price">
@@ -95,7 +95,7 @@ export function FormSectioned() {
           </Card.Root>
 
           <Card.Root id={anchorIdFor("inventory")}>
-            <Card.Header title={SECTIONS[2].title} description={SECTIONS[2].description} />
+            <Card.Header title={SECTIONS[2].title} />
             <Card.Content>
               <Fieldset.Root className="grid gap-4 md:grid-cols-2">
                 <Field.Root name="quantity">

@@ -1149,7 +1149,6 @@ function RowClickInteraction() {
         <Sheet.Content>
           <Sheet.Header>
             <Sheet.Title>{selected?.orderNumber ?? "Order details"}</Sheet.Title>
-            <Sheet.Description>Inspect the selected order without navigating.</Sheet.Description>
           </Sheet.Header>
           <div className="p-4">
             <Text.p>Status: {selected?.status}</Text.p>

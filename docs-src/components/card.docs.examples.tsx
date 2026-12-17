@@ -3,7 +3,7 @@ import { Button, Card, Table, Text } from "@tailor-platform/app-shell";
 export function BasicUsage() {
   return (
     <Card.Root>
-      <Card.Header title="Order Details" description="Summary of order #1234" />
+      <Card.Header title="Order ORD-1234" description="3 items · Placed 2 Dec" />
       <Card.Content>
         <Text.p>Content goes here</Text.p>
       </Card.Content>
@@ -16,7 +16,6 @@ export function HeaderAndFooterActions() {
     <Card.Root>
       <Card.Header
         title="Order details"
-        description="Review the order before saving."
         action={
           <Button type="button" variant="outline" size="sm">
             Edit
@@ -67,7 +66,7 @@ export function EdgeToEdgeTable() {
 export function HeaderOnly() {
   return (
     <Card.Root>
-      <Card.Header title="Summary" description="Key metrics for this period" />
+      <Card.Header title="Summary" description="1–14 Dec" />
     </Card.Root>
   );
 }

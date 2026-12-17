@@ -26,7 +26,6 @@ function ModalForm() {
       <Dialog.Content>
         <Dialog.Header>
           <Dialog.Title>Add address</Dialog.Title>
-          <Dialog.Description>Add a shipping address to this order.</Dialog.Description>
         </Dialog.Header>
         {/*
          * `onFormSubmit` fires only after validation passes and receives the

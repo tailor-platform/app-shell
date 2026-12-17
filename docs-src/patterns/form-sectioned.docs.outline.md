@@ -32,7 +32,8 @@ dont:
 
 - Max ~6 sections — more than that is too hard to scan; promote to `form/wizard`
 - Required-marker convention must be consistent across all sections
-- One `Card.Root` per section, titled via `Card.Header title` + `description`; `Fieldset.Root`
+- One `Card.Root` per section, titled via `Card.Header title` (no `description`: the fields say what
+  the section holds); `Fieldset.Root`
   inside supplies the field grouping and the responsive grid
 - Save/Cancel belong in `Layout.Header`, wired with `<Button type="submit" form="…">` matching the
   `Form`'s `id` (requires 1.13.0+)

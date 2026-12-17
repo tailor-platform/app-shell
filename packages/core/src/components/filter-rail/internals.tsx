@@ -97,7 +97,7 @@ export const RailSection = ({
               with the height instead of snapping. */}
           <div className="astw:pt-1.5">
             {hint && (
-              <Text variant="body-sm" className="astw:mb-1.5 astw:text-muted-foreground">
+              <Text variant="body-sm" className="astw:mb-2 astw:text-muted-foreground">
                 {hint}
               </Text>
             )}
@@ -244,7 +244,7 @@ export const ShowMore = ({
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className="astw:mt-0.5 astw:cursor-pointer astw:rounded-md astw:px-2 astw:py-1 astw:text-body-sm astw:text-muted-foreground astw:underline astw:underline-offset-2 astw:hover:text-foreground"
+      className="astw:mt-1 astw:cursor-pointer astw:rounded-md astw:px-2 astw:py-1 astw:text-body-sm astw:text-muted-foreground astw:underline astw:underline-offset-2 astw:hover:text-foreground"
     >
       {expanded ? t("showLess") : t("showMore", { count: hidden })}
     </button>

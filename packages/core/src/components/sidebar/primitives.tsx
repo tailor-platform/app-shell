@@ -609,7 +609,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sidebar-header"
       data-sidebar="header"
-      className={cn("astw:flex astw:flex-row astw:items-center astw:gap-0.5 astw:p-2", className)}
+      className={cn("astw:flex astw:flex-row astw:items-center astw:gap-1 astw:p-2", className)}
       {...props}
     />
   );

@@ -688,10 +688,10 @@
       "claims": [],
       "symbols": ["DefaultSidebar", "DefaultSidebarProps", "SidebarMenuButton", "SidebarMenuItem"],
       "hashes": {
-        "typeSurface": "e102548bae68e70a",
-        "outline": "698ca555b3403df0",
+        "typeSurface": "092829aa942f8130",
+        "outline": "b3e272a73655eca0",
         "snapshot": null,
-        "outputMd": "9b1672c71b6db3ff",
+        "outputMd": "35bbbeba8d85fc76",
         "examples": null
       },
       "skillReferences": {
@@ -1058,9 +1058,9 @@
       ],
       "hashes": {
         "typeSurface": "1e8c3a931efa81dd",
-        "outline": "2f781be0fae566a2",
+        "outline": "6d3fd2d2c8d3be78",
         "snapshot": null,
-        "outputMd": "fe86450720c4d586",
+        "outputMd": "9880acd5fd743ed0",
         "examples": null
       },
       "skillReferences": {
@@ -1395,9 +1395,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "0a6babfe2966903e",
+        "outline": "a3ffaccd929016ec",
         "snapshot": null,
-        "outputMd": "43015ce4045e52d8",
+        "outputMd": "229cf670b44ab53f",
         "examples": null
       },
       "skillReferences": {
@@ -1693,9 +1693,9 @@
       ],
       "hashes": {
         "typeSurface": "d0447013eda12f0a",
-        "outline": "eaaa09afeff7563b",
+        "outline": "f953baf6c67ceb3c",
         "snapshot": null,
-        "outputMd": "872a4d374bdf1923",
+        "outputMd": "0f3796f385df884e",
         "examples": null
       },
       "skillReferences": {

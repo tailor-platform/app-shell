@@ -207,6 +207,28 @@ A variant uses the intent word when it selects a colour, and a fill-style word w
 
 `subtle` reads `--neutral-solid` and `--neutral-contrast`, like the `neutral` Badge. `secondary` still reads `--secondary` and `--secondary-foreground`, so the 2026-12-06 decision holds: a theme that sets `--secondary` and `--neutral-solid` to different colours keeps its look. The two variants look the same in every shipped palette. AppShell's own components that use the `secondary` Button are not changed here, so no colour changes in this update.
 
+### Other libraries
+
+The names were compared with ten libraries on 2026-12-17, in the source or the published package of each library.
+
+| Library              | Danger on Button     | Danger on status components                            | Neutral or low-emphasis Button                            |
+| -------------------- | -------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| shadcn/ui            | `destructive`        | `destructive` (Badge, Alert)                           | `secondary`, `outline`, `ghost`                           |
+| Primer (GitHub)      | `danger`             | `critical` (Banner), `danger` (Label)                  | `default`, `invisible`                                    |
+| Carbon (IBM)         | `danger`             | `error` (Notification)                                 | `secondary`, `tertiary`, `ghost`                          |
+| Fluent 2 (Microsoft) | none                 | `error` (MessageBar, Toast), `danger` (Badge)          | `secondary`, `outline`, `subtle`, `transparent`           |
+| Atlassian            | `danger`             | `error` (SectionMessage), `removed` (Lozenge)          | `default`, `subtle`                                       |
+| Salesforce Lightning | `destructive`        | not checked                                            | `neutral`                                                 |
+| OpenAI Apps SDK UI   | `color="danger"`     | `color="danger"`                                       | `color="secondary"` with `soft`, `outline`, `ghost`       |
+| Radix Themes         | `color="red"`        | `color="red"`                                          | `color="gray"` with `soft`, `surface`, `outline`, `ghost` |
+| Chakra UI v3         | `colorPalette="red"` | `status="error"` (Alert), `colorPalette="red"` (Badge) | `subtle`, `surface`, `outline`, `ghost`, `plain`          |
+| Mantine              | `color="red"`        | `color="red"`                                          | `default`, `light`, `subtle`, `outline`, `transparent`    |
+
+- `danger` is the most common word for the Button: Primer, Carbon, Atlassian and OpenAI Apps SDK UI use it. shadcn/ui and Salesforce Lightning use `destructive`.
+- Most libraries use a second word on status components: `error` in Carbon, Fluent 2, Atlassian and Chakra UI v3, and `critical` in Primer. AppShell's colour roles already say `danger`, so AppShell uses that one word.
+- There is no common name for the neutral Button fill. `secondary` is the most common, but it is the pair of a `primary` variant, and AppShell's main variant is `default`. Salesforce Lightning uses `neutral`.
+- `subtle` is a light fill in Chakra UI v3 and in AppShell's Badge. In Fluent 2, Atlassian and Mantine, `subtle` has no fill until hover, which is AppShell's `ghost`. This is the main risk of the name `subtle`.
+
 Open questions for the next major:
 
 - The neutral `solid` is a light fill, and the `solid` of the other intents is the strong step 9. So the `subtle` Button reads the neutral `solid`, but the `subtle-neutral` Badge reads the neutral `surface`. Aligning them changes the look of `cream` and `bloom`.

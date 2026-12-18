@@ -1,5 +1,11 @@
 # @tailor-platform/eslint-plugin-app-shell
 
+## 0.3.1
+
+### Patch Changes
+
+- 3376a40: Fix the `recommended` preset's types so it can be used in `defineConfig({ extends: [recommended] })` without an `as OxlintConfig` cast. The enabled rules and their severities are unchanged.
+
 ## 0.3.0
 
 ### Minor Changes

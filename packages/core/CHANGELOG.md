@@ -1,5 +1,113 @@
 # @tailor-platform/app-shell
 
+## 1.24.0
+
+### Minor Changes
+
+- 61b632d: Add `size` to `Dialog.Content` and a new `Dialog.Body` that scrolls long content while the header and footer stay in view.
+  
+  ```tsx
+  <Dialog.Content size="lg">
+    <Dialog.Header>
+      <Dialog.Title>New purchase order</Dialog.Title>
+    </Dialog.Header>
+    <Dialog.Body>
+      <Form id="po-form" onFormSubmit={save}>
+        …
+      </Form>
+    </Dialog.Body>
+    <Dialog.Footer>
+      <Button type="submit" form="po-form">
+        Save
+      </Button>
+    </Dialog.Footer>
+  </Dialog.Content>
+  ```
+  
+  `size` is `"sm" | "md" | "lg" | "xl"` (24, 32, 45 or 60rem, default `"md"`, the same steps as `Sheet.Content`), always leaving a 1rem margin on each side. The cap applies at every screen width, so on screens narrower than 640px a default dialog is now at most 32rem wide instead of spanning the screen.
+  
+  `Dialog.Content` is now a flex column instead of a grid. Direct children other than `Dialog.Body` don't shrink, so a tall dialog without a `Body` still scrolls as a whole; its height limit is unchanged and snapshots of open dialogs will show the new classes. If you made `Dialog.Content` a flex column yourself and gave a child `min-h-0 flex-1 overflow-y-auto`, wrap that content in `Dialog.Body` instead (see the migrations guide). `ActivityCard`'s "All activities" dialog now does this, so its list keeps scrolling under a fixed title. `Dialog.Footer` is unchanged.
+- c1cf761: Remove `hideHeader` from `DefaultSidebar`. Use `header={null}` to hide the whole row, including the stock toggle, or omit `header` to keep the default. `header={null}` no longer falls back to the built-in header.
+  
+  ```tsx
+  // Before
+  <SidebarLayout.DefaultSidebar hideHeader />
+  
+  // After
+  <SidebarLayout.DefaultSidebar header={null} />
+  ```
+  
+  `GlobalHeaderLayout.DefaultSidebar` now renders a custom `header` above navigation without bringing back the stock title and toggle row. On tablets, custom sidebar headers appear in the open drawer, not in the collapsed icon rail.
+- 45fd2ce: `Grid` `columns` takes two new sizing strategies, `{ max }` and `{ minWidth }`, and `minChildWidth` is deprecated.
+  
+  `columns={{ max }}` (`1 | 2 | 3 | 4`) shows up to that many equal columns that reflow by the grid's **own** width instead of the viewport, so the same markup fits a page, a `Dialog` or a `Sheet`. It shows fewer below 880, 640 and 400px of the grid's width and keeps empty tracks.
+  
+  ```tsx
+  <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
+    <Field.Root name="supplier">
+      <Field.Label>Supplier</Field.Label>
+      <Combobox items={suppliers} />
+    </Field.Root>
+    <Grid.Item colSpan="full">
+      <Field.Root name="notes">
+        <Field.Label>Notes</Field.Label>
+        <Textarea />
+      </Field.Root>
+    </Grid.Item>
+  </Grid>
+  ```
+  
+  In this mode, auto-placed numeric `Grid.Item` spans clamp to the columns shown (items with `colStart` or `colEnd` keep normal placement), a `Field.Root` in the grid stretches its control to the cell width, and the grid renders inside a `<div data-slot="grid-container">`.
+  
+  `columns={{ minWidth }}` (a number in pixels or a CSS length such as `"16rem"`) is shorthand for `columns="repeat(auto-fit, minmax(<minWidth>, 1fr))"`. TypeScript rejects mixed strategies such as `{ max: 3, md: 2 }`.
+  
+  `minChildWidth` is deprecated in favour of `columns={{ minWidth }}` and keeps working as before:
+  
+  ```tsx
+  // Before
+  <Grid minChildWidth={240} />
+  // After
+  <Grid columns={{ minWidth: 240 }} />
+  ```
+- 8588daf: Add `maxWidth` to `Layout` to centre a page and cap its width, header included, so forms and other reading-width pages don't stretch across wide screens.
+  
+  ```tsx
+  <Layout maxWidth="lg">
+    <Layout.Header title="New purchase order" />
+    <Layout.Column>…</Layout.Column>
+  </Layout>
+  ```
+  
+  `maxWidth` is `"md" | "lg" | "xl"` (48, 64 or 80rem). Without it, `Layout` stays full width.
+- 79d316f: Add `useDataTable({ rowInteraction })` to render a primary link or button as a right chevron in the pinned actions column, to the right of the optional secondary actions menu. Ordinary row clicks activate the same control using normal React event bubbling, without extra column interaction settings. Built-in controls and `edit` columns keep their clicks independent. Set `skipRowClick: true` to exclude an entire column's cells from the row shortcut without stopping event propagation, or stop propagation on a single custom control to keep the rest of its cell clickable. Primary controls remain independent of data-column layout. Tables using `rowInteraction` follow native Tab order while retaining editor confirmation and validation. Set `label` for the icon's tooltip and accessible name, with optional `getLabel` and `canApply` for per-row naming and eligibility.
+  
+  ```tsx
+  rowInteraction: {
+    type: "link",
+    label: "Open",
+    getLabel: (row) => row.orderNumber,
+    href: (row) => `/orders/${row.id}`,
+  }
+  ```
+  
+  For link rows, Cmd/Ctrl-click, Shift-click, and middle-click on ordinary row content open the primary destination in a new tab. The data-cell context menu also offers **Open row in new tab** for enabled link rows.
+  
+  The existing `onClickRow` input remains supported with its previous propagation behavior, including built-in links and badge overflow, but is deprecated and cannot be combined with `rowInteraction`.
+  
+  **Breaking for direct consumers of `UseDataTableReturn`:** Replace `table.onClickRow` with `table.rowActivation?.type === "legacy" ? table.rowActivation.onClick : undefined`. When configured, the new `rowInteraction` option is also returned under `rowActivation`. Apps that pass the hook's return value straight to `DataTable.Root` need no changes. The legacy `onClickRow` option and `useDataTableContext().onClickRow` still work.
+
+### Patch Changes
+
+- 3ba3599: Make the `DataTable` footer more compact at phone widths. When the footer is narrower than 480px, `DataTable.Pagination` hides the page-size switcher, shortens the page text to `1/5`, and shrinks the page buttons from 36px to 28px, so the row count and the page buttons fit on one line. The selection count is shortened to `3/240 selected` in the bulk-action bar and in `DataTable.Pagination`; screen readers still get the full text. With rows selected, the footer now takes two lines at 375px instead of three. The English row count now uses `row` or `rows` by count instead of `row(s)`.
+- 3a072b4: Updated [react-router](https://www.npmjs.com/package/react-router) (^8.5.1 -> ^8.5.4)
+- 88102a1: The document detail page guide no longer has open questions. It now says that `Layout.Header` carries the title only. The actions panel lists every action, and a related-records card may repeat the one that creates its own record type. A child record opens as a summary in a `Sheet`, and a parent or sibling opens in a new tab. Fields are edited in place unless the change must save or be re-approved as a whole, which uses an edit route. Related-records tables link first and show only the data that matters in context. The guide also notes that a `LineItems` component is coming.
+- 2763169: Use the same pattern identifiers in the documentation and the `app-shell-patterns` skill. If you link directly to a pattern doc, update paths such as `patterns/form-wizard.md` to `patterns/form/wizard.md`. Pattern citations such as `form/wizard` are unchanged.
+- e7471fc: `--secondary` now fills only the secondary `Button`. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`, which default to `--secondary` and `--secondary-foreground`, so they look the same unless a theme sets those roles. `Badge` now has `data-slot="badge"` and `data-variant`.
+  
+  Two colours change: the ActivityCard "show more" hover uses `--accent`, and the DataTable filter input label uses `--foreground`. A theme that matched `bg-secondary` to restyle the Badge or the chip should set `--neutral-solid` or select `[data-slot="badge"][data-variant="neutral"]` instead.
+- 9414970: Preserve explicit `caseSensitive` settings when saving and restoring collection filters through `useURLCollectionVariables` or `withURLCollectionState`.
+  Case-insensitive filters now keep the same query after a refresh or shared link, while existing URLs remain supported.
+
 ## 1.23.0
 
 ### Minor Changes

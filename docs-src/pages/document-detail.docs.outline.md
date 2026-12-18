@@ -975,9 +975,7 @@ export default function PurchaseOrderDetailPage({
         {isSettled && (
           <Alert.Root variant="success">
             <Alert.Title>Settled</Alert.Title>
-            <Alert.Description>
-              Every line has been received and billed. The figures below are final.
-            </Alert.Description>
+            <Alert.Description>The figures below are final.</Alert.Description>
           </Alert.Root>
         )}
         {/* Live, but the next transition is irreversible — worth saying before
@@ -993,9 +991,7 @@ export default function PurchaseOrderDetailPage({
         {isCancelled && (
           <Alert.Root variant="neutral">
             <Alert.Title>Cancelled</Alert.Title>
-            <Alert.Description>
-              This order was cancelled before it was acted on. Raise a new one to reorder.
-            </Alert.Description>
+            <Alert.Description>Raise a new order to reorder.</Alert.Description>
           </Alert.Root>
         )}
 

@@ -63,9 +63,6 @@ export function FormDialog() {
         <Dialog.Content>
           <Dialog.Header>
             <Dialog.Title>Edit item</Dialog.Title>
-            <Dialog.Description>
-              Save a new name, or cancel to keep the saved name.
-            </Dialog.Description>
           </Dialog.Header>
           <Dialog.Body>
             <Form<{ name: string }>

@@ -49,13 +49,13 @@ type TextareaProps = Omit<
  * ```tsx
  * const [note, setNote] = React.useState("");
  *
- * <Textarea value={note} onChange={(event) => setNote(event.target.value)} placeholder="Add a note…" />
+ * <Textarea value={note} onChange={(event) => setNote(event.target.value)} aria-label="Note" />
  * ```
  *
  * @example
  * ### Taller
  * ```tsx
- * <Textarea rows={8} placeholder="Paste the incident log…" />
+ * <Textarea aria-label="Incident log" rows={8} />
  * ```
  *
  * @example
@@ -63,7 +63,7 @@ type TextareaProps = Omit<
  * ```tsx
  * <Field.Root name="description">
  *   <Field.Label>Description</Field.Label>
- *   <Textarea rows={5} placeholder="What changed?" />
+ *   <Textarea rows={5} />
  *   <Field.Description>Optional — visible to the whole team.</Field.Description>
  * </Field.Root>
  * ```

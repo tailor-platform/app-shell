@@ -122,7 +122,7 @@ function WithAction() {
       }
     >
       <Alert.Title>Review Required</Alert.Title>
-      <Alert.Description>This record has pending changes that need review.</Alert.Description>
+      <Alert.Description>3 fields changed by Aiko Tanaka on 16 Dec.</Alert.Description>
     </Alert.Root>
   );
 }
@@ -146,8 +146,8 @@ function DismissibleAlert() {
         </Button>
       ) : (
         <Alert.Root variant="info" dismissible onDismiss={() => setDismissed(true)}>
-          <Alert.Title>New Feature Available</Alert.Title>
-          <Alert.Description>Check out the new dashboard layout in Settings.</Alert.Description>
+          <Alert.Title>New dashboard layout</Alert.Title>
+          <Alert.Description>Settings → Dashboard</Alert.Description>
         </Alert.Root>
       )}
       <Text.p role="status">
@@ -183,9 +183,7 @@ function WarningWithAction() {
         }
       >
         <Alert.Title>Payment Method Expiring</Alert.Title>
-        <Alert.Description>
-          Your credit card on file expires at the end of this month.
-        </Alert.Description>
+        <Alert.Description>Visa ending 4242 expires 31 Dec.</Alert.Description>
       </Alert.Root>
       <Text.p role="status">
         {requested

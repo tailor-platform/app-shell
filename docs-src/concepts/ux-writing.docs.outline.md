@@ -98,7 +98,7 @@ A placeholder disappears as soon as the user types, and it's easy to mistake for
 <Field.Description>Format: ABC-1234</Field.Description>
 ```
 
-A disabled or read-only field never needs a placeholder: show its value, or `—` when it has none.
+A disabled or read-only field never needs a placeholder. If it has no value, leave it empty: a read-only control still submits, so a `—` in it would be saved. Showing `—` for a missing value belongs on a display surface: `DescriptionCard` does it by default.
 
 A search box with no visible label is the exception. Its placeholder says what it searches (`Search orders`), and it still needs an `aria-label`.
 

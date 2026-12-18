@@ -6,9 +6,10 @@ on:
       ref:
         description: Git ref to build; omit to build the triggering revision.
         type: string
-      pr-number:
-        description: PR number to display in the docs browser badge; omit outside PRs.
+      deployment:
+        description: Deployment type for the docs browser badge (pr, main, or release).
         type: string
+        required: true
 
 permissions: {}
 
@@ -33,8 +34,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build preview sites
         env:
-          VITE_DOCS_PREVIEW_PR_NUMBER: ${{ inputs.pr-number }}
+          VITE_DOCS_PREVIEW_PR_NUMBER: ${{ inputs.deployment == 'pr' && github.event.pull_request.number || '' }}
+          VITE_DOCS_DEPLOYMENT: ${{ inputs.deployment }}
         run: |
+          if [[ "$VITE_DOCS_DEPLOYMENT" == pr ]]; then
+            : "${VITE_DOCS_PREVIEW_PR_NUMBER:?PR deployment requires a pull request event}"
+          fi
           pnpm exec turbo run build --filter=./docs-browser --filter=./examples/vite-app
           test -s docs-browser/dist/index.html
           test -s examples/vite-app/dist/index.html

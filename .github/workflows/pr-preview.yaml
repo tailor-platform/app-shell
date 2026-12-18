@@ -26,7 +26,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/build-preview-sites.yaml
     with:
-      pr-number: ${{ format('{0}', github.event.pull_request.number) }}
+      deployment: pr
 
   deploy:
     needs: build

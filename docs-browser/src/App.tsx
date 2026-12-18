@@ -227,6 +227,7 @@ function DocsOutlet() {
 const buildBadge = deploymentBadge(
   import.meta.env.DEV,
   { name, version, repositoryUrl: repository.url },
+  import.meta.env.VITE_DOCS_DEPLOYMENT,
   import.meta.env.VITE_DOCS_PREVIEW_PR_NUMBER,
 );
 

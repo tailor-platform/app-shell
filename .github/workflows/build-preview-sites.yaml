@@ -3,9 +3,6 @@ name: Build preview sites
 on:
   workflow_call:
     inputs:
-      ref:
-        description: Git ref to build; omit to build the triggering revision.
-        type: string
       deployment:
         description: Deployment type for the docs browser badge (pr, main, or release).
         type: string
@@ -15,14 +12,15 @@ permissions: {}
 
 jobs:
   build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
     steps:
+      # Build only the revision assigned to this run, not a caller-supplied ref.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
@@ -30,7 +28,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: package.json
-          cache: pnpm
+          cache: ${{ github.event_name != 'pull_request' && 'pnpm' || '' }}
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - name: Build preview sites
         env:

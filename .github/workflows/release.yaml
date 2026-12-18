@@ -11,7 +11,7 @@ jobs:
   release:
     name: Create release
     outputs:
-      app-shell-ref: ${{ steps.app-shell-tag.outputs.ref }}
+      app-shell-tag: ${{ steps.app-shell-tag.outputs.tag }}
     permissions:
       id-token: write
       pull-requests: write
@@ -34,26 +34,35 @@ jobs:
         id: changesets
         with:
           publish-script: pnpm changeset:publish
-      - name: Select the published AppShell tag
+      - name: Verify the published AppShell tag points to this commit
         if: steps.changesets.outputs.published == 'true'
         id: app-shell-tag
         env:
           PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.published-packages }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          jq -r '.[] | select(.name == "@tailor-platform/app-shell") | "ref=refs/tags/\(.name)@\(.version)"' \
-            <<< "$PUBLISHED_PACKAGES" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          tag=$(jq -r '.[] | select(.name == "@tailor-platform/app-shell") | "\(.name)@\(.version)"' \
+            <<< "$PUBLISHED_PACKAGES")
+          [[ -n "$tag" ]] || exit 0
+          ref=$(jq -rn --arg ref "refs/tags/$tag" '$ref | @uri')
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$ref" --jq '.sha')
+          if [[ "$commit" != "$GITHUB_SHA" ]]; then
+            echo "The published AppShell tag does not point to this run's commit." >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   # Keep the site deploy in this workflow: Changesets pushes tags with
   # GITHUB_TOKEN, so those tag pushes won't trigger a separate workflow.
   build-sites:
     needs: release
-    if: needs.release.outputs.app-shell-ref != ''
+    if: needs.release.outputs.app-shell-tag != ''
     permissions:
       contents: read
     uses: ./.github/workflows/build-preview-sites.yaml
     with:
       deployment: release
-      ref: ${{ needs.release.outputs.app-shell-ref }}
 
   deploy-sites:
     needs: build-sites

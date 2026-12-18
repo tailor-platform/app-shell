@@ -80,6 +80,35 @@ export function AsyncLoading() {
   );
 }
 
+export function AsyncMultipleWithRetry() {
+  const failFirst = useRef(true);
+  const [selected, setSelected] = useState<string[]>([]);
+
+  return (
+    <div className="space-y-3">
+      <Select.Async<string>
+        multiple
+        fetcher={async ({ signal }) => {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          signal.throwIfAborted();
+          if (failFirst.current) {
+            failFirst.current = false;
+            throw new Error("Simulated connection failure");
+          }
+          return ["North", "South", "West"];
+        }}
+        value={selected}
+        onValueChange={setSelected}
+        aria-label="Warehouse regions"
+        placeholder="Pick regions"
+        errorText="Couldn't load regions."
+        retryText="Retry loading"
+      />
+      <Text.p role="status">Selected: {selected.join(", ") || "None"}</Text.p>
+    </div>
+  );
+}
+
 export function AsyncWithParts() {
   type Fruit = { id: number; name: string };
   const attempts = useRef(0);

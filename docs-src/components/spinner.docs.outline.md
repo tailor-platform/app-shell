@@ -58,7 +58,7 @@ When the surrounding control already has its own accessible name, keep the spinn
 
 ## Sizing and styling
 
-Pass ordinary Tailwind utilities through `className` for color and layout, or override the dimensions directly with `width` / `height`.
+Compare the four size presets with an explicit `width` / `height` override. The spinner uses `currentColor`, so it inherits the surrounding text color unless you set its own color through `className`.
 
 <!-- example: sizing-and-styling -->
 

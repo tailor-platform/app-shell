@@ -117,7 +117,11 @@ Open settings to hide sections, sort checkbox options, or reorder sections by dr
 
 ## Beside a DataTable
 
-The rail sits in its own `Layout.Column`, outside `DataTable.Root`, which is why `control` is a prop. Do not also render `DataTable.Filters` for the same fields — one fact in two places can drift.
+On a collection page, the rail can sit in its own `Layout.Column`, outside `DataTable.Root`. Give the rail and table the same collection `control`, and don't render `DataTable.Filters` for the same fields — one fact in two places can drift.
+
+Choose one or more tags or a stock range, then sort by **Stock** and change the page size. The in-memory data source filters and sorts before paginating; filters, sort, and page size persist in the URL. Below the `lg` breakpoint, open the same rail with **Filters** in the table toolbar.
+
+<!-- example: table-with-url-filters -->
 
 ## Narrow screens
 

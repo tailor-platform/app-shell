@@ -59,7 +59,8 @@ outline produces is a blocking `docs:check` failure.
 ### Monorepo Structure
 
 - **packages/core**: Main library (@tailor-platform/app-shell) - React components with shadcn/ui, built with Vite
-- **examples/**: Vite example implementation plus consolidated UI showcase
+- **examples/**: Vite reference app with file-based routing
+- **docs-browser/**: Documentation and live UI examples (`pnpm docs:dev`)
 
 ### Essential Concepts for Code Navigation
 

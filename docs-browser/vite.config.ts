@@ -1,9 +1,12 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
+
+import { parseReleases } from "./src/home/releases";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const appRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -29,8 +32,24 @@ function resolveExampleDeps(): Plugin {
   };
 }
 
+// Parses AppShell's CHANGELOG.md at build time and serves only the newest feature
+// entries as `virtual:recent-releases` for the home page's "Recent releases".
+function recentReleases(): Plugin {
+  const ID = "virtual:recent-releases";
+  const changelog = resolve(repoRoot, "packages/core/CHANGELOG.md");
+  return {
+    name: "docs-app:recent-releases",
+    resolveId: (id) => (id === ID ? `\0${ID}` : null),
+    load(id) {
+      if (id !== `\0${ID}`) return null;
+      this.addWatchFile(changelog);
+      return `export default ${JSON.stringify(parseReleases(readFileSync(changelog, "utf8")))};`;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [resolveExampleDeps(), react(), tailwindcss()],
+  plugins: [resolveExampleDeps(), recentReleases(), react(), tailwindcss()],
   resolve: {
     // Core's runtime imports `@tailor-platform/vite-plugin-app-shell/parser`, a
     // dependency of core that resolves via the workspace symlink — no alias

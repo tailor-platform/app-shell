@@ -8,7 +8,14 @@ import {
 
 const rootRouteContext = { outlet: null, matches: [], isDataRoute: false };
 
-export function ExamplePreview({ children }: { children: ReactNode }) {
+export function ExamplePreview({
+  children,
+  onFragment = (target) => target.scrollIntoView(),
+}: {
+  children: ReactNode;
+  /** How to show the target of a `#fragment` link; scrolls to it by default. */
+  onFragment?: (target: Element) => void;
+}) {
   const [router] = useState(() => createMemoryRouter([{ path: "*", element: children }]));
 
   return (
@@ -28,7 +35,7 @@ export function ExamplePreview({ children }: { children: ReactNode }) {
         const destination = Array.from(event.currentTarget.querySelectorAll("[id]")).find(
           ({ id }) => id === fragment || encodeURIComponent(id) === fragment,
         );
-        destination?.scrollIntoView();
+        if (destination) onFragment(destination);
       }}
     >
       {/* testing's TestRouter wraps MemoryRouter, which also rejects nested routers.

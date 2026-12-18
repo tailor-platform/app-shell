@@ -9,7 +9,7 @@ sources:
 
 # LineItems
 
-Use `LineItems` for the rows of one document, such as a purchase order or invoice. `useLineItems` owns the local rows, cell drafts, and saved baseline. Your app loads the rows, provides add/remove and save controls, and persists the changes. There is no built-in pagination; use [DataTable](./data-table.md) for a collection that needs sorting, filtering, or paging.
+Use `LineItems` for the rows of one document, such as a purchase order or invoice. `useLineItems` owns the local rows, cell drafts, and saved baseline. Your app loads the rows, provides add/remove and save controls, and persists the changes. Every line is loaded and rendered at once; see [Limitations](#limitations).
 
 ## Import
 
@@ -19,7 +19,7 @@ import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
 ## Basic usage
 
-The editable example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
+The example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
 
 **Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API; its `mockServerRows` ref only stores the simulated server data. A real app sends the changeset to its backend and does not need that ref. **Discard changes** restores the last saved rows and order.
 
@@ -47,13 +47,59 @@ Omit `edit` on all columns, set `orderer: false`, and leave out row and save con
 | `id` + `accessor` | A derived value, such as a subtotal.                                     | Read-only.                                                |
 | `id` + `render`   | Content with no value source, such as row actions.                       | Render your own controls.                                 |
 
-Use `LineItemsColumn<TRow>` to type column definitions you declare separately. Column IDs must be unique. The set of `accessorKey` properties is fixed for the hook's lifetime; remount to change it. Use `type` and `typeOptions` for display (`text`, `number`, `money`, `date`, `badge`, or `link`), or override the output with `render(row)`. Display formatting does not constrain editing. `align`, `width` (in pixels), `headerProps`, and `cellProps` control presentation.
+Use `LineItemsColumn<TRow>` to type column definitions you declare separately. Column IDs must be unique. The set of `accessorKey` properties is fixed for the hook's lifetime; remount to change it. Use `type` and `typeOptions` for display (`text`, `number`, `money`, `date`, `badge`, or `link`), or override the output with `render(row)`. Display formatting does not constrain editing.
 
-Choose `edit.editorType` to match the property: `text` for strings, `number` for numbers, `date` for date strings, or `combobox` for fixed string choices. A combobox needs `editorOptions.options: [{ value, label }]`; when displayed as a badge, those options supply the labels rather than `badgeLabelMap`.
+### Presentation
 
-- `edit.canEdit(row)` controls whether a cell can be edited in the UI. It does not restrict direct row commands or replace server-side checks.
+`align` and `width` (in pixels) set the column layout. `headerProps()` and `cellProps(row)` return `className`, `style`, and `title` for the header and body cells; everything else about the cell, including its content and editor, stays owned by the table. `width` takes precedence over `style.width`. Return `undefined` to keep the defaults.
+
+`headerProps` takes no arguments because a LineItems header has no sorting, filtering, or other state to style against. `cellProps` receives the row so you can style by its values, for example highlighting a backordered line.
+
+Pass ordinary Tailwind utilities in `className`. The `astw:` prefix only exists inside AppShell's own build, so an `astw:` class written in your app generates no CSS. If a utility loses to a built-in cell style, add `!` to raise its priority:
+
+```tsx
+{
+  accessorKey: "quantity",
+  label: "Quantity",
+  type: "number",
+  cellProps: (line) => (line.backordered ? { className: "bg-amber-50!" } : undefined),
+}
+```
+
+### Editors
+
+Choose `edit.editorType` to match the property:
+
+| `editorType` | Property type                 | `editorOptions`                                                  | Confirmed value                                                    |
+| ------------ | ----------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `text`       | `string`                      | None                                                             | The entered string; clearing confirms `null` (see `clearValue`).   |
+| `number`     | `number`                      | None                                                             | A JavaScript `number`. See [Limitations](#limitations).            |
+| `date`       | `string`                      | Optional `withTime`, `minValue`, `maxValue`, `isDateUnavailable` | `"YYYY-MM-DD"`, or a UTC ISO 8601 timestamp with `withTime: true`. |
+| `combobox`   | A string, or union of strings | Required `options: readonly { value, label }[]`                  | One of the option values.                                          |
+
+A combobox shows the option labels, including in read-only cells. When its column is displayed as a badge, those options supply the labels rather than `badgeLabelMap`.
+
+Date editors read and write values in the time zone of the containing `AppShell`. `minValue` and `maxValue` are date values such as `parseDate("2026-01-01")` (`parseDate` is exported from AppShell), and `isDateUnavailable(date)` returns `true` for days the user cannot pick. They disable those days in the calendar, and a draft outside them cannot be confirmed. A date-time editor keeps the day and time as separate parts and needs both before Done is enabled; an empty time never becomes midnight.
+
+<!-- example: editor-types | Date, date-time, and fixed-choice editors on the same lines. -->
+
+### Edit options
+
+- `edit.canEdit(row)` controls whether a cell can be edited in the UI. It does not restrict direct row commands or replace server-side checks. If a cell loses permission while it has a draft, the draft is discarded and any pending check is not adopted.
 - Clearing a nullable field commits `null` by default. For non-nullable fields, provide `clearValue: false` or a synchronous `clearValue: () => value` (for example, `() => undefined` for an optional field).
-- `edit.onValueCommitted(row, value)` can throw or reject to keep an invalid draft visible without adopting it. Use `CellEditError` for a user-facing message or `edit.error.render` for custom error content. This callback validates an individual cell; it should not persist the row.
+- `edit.onValueCommitted(row, value)` is an optional check that runs before LineItems adopts a value. Throw or reject to keep an invalid draft visible without adopting it. Use `CellEditError` for a user-facing message or `edit.error.render` for custom error content.
+
+`onValueCommitted` has the same name as DataTable's callback but the opposite ownership. In DataTable it is required and your code adopts the value, often by saving it and updating `data`. In LineItems it is optional and LineItems adopts the value itself, so the callback only checks it. Do not update rows or call your backend here; if you move a column over from DataTable, remove that code and save the whole document from Save instead.
+
+### Editing behavior
+
+Cells confirm and cancel edits the same way as DataTable's editable cells; see [Confirmation and keyboard behavior](./data-table.md#confirmation-and-keyboard-behavior) for the full rules. The ones most likely to matter in a document form:
+
+- **Enter** confirms and stays in the cell. **Tab** / **Shift+Tab** confirm and move to the next or previous editable cell. **Esc** cancels and restores the committed value.
+- In a combobox, Tab confirms a searched or highlighted choice. Blur, an outside click, or Esc discards an unconfirmed search.
+- A malformed number blocks Enter and Tab and survives blur, so the user can correct it. `commitChanges()` returns `invalid` until it is corrected or cancelled.
+- A failed or pending check keeps its draft in the cell, even after focus moves on.
+- If two columns edit the same property, confirming one cancels the other's draft. `commitChanges()` rejects while both have drafts.
 
 ## Inspecting changes
 
@@ -106,6 +152,40 @@ async function saveDocument<TRow extends Record<string, unknown>>(
 ```
 
 Before serializing `added` rows, use `items.getLineKey(row)` to correlate each creation with its temporary key in `order`. Translate those keys to persisted IDs when applying the order. To discard local drafts and restore the saved baseline, call `reset()` without arguments while unlocked.
+
+### Saving the header and lines together
+
+Most documents save their header fields and lines in one request. `LineItems` only owns the lines, so the page combines the two:
+
+- Combine dirty state yourself, for example `items.isDirty || headerChanged`. Neither side knows about the other.
+- Disable the header fields while `isSaveLocked` is true, so the header cannot change between preparation and `reset`.
+- Call `commitChanges()` even when only the header changed. An empty changeset still returns `ready`, and `finish()` must still run.
+- Reset both sides from the server response, so the header and lines advance their baselines together.
+
+```tsx
+async function handleSave() {
+  const prepared = await items.commitChanges();
+  if (prepared.status !== "ready") return;
+
+  try {
+    const saved = await saveOrder({ header, lines: prepared.changes });
+    setSavedHeader(saved.header);
+    items.reset(saved.lines);
+  } finally {
+    prepared.finish();
+  }
+}
+
+// Render the header inside <fieldset disabled={items.isSaveLocked}>.
+```
+
+## Limitations
+
+- **No pagination or virtualization.** Every line is rendered, and the document is loaded in full before editing. For a collection that needs sorting, filtering, or paging, use [DataTable](./data-table.md).
+- **Numbers are JavaScript numbers, not Decimal.** Currency and unit-of-measure precision is not enforced on input, and high-precision values can lose digits. Do not rely on `LineItems` for precision-sensitive money or quantity input yet; display formatting and `equals` do not change what is stored.
+- **Drag reordering needs a mouse or keyboard.** Touch dragging is not supported yet; call `reorderLine` from your own controls if touch users need to reorder.
+- **Hiding the owner with `<Activity>` is not supported.** If the component that calls `useLineItems` is hidden while a check is pending, the value may not be adopted, and commands run while hidden may not discard cell drafts. Hiding or remounting `LineItems.Table` alone is safe.
+- **Changing a column's `editorType` while it has a draft** does not keep the draft or focus.
 
 ## Component props
 

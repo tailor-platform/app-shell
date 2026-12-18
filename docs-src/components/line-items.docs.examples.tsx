@@ -3,6 +3,7 @@ import {
   CellEditError,
   LineItems,
   Text,
+  parseDate,
   useLineItems,
   type LineItemsChangeset,
 } from "@tailor-platform/app-shell";
@@ -171,5 +172,80 @@ export function ReadOnly() {
     <LineItems.Root value={items}>
       <LineItems.Table aria-label="Saved order lines" />
     </LineItems.Root>
+  );
+}
+
+export function EditorTypes() {
+  type DeliveryLine = {
+    id?: string;
+    item: string;
+    status: "draft" | "confirmed" | "cancelled";
+    deliverBy: string | null;
+    pickupAt: string | null;
+  };
+
+  const items = useLineItems<DeliveryLine>({
+    defaultLines: [
+      {
+        id: "1",
+        item: "Notebook",
+        status: "confirmed",
+        deliverBy: "2026-03-02",
+        pickupAt: "2026-03-01T01:30:00.000Z",
+      },
+      { id: "2", item: "Pen", status: "draft", deliverBy: null, pickupAt: null },
+    ],
+    columns: [
+      { accessorKey: "item", label: "Item" },
+      {
+        accessorKey: "status",
+        label: "Status",
+        type: "badge",
+        edit: {
+          editorType: "combobox",
+          clearValue: false,
+          editorOptions: {
+            options: [
+              { value: "draft", label: "Draft" },
+              { value: "confirmed", label: "Confirmed" },
+              { value: "cancelled", label: "Cancelled" },
+            ],
+          },
+        },
+      },
+      {
+        accessorKey: "deliverBy",
+        label: "Deliver by",
+        type: "date",
+        edit: {
+          editorType: "date",
+          editorOptions: {
+            minValue: parseDate("2026-01-01"),
+            // Weekends are unavailable.
+            isDateUnavailable: (date) => [0, 6].includes(new Date(date.toString()).getUTCDay()),
+          },
+        },
+      },
+      {
+        accessorKey: "pickupAt",
+        label: "Pickup",
+        type: "date",
+        typeOptions: { dateFormat: "datetime" },
+        edit: { editorType: "date", editorOptions: { withTime: true } },
+      },
+    ],
+  });
+
+  return (
+    <div className="space-y-3">
+      <LineItems.Root value={items}>
+        <LineItems.Table aria-label="Delivery lines" />
+      </LineItems.Root>
+      <Text render={<output aria-label="Current values" />}>
+        {items.lines
+          .map((line) => `${line.item}: ${line.deliverBy ?? "—"}, ${line.pickupAt ?? "—"}`)
+          .join(" · ")}
+      </Text>
+    </div>
   );
 }

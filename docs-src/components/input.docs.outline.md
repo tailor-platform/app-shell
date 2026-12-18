@@ -55,7 +55,7 @@ Accepts all standard HTML `<input>` props.
 ```tsx
 const [value, setValue] = useState("");
 
-<Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Type something..." />;
+<Input value={value} onChange={(e) => setValue(e.target.value)} aria-label="Reference" />;
 ```
 
 ## TypeScript

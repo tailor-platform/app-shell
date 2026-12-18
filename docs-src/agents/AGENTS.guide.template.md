@@ -28,4 +28,5 @@ Each entry below is a file at `<category>/<slug>.md` in the folder this guide is
 - Forms use `Form` and `Field` and submit through `onFormSubmit`, never a bare `<form onSubmit>`. See `components/form`, and "Form state" in `patterns/form/modal` for the rules every form pattern shares.
 - Status and feedback colour comes from a component variant (`Badge`, `Alert`) or a semantic colour role. See `concepts/styling-theming`.
 - Every data view handles loading, empty and error states.
+- On-screen text is labels, values, states and actions. A `description` holds a value (a count, a date, a threshold) or is left out, and a placeholder never explains its field. See `concepts/ux-writing`.
 - Read `patterns/i18n/labels` before writing screen text. UI strings go through the app's label catalog.

@@ -184,8 +184,8 @@ time, and the record is unblocked only once every one is released.
 
 ### 4. Line items
 
-`Card.Root` → `Card.Header` (title, plus a one-line description where the
-columns need explaining) → `Card.Content padding="none"` → `Table.Root`.
+`Card.Root` → `Card.Header` (title, plus a description only when it holds a
+value, such as the line count) → `Card.Content padding="none"` → `Table.Root`.
 
 Fetch the line items with the record, sorted explicitly so the order is stable
 across reloads, and render them as a plain `Table`. For the typical document —
@@ -951,9 +951,7 @@ export default function PurchaseOrderDetailPage({
         {isSettled && (
           <Alert.Root variant="success">
             <Alert.Title>Settled</Alert.Title>
-            <Alert.Description>
-              Every line has been received and billed. The figures below are final.
-            </Alert.Description>
+            <Alert.Description>The figures below are final.</Alert.Description>
           </Alert.Root>
         )}
         {/* Live, but the next transition is irreversible — worth saying before
@@ -969,9 +967,7 @@ export default function PurchaseOrderDetailPage({
         {isCancelled && (
           <Alert.Root variant="neutral">
             <Alert.Title>Cancelled</Alert.Title>
-            <Alert.Description>
-              This order was cancelled before it was acted on. Raise a new one to reorder.
-            </Alert.Description>
+            <Alert.Description>Raise a new order to reorder.</Alert.Description>
           </Alert.Root>
         )}
 
@@ -997,10 +993,7 @@ export default function PurchaseOrderDetailPage({
                 acting on it means opening the journal entry's own page. */}
             <Tabs.Panel value="journal">
               <Card.Root>
-                <Card.Header
-                  title="Journal entry"
-                  description="Booked when this order was posted."
-                />
+                <Card.Header title="Journal entry" />
                 <Card.Content padding="none">
                   <Table.Root>
                     <Table.Header>

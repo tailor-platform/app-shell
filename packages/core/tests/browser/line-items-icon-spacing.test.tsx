@@ -46,7 +46,7 @@ function SpacingTable({
       { id: "A", value: "2026-12-01", allowed: true },
       { id: "B", value: "2026-12-01", allowed: false },
     ],
-    orderer: false,
+    reordering: "none",
   });
   return (
     <div style={{ width: 240 }}>

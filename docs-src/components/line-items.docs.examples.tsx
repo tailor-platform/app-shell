@@ -149,7 +149,7 @@ export function ReadOnly() {
     quantity: number;
     unitPrice: number;
   }>({
-    orderer: false,
+    reordering: "none",
     defaultLines: [
       { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
       { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },

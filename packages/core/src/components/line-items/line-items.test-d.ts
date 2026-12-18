@@ -46,14 +46,16 @@ test("row commands retain row types without exposing unfinished save APIs", () =
     expectTypeOf(value.getLineKey).toEqualTypeOf<(row: Row) => string>();
     expectTypeOf<LineItemsRootProps<Row>["value"]>().toEqualTypeOf<UseLineItemsReturn<Row>>();
     expectTypeOf(value.isDirty).toEqualTypeOf<boolean>();
-    expectTypeOf(value.orderer).toEqualTypeOf<boolean>();
-    expectTypeOf<UseLineItemsOptions<Row>["orderer"]>().toEqualTypeOf<boolean | undefined>();
+    expectTypeOf(value.reordering).toEqualTypeOf<"manual" | "none">();
+    expectTypeOf<UseLineItemsOptions<Row>["reordering"]>().toEqualTypeOf<
+      "manual" | "none" | undefined
+    >();
     value.reorderLine("A", "B");
     value.reorderLine("A", null);
-    const ordering: UseLineItemsOptions<Row> = { columns: [], orderer: true };
-    ordering.orderer = false;
-    // @ts-expect-error The orderer option accepts booleans, not named policies.
-    ordering.orderer = "manual";
+    const ordering: UseLineItemsOptions<Row> = { columns: [], reordering: "manual" };
+    ordering.reordering = "none";
+    // @ts-expect-error The reordering option accepts named policies, not booleans.
+    ordering.reordering = false;
     // @ts-expect-error A movement anchor must be a current key or null.
     value.reorderLine("A", 1);
     value.updateField("A", "quantity", 2);
@@ -77,7 +79,7 @@ test("row commands retain row types without exposing unfinished save APIs", () =
   void Contract;
   expectTypeOf<Parameters<typeof LineItems.Table>[0]>().toEqualTypeOf<LineItemsTableProps>();
   expectTypeOf<keyof LineItemsTableProps>().toEqualTypeOf<
-    "className" | "emptyMessage" | "aria-label"
+    "className" | "emptyContent" | "aria-label"
   >();
 });
 

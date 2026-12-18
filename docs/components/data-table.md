@@ -237,34 +237,74 @@ Without a height constraint, empty and error regions keep their existing three-r
 
 When columns overflow horizontally, empty and error content stays centered within the visible scrollport rather than the full table width. Messages remain visible at the initial scroll position, while scrolling sideways, and after resizing. The status cell still spans all visible columns; headers and data rows retain their normal horizontal scrolling. Custom markup wider than the viewport has its own horizontal scroll area, independent of the columns, so off-screen content and actions remain reachable.
 
-Switch between loaded rows, loading skeletons, an empty result, and an error to see the default states without a network request.
+Switch between loaded rows, loading skeletons, an empty result, and an error without a network request. Compare natural height, fixed height, and a bounded flex parent. Enable **Many columns**, scroll sideways, and hide columns in **Columns** to check that the status message stays visible above the footer.
 
 <example-preview name="loading-state"></example-preview>
 
 ```tsx
 function LoadingState() {
+  type Product = { id: string; name: string };
+  const { column } = createColumnHelper<Product>();
   const [state, setState] = useState("Loaded");
-  const table = useDataTable<{ id: string; name: string }>({
-    columns: [{ id: "name", label: "Product", type: "text" }],
+  const [height, setHeight] = useState("Natural height");
+  const [wide, setWide] = useState(false);
+  const table = useDataTable({
+    columns: [
+      column({ id: "name", label: "Product", type: "text", width: 180 }),
+      ...Array.from({ length: wide ? 6 : 0 }, (_, index) =>
+        column({
+          id: `spec-${index}`,
+          label: `Specification ${index + 1}`,
+          width: 180,
+          render: () => "—",
+        }),
+      ),
+    ],
     data: { rows: state === "Empty" ? [] : [{ id: "1", name: "Small carton" }] },
     loading: state === "Loading",
     error: state === "Error" ? new Error("Could not load products") : null,
+    rowSelection: {},
+    rowExpansion: { render: (row) => <Text.p>Details for {row.name}</Text.p> },
+    rowActions: [{ id: "clear", label: "Show empty state", onClick: () => setState("Empty") }],
   });
 
   return (
     <div className="space-y-3">
-      <Select
-        aria-label="Table state"
-        items={["Loaded", "Loading", "Empty", "Error"]}
-        value={state}
-        onValueChange={(value) => {
-          if (value) setState(value);
-        }}
-        className="max-w-xs"
-      />
-      <DataTable.Root value={table} className="h-60">
-        <DataTable.Table />
-      </DataTable.Root>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          aria-label="Table state"
+          items={["Loaded", "Loading", "Empty", "Error"]}
+          value={state}
+          onValueChange={(value) => {
+            if (value) setState(value);
+          }}
+        />
+        <Select
+          aria-label="Table height"
+          items={["Natural height", "Fixed height", "Fill flex parent"]}
+          value={height}
+          onValueChange={(value) => {
+            if (value) setHeight(value);
+          }}
+        />
+        <Checkbox label="Many columns" checked={wide} onCheckedChange={setWide} />
+      </div>
+      <div className={height === "Fill flex parent" ? "flex h-64 min-h-0 flex-col" : undefined}>
+        <DataTable.Root
+          value={table}
+          className={
+            height === "Fixed height"
+              ? "h-60"
+              : height === "Fill flex parent"
+                ? "flex-1"
+                : undefined
+          }
+        >
+          <DataTable.Toolbar columnSettings />
+          <DataTable.Table />
+          <DataTable.Footer>Product catalogue</DataTable.Footer>
+        </DataTable.Root>
+      </div>
     </div>
   );
 }
@@ -440,6 +480,176 @@ function Filtering() {
         {JSON.stringify(variables.query ?? {}, null, 2)}
       </pre>
     </div>
+  );
+}
+```
+
+#### Preset status filters
+
+Pick a status tab and edit or remove its chip to see both controls update from the same filter. **All** removes the status filter; no tab is selected when the chip contains multiple statuses. The demo applies the generated query, sort order, and cursor to fixture invoices after a short delay, including the Boolean, UUID, date, datetime, and time filters. For a page layout using this pattern, see [Document collection](../pages/document-collection.md#preset-filters).
+
+<example-preview name="preset-filters"></example-preview>
+
+```tsx
+function PresetFilters() {
+  const statuses = ["Draft", "Sent", "Paid"];
+  const [invoices] = useState(() =>
+    Array.from({ length: 9 }, (_, i) => ({
+      id: `INV-${i + 1}`,
+      status: ["Draft", "Sent", "Paid"][i % 3],
+      recurring: i % 2 === 0,
+      reference: `150aa100-17de-405a-a7da-00000000000${i + 1}`,
+      dueDate: `2026-09-0${i + 1}`,
+      createdAt: `2026-08-0${i + 1}T12:00:00Z`,
+      reminder: i % 2 === 0 ? "09:00" : "15:00",
+    })),
+  );
+  type Invoice = (typeof invoices)[number];
+  const { column } = createColumnHelper<Invoice>();
+  const { variables, control } = useCollectionVariables({ params: { pageSize: 2 } });
+  const [result, setResult] = useState<{
+    request: typeof variables;
+    data: DataTableData<Invoice>;
+  }>();
+
+  useEffect(() => {
+    // The timer stands in for a cancellable data request using the collection variables.
+    const timeout = setTimeout(() => {
+      const query = variables.query;
+      const filtered = invoices.filter((invoice) => {
+        const statuses = query?.status?.in;
+        return (
+          (!Array.isArray(statuses) || statuses.includes(invoice.status)) &&
+          (query?.recurring?.eq === undefined || query.recurring.eq === invoice.recurring) &&
+          (query?.reference?.eq === undefined || query.reference.eq === invoice.reference) &&
+          (query?.dueDate?.gte === undefined || invoice.dueDate >= String(query.dueDate.gte)) &&
+          (query?.createdAt?.gte === undefined ||
+            Date.parse(invoice.createdAt) >= Date.parse(String(query.createdAt.gte))) &&
+          (query?.reminder?.gte === undefined ||
+            invoice.reminder >= String(query.reminder.gte).slice(0, 5))
+        );
+      });
+      // Due date is the only sortable column in this demo.
+      const rows = variables.order?.[0]?.direction === "Desc" ? filtered.toReversed() : filtered;
+      const { first, after, last, before } = variables.pagination;
+      const endBefore = before == null ? rows.length : Number(before);
+      const start =
+        last !== undefined ? Math.max(0, endBefore - last) : after == null ? 0 : Number(after) + 1;
+      const page = rows.slice(start, last !== undefined ? endBefore : start + (first ?? 2));
+      setResult({
+        request: variables,
+        data: {
+          rows: page,
+          total: rows.length,
+          pageInfo: {
+            startCursor: page.length ? String(start) : null,
+            endCursor: page.length ? String(start + page.length - 1) : null,
+            hasPreviousPage: start > 0,
+            hasNextPage: start + page.length < rows.length,
+          },
+        },
+      });
+    }, 250);
+    return () => clearTimeout(timeout);
+  }, [invoices, variables]);
+
+  const table = useDataTable({
+    columns: [
+      column({ id: "id", label: "Invoice", type: "text", pin: "left" }),
+      column({
+        id: "status",
+        label: "Status",
+        type: "badge",
+        filter: {
+          field: "status",
+          type: "enum",
+          operators: ["in"],
+          options: statuses.map((value) => ({ value, label: value })),
+        },
+      }),
+      column({
+        id: "recurring",
+        label: "Recurring",
+        render: (row) => (row.recurring ? "Yes" : "No"),
+        filter: { field: "recurring", type: "boolean", operators: ["eq"] },
+      }),
+      column({
+        id: "reference",
+        label: "Reference",
+        type: "text",
+        filter: { field: "reference", type: "uuid", operators: ["eq"] },
+      }),
+      column({
+        id: "dueDate",
+        label: "Due date",
+        type: "date",
+        sort: { field: "dueDate", type: "date" },
+        filter: { field: "dueDate", type: "date", operators: ["gte"] },
+      }),
+      column({
+        id: "createdAt",
+        label: "Created at",
+        type: "date",
+        typeOptions: { dateFormat: "datetime" },
+        filter: { field: "createdAt", type: "datetime", operators: ["gte"] },
+      }),
+      column({
+        id: "reminder",
+        label: "Reminder",
+        type: "text",
+        filter: { field: "reminder", type: "time", operators: ["gte"] },
+      }),
+    ],
+    control,
+    data: result?.data,
+    loading: result?.request !== variables,
+  });
+  const statusFilter = control.filters.find((filter) => filter.field === "status");
+  const active = !statusFilter
+    ? "All"
+    : Array.isArray(statusFilter.value) && statusFilter.value.length === 1
+      ? String(statusFilter.value[0])
+      : null;
+
+  return (
+    <DataTable.Root value={table}>
+      <Toolbar.Root>
+        <Toolbar.Row aria-label="Invoice filters" className="flex-wrap">
+          <Toolbar.Group>
+            <DataTable.Filters slot="add" />
+          </Toolbar.Group>
+          <Toolbar.Group>
+            <Tabs.Root
+              value={active}
+              variant="capsule"
+              size="sm"
+              onValueChange={(status) =>
+                status === "All"
+                  ? control.removeFilter("status")
+                  : control.addFilter("status", "in", [status])
+              }
+            >
+              <Tabs.List aria-label="Invoice status">
+                {["All", ...statuses].map((status) => (
+                  <Tabs.Tab key={status} value={status}>
+                    {status}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+            </Tabs.Root>
+          </Toolbar.Group>
+        </Toolbar.Row>
+        <Toolbar.Row aria-label="Active invoice filters">
+          <Toolbar.Group>
+            <DataTable.Filters slot="chips" />
+          </Toolbar.Group>
+        </Toolbar.Row>
+      </Toolbar.Root>
+      <DataTable.Table />
+      <DataTable.Footer>
+        <DataTable.Pagination pageSizeOptions={[2, 5]} />
+      </DataTable.Footer>
+    </DataTable.Root>
   );
 }
 ```
@@ -623,7 +833,7 @@ Sortable `header(ctx)` and `headerProps(ctx)` callbacks also receive:
 
 These properties are available after narrowing with `ctx.sortable`, alongside `sortDirection` and `activateSort()`. They let custom headers read priority without depending on the table context. The built-in header shows direction only (see [Sorting](#sorting)); priority appears in `DataTable.SortSettings`, not as header badges.
 
-Click the column headers to cycle sorting, or enable multi-column sorting to combine keys. The example applies the active sort keys to its fixture rows and shows their priority order; a remote collection would send `variables.order` to its backend instead.
+Click the headers or open **Sort** to change direction, add keys, and remove them. Enable multi-column sorting to combine keys, then reorder their priority in **Sort**. Hide the sorted **Quantity** column in **Columns**: its key stays visible and removable in **Sort**, and the left and right columns remain pinned. The demo sorts fixture rows; a remote collection would send `variables.order` to its backend instead.
 
 <example-preview name="sorting"></example-preview>
 
@@ -631,7 +841,9 @@ Click the column headers to cycle sorting, or enable multi-column sorting to com
 function Sorting() {
   type Product = { id: string; name: string; quantity: number };
   const [multiple, setMultiple] = useState(false);
-  const { control } = useCollectionVariables({});
+  const { control } = useCollectionVariables({
+    params: { initialSort: [{ field: "quantity", direction: "Asc" }] },
+  });
   const rows: Product[] = [
     { id: "1", name: "Carton", quantity: 24 },
     { id: "2", name: "Box", quantity: 12 },
@@ -646,13 +858,20 @@ function Sorting() {
   });
   const table = useDataTable<Product>({
     columns: [
-      { id: "name", label: "Product", type: "text", sort: { field: "name", type: "string" } },
+      {
+        id: "name",
+        label: "Product",
+        type: "text",
+        pin: "left",
+        sort: { field: "name", type: "string" },
+      },
       {
         id: "quantity",
         label: "Quantity",
         type: "number",
         sort: { field: "quantity", type: "number" },
       },
+      { id: "id", label: "ID", type: "text", pin: "right" },
     ],
     data: { rows: sortedRows },
     control,
@@ -670,6 +889,14 @@ function Sorting() {
         }}
       />
       <DataTable.Root value={table}>
+        <Toolbar.Root>
+          <Toolbar.Row aria-label="Sorting and column controls">
+            <Toolbar.Group>
+              <DataTable.SortSettings />
+              <DataTable.ColumnSettings />
+            </Toolbar.Group>
+          </Toolbar.Row>
+        </Toolbar.Root>
         <DataTable.Table />
       </DataTable.Root>
       <pre role="status" className="overflow-x-auto text-sm">
@@ -811,6 +1038,118 @@ function ColumnFooters() {
   return (
     <DataTable.Root value={table}>
       <DataTable.Table />
+    </DataTable.Root>
+  );
+}
+```
+
+Select a row to edit **Received**. Scroll the table to see that the aggregate stays above the separate **Save changes** footer. **Warehouse** and **Supplier** use searchable choices; **Expected** rejects dates before September 2026. **Save changes** marks the confirmed edits as saved locally, without a backend.
+
+<example-preview name="editing-with-footers"></example-preview>
+
+```tsx
+function EditingWithFooters() {
+  type Line = {
+    id: string;
+    warehouse: string | null;
+    supplier: string | null;
+    received: number | null;
+    expected: string | null;
+  };
+  const { column } = createColumnHelper<Line>();
+  const [rows, setRows] = useState<Line[]>(() =>
+    Array.from({ length: 10 }, (_, index) => ({
+      id: `PO-${index + 101}`,
+      warehouse: "North",
+      supplier: "Paper Supply",
+      received: index + 1,
+      expected: "2026-09-10",
+    })),
+  );
+  const [savedRows, setSavedRows] = useState(rows);
+  const update = (id: string, patch: Partial<Line>) =>
+    setRows((current) => current.map((line) => (line.id === id ? { ...line, ...patch } : line)));
+  const table = useDataTable({
+    data: { rows },
+    rowSelection: {},
+    columns: [
+      column({ id: "id", label: "Order", type: "text", width: 100, pin: "left", footer: "Total" }),
+      column({
+        id: "warehouse",
+        label: "Warehouse",
+        type: "text",
+        width: 150,
+        edit: {
+          options: [
+            { value: "North", label: "North" },
+            { value: "Central", label: "Central" },
+          ],
+          onValueCommitted: (row, warehouse) => update(row.id, { warehouse }),
+        },
+      }),
+      column({
+        id: "supplier",
+        label: "Supplier",
+        type: "link",
+        width: 150,
+        typeOptions: {
+          href: (row) =>
+            row.supplier
+              ? `https://example.com/suppliers/${encodeURIComponent(row.supplier)}`
+              : null,
+        },
+        edit: {
+          options: [
+            { value: "Paper Supply", label: "Paper Supply" },
+            { value: "Storage Works", label: "Storage Works" },
+          ],
+          onValueCommitted: (row, supplier) => update(row.id, { supplier }),
+        },
+      }),
+      column({
+        id: "received",
+        label: "Received",
+        type: "number",
+        width: 110,
+        footer: aggregations.sum((row) => row.received),
+        edit: {
+          canEdit: (_row, { selected }) => selected,
+          onValueCommitted: (row, received) => {
+            if (received !== null && (!Number.isInteger(received) || received < 0)) {
+              throw new CellEditError("Enter a non-negative whole number.");
+            }
+            update(row.id, { received });
+          },
+        },
+      }),
+      column({
+        id: "expected",
+        label: "Expected",
+        type: "date",
+        width: 155,
+        edit: {
+          onValueCommitted: (row, expected) => {
+            if (expected !== null && expected < "2026-09-01") {
+              throw new CellEditError("Expected date must be September 2026 or later.");
+            }
+            update(row.id, { expected });
+          },
+        },
+      }),
+    ],
+  });
+
+  return (
+    <DataTable.Root value={table} className="h-72">
+      <DataTable.Table />
+      <DataTable.Footer>
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <Text.p role="status">{rows === savedRows ? "Saved locally" : "Unsaved changes"}</Text.p>
+          <Button size="sm" disabled={rows === savedRows} onClick={() => setSavedRows(rows)}>
+            Save changes
+          </Button>
+        </div>
+      </DataTable.Footer>
     </DataTable.Root>
   );
 }
@@ -1226,21 +1565,48 @@ Pass `rowExpansion` to `useDataTable` and each row gets a chevron that reveals a
 
 The parts are grouped rather than flat so the type system rejects incoherent setups: a `getLabel` or `canExpand` with no `render`, or `expandedIds` without `onChange`, are compile errors rather than silently inert configurations.
 
-Open ORD-1001 to see its delivery note. ORD-1002 has no note, so `canExpand` omits its chevron.
+Open ORD-1001 to see its delivery note. ORD-1002 has no note, so `canExpand` omits its chevron. Scroll sideways to check that the details stay in view when the selection, pinned order, and row-action columns are present.
 
 <example-preview name="expandable-rows"></example-preview>
 
 ```tsx
 function ExpandableRows() {
-  type Order = { id: string; reference: string; note: string | null };
+  type Order = {
+    id: string;
+    reference: string;
+    customer: string;
+    destination: string;
+    note: string | null;
+  };
+  const [lastOrder, setLastOrder] = useState<string>();
   const table = useDataTable<Order>({
-    columns: [{ id: "reference", label: "Order", type: "text" }],
+    columns: [
+      { id: "reference", label: "Order", type: "text", width: 140, pin: "left" },
+      { id: "customer", label: "Customer", type: "text", width: 240 },
+      { id: "destination", label: "Destination", type: "text", width: 260 },
+    ],
     data: {
       rows: [
-        { id: "1", reference: "ORD-1001", note: "Deliver to the loading dock." },
-        { id: "2", reference: "ORD-1002", note: null },
+        {
+          id: "1",
+          reference: "ORD-1001",
+          customer: "Paper Supply",
+          destination: "North warehouse",
+          note: "Deliver to the loading dock.",
+        },
+        {
+          id: "2",
+          reference: "ORD-1002",
+          customer: "Storage Works",
+          destination: "Central warehouse",
+          note: null,
+        },
       ],
     },
+    rowSelection: {},
+    rowActions: [
+      { id: "record", label: "Record order", onClick: (row) => setLastOrder(row.reference) },
+    ],
     rowExpansion: {
       render: (row) => <Text.p>{row.note}</Text.p>,
       canExpand: (row) => row.note !== null,
@@ -1249,8 +1615,13 @@ function ExpandableRows() {
   });
 
   return (
-    <DataTable.Root value={table}>
+    <DataTable.Root value={table} className="max-w-lg">
       <DataTable.Table />
+      {lastOrder && (
+        <DataTable.Footer>
+          <Text.p role="status">Recorded {lastOrder}</Text.p>
+        </DataTable.Footer>
+      )}
     </DataTable.Root>
   );
 }
@@ -1336,15 +1707,25 @@ The trigger is a native `<button>`, so Enter/Space activation and the focus ring
 
 Pass `subRows` to show nested rows under each row, like a chart of accounts or a bill of materials. The page's rows are the top level: pagination counts them, and each parent's sub-rows stay on its page, so a family is never split across pages.
 
-Collapse and expand **Assets**, then select its checkbox. With the default `"leaves"` strategy, the selected IDs belong to Cash and Receivables, not the parent account.
+Collapse and expand **Assets**, then select its checkbox. With the default `"leaves"` strategy, the selected IDs belong to Cash and Receivables, not the parent account. Change the selection strategy and select **Assets** again; **Record export IDs** shows precisely which IDs a bulk action receives. In **Columns**, the pinned **Code** column is configurable but the built-in hierarchy column is not.
 
 <example-preview name="sub-rows"></example-preview>
 
 ```tsx
 function SubRows() {
   type Account = { id: string; name: string; code: string; children?: Account[] };
+  const strategies: TreeSelectionStrategy[] = [
+    "leaves",
+    "topmost",
+    "all",
+    "cascade",
+    "independent",
+  ];
+  const [strategy, setStrategy] = useState<TreeSelectionStrategy>("leaves");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [exportedIds, setExportedIds] = useState<string[]>([]);
   const table = useDataTable<Account>({
-    columns: [{ id: "code", label: "Code", type: "text" }],
+    columns: [{ id: "code", label: "Code", type: "text", width: 130, pin: "right" }],
     data: {
       rows: [
         {
@@ -1361,19 +1742,45 @@ function SubRows() {
     },
     subRows: {
       getSubRows: (row) => row.children,
-      hierarchyColumn: { label: "Account", accessor: (row) => row.name, width: 240 },
+      hierarchyColumn: {
+        label: "Account",
+        accessor: (row) => row.name,
+        width: 240,
+        footer: ({ rows }) => `${rows.length} top-level accounts`,
+      },
       defaultExpandedIds: ["assets"],
     },
-    rowSelection: {},
+    rowSelection: {
+      selectedIds,
+      onChange: setSelectedIds,
+      selectionStrategy: strategy,
+      actions: [{ id: "export", label: "Record export IDs", onClick: setExportedIds }],
+    },
   });
 
   return (
     <div className="space-y-3">
-      <Text.p>Select Assets to select its leaf accounts, not the parent ID.</Text.p>
+      <Select
+        aria-label="Account selection strategy"
+        items={strategies}
+        value={strategy}
+        onValueChange={(value) => {
+          if (!value) return;
+          setStrategy(value);
+          setSelectedIds([]);
+          setExportedIds([]);
+        }}
+        className="max-w-xs"
+      />
       <DataTable.Root value={table}>
+        <DataTable.Toolbar columnSettings />
         <DataTable.Table />
+        <DataTable.Footer />
       </DataTable.Root>
-      <Text.p role="status">Selected IDs: {table.selectedIds.join(", ") || "None"}</Text.p>
+      <div role="status">
+        <Text.p>Selected IDs: {selectedIds.join(", ") || "None"}</Text.p>
+        <Text.p>Exported IDs: {exportedIds.join(", ") || "None"}</Text.p>
+      </div>
     </div>
   );
 }
@@ -1596,6 +2003,88 @@ Malformed numeric input is allowed while typing and can notify raw drafts. Enter
 
 ### Callback error popovers
 
+Type `!` in **Draft note** to trigger a change error. Confirm `13` in **Async quantity** and watch the rejected save retain the draft: press Enter to retry, or enter `14` to succeed. Confirm `bad` in **Item code** and press **Alt+ArrowDown** to focus the popover and try its **Show a valid code** button.
+
+<example-preview name="editing-errors"></example-preview>
+
+```tsx
+function EditingErrors() {
+  type Line = { id: string; note: string | null; quantity: number | null; code: string | null };
+  const { column } = createColumnHelper<Line>();
+  const [line, setLine] = useState<Line>({ id: "1", note: "Ready", quantity: 5, code: "SKU-100" });
+  const [showHint, setShowHint] = useState(false);
+  const revision = useRef(0);
+  const update = (patch: Partial<Line>) => setLine((current) => ({ ...current, ...patch }));
+  const table = useDataTable({
+    data: { rows: [line] },
+    columns: [
+      column({
+        id: "note",
+        label: "Draft note",
+        type: "text",
+        width: 140,
+        edit: {
+          onValueChange: (_row, draft) => {
+            if (draft?.includes("!")) throw new CellEditError("Remove ! from the note.");
+          },
+          onValueCommitted: (_row, note) => update({ note }),
+        },
+      }),
+      column({
+        id: "quantity",
+        label: "Async quantity",
+        type: "number",
+        width: 145,
+        edit: {
+          onValueChange: () => {
+            revision.current += 1;
+          },
+          onValueCommitted: async (_row, quantity) => {
+            const request = ++revision.current;
+            await new Promise<void>((resolve) => setTimeout(resolve, 600));
+            if (quantity === 13)
+              throw new CellEditError("The simulated server rejected quantity 13.");
+            if (request === revision.current) update({ quantity });
+          },
+        },
+      }),
+      column({
+        id: "code",
+        label: "Item code",
+        type: "text",
+        width: 145,
+        edit: {
+          onValueCommitted: (_row, code) => {
+            if (!code?.startsWith("SKU-"))
+              throw new CellEditError("Item code must start with SKU-.");
+            update({ code });
+          },
+          error: {
+            render: ({ error }) => (
+              <div className="space-y-2">
+                <Text.p>
+                  {error instanceof CellEditError ? error.message : "Could not save this code."}
+                </Text.p>
+                <Button size="sm" variant="outline" onClick={() => setShowHint(true)}>
+                  Show a valid code
+                </Button>
+                {showHint && <Text.p role="status">Try SKU-101.</Text.p>}
+              </div>
+            ),
+          },
+        },
+      }),
+    ],
+  });
+
+  return (
+    <DataTable.Root value={table}>
+      <DataTable.Table />
+    </DataTable.Root>
+  );
+}
+```
+
 By default, DataTable catches synchronous throws and rejections of Promises returned by `onValueChange` or `onValueCommitted`. The affected cell receives an error outline and an error icon, and each new failure automatically opens its popover without moving focus — even if an asynchronous failure arrives after you have moved to another cell. The close button dismisses only the details, retaining the draft and error; the same failure does not reopen merely on rerender or refocus. Tab/Shift+Tab to another editor or out of the table also dismisses the cell's details, including a synchronous failure from that confirmation, without clearing the draft or error. Tab within interactive error content does not dismiss it. Click the icon, or press **Alt+ArrowDown** while focused in the cell, to reopen the details. Alt+ArrowDown also moves focus into details that are already open. The error state is exposed through `aria-invalid` and an associated description. Opening or using the error popover is not an ordinary editor blur: it does not confirm or discard the draft merely to inspect the error.
 
 No extra configuration is needed for the standard UI. It displays a non-empty message only for `CellEditError`, a native `Error` subclass exported from the package root. Ordinary errors, other thrown values, and empty `CellEditError` messages display the localized message “Could not confirm this change” in both the popover and its accessible description. It never serializes arbitrary thrown values or displays a stack trace. Use `CellEditError` only for messages that are safe to show to users. Translate in consumer code, for example `throw new CellEditError(t("quantityRequired"))`; DataTable displays that message as provided and never treats it as a translation key. The standard popover adds no reset or rollback action. Consumer-owned actions can be included in `error.render` when appropriate.
@@ -1675,7 +2164,7 @@ Their simulated persistence rejects quantity `13` so error handling can be tried
 
 Validate the confirmed value, adopt it with a functional field update, then persist only that field. This example permits later edits while saves are pending. A per-row request revision prevents a stale failure from rolling back a newer edit; rollback also patches only this field, preserving changes to other fields. This pattern handles its own feedback rather than throwing to the cell popover. Saved-value tracking and in-flight status remain consumer-owned.
 
-Revision checks protect local UI updates, not server write ordering or external conflicts. For a real API, serialize writes to the same field or use server-side version checks, and reconcile/refetch after uncertain outcomes. The [goods-receipt showcase](../../examples/vite-app/src/pages/showcase/data-table-lab/inline-editing-demo.tsx) demonstrates the same ownership boundary across editor types.
+Revision checks protect local UI updates, not server write ordering or external conflicts. For a real API, serialize writes to the same field or use server-side version checks, and reconcile/refetch after uncertain outcomes. The **Editing with Footers** example under Column footers demonstrates the same ownership boundary across editor types.
 
 <example-preview name="immediate-saving"></example-preview>
 
@@ -1994,6 +2483,88 @@ function SelectionActions() {
         <DataTable.Footer />
       </DataTable.Root>
       <Text.p role="status">Recorded IDs: {recordedIds.join(", ") || "None"}</Text.p>
+    </div>
+  );
+}
+```
+
+Select active and inactive vendors across pages, then use **Activate inactive vendors**. The simulated operation checks eligibility against all vendors and removes only successfully activated IDs, leaving the ineligible selection in place. Toggle **Scroll inside the table** to compare a bounded table with one that scrolls with the surrounding page or example pane.
+
+<example-preview name="bulk-actions-with-pagination"></example-preview>
+
+```tsx
+function BulkActionsWithPagination() {
+  const [fill, setFill] = useState(true);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+  const [vendors, setVendors] = useState(() =>
+    Array.from({ length: 18 }, (_, index) => ({
+      id: `V-${index + 1}`,
+      name: `Vendor ${index + 1}`,
+      status: index % 2 === 0 ? "Inactive" : "Active",
+    })),
+  );
+  const { variables, control } = useCollectionVariables({ params: { pageSize: 8 } });
+  const { first, after, last, before } = variables.pagination;
+  const endBefore = before == null ? vendors.length : Number(before);
+  const start =
+    last !== undefined ? Math.max(0, endBefore - last) : after == null ? 0 : Number(after) + 1;
+  const rows = vendors.slice(start, last !== undefined ? endBefore : start + (first ?? 8));
+  const table = useDataTable({
+    columns: [
+      { id: "id", label: "ID", type: "text" },
+      { id: "name", label: "Vendor", type: "text" },
+      { id: "status", label: "Status", type: "badge" },
+    ],
+    data: {
+      rows,
+      total: vendors.length,
+      pageInfo: {
+        startCursor: rows.length ? String(start) : null,
+        endCursor: rows.length ? String(start + rows.length - 1) : null,
+        hasPreviousPage: start > 0,
+        hasNextPage: start + rows.length < vendors.length,
+      },
+    },
+    control,
+    rowSelection: {
+      selectedIds,
+      onChange: setSelectedIds,
+      actions: [
+        {
+          id: "activate",
+          label: "Activate inactive vendors",
+          onClick: async (ids) => {
+            // Evaluate eligibility against the entire collection, not the current page.
+            const completed = new Set(
+              vendors
+                .filter((row) => ids.includes(row.id) && row.status === "Inactive")
+                .map((row) => row.id),
+            );
+            await new Promise<void>((resolve) => setTimeout(resolve, 350));
+            setVendors((current) =>
+              current.map((row) => (completed.has(row.id) ? { ...row, status: "Active" } : row)),
+            );
+            setSelectedIds((current) => current.filter((id) => !completed.has(id)));
+            setMessage(`Activated ${completed.size} of ${ids.length} selected vendors.`);
+          },
+        },
+      ],
+    },
+  });
+
+  return (
+    <div className="space-y-3">
+      <Checkbox label="Scroll inside the table" checked={fill} onCheckedChange={setFill} />
+      <Text.p role="status">
+        {message} Selected IDs: {selectedIds.join(", ") || "None"}
+      </Text.p>
+      <DataTable.Root value={table} className={fill ? "h-64" : undefined}>
+        <DataTable.Table />
+        <DataTable.Footer>
+          <DataTable.Pagination pageSizeOptions={[8, 18]} />
+        </DataTable.Footer>
+      </DataTable.Root>
     </div>
   );
 }

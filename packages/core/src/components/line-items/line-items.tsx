@@ -2,6 +2,11 @@ import type { ReactNode } from "react";
 import { GripVerticalIcon } from "lucide-react";
 import { Table } from "@/components/table";
 import { Text } from "@/components/text";
+import {
+  StatusContent,
+  hasStatusContent,
+  resolveStatusContent,
+} from "@/components/internals/status-content";
 import { useTimeZone } from "@/contexts/appshell-context";
 import { cn } from "@/lib/utils";
 import { LineItemsContext, useLineItemsContext } from "./line-items-context";
@@ -45,22 +50,28 @@ function Root<T extends Record<string, unknown>>({
 
 export type LineItemsTableProps = {
   className?: string;
-  emptyMessage?: ReactNode;
+  /**
+   * Content shown when there are no lines. Defaults to a localized message.
+   * Strings use the default muted styling; other React nodes render unchanged.
+   * Pass null to render no empty row.
+   */
+  emptyContent?: ReactNode;
   "aria-label"?: string;
 };
 
-function LineItemsTable({ className, emptyMessage, "aria-label": label }: LineItemsTableProps) {
+function LineItemsTable({ className, emptyContent, "aria-label": label }: LineItemsTableProps) {
   const value = useLineItemsContext<Record<string, unknown>>("LineItems.Table");
   const { value: timeZone } = useTimeZone();
   const t = useLineItemsT();
   const reorder = useLineItemsReorder(value);
   const cellsByColumn = useLineItemsCellRenderersByColumn(value.columns, timeZone);
+  const canReorderManually = value.reordering === "manual";
   return (
     <Table.Root data-slot="line-items-table" className={className}>
       <Table.Caption className="astw:sr-only">{label ?? t("title")}</Table.Caption>
       <Table.Header>
         <Table.Row>
-          {value.orderer && (
+          {canReorderManually && (
             <Table.Head scope="col" className="astw:w-0 astw:px-0 astw:first:pl-0">
               <Text.span className="astw:sr-only">{t("order")}</Text.span>
             </Table.Head>
@@ -93,12 +104,12 @@ function LineItemsTable({ className, emptyMessage, "aria-label": label }: LineIt
             {...reorder.getRowProps(index)}
             className="astw:data-dragging:opacity-40 astw:data-[drop-position=before]:[&>td]:shadow-[inset_0_2px_0_var(--primary)] astw:data-[drop-position=after]:[&>td]:shadow-[inset_0_-2px_0_var(--primary)]"
           >
-            {value.orderer && (
+            {canReorderManually && (
               <Table.Cell className="astw:w-0 astw:py-1.5 astw:px-0 astw:first:pl-0">
                 {/* shortcut: native dragging is desktop-only, add pointer dragging if touch dragging is required. */}
                 <button
                   type="button"
-                  data-slot="line-items-orderer"
+                  data-slot="line-items-reorder-handle"
                   aria-label={t("reorder", { line: index + 1 })}
                   title={t("dragToReorder")}
                   {...reorder.getHandleProps(index)}
@@ -146,18 +157,21 @@ function LineItemsTable({ className, emptyMessage, "aria-label": label }: LineIt
             )}
           </Table.Row>
         ))}
-        {value.lines.length === 0 && (
-          <Table.Row>
-            <Table.Cell colSpan={Math.max(1, cellsByColumn.length + (value.orderer ? 1 : 0))}>
-              <Text
-                variant="body-sm"
-                className="astw:py-6 astw:text-center astw:text-muted-foreground"
+        {value.lines.length === 0 &&
+          hasStatusContent(resolveStatusContent(emptyContent, t("empty"))) && (
+            <Table.Row>
+              <Table.Cell
+                colSpan={Math.max(1, cellsByColumn.length + (canReorderManually ? 1 : 0))}
               >
-                {emptyMessage ?? t("empty")}
-              </Text>
-            </Table.Cell>
-          </Table.Row>
-        )}
+                <div
+                  data-slot="line-items-empty"
+                  className="astw:py-6 astw:text-center astw:text-body-sm"
+                >
+                  <StatusContent content={emptyContent} fallback={t("empty")} />
+                </div>
+              </Table.Cell>
+            </Table.Row>
+          )}
       </Table.Body>
     </Table.Root>
   );

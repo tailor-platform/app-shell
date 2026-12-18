@@ -18,7 +18,7 @@ import { LineItems } from "./line-items";
 import { useLineItemsCellRenderersByColumn } from "./line-items-cell";
 import type { lineItemsEditors } from "./editor-factory";
 import { useLineItems } from "./use-line-items";
-import type { LineItemsColumn, UseLineItemsReturn } from "./types";
+import type { LineItemsColumn, LineItemsReordering, UseLineItemsReturn } from "./types";
 
 afterEach(() => {
   cleanup();
@@ -80,11 +80,11 @@ const configurations = buildConfigurations({ modules: [], locale: "en", timeZone
 function setup(
   initialColumns: LineItemsColumn<Row>[] = [nameColumn, quantityColumn],
   initialRows = rows,
-  orderer = false,
+  reordering: LineItemsReordering = "none",
 ) {
   let value!: UseLineItemsReturn<Row>;
   function Harness({ columns, show = true }: { columns: LineItemsColumn<Row>[]; show?: boolean }) {
-    value = useLineItems({ columns, defaultLines: initialRows, orderer });
+    value = useLineItems({ columns, defaultLines: initialRows, reordering });
     return (
       <StrictMode>
         <MemoryRouter>
@@ -251,7 +251,11 @@ describe("LineItems cell editing integration", () => {
   });
 
   it("preserves a cell draft and its row identity through keyboard reordering", () => {
-    const editor = setup([nameColumn], [rows[0], { ...rows[0], id: "B", name: "Second" }], true);
+    const editor = setup(
+      [nameColumn],
+      [rows[0], { ...rows[0], id: "B", name: "Second" }],
+      "manual",
+    );
     draft(textbox(), "Changed");
     fireEvent.keyDown(screen.getByRole("button", { name: "Reorder line 1" }), { key: "ArrowDown" });
     expect(editor.value.lines.map((row) => row.id)).toEqual(["B", "A"]);

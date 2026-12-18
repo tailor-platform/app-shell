@@ -5,7 +5,7 @@ import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-
 import { useLineItems } from "./use-line-items";
 import { useLineItemsReorder } from "./use-line-items-reorder";
 import { createLineItemsIdentity } from "./document/identity";
-import type { UseLineItemsReturn } from "./types";
+import type { LineItemsReordering, UseLineItemsReturn } from "./types";
 
 type Row = { id?: string; name: string };
 const handles = new Set<HTMLButtonElement>();
@@ -26,9 +26,9 @@ function Wrapper({ children }: { children: ReactNode }) {
   );
 }
 
-function setup(initialOrderer?: boolean) {
+function setup(initialReordering?: LineItemsReordering) {
   const hook = renderHook(
-    ({ orderer }: { orderer?: boolean }) => {
+    ({ reordering }: { reordering?: LineItemsReordering }) => {
       const value = useLineItems<Row>({
         columns: [{ accessorKey: "name" }],
         defaultLines: [
@@ -36,11 +36,11 @@ function setup(initialOrderer?: boolean) {
           { id: "B", name: "Second" },
           { id: "C", name: "Third" },
         ],
-        orderer,
+        reordering,
       });
       return { value, reorder: useLineItemsReorder(value) };
     },
-    { initialProps: { orderer: initialOrderer }, wrapper: Wrapper },
+    { initialProps: { reordering: initialReordering }, wrapper: Wrapper },
   );
   return {
     ...hook,
@@ -127,7 +127,7 @@ it("retains drag identities across persisted ID assignment and dispatches curren
     ...owner.current,
     columns: [{ accessorKey: "name" }],
     lines,
-    orderer: true,
+    reordering: "manual",
     isDirty: true,
     getLineKey: identity.getLineKey,
     updateField: vi.fn(),
@@ -210,7 +210,7 @@ it("ignores foreign drops and clears the guide on table leave or cancelled dragg
 });
 
 it("rejects disabled reordering and cancels an active drag across policy changes", () => {
-  const { result, rerender, keys } = setup(false);
+  const { result, rerender, keys } = setup("none");
   const handle = mountedHandle();
   const start = dragEvent(handle);
   const drop = dragEvent(targetRow(), 130);
@@ -220,11 +220,11 @@ it("rejects disabled reordering and cancels an active drag across policy changes
   expect(start.preventDefault).toHaveBeenCalled();
   act(() => result.current.reorder.getHandleProps(0).onKeyDown(keyEvent(handle, "ArrowDown")));
   expect(keys()).toEqual(["A", "B", "C"]);
-  rerender({ orderer: true });
+  rerender({ reordering: "manual" });
   act(() => result.current.reorder.getHandleProps(0).onDragStart(dragEvent(handle)));
   act(() => result.current.reorder.getRowProps(2).onDragOver(drop));
-  rerender({ orderer: false });
-  rerender({ orderer: true });
+  rerender({ reordering: "none" });
+  rerender({ reordering: "manual" });
   expect(result.current.reorder.getRowProps(0)["data-dragging"]).toBeUndefined();
   expect(result.current.reorder.getRowProps(2)["data-drop-position"]).toBeUndefined();
   act(() => result.current.reorder.getRowProps(2).onDrop(drop));

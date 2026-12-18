@@ -97,7 +97,7 @@ describe("document-owned draft presentation", () => {
           },
         ],
         defaultLines: [{ id: "A", name: "Initial" }],
-        orderer: false,
+        reordering: "none",
       });
       return (
         <MemoryRouter>

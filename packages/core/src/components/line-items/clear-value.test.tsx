@@ -37,7 +37,7 @@ function setup(
     value = useLineItems<Row>({
       columns,
       defaultLines: [{ id: "A", value: initial }],
-      orderer: false,
+      reordering: "none",
     });
     return (
       <MemoryRouter>

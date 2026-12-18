@@ -24,8 +24,17 @@ test("PR builds show the PR number and link back to the PR", () => {
   });
 });
 
-test("main preview builds link back to the main branch", () => {
-  assert.deepEqual(deploymentBadge(false, appShell, "main", "123"), {
+test("main preview builds show the short SHA and link to the full commit", () => {
+  const sha = "abc1234567890123456789012345678901234567a";
+  assert.deepEqual(deploymentBadge(false, appShell, "main", undefined, sha), {
+    label: "main @ abc1234",
+    variant: "subtle-warning",
+    href: `https://github.com/example/project/commit/${sha}`,
+  });
+});
+
+test("main preview builds without a SHA link to the main branch", () => {
+  assert.deepEqual(deploymentBadge(false, appShell, "main", undefined, ""), {
     label: "Main preview",
     variant: "subtle-warning",
     href: "https://github.com/example/project/tree/main",

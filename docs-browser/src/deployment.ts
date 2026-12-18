@@ -3,6 +3,7 @@ export function deploymentBadge(
   { name, version, repositoryUrl }: { name: string; version: string; repositoryUrl: string },
   deployment?: string,
   previewPrNumber?: string,
+  commitSha?: string,
 ) {
   if (dev) return { label: "Local", variant: "subtle-neutral" } as const;
 
@@ -17,9 +18,9 @@ export function deploymentBadge(
 
   if (deployment === "main") {
     return {
-      label: "Main preview",
+      label: commitSha ? `main @ ${commitSha.slice(0, 7)}` : "Main preview",
       variant: "subtle-warning",
-      href: `${repositoryUrl}/tree/main`,
+      href: commitSha ? `${repositoryUrl}/commit/${commitSha}` : `${repositoryUrl}/tree/main`,
     } as const;
   }
 

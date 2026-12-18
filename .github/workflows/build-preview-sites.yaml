@@ -35,6 +35,7 @@ jobs:
         env:
           VITE_DOCS_PREVIEW_PR_NUMBER: ${{ inputs.deployment == 'pr' && github.event.pull_request.number || '' }}
           VITE_DOCS_DEPLOYMENT: ${{ inputs.deployment }}
+          VITE_DOCS_COMMIT_SHA: ${{ inputs.deployment == 'main' && github.sha || '' }}
         run: |
           if [[ "$VITE_DOCS_DEPLOYMENT" == pr ]]; then
             : "${VITE_DOCS_PREVIEW_PR_NUMBER:?PR deployment requires a pull request event}"

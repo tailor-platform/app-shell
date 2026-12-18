@@ -225,6 +225,7 @@ const buildBadge = deploymentBadge(
   { name, version, repositoryUrl: repository.url },
   import.meta.env.VITE_DOCS_DEPLOYMENT,
   import.meta.env.VITE_DOCS_PREVIEW_PR_NUMBER,
+  import.meta.env.VITE_DOCS_COMMIT_SHA,
 );
 
 function DocsLayout() {

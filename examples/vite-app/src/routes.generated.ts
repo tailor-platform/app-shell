@@ -24,34 +24,6 @@ export type GeneratedRouteParams = {
   "/dashboard/panels": {};
   "/dashboard/products": {};
   "/settings": {};
-  "/showcase/activity-card": {};
-  "/showcase/ai-chat": {};
-  "/showcase/alert-tokens": {};
-  "/showcase/card": {};
-  "/showcase/colors": {};
-  "/showcase/csv-importer": {};
-  "/showcase/data-table": {};
-  "/showcase/data-table-column-settings": {};
-  "/showcase/data-table-empty": {};
-  "/showcase/data-table-lab": {};
-  "/showcase/data-table-selection": {};
-  "/showcase/data-table-tree": {};
-  "/showcase/date-picker": {};
-  "/showcase/document-progress": {};
-  "/showcase/dropdown": {};
-  "/showcase/filter-rail": {};
-  "/showcase/forms": {};
-  "/showcase/forms/zod-rhf": {};
-  "/showcase/grid": {};
-  "/showcase/item-list": {};
-  "/showcase/layouts": {};
-  "/showcase/metric-card": {};
-  "/showcase/primitives": {};
-  "/showcase/spinner": {};
-  "/showcase/stepper": {};
-  "/showcase/timeline": {};
-  "/showcase/toolbar": {};
-  "/showcase/tree": {};
 };
 
 /**

@@ -57,6 +57,18 @@ AppShell `Button`, `Input`, `Select`, `Combobox`, and `Tabs.Tab` register automa
 
 Each row should have an accessible name via `aria-label` or `aria-labelledby`.
 
+### Stateful editor controls
+
+Use `aria-pressed` for toggles so that their state is available without relying on color. A status region can announce the result of an action without moving focus.
+
+<!-- example: editor-controls -->
+
+### List filters across multiple rows
+
+Give views, inputs, and active filters separate rows. This example applies each control to a small local list and lets users remove filters individually or clear them together.
+
+<!-- example: list-controls -->
+
 ## DataTable example
 
 `DataTable.Filters` and `DataTable.ColumnSettings` are ordinary toolbar controls. They can be placed wherever the layout requires.

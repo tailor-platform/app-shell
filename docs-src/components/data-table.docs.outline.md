@@ -220,7 +220,7 @@ Without a height constraint, empty and error regions keep their existing three-r
 
 When columns overflow horizontally, empty and error content stays centered within the visible scrollport rather than the full table width. Messages remain visible at the initial scroll position, while scrolling sideways, and after resizing. The status cell still spans all visible columns; headers and data rows retain their normal horizontal scrolling. Custom markup wider than the viewport has its own horizontal scroll area, independent of the columns, so off-screen content and actions remain reachable.
 
-Switch between loaded rows, loading skeletons, an empty result, and an error to see the default states without a network request.
+Switch between loaded rows, loading skeletons, an empty result, and an error without a network request. Compare natural height, fixed height, and a bounded flex parent. Enable **Many columns**, scroll sideways, and hide columns in **Columns** to check that the status message stays visible above the footer.
 
 <!-- example: loading-state -->
 
@@ -257,6 +257,12 @@ By default `DataTable.Filters` renders the active filter chips plus the **Add fi
 Add a name, minimum-quantity, or status filter, then edit or remove its chip. The add button and active chips occupy separate toolbar rows. This example applies the configured operators to local fixture rows and displays the generated query; in an application, send that query to your data source.
 
 <!-- example: filtering -->
+
+#### Preset status filters
+
+Pick a status tab and edit or remove its chip to see both controls update from the same filter. **All** removes the status filter; no tab is selected when the chip contains multiple statuses. The demo applies the generated query, sort order, and cursor to fixture invoices after a short delay, including the Boolean, UUID, date, datetime, and time filters. For a page layout using this pattern, see [Document collection](../pages/document-collection.md#preset-filters).
+
+<!-- example: preset-filters -->
 
 ### `DataTable.Pagination` Props
 
@@ -335,7 +341,7 @@ Sortable `header(ctx)` and `headerProps(ctx)` callbacks also receive:
 
 These properties are available after narrowing with `ctx.sortable`, alongside `sortDirection` and `activateSort()`. They let custom headers read priority without depending on the table context. The built-in header shows direction only (see [Sorting](#sorting)); priority appears in `DataTable.SortSettings`, not as header badges.
 
-Click the column headers to cycle sorting, or enable multi-column sorting to combine keys. The example applies the active sort keys to its fixture rows and shows their priority order; a remote collection would send `variables.order` to its backend instead.
+Click the headers or open **Sort** to change direction, add keys, and remove them. Enable multi-column sorting to combine keys, then reorder their priority in **Sort**. Hide the sorted **Quantity** column in **Columns**: its key stays visible and removable in **Sort**, and the left and right columns remain pinned. The demo sorts fixture rows; a remote collection would send `variables.order` to its backend instead.
 
 <!-- example: sorting -->
 
@@ -360,6 +366,10 @@ Classes are merged after built-in classes, and column `width` and sticky positio
 Set `column.footer` to a static string such as `footer: "Total"` or a renderer to show content beneath that column without adding synthetic rows to `data.rows`. The [`aggregations`](../api/aggregations.md) helpers create ordinary footer renderers from typed selectors. `DataTable.Table` automatically renders one `<tfoot>` row when at least one visible column defines a footer, including an empty string. Fixed header text still uses `column.label`; `column.header` remains a custom renderer that replaces the built-in header UI.
 
 <!-- example: column-footers | Editable quantities with an automatically recalculated and styled column total; only real records belong in data.rows. -->
+
+Select a row to edit **Received**. Scroll the table to see that the aggregate stays above the separate **Save changes** footer. **Warehouse** and **Supplier** use searchable choices; **Expected** rejects dates before September 2026. **Save changes** marks the confirmed edits as saved locally, without a backend.
+
+<!-- example: editing-with-footers -->
 
 - **Current rows, not all records.** `ctx.rows` is the current `data.rows` array exposed as read-only, so a paginated table computes a page total. Selection does not narrow it. For a server-calculated total across all pages, use a closure such as `footer: () => totalQuantity` instead.
 - **Current adopted values.** Updating `data.rows`, including adopting a confirmed cell edit, updates the footer. Unconfirmed editor drafts are not included, and footer callbacks must not mutate rows.
@@ -544,7 +554,7 @@ Pass `rowExpansion` to `useDataTable` and each row gets a chevron that reveals a
 
 The parts are grouped rather than flat so the type system rejects incoherent setups: a `getLabel` or `canExpand` with no `render`, or `expandedIds` without `onChange`, are compile errors rather than silently inert configurations.
 
-Open ORD-1001 to see its delivery note. ORD-1002 has no note, so `canExpand` omits its chevron.
+Open ORD-1001 to see its delivery note. ORD-1002 has no note, so `canExpand` omits its chevron. Scroll sideways to check that the details stay in view when the selection, pinned order, and row-action columns are present.
 
 <!-- example: expandable-rows -->
 
@@ -590,7 +600,7 @@ The trigger is a native `<button>`, so Enter/Space activation and the focus ring
 
 Pass `subRows` to show nested rows under each row, like a chart of accounts or a bill of materials. The page's rows are the top level: pagination counts them, and each parent's sub-rows stay on its page, so a family is never split across pages.
 
-Collapse and expand **Assets**, then select its checkbox. With the default `"leaves"` strategy, the selected IDs belong to Cash and Receivables, not the parent account.
+Collapse and expand **Assets**, then select its checkbox. With the default `"leaves"` strategy, the selected IDs belong to Cash and Receivables, not the parent account. Change the selection strategy and select **Assets** again; **Record export IDs** shows precisely which IDs a bulk action receives. In **Columns**, the pinned **Code** column is configurable but the built-in hierarchy column is not.
 
 <!-- example: sub-rows -->
 
@@ -679,6 +689,10 @@ Malformed numeric input is allowed while typing and can notify raw drafts. Enter
 
 ### Callback error popovers
 
+Type `!` in **Draft note** to trigger a change error. Confirm `13` in **Async quantity** and watch the rejected save retain the draft: press Enter to retry, or enter `14` to succeed. Confirm `bad` in **Item code** and press **Alt+ArrowDown** to focus the popover and try its **Show a valid code** button.
+
+<!-- example: editing-errors -->
+
 By default, DataTable catches synchronous throws and rejections of Promises returned by `onValueChange` or `onValueCommitted`. The affected cell receives an error outline and an error icon, and each new failure automatically opens its popover without moving focus — even if an asynchronous failure arrives after you have moved to another cell. The close button dismisses only the details, retaining the draft and error; the same failure does not reopen merely on rerender or refocus. Tab/Shift+Tab to another editor or out of the table also dismisses the cell's details, including a synchronous failure from that confirmation, without clearing the draft or error. Tab within interactive error content does not dismiss it. Click the icon, or press **Alt+ArrowDown** while focused in the cell, to reopen the details. Alt+ArrowDown also moves focus into details that are already open. The error state is exposed through `aria-invalid` and an associated description. Opening or using the error popover is not an ordinary editor blur: it does not confirm or discard the draft merely to inspect the error.
 
 No extra configuration is needed for the standard UI. It displays a non-empty message only for `CellEditError`, a native `Error` subclass exported from the package root. Ordinary errors, other thrown values, and empty `CellEditError` messages display the localized message “Could not confirm this change” in both the popover and its accessible description. It never serializes arbitrary thrown values or displays a stack trace. Use `CellEditError` only for messages that are safe to show to users. Translate in consumer code, for example `throw new CellEditError(t("quantityRequired"))`; DataTable displays that message as provided and never treats it as a translation key. The standard popover adds no reset or rollback action. Consumer-owned actions can be included in `error.render` when appropriate.
@@ -758,7 +772,7 @@ Their simulated persistence rejects quantity `13` so error handling can be tried
 
 Validate the confirmed value, adopt it with a functional field update, then persist only that field. This example permits later edits while saves are pending. A per-row request revision prevents a stale failure from rolling back a newer edit; rollback also patches only this field, preserving changes to other fields. This pattern handles its own feedback rather than throwing to the cell popover. Saved-value tracking and in-flight status remain consumer-owned.
 
-Revision checks protect local UI updates, not server write ordering or external conflicts. For a real API, serialize writes to the same field or use server-side version checks, and reconcile/refetch after uncertain outcomes. The [goods-receipt showcase](../../examples/vite-app/src/pages/showcase/data-table-lab/inline-editing-demo.tsx) demonstrates the same ownership boundary across editor types.
+Revision checks protect local UI updates, not server write ordering or external conflicts. For a real API, serialize writes to the same field or use server-side version checks, and reconcile/refetch after uncertain outcomes. The **Editing with Footers** example under Column footers demonstrates the same ownership boundary across editor types.
 
 <!-- example: immediate-saving | A minimal consumer-owned field save with validation, optimistic adoption, feedback, and stale-failure-safe rollback. -->
 
@@ -813,6 +827,10 @@ Pass `rowSelection.actions` to `useDataTable` and, while at least one id is sele
 Select rows to reveal **Record selected IDs**. The action records its click-time ID snapshot without deleting data or clearing selection.
 
 <!-- example: selection-actions -->
+
+Select active and inactive vendors across pages, then use **Activate inactive vendors**. The simulated operation checks eligibility against all vendors and removes only successfully activated IDs, leaving the ineligible selection in place. Toggle **Scroll inside the table** to compare a bounded table with one that scrolls with the surrounding page or example pane.
+
+<!-- example: bulk-actions-with-pagination -->
 
 For a destructive action, capture that snapshot and ask for confirmation. This example removes only local fixture rows; **Cancel** leaves rows and selection unchanged.
 

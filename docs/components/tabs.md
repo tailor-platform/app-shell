@@ -189,6 +189,86 @@ function IconTabs() {
 }
 ```
 
+### Variants and badges
+
+Compare `default`, `line`, and `capsule` with the same labels and count badge.
+
+<example-preview name="variants-and-badge"></example-preview>
+
+```tsx
+function VariantsAndBadge() {
+  return (
+    <div className="space-y-4">
+      {(["default", "line", "capsule"] as const).map((variant) => (
+        <Tabs.Root key={variant} variant={variant} defaultValue="open">
+          <Tabs.List aria-label={`${variant} orders`}>
+            <Tabs.Tab value="open" className="gap-2">
+              Open <Badge variant="info">3</Badge>
+            </Tabs.Tab>
+            <Tabs.Tab value="closed">Closed</Tabs.Tab>
+          </Tabs.List>
+          <Tabs.Panel value="open">3 orders await fulfilment.</Tabs.Panel>
+          <Tabs.Panel value="closed">No closed orders.</Tabs.Panel>
+        </Tabs.Root>
+      ))}
+    </div>
+  );
+}
+```
+
+### Capsule sizes
+
+Compare text and icon-only capsule tabs at all four sizes. Each track matches the height of the corresponding Button size.
+
+<example-preview name="capsule-sizes"></example-preview>
+
+```tsx
+function CapsuleSizes() {
+  return (
+    <div className="space-y-4">
+      {(["xs", "sm", "default", "lg"] as const).map((size) => (
+        <div key={size} className="space-y-2">
+          <p className="text-sm font-medium">{size}</p>
+          <div className="flex flex-wrap items-start gap-2">
+            <Tabs.Root defaultValue="all" variant="capsule" size={size}>
+              <Tabs.List aria-label={`${size} order status`}>
+                <Tabs.Tab value="all">All</Tabs.Tab>
+                <Tabs.Tab value="open">Open</Tabs.Tab>
+              </Tabs.List>
+              <Tabs.Panel value="all" className="text-sm">
+                All orders
+              </Tabs.Panel>
+              <Tabs.Panel value="open" className="text-sm">
+                Open orders
+              </Tabs.Panel>
+            </Tabs.Root>
+            <Tabs.Root defaultValue="table" variant="capsule" size={size}>
+              <Tabs.List aria-label={`${size} order view`}>
+                <Tabs.Tab value="table" aria-label="Table">
+                  <LayoutDashboardIcon />
+                </Tabs.Tab>
+                <Tabs.Tab value="board" aria-label="Board">
+                  <FolderKanbanIcon />
+                </Tabs.Tab>
+              </Tabs.List>
+              <Tabs.Panel value="table" className="text-sm">
+                Table view
+              </Tabs.Panel>
+              <Tabs.Panel value="board" className="text-sm">
+                Board view
+              </Tabs.Panel>
+            </Tabs.Root>
+            <Button size={size} variant="outline" disabled>
+              Button
+            </Button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
 ### Sizing the capsule variant
 
 `size` mirrors `Button`'s height tiers, so a capsule can sit flush next to a

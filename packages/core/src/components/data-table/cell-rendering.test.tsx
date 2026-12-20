@@ -17,6 +17,32 @@ afterEach(() => {
 });
 
 describe("DataTable", () => {
+  it.each([
+    ["America/Los_Angeles", "3/20/2026"],
+    [undefined, "3/21/2026"],
+  ])("renders raw Date values in untyped and text columns in timeZone %s", (timeZone, expected) => {
+    stubBrowserTimeZone();
+    // 03:00 UTC on Mar 21 is still Mar 20 in Los Angeles.
+    type Row = { id: string; untyped: Date; text: Date };
+    const value = new Date("2026-03-21T03:00:00Z");
+    function Harness() {
+      const table = useDataTable<Row>({
+        columns: [
+          { id: "untyped", label: "Untyped" },
+          { id: "text", label: "Text", type: "text" },
+        ],
+        data: { rows: [{ id: "1", untyped: value, text: value }] },
+      });
+      return (
+        <DataTable.Root value={table}>
+          <DataTable.Table />
+        </DataTable.Root>
+      );
+    }
+    render(<Harness />, { wrapper: timeZone ? createTimeZoneWrapper(timeZone) : wrapper });
+    expect(screen.getAllByText(expected)).toHaveLength(2);
+  });
+
   it("renders editable and read-only dates in the same AppShell timezone", () => {
     stubBrowserTimeZone();
     type Row = { id: string; value: string };

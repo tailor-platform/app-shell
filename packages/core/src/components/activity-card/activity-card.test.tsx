@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { resetLocalTimeZone } from "@internationalized/date";
+import { createAppShellWrapper } from "../../../tests/test-utils";
 import { ActivityCard } from "./standalone";
 
 const mockActivities = [
@@ -149,5 +151,63 @@ describe("ActivityCard (compound)", () => {
     expect(overflowButton).toBeDefined();
     await user.click(overflowButton);
     expect(screen.getByText("All activities")).toBeDefined();
+  });
+});
+
+describe("ActivityCard AppShell timeZone", () => {
+  const laWrapper = createAppShellWrapper("en", "America/Los_Angeles");
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    resetLocalTimeZone();
+  });
+
+  function stubUtcBrowser() {
+    vi.stubEnv("TZ", "UTC");
+    resetLocalTimeZone();
+  }
+
+  // 03:00 UTC on Mar 21 is 20:00 on Mar 20 in Los Angeles.
+  const items = [
+    {
+      id: "1",
+      actor: { name: "Hanna" },
+      description: "created this PO",
+      timestamp: new Date("2026-03-21T03:00:00Z"),
+    },
+  ];
+
+  it("formats timestamps in the AppShell timeZone", () => {
+    stubUtcBrowser();
+    render(<ActivityCard items={items} />, { wrapper: laWrapper });
+    expect(screen.getByText("Mar 20, 2026, 8:00 PM")).toBeDefined();
+  });
+
+  it("formats timestamps in the browser timeZone when AppShell has none", () => {
+    stubUtcBrowser();
+    render(<ActivityCard items={items} />);
+    expect(screen.getByText("Mar 21, 2026, 3:00 AM")).toBeDefined();
+  });
+
+  it("groups by day in the AppShell timeZone", () => {
+    stubUtcBrowser();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // Now is Mar 21 in UTC but still Mar 20 in Los Angeles.
+    vi.setSystemTime(new Date("2026-03-21T04:00:00Z"));
+    render(
+      <ActivityCard
+        groupBy="day"
+        items={[
+          { ...items[0], id: "today", timestamp: new Date("2026-03-20T20:00:00Z") },
+          { ...items[0], id: "yesterday", timestamp: new Date("2026-03-20T03:00:00Z") },
+          { ...items[0], id: "older", timestamp: new Date("2026-03-18T20:00:00Z") },
+        ]}
+      />,
+      { wrapper: laWrapper },
+    );
+    expect(screen.getByText("TODAY")).toBeDefined();
+    expect(screen.getByText("YESTERDAY")).toBeDefined();
+    expect(screen.getByText("Mar 18, 2026")).toBeDefined();
   });
 });

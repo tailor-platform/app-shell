@@ -9,7 +9,7 @@ description: What on-screen text should hold — labels, values, states and acti
 
 On-screen text in an ERP screen is labels, values, states and actions. Anything else is text the user has to read past to get to the data.
 
-The easiest test is to delete the line. If the screen still makes sense without it, leave it out. An empty `description` is the default, not a gap to fill.
+Check each line in two steps. First, is it a label, a value, a state or an action? If not, leave it out. Second, would it still be true on any other screen? If so, add the value from this screen (a count, a name, a date) or leave it out. An empty `description` is the default, not a gap to fill.
 
 ## Rules
 

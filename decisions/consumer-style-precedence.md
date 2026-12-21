@@ -1,6 +1,6 @@
 # Decision: make a consumer's `className` win over AppShell's own classes
 
-> Status: **Proposed. Not decided.** Two options are compared below. The record recommends Option B as the first step and keeps Option A open.
+> Status: **Proposed. Not decided.** Two options are compared below. The record recommends Option B as the first step and keeps Option A open. Updated on 2026-12-21 after review: Option B moves only AppShell's `utilities` layer, and the record adds a layer inventory and the behaviour of state styles.
 > Scope: how AppShell ships its CSS, and which rule wins when a consumer passes `className` to an AppShell component. Out of scope: the token architecture, CSS-in-JS, and component API changes that are not about styling.
 
 ## Context
@@ -62,59 +62,84 @@ Both options below meet this requirement. Both change the UI in the 304 places a
 - `cn()` removes the conflicting AppShell class, so the DOM has only the consumer's class.
 - A prebuilt stylesheet stays for apps without Tailwind, as a degraded mode.
 
-### Option B: AppShell ships its compiled CSS in a lower cascade layer
+### Option B: AppShell moves its component classes to the `components` layer
 
 - Keep the `astw:` prefix and the compiled CSS.
-- Wrap AppShell's compiled CSS in `@layer components`, and declare the order first:
-
-  ```css
-  @layer theme, base, components, utilities;
-  @layer components {
-    /* AppShell's compiled CSS */
-  }
-  ```
-
-- A rule in a later layer wins over a rule in an earlier layer, whatever its specificity and source order. The consumer's `utilities` layer is later than `components`, so the consumer's class wins. This also covers AppShell's state variants, such as `hover:`, which win on specificity today.
-- Tailwind's preflight is in `base`, which is earlier than `components`, so preflight does not override AppShell's styles.
+- In the compiled CSS, move only AppShell's `utilities` layer into `components`. The resets (`base`), the tokens (`theme`) and the `@property` fallbacks (`properties`) stay in their layers. The layer-by-layer list is in "Layer inventory" below.
+- A rule in a later layer wins over a rule in an earlier layer, whatever its specificity and source order. The consumer's `utilities` layer is later than `components`, so the consumer's class wins.
 - Consumers change nothing. Apps without Tailwind get the same result, because unlayered CSS wins over every layer.
+- The compiled CSS already names its layers in the order `properties`, `theme`, `base`, `components`, `utilities`. So the result is the same when an app imports AppShell's stylesheet before `@import "tailwindcss"`. No extra layer order declaration is needed.
 
-The layer order declaration is required. Without it, an app that imports AppShell's stylesheet before `@import "tailwindcss"` declares `components` first. Then `base` comes later, and preflight removes the background and padding of AppShell's `Button`.
+The first draft of this record wrapped the whole stylesheet in `@layer components`. Review asked for the narrower change above, because the wrap also moved AppShell's resets and tokens above the app's `base` and `theme`. The wrap also needed an explicit layer order declaration: without it, an app that imports AppShell first loses `Button`'s background to Tailwind's preflight.
 
-Checked with Tailwind 4.3.5 and Chromium (2026-12-10). The test page has `astw:text-left text-right`, `astw:px-6 px-0`, an AppShell `Button`, and `astw:hover:bg-accent bg-red-500`:
+Checked with Tailwind 4.3.5 and Chromium (AppShell at `eb09945`, 2026-12-21). The test page has `astw:text-left text-right`, `astw:px-6 px-0`, an AppShell `Button`, a `text-label-md` heading, and `astw:bg-primary astw:hover:bg-accent bg-red-500`:
 
-| Setup                                                            | `text-right` | `px-0` | Button background        | Hover         |
-| ---------------------------------------------------------------- | ------------ | ------ | ------------------------ | ------------- |
-| Today                                                            | loses        | loses  | kept                     | AppShell wins |
-| Option B, AppShell imported after Tailwind                       | wins         | wins   | kept                     | consumer wins |
-| Option B without the order declaration, imported before Tailwind | wins         | wins   | **removed by preflight** | consumer wins |
-| Option B with the order declaration, imported before Tailwind    | wins         | wins   | kept                     | consumer wins |
+| Setup                                       | `text-right` | `px-0` | Button background and padding | Heading size | `bg-red-500` at rest | `bg-red-500` on hover |
+| ------------------------------------------- | ------------ | ------ | ----------------------------- | ------------ | -------------------- | --------------------- |
+| Today                                       | loses        | loses  | kept                          | kept         | loses                | loses                 |
+| Option B, AppShell imported after Tailwind  | wins         | wins   | kept                          | kept         | wins                 | wins                  |
+| Option B, AppShell imported before Tailwind | wins         | wins   | kept                          | kept         | wins                 | wins                  |
+
+### Layer inventory
+
+Counted in `dist/app-shell-core.css` built from `eb09945`. `themes/default.css` is shipped separately through `theme.css`.
+
+| Layer            | What is in it today                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Option B                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `properties`     | 2 rules. Initial values of `--tw-*` variables, for browsers without `@property`.                                                                                                                                                                                                                                                                                                                                                                                                                               | Stays                                |
+| `theme`          | 3 `:root, :host` blocks. Tailwind's prefixed tokens: `--astw-spacing`, `--astw-text-sm`, `--astw-font-sans`, `--astw-radius-xs`, `--astw-color-*` and others (38 in total).                                                                                                                                                                                                                                                                                                                                    | Stays                                |
+| `theme.defaults` | `themes/default.css`, imported by `theme.css`. Colour roles (`--primary`, `--border`), typography roles (`--type-*`), shadows and radius, for light and `.dark`.                                                                                                                                                                                                                                                                                                                                               | Stays                                |
+| `base`           | 76 rules. Tailwind's preflight, plus `globals.css`: the v3 border colour, the `--z-*` variables, `* { border-border outline-ring/50 }`, `body` font and colours, scrollbars, and the autofill background.                                                                                                                                                                                                                                                                                                      | Stays                                |
+| `utilities`      | 1,250 rules. Every `astw:` class that a component uses: layout (`astw:flex`), spacing (`astw:px-6`), type (`astw:text-label-md`), colour (`astw:bg-primary`), and their state variants (`astw:hover:bg-accent`, `astw:focus-visible:ring-ring/50`, `astw:disabled:opacity-50`, `astw:data-[state=selected]:bg-muted`). About 100 of them use combinators, such as `space-y-*`, `divide-*`, `group-hover:` and `has-[>svg]:`. One hand-written rule from `globals.css`: the outline of the active sidebar item. | Moves to `components`                |
+| `components`     | Empty today.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Receives the `utilities` rules above |
+| Unlayered        | 127 `@font-face` (Inter and Noto Sans JP), 61 `@property`, 6 `@keyframes`. None of them sets a property on an element, so layer order does not apply to them.                                                                                                                                                                                                                                                                                                                                                  | Stays unlayered                      |
+
+### State styles: should a plain utility also win on hover and focus?
+
+With Option B, yes. Layer order is checked before specificity, so the consumer's `bg-muted` also wins over AppShell's `hover:bg-accent` while the pointer is on the element. This is how `!` behaves today. With Option A, the result is different: tailwind-merge keeps classes with different variants, and Tailwind sorts variant utilities after plain ones, so AppShell's `hover:bg-accent` still applies on hover.
+
+The 1,022 rendered places include 71 where a plain consumer class meets an AppShell state style on the same property:
+
+| AppShell state           | Pairs | Example                                                                       |
+| ------------------------ | ----- | ----------------------------------------------------------------------------- |
+| `hover:`                 | 66    | `Button` with `text-muted-foreground` against `hover:text-accent-foreground`  |
+| `has-[>svg]:`            | 40    | `Button` with `p-0` against `has-[>svg]:px-3`                                 |
+| `data-[state=selected]:` | 7     | `Table.Row` with `bg-muted/50` against `data-[state=selected]:bg-muted`       |
+| `disabled:`              | 6     | `Button` with `opacity-0` against `disabled:opacity-50`                       |
+| `focus-visible:`         | 1     | `Button` with `border-transparent` against `focus-visible:border-ring`        |
+| `aria-invalid:`          | 1     | `Button` with `border-transparent` against `aria-invalid:border-danger-solid` |
+
+Proposal: a plain utility wins in every state. The rule is easy to explain ("your class wins, in every state"), and it matches `!` today. A consumer who changes a resting colour also writes the state they want, for example `bg-muted hover:bg-accent`. The styling guide must say this, and must warn that a plain `outline-none`, `ring-0` or `border-transparent` also removes AppShell's focus and invalid styles.
+
+Keeping AppShell's state variants in `utilities` was considered and rejected. The consumer's own `hover:` class would then lose again, because both rules would be in `utilities` with the same specificity, and AppShell's stylesheet comes later.
 
 ## Comparison
 
-|                                                          | Option A                                                                    | Option B                                     |
-| -------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
-| Consumer class wins                                      | Yes                                                                         | Yes                                          |
-| UI changes in the 304 places                             | Yes                                                                         | Yes                                          |
-| Setup change in every app                                | Required (`@source`, Tailwind peer dependency)                              | None                                         |
-| `astw:` in app code (13 places, 2 selectors)             | Stops working                                                               | Keeps working                                |
-| App theme values reach AppShell (`--spacing` and others) | Yes. The RFC must list which ones may change                                | No. AppShell keeps its own `--astw-*` values |
-| Duplicate utility CSS                                    | Removed                                                                     | Stays                                        |
-| Conflicting classes in the DOM                           | Removed by `cn()`                                                           | Both stay. The layer decides                 |
-| Apps without Tailwind                                    | Degraded mode                                                               | Same as apps with Tailwind                   |
-| Tailwind version coupling                                | AppShell is limited to the lowest supported Tailwind version                | None                                         |
-| Work in AppShell                                         | Large: prefix removal, static class strings, `theme.css`, `cn` config, docs | Small: wrap the stylesheet, tests, docs      |
+|                                                                   | Option A                                                                    | Option B                                                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Consumer class wins                                               | Yes                                                                         | Yes                                                      |
+| UI changes in the 304 places                                      | Yes                                                                         | Yes                                                      |
+| Setup change in every app                                         | Required (`@source`, Tailwind peer dependency)                              | None                                                     |
+| `astw:` in app code (13 places, 2 selectors)                      | Stops working                                                               | Keeps working                                            |
+| App theme values reach AppShell (`--spacing` and others)          | Yes. The RFC must list which ones may change                                | No. AppShell keeps its own `--astw-*` values             |
+| Duplicate utility CSS                                             | Removed                                                                     | Stays                                                    |
+| Conflicting classes in the DOM                                    | Removed by `cn()`                                                           | Both stay. The layer decides                             |
+| Plain consumer class against AppShell's `hover:` and other states | AppShell's state style still applies                                        | Consumer class wins in every state                       |
+| Apps without Tailwind                                             | Degraded mode                                                               | Same as apps with Tailwind                               |
+| Tailwind version coupling                                         | AppShell is limited to the lowest supported Tailwind version                | None                                                     |
+| Work in AppShell                                                  | Large: prefix removal, static class strings, `theme.css`, `cn` config, docs | Small: rename one layer in the build output, tests, docs |
 
 The #1700 acceptance criteria "p-4 is absent from the DOM" and "no duplicate utility declarations" are met only by Option A. The other criteria are met by both.
 
 ## Recommendation
 
-1. **First step: Option B.** It delivers "`className` wins" with no setup change and no broken `astw:` classes. It does not let app themes change AppShell by accident.
+1. **First step: Option B**, moving only the `utilities` layer. It delivers "`className` wins" with no setup change and no broken `astw:` classes. It does not let app themes change AppShell by accident.
 2. **Before the release: change the erp-kit templates** to use props such as `align="right"` in place of `text-right`. Props give the same result today and after the change, so new apps have less to migrate.
 3. **Later, decide Option A separately**, based on two questions: is the duplicate CSS a real cost for the largest app, and do we want app themes to reach AppShell? Option B does not block Option A.
 
 ## Open questions
 
 - Should Option B ship in a major release, or in a minor release with a release note? The 304 places change in either case.
-- Option B puts AppShell's own `base` rules inside `components`. Does any app rely on its own `base` rules overriding AppShell's base rules?
+- Should a plain utility win over AppShell's state styles in every state, as proposed in "State styles"? `focus-visible:` and `aria-invalid:` are the cases to check, because they carry accessibility meaning.
 - Which theme values may apps change, if we choose Option A later?
 - Which Tailwind versions must Option A support? If v3 apps remain, Option A also needs a preset.

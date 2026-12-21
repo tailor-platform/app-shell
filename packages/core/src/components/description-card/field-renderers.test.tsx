@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
+import { resetLocalTimeZone } from "@internationalized/date";
 import { createAppShellWrapper } from "../../../tests/test-utils";
 import { renderField } from "./field-renderers";
 import type { ResolvedField } from "./types";
@@ -158,6 +159,47 @@ describe("renderField", () => {
     });
 
     const renderDate = (field: ResolvedField) => render(renderField(field), { wrapper });
+
+    describe("AppShell timeZone", () => {
+      // 03:00 UTC on Mar 21 is still Mar 20 in Los Angeles.
+      const value = "2026-03-21T03:00:00Z";
+
+      beforeEach(() => {
+        vi.stubEnv("TZ", "UTC");
+        resetLocalTimeZone();
+      });
+
+      afterEach(() => {
+        vi.unstubAllEnvs();
+        resetLocalTimeZone();
+      });
+
+      it.each([
+        ["short", "3/20/26"],
+        ["medium", "Mar 20, 2026"],
+        ["long", "Friday, March 20, 2026"],
+      ] as const)("formats %s dates in the AppShell timeZone", (dateFormat, expected) => {
+        render(renderField(makeField({ type: "date", value, meta: { dateFormat } })), {
+          wrapper: createAppShellWrapper("en", "America/Los_Angeles"),
+        });
+        expect(screen.getByText(expected)).toBeDefined();
+      });
+
+      it("keeps the day of a date-only value in every timeZone", () => {
+        render(
+          renderField(
+            makeField({ type: "date", value: "2026-03-21", meta: { dateFormat: "medium" } }),
+          ),
+          { wrapper: createAppShellWrapper("en", "America/Los_Angeles") },
+        );
+        expect(screen.getByText("Mar 21, 2026")).toBeDefined();
+      });
+
+      it("falls back to the browser timeZone when AppShell has none", () => {
+        renderDate(makeField({ type: "date", value, meta: { dateFormat: "medium" } }));
+        expect(screen.getByText("Mar 21, 2026")).toBeDefined();
+      });
+    });
 
     it("renders dash for empty value", () => {
       const { container } = renderDate(

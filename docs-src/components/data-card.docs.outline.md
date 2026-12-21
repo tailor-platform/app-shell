@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: data-card
+slug: data-card
 title: DataCard
 description: One record's fields, shown and edited in place — fields keep their exact position between view and edit, saved per card or with the whole page
 sources:

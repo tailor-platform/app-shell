@@ -107,12 +107,17 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
       className="astw:min-w-0 astw:items-stretch"
     >
       <div className={LABEL_ROW}>
-        <Field.Label
-          id={labelId}
-          required={showEditor && Boolean(editor.edit.editorOptions?.required)}
-          className="astw:truncate astw:text-muted-foreground"
-        >
+        <Field.Label id={labelId} className="astw:truncate astw:text-muted-foreground">
           {label}
+          {showEditor && editor.edit.editorOptions?.required && (
+            <span
+              aria-hidden="true"
+              data-slot="field-required-marker"
+              className="astw:ml-0.5 astw:text-danger-text"
+            >
+              *
+            </span>
+          )}
         </Field.Label>
         {tooltip && <LabelTooltip label={label} tooltip={tooltip} />}
       </div>

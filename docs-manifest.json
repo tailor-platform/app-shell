@@ -228,7 +228,7 @@
       "hashes": {
         "typeSurface": "81040ce8342602bc",
         "outline": "cb9e48a78836cb71",
-        "snapshot": "dbd3c11b7dab615d",
+        "snapshot": "6a995eb3dd4e80af",
         "outputMd": "6bd82df8b1b02b1c",
         "examples": "52422b260cfc4c49"
       },
@@ -311,7 +311,7 @@
       "hashes": {
         "typeSurface": "d454951a1c8028c5",
         "outline": "174fbb0d9cc8b992",
-        "snapshot": "a7cc8c2bbd00f1a8",
+        "snapshot": "b4a20d40cfc291bd",
         "outputMd": "a6227893a0a6bcc6",
         "examples": "1f6d654cdf5d222f"
       },
@@ -368,7 +368,7 @@
       "hashes": {
         "typeSurface": "74ec02220321c626",
         "outline": "f262988b07334828",
-        "snapshot": "6fe89974e3712977",
+        "snapshot": "62ebe9ae4fcfb78c",
         "outputMd": "9193c63dc7f1be33",
         "examples": "96a37be04cc75e06"
       },
@@ -505,6 +505,33 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["concepts/custom-components.md"]
+      }
+    },
+    "data-card": {
+      "slug": "data-card",
+      "kind": "code-backed",
+      "outline": "docs-src/components/data-card.docs.outline.md",
+      "output": "docs/components/data-card.md",
+      "examples": "docs-src/components/data-card.docs.examples.tsx",
+      "sources": ["packages/core/src/components/data-card/**"],
+      "claims": [],
+      "symbols": [
+        "DataCard",
+        "DataCardFieldConfig",
+        "DataCardProps",
+        "UseDataCardOptions",
+        "UseDataCardReturn",
+        "useDataCard"
+      ],
+      "hashes": {
+        "typeSurface": "a30b1143c96a26fe",
+        "outline": "5f8794317bdf2644",
+        "snapshot": "24780a4a285707d1",
+        "outputMd": "4300f28a692250aa",
+        "examples": "b271bdec92fb9919"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/data-card.md"]
       }
     },
     "data-table": {
@@ -769,9 +796,9 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "b26b5f2aaae7e3a6",
+        "outline": "c25d496ea9fd32e5",
         "snapshot": null,
-        "outputMd": "44adc5ae25a27246",
+        "outputMd": "671906a8a2826841",
         "examples": "a5eb77c04d06ab08"
       },
       "skillReferences": {
@@ -2269,7 +2296,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "dfc6ea71b539da90"
+        "hash": "9921de809d24df74"
       }
     },
     "app-shell-upgrade": {

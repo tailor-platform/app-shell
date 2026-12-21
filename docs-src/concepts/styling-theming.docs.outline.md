@@ -97,7 +97,7 @@ Theme tokens live in `packages/core/src/assets/themes/`. Copy `_template.css` to
 
 A palette is selected by CSS import, not by an AppShell prop. Import exactly one theme file after `@tailor-platform/app-shell/styles`; if you import none, the default palette from `styles` is used.
 
-Preview token values at `/showcase/colors` in the Vite example app.
+Preview token values in the **Color Swatches** Example on the **Styling & Theming** page of the docs browser (`pnpm docs:dev`).
 
 Or skip the local setup: **[theme.tailor.tech](https://theme.tailor.tech/playground)**
 takes a primary color, previews it on real AppShell components, and exports a
@@ -131,6 +131,10 @@ Everything below is verified present in the shipped CSS. **Use the token, never 
 
 Colors follow shadcn-style semantic naming: a surface token and its matching `-foreground` pair. Pick by **intent**, not by visual taste. Pair a background with its own foreground — `bg-card` goes with `text-card-foreground`.
 
+Use the appearance switcher to compare these swatches across palettes and color modes. The shell gradient inputs are specific to Cream and Bloom; the swatches fall back to `--background` when those tokens are absent.
+
+<!-- example: color-swatches -->
+
 #### Surface & chrome
 
 | Token                                | Use                           | Tailwind                                 |
@@ -144,11 +148,13 @@ Colors follow shadcn-style semantic naming: a surface token and its matching `-f
 | `--ring`                             | focus rings                   | `ring-ring` / `outline-ring`             |
 | `--backdrop`                         | dim layer behind a modal      | `bg-backdrop`                            |
 
-Surfaces are named by **role**, not by depth — there is no numbered `surface-1/2/3` ladder, and no third tier of body text below `muted-foreground`. Stack depth with `background` → `card` → `muted` plus a border or shadow, and reach for `popover` when the surface actually floats.
+Surfaces are named by **role**, not by depth — there is no numbered `surface-1/2/3` ladder, and no third tier of body text below `muted-foreground`. Stack depth with `background` → `card` → `muted` plus a border or shadow, and reach for `popover` when the surface actually floats. Compare a popover highlight with the separate sidebar selection tokens:
+
+<!-- example: layered-surfaces -->
 
 `--backdrop` is the dim layer behind `Dialog` and `Sheet` (black at 50% in both modes). Use `bg-backdrop` for your own modal layers instead of `bg-black/50`. Palettes inherit it; override it on `:root` to change every backdrop at once.
 
-In the default palette, the surface, text and line tokens in this table read the internal gray scale, a white step, and white alpha steps (dark-mode lines), so their values match the gray used across the palette. `--backdrop` reads a black alpha step, and `--ring` is mixed from `--primary`. The other palettes set their own values.
+In the default palette, `--border`, `--input`, and `--sidebar-border` use translucent black in light mode and translucent white in dark mode. The light borders match the gray-200 step on a white card and adapt to the page background. When a custom control has its own background fill, use `bg-clip-padding` if its translucent border should show the surrounding surface. `--backdrop` reads a black alpha step, and `--ring` is mixed from `--primary`. The other palettes set their own values.
 
 #### Brand & action
 
@@ -578,7 +584,7 @@ Write **plain Tailwind utilities** in your application code. Three rules cover e
 </div>
 ```
 
-When no prop exists and you genuinely have to override a value a component sets, add Tailwind's [importance modifier](https://tailwindcss.com/docs/styling-with-utility-classes#important-modifier) — a trailing `!`. It is the last resort, not the first: a plain utility silently loses (see below). Check for a prop before reaching for it. Sitting a table flush inside a card, for example, used to need `className="px-0!"`; it is now a prop:
+When no prop exists and you genuinely have to override a value a component sets, add Tailwind's [importance modifier](https://tailwindcss.com/docs/styling-with-utility-classes#using-the-important-modifier) — a trailing `!`. It is the last resort, not the first: a plain utility silently loses (see below). Check for a prop before reaching for it. Sitting a table flush inside a card, for example, used to need `className="px-0!"`; it is now a prop:
 
 ```tsx
 <Card.Root>

@@ -24,14 +24,14 @@ function isEmpty(value: unknown): boolean {
   return value == null || value === "";
 }
 
-function renderText(value: unknown): ReactNode {
+function renderText(value: unknown, timeZone: string): ReactNode {
   switch (true) {
     case isEmpty(value):
       return PLACEHOLDER;
     case typeof value === "boolean":
       return value ? "✓" : "✗";
     case value instanceof Date:
-      return value.toLocaleDateString();
+      return value.toLocaleDateString(undefined, { timeZone });
     case typeof value === "object":
       return JSON.stringify(value);
     default:
@@ -178,10 +178,13 @@ function renderLink<TRow extends Record<string, unknown>>(
 export const displayCellAdapters = {
   text: {
     defaultAlign: "left",
-    createRenderer: <TRow extends Record<string, unknown>>(
-      _display: TypedColumnDisplay<TRow, "text">,
-      _context: ValueRendererContext,
-    ): ValueRenderer<TRow> => renderText,
+    createRenderer:
+      <TRow extends Record<string, unknown>>(
+        _display: TypedColumnDisplay<TRow, "text">,
+        context: ValueRendererContext,
+      ): ValueRenderer<TRow> =>
+      (value) =>
+        renderText(value, context.timeZone),
   },
   number: {
     defaultAlign: "right",

@@ -121,6 +121,15 @@ describe("neutral value rendering", () => {
     expect(createValueRenderer({}, context)({ count: 2 }, {})).toBe('{"count":2}');
   });
 
+  it("formats Date text values in the owning table timezone", () => {
+    const value = new Date("2026-10-09T01:00:00Z");
+    const renderer = createValueRenderer({ type: "text" }, context);
+
+    expect(renderer(value, {})).toBe(
+      value.toLocaleDateString(undefined, { timeZone: context.timeZone }),
+    );
+  });
+
   it("formats display precision without changing a supplied number", () => {
     const value = 12.345;
     const renderer = createValueRenderer(

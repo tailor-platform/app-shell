@@ -79,6 +79,10 @@ Type **ap** or **ba** to try debounced lookups, a short loading state, and sugge
 
 <!-- example: async-suggestions -->
 
+Use the built-in retry action for transient failures. Type `To` to trigger the simulated first failure, then choose **Retry lookup**. `onFetchError` can report the outage separately from the inline error.
+
+<!-- example: async-retry -->
+
 ### Autocomplete.Async Props
 
 Accepts all the same props as `Autocomplete` except `items`, plus:

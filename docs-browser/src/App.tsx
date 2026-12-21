@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import {
   BookOpenIcon,
   CodeXmlIcon,
@@ -7,25 +7,31 @@ import {
   LightbulbIcon,
   PanelsTopLeftIcon,
 } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 
 import {
-  AppearanceSwitcher,
   AppShell,
+  Card,
   defineModule,
   defineResource,
   GlobalHeaderLayout,
+  Grid,
+  Layout,
   Link,
-  Select,
   SidebarItem,
   SidebarSection,
   SidebarSeparator,
   Text,
   useAppShell,
+  useAppShellScrollContainer,
   useLocation,
 } from "@tailor-platform/app-shell";
+import { name, repository, version } from "@tailor-platform/app-shell/package.json";
 
 import { DocPage } from "./_lib/DocPage";
+import { deploymentBadge } from "./deployment";
 import { type DocUnit, units } from "./docs";
+import { SiteHeader } from "./_lib/SiteHeader";
 import HomePage from "./pages/page";
 import { sectionForPath, sections } from "./sections";
 
@@ -40,12 +46,12 @@ const CATEGORY_META: Record<string, { title: string; icon: ReactNode }> = {
   guides: { title: "Guides", icon: <BookOpenIcon /> },
   concepts: { title: "Concepts", icon: <LightbulbIcon /> },
   components: { title: "Components", icon: <ComponentIcon /> },
-  patterns: { title: "Patterns", icon: <LayersIcon /> },
-  pages: { title: "Pages", icon: <PanelsTopLeftIcon /> },
+  patterns: { title: "UI Patterns", icon: <LayersIcon /> },
+  pages: { title: "Page Templates", icon: <PanelsTopLeftIcon /> },
   api: { title: "API", icon: <CodeXmlIcon /> },
 };
 // Sidebar order; any category not listed falls to the end alphabetically.
-const CATEGORY_ORDER = ["guides", "concepts", "components", "patterns", "pages", "api"];
+const CATEGORY_ORDER = ["guides", "concepts", "components", "api", "patterns", "pages"];
 
 function titleOf(u: DocUnit): string {
   return u.title ?? u.slug;
@@ -84,8 +90,65 @@ function buildResources(catUnits: DocUnit[]): Res[] {
   return roots;
 }
 
+const CARD_GRID_GAP = 3;
+const CARD_GRID_MAX_COLUMNS = 3;
+// Account for the gaps when sizing cards to cap the number of columns.
+const CARD_GRID_COLUMNS = `repeat(auto-fill, minmax(min(100%, max(13rem, calc((100% - ${(CARD_GRID_MAX_COLUMNS - 1) * CARD_GRID_GAP} * var(--spacing, 0.25rem)) / ${CARD_GRID_MAX_COLUMNS}))), 1fr))`;
+
+function SectionPage({ section }: { section: (typeof sections)[number] }) {
+  const hasCategoryHeadings = section.categories.length > 1;
+  return (
+    <Layout className="mx-auto max-w-[88rem] px-4 md:px-8">
+      <Layout.Header title={section.label} />
+      <Layout.Column>
+        <div className="space-y-6">
+          {section.categories.map((category) => (
+            <section key={category}>
+              {hasCategoryHeadings && (
+                <Text.h2 variant="heading-sm" className="mb-3">
+                  {CATEGORY_META[category]?.title ?? category}
+                </Text.h2>
+              )}
+              <Grid role="list" columns={CARD_GRID_COLUMNS} gap={CARD_GRID_GAP}>
+                {units
+                  .filter((unit) => unit.category === category)
+                  .toSorted((a, b) => a.slug.localeCompare(b.slug))
+                  .map((unit) => (
+                    <div key={unit.route} role="listitem">
+                      <Link
+                        to={unit.route}
+                        className="group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <Card.Root className="h-full min-h-16 gap-2 px-4 py-3 transition-colors group-hover:border-ring">
+                          <Text.span variant="label-md" className="wrap-anywhere">
+                            {titleOf(unit)}
+                          </Text.span>
+                          {unit.description && (
+                            <div className="text-muted-foreground line-clamp-2 text-sm wrap-anywhere">
+                              <ReactMarkdown
+                                allowedElements={["p", "em", "strong", "code", "a"]}
+                                components={{ a: ({ children }) => <>{children}</> }}
+                                skipHtml
+                              >
+                                {unit.description}
+                              </ReactMarkdown>
+                            </div>
+                          )}
+                        </Card.Root>
+                      </Link>
+                    </div>
+                  ))}
+              </Grid>
+            </section>
+          ))}
+        </div>
+      </Layout.Column>
+    </Layout>
+  );
+}
+
 function buildModules(): ReturnType<typeof defineModule>[] {
-  const byCategory = new Map<string, DocUnit[]>();
+  const byCategory = new Map<string, DocUnit[]>(sections.map(({ path }) => [path, []]));
   for (const u of units) {
     const list = byCategory.get(u.category) ?? [];
     list.push(u);
@@ -97,13 +160,15 @@ function buildModules(): ReturnType<typeof defineModule>[] {
   };
   return [...byCategory.keys()]
     .sort((a, b) => order(a) - order(b) || a.localeCompare(b))
-    .map((category) =>
-      defineModule({
+    .map((category) => {
+      const section = sections.find(({ path }) => path === category);
+      return defineModule({
         path: category,
-        meta: CATEGORY_META[category] ?? { title: category },
+        meta: CATEGORY_META[category] ?? { title: section?.label ?? category },
+        component: section ? () => <SectionPage section={section} /> : undefined,
         resources: buildResources(byCategory.get(category) ?? []),
-      }),
-    );
+      });
+    });
 }
 
 const modules = buildModules();
@@ -124,58 +189,87 @@ function ResourceItems({ resources, basePath }: { resources: Res[]; basePath: st
   });
 }
 
+function DocsOutlet() {
+  const { pathname, hash } = useLocation();
+  const scrollRef = useAppShellScrollContainer();
+  const previousPathname = useRef<string | null>(null);
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (!scroller) return;
+    const changedPage = previousPathname.current !== pathname;
+    previousPathname.current = pathname;
+
+    if (hash) {
+      let id = hash.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        // Keep the literal fragment if it is not valid percent encoding.
+      }
+      const target = document.getElementById(id);
+      if (target && scroller.contains(target)) {
+        target.scrollIntoView();
+        return;
+      }
+    }
+
+    if (changedPage) scroller.scrollTop = 0;
+  }, [pathname, hash, scrollRef]);
+
+  return <GlobalHeaderLayout.Outlet />;
+}
+
+const buildBadge = deploymentBadge(
+  import.meta.env.DEV,
+  { name, version, repositoryUrl: repository.url },
+  import.meta.env.VITE_DOCS_DEPLOYMENT,
+  import.meta.env.VITE_DOCS_PREVIEW_PR_NUMBER,
+  import.meta.env.VITE_DOCS_COMMIT_SHA,
+);
+
 function DocsLayout() {
   const { title } = useAppShell();
   const { pathname } = useLocation();
-  const [selection, setSelection] = useState(() => ({
-    pathname,
-    section: sectionForPath(pathname),
-  }));
+  const activeSection = sectionForPath(pathname);
 
-  // Follow document navigation without remounting the layout and resetting the sidebar.
-  if (selection.pathname !== pathname) {
-    setSelection({ pathname, section: sectionForPath(pathname) });
+  const isHome = pathname === "/";
+
+  const header = (
+    <SiteHeader
+      title={title}
+      active={isHome ? null : activeSection}
+      badge={buildBadge}
+      overlay={isHome}
+    />
+  );
+
+  // The home page is a full-width landing page: same header, no section sidebar.
+  if (isHome) {
+    return (
+      // One scroll area with a sticky header, so the page scrolls underneath it.
+      <div className="h-dvh overflow-y-auto bg-background">
+        {header}
+        <main>
+          <GlobalHeaderLayout.Outlet />
+        </main>
+      </div>
+    );
   }
 
   return (
     <GlobalHeaderLayout
-      header={
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3 sm:gap-3 sm:px-4">
-          <Link
-            to="/"
-            className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <Text.span variant="heading-sm">{title}</Text.span>
-          </Link>
-          <div className="min-w-0 flex-1 sm:w-56 sm:flex-none">
-            <Select.Parts.Root
-              value={selection.section}
-              itemToStringLabel={(section) => section.label}
-              onValueChange={(section) => {
-                if (section) setSelection({ pathname, section });
-              }}
-            >
-              <Select.Parts.Trigger aria-label="Documentation section" className="min-w-0">
-                <Select.Parts.Value className="truncate" />
-              </Select.Parts.Trigger>
-              <Select.Parts.Content className="min-w-56">
-                {sections.map((section) => (
-                  <Select.Parts.Item key={section.label} value={section}>
-                    {section.label}
-                  </Select.Parts.Item>
-                ))}
-              </Select.Parts.Content>
-            </Select.Parts.Root>
-          </div>
-          <div className="ml-auto shrink-0">
-            <AppearanceSwitcher />
-          </div>
-        </header>
+      body={
+        <GlobalHeaderLayout.ContentContainer className="docs-content">
+          <DocsOutlet />
+        </GlobalHeaderLayout.ContentContainer>
       }
+      header={header}
       sidebar={
-        <GlobalHeaderLayout.DefaultSidebar>
+        // Search lives in the header on every page, so the sidebar drops its own.
+        <GlobalHeaderLayout.DefaultSidebar hideSearch>
           {modules
-            .filter((module) => selection.section.categories.includes(module.path))
+            .filter((module) => activeSection.categories.includes(module.path))
             .map((module, index) => (
               <Fragment key={module.path}>
                 {index > 0 && <SidebarSeparator />}
@@ -192,7 +286,7 @@ function DocsLayout() {
 
 const App = () => {
   return (
-    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage}>
+    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage} timeZone="UTC">
       <DocsLayout />
     </AppShell>
   );

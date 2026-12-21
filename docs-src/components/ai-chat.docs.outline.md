@@ -23,9 +23,9 @@ The additional runnable examples also import `useState` from `react`, and `Butto
 
 ## Basic usage
 
-This example uses the real `useAIChat()` hook with a local `AIGatewayClient` fixture. Send a message to see the waiting state, a streamed reply, and the Stop control. Replies are predefined chunks with a short delay, not model output; no prompts leave your browser and no authentication or API key is needed.
+This example uses the real `useAIChat()` hook with a local `AIGatewayClient` fixture. Pick a suggestion or submit a message to see the streamed reply and try Stop. After the reply completes, the action below it resends the last user question as a new turn. Replies are predefined chunks; no prompts leave your browser. The checkbox shows where to place optional composer controls; it does not change the local reply.
 
-The example also imports `useState` from `react`, and `Card`, `Text`, and `type AIGatewayClient` from `@tailor-platform/app-shell`. Its fixed-height card keeps the transcript scrollable while the header and composer stay in place.
+The fixed-height card keeps the transcript scrollable while the header and composer stay in place.
 
 <!-- example: basic-usage -->
 

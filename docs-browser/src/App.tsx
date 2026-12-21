@@ -223,7 +223,9 @@ function DocsOutlet() {
 const buildBadge = deploymentBadge(
   import.meta.env.DEV,
   { name, version, repositoryUrl: repository.url },
+  import.meta.env.VITE_DOCS_DEPLOYMENT,
   import.meta.env.VITE_DOCS_PREVIEW_PR_NUMBER,
+  import.meta.env.VITE_DOCS_COMMIT_SHA,
 );
 
 function DocsLayout() {
@@ -284,7 +286,7 @@ function DocsLayout() {
 
 const App = () => {
   return (
-    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage}>
+    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage} timeZone="UTC">
       <DocsLayout />
     </AppShell>
   );

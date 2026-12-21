@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   CellEditError,
@@ -6,6 +6,7 @@ import {
   DataTable,
   Dialog,
   Select,
+  Tabs,
   Toolbar,
   aggregations,
   createColumnHelper,
@@ -16,6 +17,8 @@ import {
   useSearchParams,
   useDataTableContext,
   withURLCollectionState,
+  type DataTableData,
+  type TreeSelectionStrategy,
 } from "@tailor-platform/app-shell";
 
 export function BasicUsage() {
@@ -40,28 +43,68 @@ export function BasicUsage() {
 }
 
 export function LoadingState() {
+  type Product = { id: string; name: string };
+  const { column } = createColumnHelper<Product>();
   const [state, setState] = useState("Loaded");
-  const table = useDataTable<{ id: string; name: string }>({
-    columns: [{ id: "name", label: "Product", type: "text" }],
+  const [height, setHeight] = useState("Natural height");
+  const [wide, setWide] = useState(false);
+  const table = useDataTable({
+    columns: [
+      column({ id: "name", label: "Product", type: "text", width: 180 }),
+      ...Array.from({ length: wide ? 6 : 0 }, (_, index) =>
+        column({
+          id: `spec-${index}`,
+          label: `Specification ${index + 1}`,
+          width: 180,
+          render: () => "—",
+        }),
+      ),
+    ],
     data: { rows: state === "Empty" ? [] : [{ id: "1", name: "Small carton" }] },
     loading: state === "Loading",
     error: state === "Error" ? new Error("Could not load products") : null,
+    rowSelection: {},
+    rowExpansion: { render: (row) => <Text.p>Details for {row.name}</Text.p> },
+    rowActions: [{ id: "clear", label: "Show empty state", onClick: () => setState("Empty") }],
   });
 
   return (
     <div className="space-y-3">
-      <Select
-        aria-label="Table state"
-        items={["Loaded", "Loading", "Empty", "Error"]}
-        value={state}
-        onValueChange={(value) => {
-          if (value) setState(value);
-        }}
-        className="max-w-xs"
-      />
-      <DataTable.Root value={table} className="h-60">
-        <DataTable.Table />
-      </DataTable.Root>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          aria-label="Table state"
+          items={["Loaded", "Loading", "Empty", "Error"]}
+          value={state}
+          onValueChange={(value) => {
+            if (value) setState(value);
+          }}
+        />
+        <Select
+          aria-label="Table height"
+          items={["Natural height", "Fixed height", "Fill flex parent"]}
+          value={height}
+          onValueChange={(value) => {
+            if (value) setHeight(value);
+          }}
+        />
+        <Checkbox label="Many columns" checked={wide} onCheckedChange={setWide} />
+      </div>
+      <div className={height === "Fill flex parent" ? "flex h-64 min-h-0 flex-col" : undefined}>
+        <DataTable.Root
+          value={table}
+          className={
+            height === "Fixed height"
+              ? "h-60"
+              : height === "Fill flex parent"
+                ? "flex-1"
+                : undefined
+          }
+        >
+          <DataTable.Toolbar columnSettings />
+          <DataTable.Table />
+          <DataTable.Footer>Product catalogue</DataTable.Footer>
+        </DataTable.Root>
+      </div>
     </div>
   );
 }
@@ -119,7 +162,9 @@ export function ColumnLayout() {
 export function Sorting() {
   type Product = { id: string; name: string; quantity: number };
   const [multiple, setMultiple] = useState(false);
-  const { control } = useCollectionVariables({});
+  const { control } = useCollectionVariables({
+    params: { initialSort: [{ field: "quantity", direction: "Asc" }] },
+  });
   const rows: Product[] = [
     { id: "1", name: "Carton", quantity: 24 },
     { id: "2", name: "Box", quantity: 12 },
@@ -134,13 +179,20 @@ export function Sorting() {
   });
   const table = useDataTable<Product>({
     columns: [
-      { id: "name", label: "Product", type: "text", sort: { field: "name", type: "string" } },
+      {
+        id: "name",
+        label: "Product",
+        type: "text",
+        pin: "left",
+        sort: { field: "name", type: "string" },
+      },
       {
         id: "quantity",
         label: "Quantity",
         type: "number",
         sort: { field: "quantity", type: "number" },
       },
+      { id: "id", label: "ID", type: "text", pin: "right" },
     ],
     data: { rows: sortedRows },
     control,
@@ -158,6 +210,14 @@ export function Sorting() {
         }}
       />
       <DataTable.Root value={table}>
+        <Toolbar.Root>
+          <Toolbar.Row aria-label="Sorting and column controls">
+            <Toolbar.Group>
+              <DataTable.SortSettings />
+              <DataTable.ColumnSettings />
+            </Toolbar.Group>
+          </Toolbar.Row>
+        </Toolbar.Root>
         <DataTable.Table />
       </DataTable.Root>
       <pre role="status" className="overflow-x-auto text-sm">
@@ -339,6 +399,168 @@ export function MetadataFilters() {
         {JSON.stringify(variables.query ?? {}, null, 2)}
       </pre>
     </div>
+  );
+}
+
+export function PresetFilters() {
+  const statuses = ["Draft", "Sent", "Paid"];
+  const [invoices] = useState(() =>
+    Array.from({ length: 9 }, (_, i) => ({
+      id: `INV-${i + 1}`,
+      status: ["Draft", "Sent", "Paid"][i % 3],
+      recurring: i % 2 === 0,
+      reference: `150aa100-17de-405a-a7da-00000000000${i + 1}`,
+      dueDate: `2026-09-0${i + 1}`,
+      createdAt: `2026-08-0${i + 1}T12:00:00Z`,
+      reminder: i % 2 === 0 ? "09:00" : "15:00",
+    })),
+  );
+  type Invoice = (typeof invoices)[number];
+  const { column } = createColumnHelper<Invoice>();
+  const { variables, control } = useCollectionVariables({ params: { pageSize: 2 } });
+  const [result, setResult] = useState<{
+    request: typeof variables;
+    data: DataTableData<Invoice>;
+  }>();
+
+  useEffect(() => {
+    // The timer stands in for a cancellable data request using the collection variables.
+    const timeout = setTimeout(() => {
+      const query = variables.query;
+      const filtered = invoices.filter((invoice) => {
+        const statuses = query?.status?.in;
+        return (
+          (!Array.isArray(statuses) || statuses.includes(invoice.status)) &&
+          (query?.recurring?.eq === undefined || query.recurring.eq === invoice.recurring) &&
+          (query?.reference?.eq === undefined || query.reference.eq === invoice.reference) &&
+          (query?.dueDate?.gte === undefined || invoice.dueDate >= String(query.dueDate.gte)) &&
+          (query?.createdAt?.gte === undefined ||
+            Date.parse(invoice.createdAt) >= Date.parse(String(query.createdAt.gte))) &&
+          (query?.reminder?.gte === undefined ||
+            invoice.reminder >= String(query.reminder.gte).slice(0, 5))
+        );
+      });
+      // Due date is the only sortable column in this demo.
+      const rows = variables.order?.[0]?.direction === "Desc" ? filtered.toReversed() : filtered;
+      const { first, after, last, before } = variables.pagination;
+      const endBefore = before == null ? rows.length : Number(before);
+      const start =
+        last !== undefined ? Math.max(0, endBefore - last) : after == null ? 0 : Number(after) + 1;
+      const page = rows.slice(start, last !== undefined ? endBefore : start + (first ?? 2));
+      setResult({
+        request: variables,
+        data: {
+          rows: page,
+          total: rows.length,
+          pageInfo: {
+            startCursor: page.length ? String(start) : null,
+            endCursor: page.length ? String(start + page.length - 1) : null,
+            hasPreviousPage: start > 0,
+            hasNextPage: start + page.length < rows.length,
+          },
+        },
+      });
+    }, 250);
+    return () => clearTimeout(timeout);
+  }, [invoices, variables]);
+
+  const table = useDataTable({
+    columns: [
+      column({ id: "id", label: "Invoice", type: "text", pin: "left" }),
+      column({
+        id: "status",
+        label: "Status",
+        type: "badge",
+        filter: {
+          field: "status",
+          type: "enum",
+          operators: ["in"],
+          options: statuses.map((value) => ({ value, label: value })),
+        },
+      }),
+      column({
+        id: "recurring",
+        label: "Recurring",
+        render: (row) => (row.recurring ? "Yes" : "No"),
+        filter: { field: "recurring", type: "boolean", operators: ["eq"] },
+      }),
+      column({
+        id: "reference",
+        label: "Reference",
+        type: "text",
+        filter: { field: "reference", type: "uuid", operators: ["eq"] },
+      }),
+      column({
+        id: "dueDate",
+        label: "Due date",
+        type: "date",
+        sort: { field: "dueDate", type: "date" },
+        filter: { field: "dueDate", type: "date", operators: ["gte"] },
+      }),
+      column({
+        id: "createdAt",
+        label: "Created at",
+        type: "date",
+        typeOptions: { dateFormat: "datetime" },
+        filter: { field: "createdAt", type: "datetime", operators: ["gte"] },
+      }),
+      column({
+        id: "reminder",
+        label: "Reminder",
+        type: "text",
+        filter: { field: "reminder", type: "time", operators: ["gte"] },
+      }),
+    ],
+    control,
+    data: result?.data,
+    loading: result?.request !== variables,
+  });
+  const statusFilter = control.filters.find((filter) => filter.field === "status");
+  const active = !statusFilter
+    ? "All"
+    : Array.isArray(statusFilter.value) && statusFilter.value.length === 1
+      ? String(statusFilter.value[0])
+      : null;
+
+  return (
+    <DataTable.Root value={table}>
+      <Toolbar.Root>
+        <Toolbar.Row aria-label="Invoice filters" className="flex-wrap">
+          <Toolbar.Group>
+            <DataTable.Filters slot="add" />
+          </Toolbar.Group>
+          <Toolbar.Group>
+            <Tabs.Root
+              value={active}
+              variant="capsule"
+              size="sm"
+              onValueChange={(status) =>
+                status === "All"
+                  ? control.removeFilter("status")
+                  : control.addFilter("status", "in", [status])
+              }
+            >
+              <Tabs.List aria-label="Invoice status">
+                {["All", ...statuses].map((status) => (
+                  <Tabs.Tab key={status} value={status}>
+                    {status}
+                  </Tabs.Tab>
+                ))}
+              </Tabs.List>
+            </Tabs.Root>
+          </Toolbar.Group>
+        </Toolbar.Row>
+        <Toolbar.Row aria-label="Active invoice filters">
+          <Toolbar.Group>
+            <DataTable.Filters slot="chips" />
+          </Toolbar.Group>
+        </Toolbar.Row>
+      </Toolbar.Root>
+      <DataTable.Table />
+      <DataTable.Footer>
+        <DataTable.Pagination pageSizeOptions={[2, 5]} />
+      </DataTable.Footer>
+    </DataTable.Root>
   );
 }
 
@@ -1222,15 +1444,42 @@ export function CustomRenderer() {
 }
 
 export function ExpandableRows() {
-  type Order = { id: string; reference: string; note: string | null };
+  type Order = {
+    id: string;
+    reference: string;
+    customer: string;
+    destination: string;
+    note: string | null;
+  };
+  const [lastOrder, setLastOrder] = useState<string>();
   const table = useDataTable<Order>({
-    columns: [{ id: "reference", label: "Order", type: "text" }],
+    columns: [
+      { id: "reference", label: "Order", type: "text", width: 140, pin: "left" },
+      { id: "customer", label: "Customer", type: "text", width: 240 },
+      { id: "destination", label: "Destination", type: "text", width: 260 },
+    ],
     data: {
       rows: [
-        { id: "1", reference: "ORD-1001", note: "Deliver to the loading dock." },
-        { id: "2", reference: "ORD-1002", note: null },
+        {
+          id: "1",
+          reference: "ORD-1001",
+          customer: "Paper Supply",
+          destination: "North warehouse",
+          note: "Deliver to the loading dock.",
+        },
+        {
+          id: "2",
+          reference: "ORD-1002",
+          customer: "Storage Works",
+          destination: "Central warehouse",
+          note: null,
+        },
       ],
     },
+    rowSelection: {},
+    rowActions: [
+      { id: "record", label: "Record order", onClick: (row) => setLastOrder(row.reference) },
+    ],
     rowExpansion: {
       render: (row) => <Text.p>{row.note}</Text.p>,
       canExpand: (row) => row.note !== null,
@@ -1239,8 +1488,13 @@ export function ExpandableRows() {
   });
 
   return (
-    <DataTable.Root value={table}>
+    <DataTable.Root value={table} className="max-w-lg">
       <DataTable.Table />
+      {lastOrder && (
+        <DataTable.Footer>
+          <Text.p role="status">Recorded {lastOrder}</Text.p>
+        </DataTable.Footer>
+      )}
     </DataTable.Root>
   );
 }
@@ -1283,8 +1537,18 @@ export function ControlledExpansion() {
 
 export function SubRows() {
   type Account = { id: string; name: string; code: string; children?: Account[] };
+  const strategies: TreeSelectionStrategy[] = [
+    "leaves",
+    "topmost",
+    "all",
+    "cascade",
+    "independent",
+  ];
+  const [strategy, setStrategy] = useState<TreeSelectionStrategy>("leaves");
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [exportedIds, setExportedIds] = useState<string[]>([]);
   const table = useDataTable<Account>({
-    columns: [{ id: "code", label: "Code", type: "text" }],
+    columns: [{ id: "code", label: "Code", type: "text", width: 130, pin: "right" }],
     data: {
       rows: [
         {
@@ -1301,19 +1565,45 @@ export function SubRows() {
     },
     subRows: {
       getSubRows: (row) => row.children,
-      hierarchyColumn: { label: "Account", accessor: (row) => row.name, width: 240 },
+      hierarchyColumn: {
+        label: "Account",
+        accessor: (row) => row.name,
+        width: 240,
+        footer: ({ rows }) => `${rows.length} top-level accounts`,
+      },
       defaultExpandedIds: ["assets"],
     },
-    rowSelection: {},
+    rowSelection: {
+      selectedIds,
+      onChange: setSelectedIds,
+      selectionStrategy: strategy,
+      actions: [{ id: "export", label: "Record export IDs", onClick: setExportedIds }],
+    },
   });
 
   return (
     <div className="space-y-3">
-      <Text.p>Select Assets to select its leaf accounts, not the parent ID.</Text.p>
+      <Select
+        aria-label="Account selection strategy"
+        items={strategies}
+        value={strategy}
+        onValueChange={(value) => {
+          if (!value) return;
+          setStrategy(value);
+          setSelectedIds([]);
+          setExportedIds([]);
+        }}
+        className="max-w-xs"
+      />
       <DataTable.Root value={table}>
+        <DataTable.Toolbar columnSettings />
         <DataTable.Table />
+        <DataTable.Footer />
       </DataTable.Root>
-      <Text.p role="status">Selected IDs: {table.selectedIds.join(", ") || "None"}</Text.p>
+      <div role="status">
+        <Text.p>Selected IDs: {selectedIds.join(", ") || "None"}</Text.p>
+        <Text.p>Exported IDs: {exportedIds.join(", ") || "None"}</Text.p>
+      </div>
     </div>
   );
 }
@@ -1370,6 +1660,188 @@ export function InlineEditing() {
         {JSON.stringify(rows, null, 2)}
       </pre>
     </div>
+  );
+}
+
+export function EditingErrors() {
+  type Line = { id: string; note: string | null; quantity: number | null; code: string | null };
+  const { column } = createColumnHelper<Line>();
+  const [line, setLine] = useState<Line>({ id: "1", note: "Ready", quantity: 5, code: "SKU-100" });
+  const [showHint, setShowHint] = useState(false);
+  const revision = useRef(0);
+  const update = (patch: Partial<Line>) => setLine((current) => ({ ...current, ...patch }));
+  const table = useDataTable({
+    data: { rows: [line] },
+    columns: [
+      column({
+        id: "note",
+        label: "Draft note",
+        type: "text",
+        width: 140,
+        edit: {
+          onValueChange: (_row, draft) => {
+            if (draft?.includes("!")) throw new CellEditError("Remove ! from the note.");
+          },
+          onValueCommitted: (_row, note) => update({ note }),
+        },
+      }),
+      column({
+        id: "quantity",
+        label: "Async quantity",
+        type: "number",
+        width: 145,
+        edit: {
+          onValueChange: () => {
+            revision.current += 1;
+          },
+          onValueCommitted: async (_row, quantity) => {
+            const request = ++revision.current;
+            await new Promise<void>((resolve) => setTimeout(resolve, 600));
+            if (quantity === 13)
+              throw new CellEditError("The simulated server rejected quantity 13.");
+            if (request === revision.current) update({ quantity });
+          },
+        },
+      }),
+      column({
+        id: "code",
+        label: "Item code",
+        type: "text",
+        width: 145,
+        edit: {
+          onValueCommitted: (_row, code) => {
+            if (!code?.startsWith("SKU-"))
+              throw new CellEditError("Item code must start with SKU-.");
+            update({ code });
+          },
+          error: {
+            render: ({ error }) => (
+              <div className="space-y-2">
+                <Text.p>
+                  {error instanceof CellEditError ? error.message : "Could not save this code."}
+                </Text.p>
+                <Button size="sm" variant="outline" onClick={() => setShowHint(true)}>
+                  Show a valid code
+                </Button>
+                {showHint && <Text.p role="status">Try SKU-101.</Text.p>}
+              </div>
+            ),
+          },
+        },
+      }),
+    ],
+  });
+
+  return (
+    <DataTable.Root value={table}>
+      <DataTable.Table />
+    </DataTable.Root>
+  );
+}
+
+export function EditingWithFooters() {
+  type Line = {
+    id: string;
+    warehouse: string | null;
+    supplier: string | null;
+    received: number | null;
+    expected: string | null;
+  };
+  const { column } = createColumnHelper<Line>();
+  const [rows, setRows] = useState<Line[]>(() =>
+    Array.from({ length: 10 }, (_, index) => ({
+      id: `PO-${index + 101}`,
+      warehouse: "North",
+      supplier: "Paper Supply",
+      received: index + 1,
+      expected: "2026-09-10",
+    })),
+  );
+  const [savedRows, setSavedRows] = useState(rows);
+  const update = (id: string, patch: Partial<Line>) =>
+    setRows((current) => current.map((line) => (line.id === id ? { ...line, ...patch } : line)));
+  const table = useDataTable({
+    data: { rows },
+    rowSelection: {},
+    columns: [
+      column({ id: "id", label: "Order", type: "text", width: 100, pin: "left", footer: "Total" }),
+      column({
+        id: "warehouse",
+        label: "Warehouse",
+        type: "text",
+        width: 150,
+        edit: {
+          options: [
+            { value: "North", label: "North" },
+            { value: "Central", label: "Central" },
+          ],
+          onValueCommitted: (row, warehouse) => update(row.id, { warehouse }),
+        },
+      }),
+      column({
+        id: "supplier",
+        label: "Supplier",
+        type: "link",
+        width: 150,
+        typeOptions: {
+          href: (row) =>
+            row.supplier
+              ? `https://example.com/suppliers/${encodeURIComponent(row.supplier)}`
+              : null,
+        },
+        edit: {
+          options: [
+            { value: "Paper Supply", label: "Paper Supply" },
+            { value: "Storage Works", label: "Storage Works" },
+          ],
+          onValueCommitted: (row, supplier) => update(row.id, { supplier }),
+        },
+      }),
+      column({
+        id: "received",
+        label: "Received",
+        type: "number",
+        width: 110,
+        footer: aggregations.sum((row) => row.received),
+        edit: {
+          canEdit: (_row, { selected }) => selected,
+          onValueCommitted: (row, received) => {
+            if (received !== null && (!Number.isInteger(received) || received < 0)) {
+              throw new CellEditError("Enter a non-negative whole number.");
+            }
+            update(row.id, { received });
+          },
+        },
+      }),
+      column({
+        id: "expected",
+        label: "Expected",
+        type: "date",
+        width: 155,
+        edit: {
+          onValueCommitted: (row, expected) => {
+            if (expected !== null && expected < "2026-09-01") {
+              throw new CellEditError("Expected date must be September 2026 or later.");
+            }
+            update(row.id, { expected });
+          },
+        },
+      }),
+    ],
+  });
+
+  return (
+    <DataTable.Root value={table} className="h-72">
+      <DataTable.Table />
+      <DataTable.Footer>
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <Text.p role="status">{rows === savedRows ? "Saved locally" : "Unsaved changes"}</Text.p>
+          <Button size="sm" disabled={rows === savedRows} onClick={() => setSavedRows(rows)}>
+            Save changes
+          </Button>
+        </div>
+      </DataTable.Footer>
+    </DataTable.Root>
   );
 }
 
@@ -1456,6 +1928,82 @@ export function SelectionActions() {
         <DataTable.Footer />
       </DataTable.Root>
       <Text.p role="status">Recorded IDs: {recordedIds.join(", ") || "None"}</Text.p>
+    </div>
+  );
+}
+
+export function BulkActionsWithPagination() {
+  const [fill, setFill] = useState(true);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+  const [vendors, setVendors] = useState(() =>
+    Array.from({ length: 18 }, (_, index) => ({
+      id: `V-${index + 1}`,
+      name: `Vendor ${index + 1}`,
+      status: index % 2 === 0 ? "Inactive" : "Active",
+    })),
+  );
+  const { variables, control } = useCollectionVariables({ params: { pageSize: 8 } });
+  const { first, after, last, before } = variables.pagination;
+  const endBefore = before == null ? vendors.length : Number(before);
+  const start =
+    last !== undefined ? Math.max(0, endBefore - last) : after == null ? 0 : Number(after) + 1;
+  const rows = vendors.slice(start, last !== undefined ? endBefore : start + (first ?? 8));
+  const table = useDataTable({
+    columns: [
+      { id: "id", label: "ID", type: "text" },
+      { id: "name", label: "Vendor", type: "text" },
+      { id: "status", label: "Status", type: "badge" },
+    ],
+    data: {
+      rows,
+      total: vendors.length,
+      pageInfo: {
+        startCursor: rows.length ? String(start) : null,
+        endCursor: rows.length ? String(start + rows.length - 1) : null,
+        hasPreviousPage: start > 0,
+        hasNextPage: start + rows.length < vendors.length,
+      },
+    },
+    control,
+    rowSelection: {
+      selectedIds,
+      onChange: setSelectedIds,
+      actions: [
+        {
+          id: "activate",
+          label: "Activate inactive vendors",
+          onClick: async (ids) => {
+            // Evaluate eligibility against the entire collection, not the current page.
+            const completed = new Set(
+              vendors
+                .filter((row) => ids.includes(row.id) && row.status === "Inactive")
+                .map((row) => row.id),
+            );
+            await new Promise<void>((resolve) => setTimeout(resolve, 350));
+            setVendors((current) =>
+              current.map((row) => (completed.has(row.id) ? { ...row, status: "Active" } : row)),
+            );
+            setSelectedIds((current) => current.filter((id) => !completed.has(id)));
+            setMessage(`Activated ${completed.size} of ${ids.length} selected vendors.`);
+          },
+        },
+      ],
+    },
+  });
+
+  return (
+    <div className="space-y-3">
+      <Checkbox label="Scroll inside the table" checked={fill} onCheckedChange={setFill} />
+      <Text.p role="status">
+        {message} Selected IDs: {selectedIds.join(", ") || "None"}
+      </Text.p>
+      <DataTable.Root value={table} className={fill ? "h-64" : undefined}>
+        <DataTable.Table />
+        <DataTable.Footer>
+          <DataTable.Pagination pageSizeOptions={[8, 18]} />
+        </DataTable.Footer>
+      </DataTable.Root>
     </div>
   );
 }

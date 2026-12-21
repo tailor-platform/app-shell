@@ -15,7 +15,6 @@ env:
   PR_NUMBER: ${{ github.event.pull_request.number }}
   DOCS_SITE_NAME: app-shell-pr-${{ github.event.pull_request.number }}
   VITE_SITE_NAME: app-shell-vite-pr-${{ github.event.pull_request.number }}
-  SDK_VERSION: 2.49.0
 
 jobs:
   build:
@@ -23,43 +22,18 @@ jobs:
       github.event.action != 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.type != 'Bot'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-        with:
-          run_install: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - name: Build preview sites
-        env:
-          VITE_DOCS_PREVIEW_PR_NUMBER: ${{ env.PR_NUMBER }}
-        run: |
-          pnpm exec turbo run build --filter=./docs-browser --filter=./examples/vite-app
-          test -s docs-browser/dist/index.html
-          test -s examples/vite-app/dist/index.html
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: preview-sites
-          path: |
-            docs-browser/dist
-            examples/vite-app/dist
-          if-no-files-found: error
-          retention-days: 1
+    uses: ./.github/workflows/build-preview-sites.yaml
+    with:
+      deployment: pr
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pull-requests: write
     environment:
       name: preview
@@ -75,46 +49,25 @@ jobs:
           pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
           current=$(jq -r --arg head "$HEAD_SHA" '.state == "open" and .head.sha == $head' <<< "$pr")
           echo "run=$current" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Check out the deployment action
         if: steps.current.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: preview-sites
-          path: preview-dist
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          # Keep PR project files such as .npmrc out of the deployment job.
+          sparse-checkout: /.github/actions/deploy-preview-sites/
+          sparse-checkout-cone-mode: false
+      - name: Deploy preview sites
         if: steps.current.outputs.run == 'true'
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Deploy the Tailor static websites
         id: host
-        if: steps.current.outputs.run == 'true'
-        env:
-          TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID }}
-          TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET }}
-          TAILOR_PLATFORM_WORKSPACE_ID: ${{ vars.TAILOR_PLATFORM_WORKSPACE_ID }}
-          npm_config_ignore_scripts: "true"
-        run: |
-          set -euo pipefail
-          : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID:?Missing preview client ID}"
-          : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET:?Missing preview client secret}"
-          : "${TAILOR_PLATFORM_WORKSPACE_ID:?Missing preview workspace ID}"
-          tailor() { npm exec --yes --package="@tailor-platform/sdk@$SDK_VERSION" -- tailor "$@"; }
-          tailor login --machine-user >/dev/null
-          unset TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET
-
-          sites=$(tailor staticwebsite list --json)
-          deploy_site() {
-            local output=$1 name=$2 dist=$3 exists url
-            exists=$(jq -r --arg name "$name" 'any(.[]; .name == $name)' <<< "$sites")
-            if [[ "$exists" == false ]]; then
-              tailor api CreateStaticWebsite -f "staticwebsite.name=$name" >/dev/null
-            fi
-            url=$(tailor staticwebsite deploy -n "$name" -d "$dist" --json \
-              | jq -er '.url | select(type == "string" and test("^https://[^[:space:]]+$"))')
-            echo "$output=$url" >> "$GITHUB_OUTPUT"
-          }
-          deploy_site docs_url "$DOCS_SITE_NAME" preview-dist/docs-browser/dist
-          deploy_site vite_url "$VITE_SITE_NAME" preview-dist/examples/vite-app/dist
+        uses: ./.github/actions/deploy-preview-sites
+        with:
+          docs-site-name: ${{ env.DOCS_SITE_NAME }}
+          vite-site-name: ${{ env.VITE_SITE_NAME }}
+          client-id: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID }}
+          client-secret: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET }}
+          workspace-id: ${{ vars.TAILOR_PLATFORM_WORKSPACE_ID }}
       - name: Post or update the preview table
         if: steps.host.outputs.vite_url != ''
         env:
@@ -168,6 +121,7 @@ jobs:
           TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID }}
           TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET }}
           TAILOR_PLATFORM_WORKSPACE_ID: ${{ vars.TAILOR_PLATFORM_WORKSPACE_ID }}
+          SDK_VERSION: 2.49.0
           npm_config_ignore_scripts: "true"
         run: |
           set -euo pipefail

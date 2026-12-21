@@ -9,14 +9,14 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-context";
 import { LineItems } from "./line-items";
 import { useLineItems } from "./use-line-items";
 import { createLineItemsIdentity } from "./document/identity";
 import type { LineItemsColumn } from "./document";
-import type { UseLineItemsReturn } from "./types";
+import type { LineItemsReordering, UseLineItemsReturn } from "./types";
 
 afterEach(() => {
   cleanup();
@@ -93,17 +93,17 @@ function Harness({
   cols = columns,
   timeZone = "America/New_York",
   locale = "en",
-  emptyMessage,
-  orderer,
+  emptyContent,
+  reordering,
 }: {
   data?: Row[];
   cols?: LineItemsColumn<Row>[];
   timeZone?: string;
   locale?: string;
-  emptyMessage?: string;
-  orderer?: boolean;
+  emptyContent?: ReactNode;
+  reordering?: LineItemsReordering;
 }) {
-  const value = useLineItems({ columns: cols, defaultLines: data, orderer });
+  const value = useLineItems({ columns: cols, defaultLines: data, reordering });
   return (
     <MemoryRouter>
       <AppShellConfigContext.Provider
@@ -113,7 +113,7 @@ function Harness({
           <LineItems.Table
             aria-label="Order lines"
             className="custom-table"
-            emptyMessage={emptyMessage}
+            emptyContent={emptyContent}
           />
         </LineItems.Root>
       </AppShellConfigContext.Provider>
@@ -123,7 +123,7 @@ function Harness({
 
 describe("LineItems table", () => {
   it("renders property, computed and custom cells through a semantic, non-editable table", () => {
-    const { container } = render(<Harness orderer={false} />);
+    const { container } = render(<Harness reordering="none" />);
     const table = screen.getByRole("table", { name: "Order lines" });
     const cells = within(table).getAllByRole("cell");
     expect(cells.map((cell) => cell.textContent)).toEqual([
@@ -188,7 +188,7 @@ describe("LineItems table", () => {
       const data = [rows[0], { ...rows[0], id: "B", name: "Second" }];
       const { rerender } = render(
         <Harness
-          orderer={false}
+          reordering="none"
           data={data}
           cols={[{ ...column, width: 0, headerProps, cellProps }]}
         />,
@@ -207,12 +207,12 @@ describe("LineItems table", () => {
       expect(cells[0].className).toContain("astw:py-1");
       expect(cells[0].className).toContain("astw:text-left");
       rerender(
-        <Harness orderer={false} data={data} cols={[{ ...column, headerProps, cellProps }]} />,
+        <Harness reordering="none" data={data} cols={[{ ...column, headerProps, cellProps }]} />,
       );
       expect(header.style.width).toBe("180px");
       styled = false;
       rerender(
-        <Harness orderer={false} data={data} cols={[{ ...column, headerProps, cellProps }]} />,
+        <Harness reordering="none" data={data} cols={[{ ...column, headerProps, cellProps }]} />,
       );
       expect(header.title).toBe("");
       expect(header.style.width).toBe("");
@@ -227,7 +227,7 @@ describe("LineItems table", () => {
 
   it("does not call cellProps for an empty table", () => {
     const cellProps = vi.fn(() => ({ title: "Unused" }));
-    render(<Harness orderer={false} data={[]} cols={[{ ...columns[0], cellProps }]} />);
+    render(<Harness reordering="none" data={[]} cols={[{ ...columns[0], cellProps }]} />);
     expect(cellProps).not.toHaveBeenCalled();
   });
 
@@ -247,7 +247,7 @@ describe("LineItems table", () => {
   });
 
   it("does not infer a value from a source-less column's ID", () => {
-    render(<Harness orderer={false} cols={[{ id: "name", label: "No source", type: "text" }]} />);
+    render(<Harness reordering="none" cols={[{ id: "name", label: "No source", type: "text" }]} />);
     expect(screen.getByRole("cell").textContent).toBe("—");
   });
 
@@ -255,7 +255,7 @@ describe("LineItems table", () => {
     const accessor = vi.fn(() => "2026-10-09");
     render(
       <Harness
-        orderer={false}
+        reordering="none"
         cols={[
           {
             id: "custom",
@@ -272,11 +272,11 @@ describe("LineItems table", () => {
   });
 
   it("retains initial rows while accepting new columns and timezone configuration", () => {
-    const { rerender } = render(<Harness orderer={false} />);
+    const { rerender } = render(<Harness reordering="none" />);
     const firstRow = screen.getAllByRole("row")[1];
     rerender(
       <Harness
-        orderer={false}
+        reordering="none"
         data={[{ ...rows[0], name: "Replacement" }]}
         cols={columns.slice(0, 5)}
         timeZone="Asia/Tokyo"
@@ -306,19 +306,46 @@ describe("LineItems table", () => {
   });
 
   it.each([
-    { count: 2, message: "No order lines", orderer: true },
-    { count: 0, message: undefined, orderer: true },
-    { count: 2, message: "No order lines", orderer: false },
-    { count: 0, message: undefined, orderer: false },
-  ])("spans all columns when empty ($count, orderer: $orderer)", ({ count, message, orderer }) => {
-    render(
-      <Harness data={[]} cols={columns.slice(0, count)} emptyMessage={message} orderer={orderer} />,
+    { count: 2, message: "No order lines", reordering: "manual" },
+    { count: 0, message: undefined, reordering: "manual" },
+    { count: 2, message: "No order lines", reordering: "none" },
+    { count: 0, message: undefined, reordering: "none" },
+  ] as const)(
+    "spans all columns when empty ($count, reordering: $reordering)",
+    ({ count, message, reordering }) => {
+      render(
+        <Harness
+          data={[]}
+          cols={columns.slice(0, count)}
+          emptyContent={message}
+          reordering={reordering}
+        />,
+      );
+      expect(screen.getByRole("cell").getAttribute("colspan")).toBe(
+        String(Math.max(1, count + (reordering === "manual" ? 1 : 0))),
+      );
+      expect(screen.getByText(message ?? "No lines yet.")).toBeDefined();
+      expect(screen.queryByRole("button")).toBeNull();
+    },
+  );
+
+  it("renders custom empty content unchanged and omits the empty row for null", () => {
+    const { rerender } = render(
+      <Harness
+        data={[]}
+        reordering="none"
+        emptyContent={
+          <div>
+            <p>No lines yet</p>
+            <button type="button">Add a line</button>
+          </div>
+        }
+      />,
     );
-    expect(screen.getByRole("cell").getAttribute("colspan")).toBe(
-      String(Math.max(1, count + (orderer ? 1 : 0))),
-    );
-    expect(screen.getByText(message ?? "No lines yet.")).toBeDefined();
-    expect(screen.queryByRole("button")).toBeNull();
+    const action = screen.getByRole("button", { name: "Add a line" });
+    expect(action.closest("p")).toBeNull();
+    rerender(<Harness data={[]} reordering="none" emptyContent={null} />);
+    expect(screen.queryByRole("cell")).toBeNull();
   });
 
   it("moves persisted and unsaved rows by default with keyboard focus and boundary guards", async () => {
@@ -511,15 +538,15 @@ describe("LineItems table", () => {
   it("hides ordering controls when disabled and preserves rows across policy changes", async () => {
     const user = userEvent.setup();
     const data = [rows[0], { ...rows[0], id: "B", name: "Second" }];
-    const { rerender } = render(<Harness data={data} orderer={false} />);
+    const { rerender } = render(<Harness data={data} reordering="none" />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("columnheader", { name: "Order" })).toBeNull();
-    rerender(<Harness data={data} orderer={true} />);
+    rerender(<Harness data={data} reordering="manual" />);
     dispatchDrag("dragstart", screen.getByRole("button", { name: "Reorder line 1" }));
     dispatchDrag("dragover", screen.getAllByRole("row")[2], { clientY: 1 });
-    rerender(<Harness data={data} orderer={false} />);
+    rerender(<Harness data={data} reordering="none" />);
     dispatchDrag("drop", screen.getAllByRole("row")[2], { clientY: 1 });
-    rerender(<Harness data={data} orderer={true} />);
+    rerender(<Harness data={data} reordering="manual" />);
     dispatchDrag("drop", screen.getAllByRole("row")[2], { clientY: 1 });
     expect(within(screen.getAllByRole("row")[1]).getAllByRole("cell")[1].textContent).toBe(
       "Widget",
@@ -527,7 +554,7 @@ describe("LineItems table", () => {
     await user.click(screen.getByRole("button", { name: "Reorder line 1" }));
     await user.keyboard("{ArrowDown}");
     const movedRows = screen.getAllByRole("row").slice(1);
-    rerender(<Harness data={data} orderer={false} />);
+    rerender(<Harness data={data} reordering="none" />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("columnheader", { name: "Order" })).toBeNull();
     expect(screen.getAllByRole("row").slice(1)).toEqual(movedRows);
@@ -604,7 +631,7 @@ describe("LineItems table", () => {
       ...owner.current,
       columns: [{ id: "draft", render: () => <DraftCell /> }],
       lines: [creation],
-      orderer: true,
+      reordering: "manual",
       isDirty: true,
       getLineKey: identity.getLineKey,
       updateField: vi.fn(),

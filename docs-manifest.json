@@ -592,9 +592,9 @@
       ],
       "hashes": {
         "typeSurface": "eed34a680e899bd1",
-        "outline": "271f10093cdba49c",
+        "outline": "8d5e49ee033a061d",
         "snapshot": "086508560262377e",
-        "outputMd": "aca8d0314f7ee553",
+        "outputMd": "81742fe22106366b",
         "examples": "fd43a181f19dbdec"
       },
       "skillReferences": {
@@ -849,9 +849,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "79d7dfd50f5104a3",
+        "outline": "09c666d11846f5a7",
         "snapshot": null,
-        "outputMd": "69e76d430fae0d2b",
+        "outputMd": "08f1eb96dd020c89",
         "examples": null
       },
       "skillReferences": {
@@ -1345,6 +1345,36 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["components/layout.md"]
+      }
+    },
+    "line-items": {
+      "slug": "line-items",
+      "kind": "code-backed",
+      "outline": "docs-src/components/line-items.docs.outline.md",
+      "output": "docs/components/line-items.md",
+      "examples": "docs-src/components/line-items.docs.examples.tsx",
+      "sources": ["packages/core/src/components/line-items/**"],
+      "claims": [],
+      "symbols": [
+        "LineItems",
+        "LineItemsChangeset",
+        "LineItemsColumn",
+        "LineItemsReordering",
+        "LineItemsRootProps",
+        "LineItemsTableProps",
+        "UseLineItemsOptions",
+        "UseLineItemsReturn",
+        "useLineItems"
+      ],
+      "hashes": {
+        "typeSurface": "1372c3b83dcaf78e",
+        "outline": "8a7dc0f4d210404d",
+        "snapshot": null,
+        "outputMd": "b68d461c2a168f02",
+        "examples": "4883d40562693536"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/line-items.md"]
       }
     },
     "menu": {

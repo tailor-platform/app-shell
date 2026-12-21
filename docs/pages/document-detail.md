@@ -200,10 +200,10 @@ be unwieldy. A query cap such as `lines(first: 1000)` bounds the query, not the
 table — a record that reaches it shows an incomplete set with nothing on screen
 saying so, and it is never a substitute for scrolling or paging.
 
-> **A `LineItems` component is on its way.** AppShell is adding one component
-> that reads and edits line items, with paging, so the read and edit versions
-> stop drifting apart. Until it ships, build the table by hand as described
-> here. This section will be updated to use the component once it lands.
+If users edit the document's rows together, use [LineItems](../components/line-items.md)
+for inline edits, row ordering, and a single Save action. It edits the loaded
+collection and does not paginate. Keep a plain `Table` for display-only lists
+that don't share an editing flow.
 
 Columns, left to right:
 

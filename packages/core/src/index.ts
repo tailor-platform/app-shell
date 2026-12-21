@@ -242,6 +242,7 @@ export {
   type UseLineItemsOptions,
   type UseLineItemsReturn,
   type LineItemsChangeset,
+  type LineItemsReordering,
 } from "./components/line-items";
 export type { LineItemsColumn } from "./components/line-items/document";
 export { Card } from "./components/card";

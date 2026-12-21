@@ -51,7 +51,7 @@ function setup(kind: "combobox" | "date" | "text" | "number", align: "left" | "c
         { id: "A", value: "2026-12-01", amount: 12, allowed: true },
         { id: "B", value: "2026-12-01", amount: 12, allowed: false },
       ],
-      orderer: false,
+      reordering: "none",
     });
     return (
       <MemoryRouter>

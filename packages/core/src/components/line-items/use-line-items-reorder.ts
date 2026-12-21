@@ -12,8 +12,8 @@ function isAfter(event: DragEvent<HTMLTableRowElement>) {
 export function useLineItemsReorder<T extends Record<string, unknown>>(
   value: UseLineItemsReturn<T>,
 ) {
-  const { orderer, lines, isSaveLocked } = value;
-  const canReorder = orderer && !isSaveLocked;
+  const { reordering, lines, isSaveLocked } = value;
+  const canReorder = reordering === "manual" && !isSaveLocked;
   const isLocked = getLineItemsEditing<T>(value).isSaveLocked;
   const [drag, setDrag] = useState<{ clientKey: string; handle: HTMLButtonElement } | null>(null);
   const [dropTarget, setDropTarget] = useState<{ clientKey: string; after: boolean } | null>(null);
@@ -40,7 +40,7 @@ export function useLineItemsReorder<T extends Record<string, unknown>>(
 
   const moveLine = (index: number, destination: number, handle: HTMLButtonElement) => {
     if (
-      !value.orderer ||
+      value.reordering !== "manual" ||
       isLocked() ||
       index < 0 ||
       destination < 0 ||
@@ -70,7 +70,7 @@ export function useLineItemsReorder<T extends Record<string, unknown>>(
         "data-drop-position":
           canReorder && drag && dropTarget?.clientKey === clientKey ? dropPosition : undefined,
         onDragOver: (event: DragEvent<HTMLTableRowElement>) => {
-          if (!value.orderer || isLocked() || !drag) return;
+          if (value.reordering !== "manual" || isLocked() || !drag) return;
           event.preventDefault();
           event.stopPropagation();
           event.dataTransfer.dropEffect = "move";
@@ -82,7 +82,7 @@ export function useLineItemsReorder<T extends Record<string, unknown>>(
           );
         },
         onDrop: (event: DragEvent<HTMLTableRowElement>) => {
-          if (!value.orderer || isLocked() || !drag) return;
+          if (value.reordering !== "manual" || isLocked() || !drag) return;
           event.preventDefault();
           event.stopPropagation();
           const from = value.lines.findIndex((line) => clientKeyOf(line) === drag.clientKey);
@@ -99,7 +99,7 @@ export function useLineItemsReorder<T extends Record<string, unknown>>(
         draggable: canReorder && value.lines.length > 1,
         onDragStart: (event: DragEvent<HTMLButtonElement>) => {
           event.stopPropagation();
-          if (!value.orderer || isLocked() || value.lines.length < 2) {
+          if (value.reordering !== "manual" || isLocked() || value.lines.length < 2) {
             event.preventDefault();
             return;
           }

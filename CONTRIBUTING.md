@@ -156,6 +156,13 @@ Opening a PR triggers CI (format/lint/test/type-check, e2e where relevant, doc l
 license checks). **Exact triggers, paths, and labels live in `.github/workflows/` and change
 over time — check those files rather than trusting a copy here.**
 
+Open the PR as a **draft** to get a review from the review bot first
+(`.github/workflows/review-bot.yaml`). It comments when it starts and finishes, and posts its
+findings as one review. The **`push-for-review`** skill
+(`.agents/skills/push-for-review/SKILL.md`) runs this loop for a coding agent: it opens the draft,
+waits for the bot, fixes or answers each comment, and marks the PR ready for review once no bot
+thread is unresolved. The bot only reviews drafts on branches of this repository, not forks.
+
 ---
 
 ## 8. Review, merge, and what happens after

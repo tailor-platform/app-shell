@@ -88,7 +88,7 @@ const LineItemsPage = () => {
   const nextServerId = useRef(1);
   const canEdit = useCallback(() => editable, [editable]);
   const lineItems = useLineItems<OrderLine>({
-    orderer: editable,
+    reordering: editable ? "manual" : "none",
     defaultLines: initialLines,
     columns: [
       {

@@ -29,7 +29,7 @@ const message = "Combobox badge labels must be defined in editorOptions.options 
 
 function setup(column: LineItemsColumn<Row>) {
   function Owner() {
-    const value = useLineItems<Row>({ columns: [column], defaultLines: rows, orderer: false });
+    const value = useLineItems<Row>({ columns: [column], defaultLines: rows, reordering: "none" });
     return (
       <MemoryRouter>
         <AppShellConfigContext.Provider

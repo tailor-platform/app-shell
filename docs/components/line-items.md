@@ -160,7 +160,7 @@ function BasicUsage() {
 
 ### Read-only
 
-Omit `edit` on all columns, set `orderer: false`, and leave out row and save controls. The same table can still show formatted numbers and computed subtotals.
+Omit `edit` on all columns, set `reordering: "none"`, and leave out row and save controls. The same table can still show formatted numbers and computed subtotals.
 
 <example-preview name="read-only"></example-preview>
 
@@ -172,7 +172,7 @@ function ReadOnly() {
     quantity: number;
     unitPrice: number;
   }>({
-    orderer: false,
+    reordering: "none",
     defaultLines: [
       { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
       { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
@@ -203,7 +203,7 @@ function ReadOnly() {
 - `defaultLines` is read once. Use `reset(confirmedLines)` to replace the saved rows for the current document, or key the component that calls `useLineItems` by document ID to switch documents. Omit `defaultLines` to start empty.
 - The persisted identity field defaults to `id`; use `idKey` for a different field. Declare the identity field optional so the same row type can represent new lines. Persisted IDs must be non-empty strings or finite numbers and unique after conversion to strings. Initial rows without IDs count as additions and are removed by `reset()`.
 - `getLineKey(row)` returns a stringified persisted ID or a temporary key for an unsaved row. Get it from a row in `lines`, not from the original input object. `addLine(row)` returns the new temporary key and strips any supplied persisted ID. Do not use temporary keys as server IDs.
-- `removeLine(key)` removes a current row. `reorderLine(key, afterKey)` moves it after another row; `null` moves it to the front. `orderer: false` hides the handles and disables manual reordering, not the other commands.
+- `removeLine(key)` removes a current row. `reorderLine(key, afterKey)` moves it after another row; `null` moves it to the front. `reordering` controls manual reordering: `"manual"` (the default) shows drag handles with Up/Down keyboard movement, and `"none"` hides them and makes `reorderLine` throw. It does not restrict the other commands. Sorting is not part of this option.
 - `lines` is in current document order. Treat its rows and nested values as immutable. `updateField(key, accessorKey, value)` writes directly to an owned field, without running the cell editor's validation. Persisted identity cannot be edited.
 
 ## Columns and cell editing
@@ -433,7 +433,9 @@ async function handleSave() {
 
 ## Component props
 
-| Part                                      | Props                                                                                                            |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `LineItems.Root` (`LineItemsRootProps`)   | `value` (the return value of `useLineItems`), `children`, optional `className`.                                  |
-| `LineItems.Table` (`LineItemsTableProps`) | Optional `aria-label` for the table caption, `emptyMessage` to replace the default empty state, and `className`. |
+| Part                                      | Props                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `LineItems.Root` (`LineItemsRootProps`)   | `value` (the return value of `useLineItems`), `children`, optional `className`. |
+| `LineItems.Table` (`LineItemsTableProps`) | Optional `aria-label` for the table caption, `emptyContent`, and `className`.   |
+
+`emptyContent` follows the same rule as DataTable's and ActionPanel's: omit it for the localized default, pass a string for muted text, or pass any React node, such as a message with an Add button, to render it unchanged. `null` removes the empty row.

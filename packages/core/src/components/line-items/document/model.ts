@@ -201,7 +201,7 @@ export function createLineItemsDocument<T extends Record<string, unknown>>(
      * Moves a current row immediately after another current row; null moves it to the front.
      * Adopts a new view only when order changes, preserving row objects, identities, and
      * membership. A self-anchor or unchanged position is a no-op. Movement permission is
-     * checked by the caller; this primitive does not enforce orderer.
+     * checked by the caller; this primitive does not enforce the reordering policy.
      * @throws If the moved row or a non-null anchor is not in the current document.
      */
     reorderLine(lineKey: string, afterLineKey: string | null) {

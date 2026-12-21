@@ -33,7 +33,7 @@ it("adopts selected nullable enum values rather than their labels", async () => 
     value = useLineItems<Row>({
       columns,
       defaultLines: [{ id: "A", status: "draft" }],
-      orderer: false,
+      reordering: "none",
     });
     return (
       <LineItems.Root value={value}>

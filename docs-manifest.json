@@ -1359,6 +1359,7 @@
         "LineItems",
         "LineItemsChangeset",
         "LineItemsColumn",
+        "LineItemsReordering",
         "LineItemsRootProps",
         "LineItemsTableProps",
         "UseLineItemsOptions",
@@ -1366,11 +1367,11 @@
         "useLineItems"
       ],
       "hashes": {
-        "typeSurface": "3a7b9040bdaa658d",
-        "outline": "77af3aebcb700467",
+        "typeSurface": "1372c3b83dcaf78e",
+        "outline": "8a7dc0f4d210404d",
         "snapshot": null,
-        "outputMd": "bcbe163d2cedf920",
-        "examples": "110383862464e69e"
+        "outputMd": "b68d461c2a168f02",
+        "examples": "4883d40562693536"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/line-items.md"]

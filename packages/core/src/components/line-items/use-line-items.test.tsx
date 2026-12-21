@@ -3,7 +3,7 @@ import { afterEach, expect, it } from "vitest";
 import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { useLineItems } from "./use-line-items";
 import type { LineItemsColumn } from "./document";
-import type { UseLineItemsOptions, UseLineItemsReturn } from "./types";
+import type { LineItemsReordering, UseLineItemsOptions, UseLineItemsReturn } from "./types";
 
 afterEach(cleanup);
 type Row = { id?: string | number; name: string };
@@ -176,13 +176,13 @@ it("defaults to manual ordering and applies boolean changes to retained commands
     { initialProps, wrapper: Wrapper },
   );
   const reorder = result.current.reorderLine;
-  expect(result.current.orderer).toBe(true);
+  expect(result.current.reordering).toBe("manual");
   act(() => reorder("A", "B"));
   expect(result.current.lines.map(result.current.getLineKey)).toEqual(["B", "A"]);
   expect(result.current.isDirty).toBe(true);
-  rerender({ ...initialProps, orderer: false });
+  rerender({ ...initialProps, reordering: "none" });
   const moved = result.current.lines;
-  expect(result.current.orderer).toBe(false);
+  expect(result.current.reordering).toBe("none");
   expect(() => reorder("A", null)).toThrow("Manual reordering is disabled");
   expect(result.current.lines).toBe(moved);
   expect(result.current.isDirty).toBe(true);
@@ -195,51 +195,53 @@ it("defaults to manual ordering and applies boolean changes to retained commands
   act(() => result.current.reset());
   expect(result.current.lines.map(result.current.getLineKey)).toEqual(["A", "B"]);
   expect(result.current.isDirty).toBe(false);
-  rerender({ ...initialProps, orderer: true });
+  rerender({ ...initialProps, reordering: "manual" });
   act(() => reorder("B", null));
   expect(result.current.lines.map(result.current.getLineKey)).toEqual(["B", "A"]);
 });
 
-it("does not adopt an orderer policy from a suspended render", () => {
+it("does not adopt a reordering policy from a suspended render", () => {
   const pending = new Promise<never>(() => {});
   let value!: UseLineItemsReturn<Row>;
-  function Owner({ orderer, suspend }: { orderer: boolean; suspend: boolean }) {
+  function Owner({ reordering, suspend }: { reordering: LineItemsReordering; suspend: boolean }) {
     value = useLineItems<Row>({
       columns,
       defaultLines: [
         { id: "A", name: "First" },
         { id: "B", name: "Second" },
       ],
-      orderer,
+      reordering,
     });
     if (suspend) throw pending;
     return null;
   }
   const { rerender } = render(
     <Suspense fallback={null}>
-      <Owner orderer={true} suspend={false} />
+      <Owner reordering="manual" suspend={false} />
     </Suspense>,
   );
   const reorder = value.reorderLine;
   rerender(
     <Suspense fallback={null}>
-      <Owner orderer={false} suspend={true} />
+      <Owner reordering="none" suspend={true} />
     </Suspense>,
   );
   act(() => reorder("B", null));
   rerender(
     <Suspense fallback={null}>
-      <Owner orderer={false} suspend={false} />
+      <Owner reordering="none" suspend={false} />
     </Suspense>,
   );
   expect(value.lines.map(value.getLineKey)).toEqual(["B", "A"]);
   expect(() => reorder("A", null)).toThrow("Manual reordering is disabled");
 });
 
-it("rejects non-boolean orderer configuration", () => {
+it("rejects unknown reordering policies", () => {
   const options: UseLineItemsOptions<Row> = { columns };
-  Object.assign(options, { orderer: "manual" });
-  expect(() => renderHook(() => useLineItems(options))).toThrow("orderer must be a boolean");
+  Object.assign(options, { reordering: true });
+  expect(() => renderHook(() => useLineItems(options))).toThrow(
+    'reordering must be "manual" or "none"',
+  );
 });
 
 it("rejects controlled rows instead of silently ignoring them", () => {

@@ -41,7 +41,7 @@ function setup(columns: LineItemsColumn<Row>[] = [nameColumn, quantityColumn]) {
     show?: boolean;
     config?: LineItemsColumn<Row>[];
   }) {
-    value = useLineItems({ columns: config, defaultLines: rows, orderer: true });
+    value = useLineItems({ columns: config, defaultLines: rows, reordering: "manual" });
     return (
       <MemoryRouter>
         <AppShellConfigContext.Provider value={{ configurations }}>

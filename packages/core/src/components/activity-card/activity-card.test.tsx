@@ -190,6 +190,14 @@ describe("ActivityCard AppShell timeZone", () => {
     expect(screen.getByText("Mar 21, 2026, 3:00 AM")).toBeDefined();
   });
 
+  it("groups an invalid timestamp under its raw value instead of throwing", () => {
+    stubUtcBrowser();
+    render(<ActivityCard groupBy="day" items={[{ ...items[0], timestamp: "not-a-date" }]} />, {
+      wrapper: laWrapper,
+    });
+    expect(screen.getAllByText("not-a-date").length).toBeGreaterThan(0);
+  });
+
   it("groups by day in the AppShell timeZone", () => {
     stubUtcBrowser();
     vi.useFakeTimers({ toFake: ["Date"] });

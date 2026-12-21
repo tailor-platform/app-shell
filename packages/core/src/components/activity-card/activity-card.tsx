@@ -18,6 +18,9 @@ import { Text } from "../text";
 
 export function getDayKey(ts: Date | string, timeZone: string): string {
   const d = typeof ts === "string" ? new Date(ts) : ts;
+  if (Number.isNaN(d.getTime())) {
+    return typeof ts === "string" ? ts : "";
+  }
   const day = toCalendarDate(fromDate(d, timeZone));
   const todayInZone = today(timeZone);
   if (day.compare(todayInZone) === 0) return "TODAY";

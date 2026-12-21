@@ -185,6 +185,16 @@ describe("renderField", () => {
         expect(screen.getByText(expected)).toBeDefined();
       });
 
+      it("keeps the day of a date-only value in every timeZone", () => {
+        render(
+          renderField(
+            makeField({ type: "date", value: "2026-03-21", meta: { dateFormat: "medium" } }),
+          ),
+          { wrapper: createAppShellWrapper("en", "America/Los_Angeles") },
+        );
+        expect(screen.getByText("Mar 21, 2026")).toBeDefined();
+      });
+
       it("falls back to the browser timeZone when AppShell has none", () => {
         renderDate(makeField({ type: "date", value, meta: { dateFormat: "medium" } }));
         expect(screen.getByText("Mar 21, 2026")).toBeDefined();

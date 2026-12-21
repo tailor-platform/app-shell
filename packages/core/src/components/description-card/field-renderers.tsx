@@ -68,14 +68,20 @@ function toSentenceCase(str: string): string {
 function formatDate(
   value: unknown,
   format: DateFormat = "medium",
-  t?: ReturnType<typeof useDescriptionCardT>,
-  timeZone?: string,
+  t: ReturnType<typeof useDescriptionCardT> | undefined,
+  timeZone: string,
 ): string {
   if (isEmpty(value)) return "";
 
   const date = value instanceof Date ? value : new Date(String(value));
 
   if (isNaN(date.getTime())) return String(value);
+
+  // `new Date("2026-03-21")` is UTC midnight, so a calendar date is formatted
+  // in UTC to keep its day in every zone, as DataTable does.
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    timeZone = "UTC";
+  }
 
   switch (format) {
     case "short":

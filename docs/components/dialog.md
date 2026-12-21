@@ -175,7 +175,7 @@ function DeleteConfirmation() {
 
 ### Form Dialog
 
-Put the `Form` inside `Dialog.Body` and submit it from the footer with `form="<id>"`, so the Save button stays visible however long the form gets.
+Put the `Form` inside `Dialog.Body` and submit it from the footer with `form="<id>"`, so the Save button stays visible however long the form gets. A [`Grid`](./grid.md) with `columns={{ max }}` lays the fields out in columns that fit the dialog's width; pick the dialog `size` from the [Forms pattern](../patterns/forms.md#modal-forms).
 
 In this example, empty or whitespace-only names are rejected through `Form` and `Field`. Cancel or close leaves the saved name unchanged; reopening restores it. Cancel is explicitly `type="button"` so it does not submit the form.
 
@@ -242,7 +242,7 @@ A dialog may open on top of another dialog, or on top of a sheet. Keep to these 
 
 The limits are a guideline. The component does not enforce them.
 
-A runnable example of a confirm dialog on top of a form dialog is in [Modal Form → Second Level](../patterns/form/modal.md#second-level-confirm-or-pick).
+A runnable example of a confirm dialog on top of a form dialog is in [Forms → Second level](../patterns/forms.md#second-level-confirm-or-pick).
 
 ## Accessibility
 

@@ -55,14 +55,14 @@ function isEmpty(value: unknown): boolean {
   return value == null || value === "";
 }
 
-function renderText(value: unknown): ReactNode {
+function renderText(value: unknown, timeZone: string): ReactNode {
   switch (true) {
     case isEmpty(value):
       return PLACEHOLDER;
     case typeof value === "boolean":
       return value ? "✓" : "✗";
     case value instanceof Date:
-      return value.toLocaleDateString();
+      return value.toLocaleDateString(undefined, { timeZone });
     case typeof value === "object":
       return JSON.stringify(value);
     default:
@@ -212,7 +212,7 @@ export function createTypedCellRenderer<TRow extends Record<string, unknown>>(
     const renderDate = createDateRenderer(col.typeOptions, timeZone);
     return (row) => renderDate(getCellValue(row, col));
   }
-  return (row) => renderTypedValue(row, col, getCellValue(row, col), { onControlClick });
+  return (row) => renderTypedValue(row, col, getCellValue(row, col), { timeZone, onControlClick });
 }
 
 /**
@@ -226,9 +226,9 @@ export function renderTypedValue<TRow extends Record<string, unknown>>(
   row: TRow,
   col: Column<TRow>,
   value: unknown,
-  options?: {
+  options: {
     linkAsText?: boolean;
-    timeZone?: string;
+    timeZone: string;
     onControlClick?: MouseEventHandler<HTMLElement>;
   },
 ): ReactNode {
@@ -238,27 +238,24 @@ export function renderTypedValue<TRow extends Record<string, unknown>>(
     case "money":
       return renderMoney(value, row, col.typeOptions);
     case "date":
-      return createDateRenderer(
-        col.typeOptions,
-        options?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-      )(value);
+      return createDateRenderer(col.typeOptions, options.timeZone)(value);
     case "badge":
       return renderBadge(
         value,
         col.typeOptions,
         col.edit ? resolveBadgeOptions(col.edit.options, col.typeOptions, col.filter) : undefined,
-        options?.onControlClick,
+        options.onControlClick,
       );
     case "link": {
       // A column with dropdown choices stores an option's value and shows its label.
       const label = optionLabel(col.edit?.options, value);
-      return options?.linkAsText
-        ? renderText(label)
-        : renderLink(label, row, col.typeOptions, options?.onControlClick);
+      return options.linkAsText
+        ? renderText(label, options.timeZone)
+        : renderLink(label, row, col.typeOptions, options.onControlClick);
     }
     case "text":
-      return renderText(optionLabel(col.edit?.options, value));
+      return renderText(optionLabel(col.edit?.options, value), options.timeZone);
     default:
-      return renderText(value);
+      return renderText(value, options.timeZone);
   }
 }

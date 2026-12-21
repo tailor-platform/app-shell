@@ -10,6 +10,8 @@ concurrency: ${{ github.workflow }}-${{ github.ref }}
 jobs:
   release:
     name: Create release
+    outputs:
+      app-shell-tag: ${{ steps.app-shell-tag.outputs.tag }}
     permissions:
       id-token: write
       pull-requests: write
@@ -29,5 +31,62 @@ jobs:
           node-version-file: "./package.json"
       - run: pnpm install
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        id: changesets
         with:
           publish-script: pnpm changeset:publish
+      - name: Verify the published AppShell tag points to this commit
+        if: steps.changesets.outputs.published == 'true'
+        id: app-shell-tag
+        env:
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.published-packages }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(jq -r '.[] | select(.name == "@tailor-platform/app-shell") | "\(.name)@\(.version)"' \
+            <<< "$PUBLISHED_PACKAGES")
+          [[ -n "$tag" ]] || exit 0
+          ref=$(jq -rn --arg ref "refs/tags/$tag" '$ref | @uri')
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$ref" --jq '.sha')
+          if [[ "$commit" != "$GITHUB_SHA" ]]; then
+            echo "The published AppShell tag does not point to this run's commit." >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  # Keep the site deploy in this workflow: Changesets pushes tags with
+  # GITHUB_TOKEN, so those tag pushes won't trigger a separate workflow.
+  build-sites:
+    needs: release
+    if: needs.release.outputs.app-shell-tag != ''
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-preview-sites.yaml
+    with:
+      deployment: release
+
+  deploy-sites:
+    needs: build-sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment:
+      name: preview
+      url: ${{ steps.host.outputs.docs_url }}
+    steps:
+      - name: Check out the deployment action
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: /.github/actions/deploy-preview-sites/
+          sparse-checkout-cone-mode: false
+      - name: Deploy release sites
+        id: host
+        uses: ./.github/actions/deploy-preview-sites
+        with:
+          docs-site-name: app-shell-release
+          vite-site-name: app-shell-vite-release
+          client-id: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID }}
+          client-secret: ${{ secrets.TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET }}
+          workspace-id: ${{ vars.TAILOR_PLATFORM_WORKSPACE_ID }}

@@ -224,6 +224,12 @@ Use `id` on `Timeline.Interval` and `Timeline.Link` to draw dependency connector
 
 <!-- example: dependency-links -->
 
+### Branching dependencies
+
+Connect one interval to multiple successors, then link each branch to the final milestone. Use the same row height and axis offset for the timeline and its external task labels.
+
+<!-- example: branching-dependencies -->
+
 ### Background Bands and Markers
 
 Use `decorations` to add background highlights and vertical marker lines. The release-freeze interval is named in the axis as well as shaded, and the Today marker is labelled in both the axis and body, so the meaning is not conveyed by colour alone:

@@ -89,6 +89,10 @@ This example uses local data with a short delay so you can try loading and selec
 
 <!-- example: async-loading -->
 
+`Select.Async` also supports `multiple` and renders a retry action on failure. Open the picker to see the simulated first failure, then choose **Retry loading** and select more than one region.
+
+<!-- example: async-multiple-with-retry -->
+
 ### Select.Async Props
 
 Accepts all the same props as `Select` except `items`, plus:

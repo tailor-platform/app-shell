@@ -150,6 +150,41 @@ function AsyncSuggestions() {
 }
 ```
 
+Use the built-in retry action for transient failures. Type `To` to trigger the simulated first failure, then choose **Retry lookup**. `onFetchError` can report the outage separately from the inline error.
+
+<example-preview name="async-retry"></example-preview>
+
+```tsx
+function AsyncRetry() {
+  const failFirst = useRef(true);
+  const [outages, setOutages] = useState(0);
+
+  return (
+    <div className="max-w-sm space-y-3">
+      <Autocomplete.Async<string>
+        aria-label="City lookup with retry"
+        placeholder="Type To or Os"
+        fetcher={async (query, { signal }) => {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          signal.throwIfAborted();
+          if (failFirst.current) {
+            failFirst.current = false;
+            throw new Error("Simulated connection failure");
+          }
+          return ["Tokyo", "Osaka", "Kyoto"].filter((city) =>
+            city.toLowerCase().includes((query ?? "").toLowerCase()),
+          );
+        }}
+        errorText="Couldn't load cities."
+        retryText="Retry lookup"
+        onFetchError={() => setOutages((count) => count + 1)}
+      />
+      <Text.p role="status">Reported outages: {outages}</Text.p>
+    </div>
+  );
+}
+```
+
 ### Autocomplete.Async Props
 
 Accepts all the same props as `Autocomplete` except `items`, plus:

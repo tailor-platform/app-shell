@@ -292,7 +292,11 @@ function Item({ indicator, children, className }: ActivityCardItemProps) {
             : "astw:items-start astw:pt-1.5 astw:bg-transparent",
         )}
       >
-        {indicator ?? <div className="astw:size-2.5 astw:rounded-full astw:bg-border" />}
+        {indicator ?? (
+          // Opaque dot: paint --border over --card so translucent borders
+          // don't let the connector line show through.
+          <div className="astw:size-2.5 astw:rounded-full astw:bg-card astw:[background-image:linear-gradient(var(--border),var(--border))]" />
+        )}
       </div>
       <div className="astw:flex astw:min-w-0 astw:flex-1 astw:flex-col astw:gap-1">{children}</div>
     </div>

@@ -191,30 +191,20 @@ describe("DataCard", () => {
     expect(button("Status: Set by the approval flow.")).toBeDefined();
   });
 
-  it("shows edit.tooltip only while the field has an editor", async () => {
+  it("keeps meta.tooltip on a field while it shows its editor", async () => {
     const user = userEvent.setup();
     const fields: DataCardFieldConfig<Order>[] = [
       {
         key: "shipTo",
         label: "Ship to",
         meta: { tooltip: "Where the goods go." },
-        edit: { editorType: "text", tooltip: "Use the warehouse code." },
-      },
-      {
-        key: "status",
-        label: "Status",
-        meta: { tooltip: "Set by the approval flow." },
-        edit: { editorType: "text", tooltip: "Pick a status.", canEdit: () => false },
+        edit: { editorType: "text" },
       },
     ];
     renderCard(<OrderCard fields={fields} onSave={() => {}} />);
-    expect(button("Ship to: Where the goods go.")).toBeDefined();
-
     await user.click(button("Edit"));
-    expect(button("Ship to: Use the warehouse code.")).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Ship to: Where the goods go." })).toBeNull();
-    // `canEdit` keeps this one read-only, so its display tooltip stays
-    expect(button("Status: Set by the approval flow.")).toBeDefined();
+    expect(control("Ship to")).toBeDefined();
+    expect(button("Ship to: Where the goods go.")).toBeDefined();
   });
 
   it("renders Japanese labels", () => {

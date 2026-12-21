@@ -24,6 +24,7 @@ const ORDER: Order = {
 const WAREHOUSES = [
   { value: "osaka", label: "Osaka DC" },
   { value: "kobe", label: "Kobe DC" },
+  { value: "tokyo", label: "Tokyo Central" },
 ];
 
 const FIELDS: DataCardFieldConfig<Order>[] = [
@@ -94,4 +95,66 @@ export function DocumentSave() {
       <DataCard value={extra} title="Quantity and notes" />
     </div>
   );
+}
+
+const DETAIL_FIELDS: DataCardFieldConfig<Order>[] = [
+  FIELDS[0],
+  {
+    key: "supplier",
+    label: "Supplier",
+    edit: { editorType: "text", editorOptions: { required: true } },
+  },
+  { key: "notes", label: "Notes", colSpan: "full", edit: { editorType: "textarea" } },
+];
+
+const SHIPPING_FIELDS: DataCardFieldConfig<Order>[] = [
+  {
+    key: "shipTo",
+    label: "Ship to",
+    meta: { tooltip: "The warehouse that receives the goods." },
+    render: (order) => WAREHOUSES.find((w) => w.value === order.shipTo)?.label,
+    edit: {
+      editorType: "combobox",
+      editorOptions: { options: WAREHOUSES, required: true },
+      validate: (value) => (value === "tokyo" ? "Tokyo Central is closed for stocktake." : null),
+    },
+  },
+  { key: "quantity", label: "Quantity", edit: { editorType: "number", editorOptions: { min: 1 } } },
+];
+
+export function SeveralCards() {
+  const details = useDataCard({ defaultData: ORDER, fields: DETAIL_FIELDS });
+  const shipping = useDataCard({ defaultData: ORDER, fields: SHIPPING_FIELDS });
+  return (
+    <div className="flex flex-col gap-4">
+      <DataCard
+        value={details}
+        title="Order details"
+        editDisabled={shipping.isEditing}
+        onSave={saveOrder}
+      />
+      <DataCard
+        value={shipping}
+        title="Shipping"
+        editDisabled={details.isEditing}
+        onSave={saveOrder}
+      />
+    </div>
+  );
+}
+
+const SUMMARY_FIELDS: DataCardFieldConfig<Order>[] = [
+  { key: "status", label: "Status", type: "badge" },
+  { key: "supplier", label: "Supplier" },
+  {
+    key: "shipTo",
+    label: "Ship to",
+    render: (order) => WAREHOUSES.find((w) => w.value === order.shipTo)?.label,
+  },
+  { key: "quantity", label: "Quantity" },
+];
+
+export function DisplayOnly() {
+  const summary = useDataCard({ defaultData: ORDER, fields: SUMMARY_FIELDS });
+  return <DataCard value={summary} title="Summary" maxColumns={4} />;
 }

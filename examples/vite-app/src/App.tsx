@@ -61,10 +61,6 @@ const AppInner = () => {
               <SidebarItem to="/settings" />
               <SidebarItem to="/dashboard/panels" />
             </SidebarSection>
-            <SidebarSeparator />
-            <SidebarSection title="Showcase">
-              <SidebarItem to="/showcase/data-card" />
-            </SidebarSection>
           </GlobalHeaderLayout.DefaultSidebar>
         }
       />

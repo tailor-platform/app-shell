@@ -25,6 +25,12 @@ import { DataCard, useDataCard } from "@tailor-platform/app-shell";
 
 With `onSave`, the card shows Edit / Save / Cancel and saves only its own changes. Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry. Return the record as the server saved it (trimmed, recalculated) to make it the card's saved record.
 
+## Several cards that save themselves
+
+<!-- example: several-cards -->
+
+Each card saves only its own fields. Pass the other card's `isEditing` to `editDisabled` so one card is edited at a time. Pick "Tokyo Central" to see `validate` stop the save and show its message under the field.
+
 ## Saving the whole document
 
 <!-- example: document-save -->
@@ -59,9 +65,10 @@ The editor kinds a field accepts follow its value type: `string` takes `text`, `
 | `editorOptions` | depends on `editorType`                                      | `required` for all; `placeholder`; `rows` (textarea); `min` / `max` / `step` (number); `options` (combobox, required)                                                                                |
 | `canEdit`       | `(data) => boolean`                                          | Whether the field can be edited, checked against the saved record so an unsaved edit never adds or removes editors. When `false` it keeps its value and is left out of validation and of the changes |
 | `validate`      | `(value, data) => string \| null \| Promise<string \| null>` | Checks a changed value on save. Return a message to show it under the field and stop the save, or `null` when it's valid. For a server check, catch a failed request and return a message too        |
-| `tooltip`       | `string`                                                     | Replaces `meta.tooltip` while the field shows its editor, for guidance on what to enter                                                                                                              |
 
-When no field can be edited, the card has no Edit button.
+When no field can be edited, the card has no Edit button, so a `DataCard` with only display fields shows a record that's never edited:
+
+<!-- example: display-only -->
 
 ## Keyboard and focus
 

@@ -40,7 +40,6 @@ describe("DataCard types", () => {
           editorType: "combobox",
           editorOptions: { options: [{ value: "osaka", label: "Osaka DC" }], required: true },
           canEdit: (data) => data.status === "draft",
-          tooltip: "Only open warehouses are listed.",
           validate: (value, data) => {
             expectTypeOf(value).toEqualTypeOf<string>();
             expectTypeOf(data).toEqualTypeOf<Readonly<Order>>();
@@ -70,6 +69,19 @@ describe("DataCard types", () => {
       { key: "shipTo", label: "Ship to", edit: { editorType: "number" } },
       // @ts-expect-error — booleans have no editor yet
       { key: "approved", label: "Approved", edit: { editorType: "text" } },
+    ];
+    expectTypeOf(fields).toBeArray();
+  });
+
+  it("takes the hint from meta.tooltip only", () => {
+    const fields: DataCardFieldConfig<Order>[] = [
+      {
+        key: "shipTo",
+        label: "Ship to",
+        meta: { tooltip: "Where the goods go." },
+        // @ts-expect-error — the hint lives on meta.tooltip, for both modes
+        edit: { editorType: "text", tooltip: "Use the warehouse code." },
+      },
     ];
     expectTypeOf(fields).toBeArray();
   });

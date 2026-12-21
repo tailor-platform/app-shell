@@ -95,7 +95,7 @@ interface FieldCellProps {
 function FieldCell({ field, data, editor, editing, locked, error, onChange }: FieldCellProps) {
   const { label } = field;
   const showEditor = editing && editor != null;
-  const tooltip = (showEditor ? editor.edit.tooltip : undefined) ?? field.meta?.tooltip;
+  const tooltip = field.meta?.tooltip;
   const value = getNestedValue(data, field.key);
   const { render } = field;
   const labelId = React.useId();

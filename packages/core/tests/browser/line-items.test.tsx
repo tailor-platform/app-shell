@@ -45,7 +45,7 @@ function Page({
     data: { rows: items.map((item, index) => ({ id: String(index), item })) },
   });
   const lineItems = useLineItems<Line>({
-    orderer: editable,
+    reordering: editable ? "manual" : "none",
     defaultLines: items.map((item, index) => ({ id: String(index), item })),
     columns: [
       {

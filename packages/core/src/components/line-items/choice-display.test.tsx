@@ -26,7 +26,7 @@ function setup(column: LineItemsColumn<Row>) {
         { id: "A", value: rawValue, allowed: true },
         { id: "B", value: rawValue, allowed: false },
       ],
-      orderer: false,
+      reordering: "none",
     });
     return (
       <MemoryRouter>

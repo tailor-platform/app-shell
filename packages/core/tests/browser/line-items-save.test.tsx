@@ -18,7 +18,7 @@ function Page() {
   const [status, setStatus] = useState("Idle");
   const lines = useLineItems<{ id?: string; date: string | null }>({
     defaultLines: [{ id: "A", date: "2026-10-02T00:00:00.000Z" }],
-    orderer: false,
+    reordering: "none",
     columns: [
       {
         accessorKey: "date",

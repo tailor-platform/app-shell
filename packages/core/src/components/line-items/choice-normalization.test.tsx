@@ -46,7 +46,7 @@ it.each(["text", "link", "badge"] as const)(
     function Owner() {
       value = useLineItems<Row>({
         columns: [column],
-        orderer: false,
+        reordering: "none",
         defaultLines: cases.flatMap(({ raw }, index) => [
           { id: `${index}-editable`, value: raw, editable: true },
           { id: `${index}-readonly`, value: raw, editable: false },

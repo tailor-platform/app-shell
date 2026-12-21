@@ -25,7 +25,7 @@ it.each(["spread", "assign"] as const)(
       value = useLineItems({
         columns,
         defaultLines: [{ id: "A", name: "Initial" }],
-        orderer: false,
+        reordering: "none",
       });
       const copied = copy === "spread" ? { ...value } : Object.assign({}, value);
       return (

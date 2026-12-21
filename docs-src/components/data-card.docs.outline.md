@@ -71,12 +71,12 @@ When no field can be edited, the card has no Edit button.
 
 ## Layout
 
-The fields sit in a [`Grid`](./grid.md) with `maxColumns` (default 3): it shows as many columns as fit, from one on a narrow card up to that number, and `colSpan` never exceeds the columns shown.
+The fields sit in a [`Grid`](./grid.md) with `columns={{ max }}` set from the card's `maxColumns` (default 3): it shows as many columns as fit, from one on a narrow card up to that number, and `colSpan` never exceeds the columns shown.
 
 The label row and the value slot have a fixed height in both modes, and the title stays on one line, so fields don't move. A textarea grows its own cell; put it last, in a group of its own.
 
 ## Related
 
 - [`DescriptionCard`](./description-card.md) — the same display settings, for a card that's never edited
-- [`Grid`](./grid.md) — `maxColumns` and `colSpan`
+- [`Grid`](./grid.md) — `columns={{ max }}` and `colSpan`
 - The [`forms`](../patterns/forms.md) pattern — for a whole record or a form with its own URL

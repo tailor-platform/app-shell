@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, Dialog, Field, Form, Grid, Text } from "@tailor-platform/app-shell";
+import { Button, Dialog, Field, Form, Text } from "@tailor-platform/app-shell";
 
 export function DeleteConfirmation() {
   const [open, setOpen] = useState(false);
@@ -60,7 +60,7 @@ export function FormDialog() {
       <Text.p role="status">Saved item name: {name}</Text.p>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Trigger render={<Button variant="outline" />}>Edit item</Dialog.Trigger>
-        <Dialog.Content size="lg">
+        <Dialog.Content>
           <Dialog.Header>
             <Dialog.Title>Edit item</Dialog.Title>
             <Dialog.Description>
@@ -68,7 +68,7 @@ export function FormDialog() {
             </Dialog.Description>
           </Dialog.Header>
           <Dialog.Body>
-            <Form<{ name: string; sku: string }>
+            <Form<{ name: string }>
               id="edit-item-form"
               noValidate
               onFormSubmit={(values) => {
@@ -76,22 +76,16 @@ export function FormDialog() {
                 setOpen(false);
               }}
             >
-              <Grid maxColumns={2} gapX={6} gapY={4}>
-                <Field.Root
-                  name="name"
-                  validate={(value) =>
-                    typeof value === "string" && value.trim() ? undefined : "Name is required."
-                  }
-                >
-                  <Field.Label required>Item name</Field.Label>
-                  <Field.Control defaultValue={name} required />
-                  <Field.Error>Name is required.</Field.Error>
-                </Field.Root>
-                <Field.Root name="sku">
-                  <Field.Label>SKU</Field.Label>
-                  <Field.Control defaultValue="CTN-S-01" />
-                </Field.Root>
-              </Grid>
+              <Field.Root
+                name="name"
+                validate={(value) =>
+                  typeof value === "string" && value.trim() ? undefined : "Name is required."
+                }
+              >
+                <Field.Label>Item name</Field.Label>
+                <Field.Control defaultValue={name} required />
+                <Field.Error>Name is required.</Field.Error>
+              </Field.Root>
             </Form>
           </Dialog.Body>
           <Dialog.Footer>

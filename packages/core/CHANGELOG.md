@@ -1,12 +1,122 @@
 # @tailor-platform/app-shell
 
+## 1.24.0
+
+### Minor Changes
+
+- 61b632d: Add `size` to `Dialog.Content` and a new `Dialog.Body` that scrolls long content while the header and footer stay in view.
+  
+  ```tsx
+  <Dialog.Content size="lg">
+    <Dialog.Header>
+      <Dialog.Title>New purchase order</Dialog.Title>
+    </Dialog.Header>
+    <Dialog.Body>
+      <Form id="po-form" onFormSubmit={save}>
+        …
+      </Form>
+    </Dialog.Body>
+    <Dialog.Footer>
+      <Button type="submit" form="po-form">
+        Save
+      </Button>
+    </Dialog.Footer>
+  </Dialog.Content>
+  ```
+  
+  `size` is `"sm" | "md" | "lg" | "xl"` (24, 32, 45 or 60rem, default `"md"`, the same steps as `Sheet.Content`), always leaving a 1rem margin on each side. The cap applies at every screen width, so on screens narrower than 640px a default dialog is now at most 32rem wide instead of spanning the screen.
+  
+  `Dialog.Content` is now a flex column instead of a grid. Direct children other than `Dialog.Body` don't shrink, so a tall dialog without a `Body` still scrolls as a whole; its height limit is unchanged and snapshots of open dialogs will show the new classes. If you made `Dialog.Content` a flex column yourself and gave a child `min-h-0 flex-1 overflow-y-auto`, wrap that content in `Dialog.Body` instead (see the migrations guide). `ActivityCard`'s "All activities" dialog now does this, so its list keeps scrolling under a fixed title. `Dialog.Footer` is unchanged.
+- c1cf761: Remove `hideHeader` from `DefaultSidebar`. Use `header={null}` to hide the whole row, including the stock toggle, or omit `header` to keep the default. `header={null}` no longer falls back to the built-in header.
+  
+  ```tsx
+  // Before
+  <SidebarLayout.DefaultSidebar hideHeader />
+  
+  // After
+  <SidebarLayout.DefaultSidebar header={null} />
+  ```
+  
+  `GlobalHeaderLayout.DefaultSidebar` now renders a custom `header` above navigation without bringing back the stock title and toggle row. On tablets, custom sidebar headers appear in the open drawer, not in the collapsed icon rail.
+- 45fd2ce: `Grid` `columns` takes two new sizing strategies, `{ max }` and `{ minWidth }`, and `minChildWidth` is deprecated.
+  
+  `columns={{ max }}` (`1 | 2 | 3 | 4`) shows up to that many equal columns that reflow by the grid's **own** width instead of the viewport, so the same markup fits a page, a `Dialog` or a `Sheet`. It shows fewer below 880, 640 and 400px of the grid's width and keeps empty tracks.
+  
+  ```tsx
+  <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
+    <Field.Root name="supplier">
+      <Field.Label>Supplier</Field.Label>
+      <Combobox items={suppliers} />
+    </Field.Root>
+    <Grid.Item colSpan="full">
+      <Field.Root name="notes">
+        <Field.Label>Notes</Field.Label>
+        <Textarea />
+      </Field.Root>
+    </Grid.Item>
+  </Grid>
+  ```
+  
+  In this mode, auto-placed numeric `Grid.Item` spans clamp to the columns shown (items with `colStart` or `colEnd` keep normal placement), a `Field.Root` in the grid stretches its control to the cell width, and the grid renders inside a `<div data-slot="grid-container">`.
+  
+  `columns={{ minWidth }}` (a number in pixels or a CSS length such as `"16rem"`) is shorthand for `columns="repeat(auto-fit, minmax(<minWidth>, 1fr))"`. TypeScript rejects mixed strategies such as `{ max: 3, md: 2 }`.
+  
+  `minChildWidth` is deprecated in favour of `columns={{ minWidth }}` and keeps working as before:
+  
+  ```tsx
+  // Before
+  <Grid minChildWidth={240} />
+  // After
+  <Grid columns={{ minWidth: 240 }} />
+  ```
+- 8588daf: Add `maxWidth` to `Layout` to centre a page and cap its width, header included, so forms and other reading-width pages don't stretch across wide screens.
+  
+  ```tsx
+  <Layout maxWidth="lg">
+    <Layout.Header title="New purchase order" />
+    <Layout.Column>…</Layout.Column>
+  </Layout>
+  ```
+  
+  `maxWidth` is `"md" | "lg" | "xl"` (48, 64 or 80rem). Without it, `Layout` stays full width.
+- 79d316f: Add `useDataTable({ rowInteraction })` to render a primary link or button as a right chevron in the pinned actions column, to the right of the optional secondary actions menu. Ordinary row clicks activate the same control using normal React event bubbling, without extra column interaction settings. Built-in controls and `edit` columns keep their clicks independent. Set `skipRowClick: true` to exclude an entire column's cells from the row shortcut without stopping event propagation, or stop propagation on a single custom control to keep the rest of its cell clickable. Primary controls remain independent of data-column layout. Tables using `rowInteraction` follow native Tab order while retaining editor confirmation and validation. Set `label` for the icon's tooltip and accessible name, with optional `getLabel` and `canApply` for per-row naming and eligibility.
+  
+  ```tsx
+  rowInteraction: {
+    type: "link",
+    label: "Open",
+    getLabel: (row) => row.orderNumber,
+    href: (row) => `/orders/${row.id}`,
+  }
+  ```
+  
+  For link rows, Cmd/Ctrl-click, Shift-click, and middle-click on ordinary row content open the primary destination in a new tab. The data-cell context menu also offers **Open row in new tab** for enabled link rows.
+  
+  The existing `onClickRow` input remains supported with its previous propagation behavior, including built-in links and badge overflow, but is deprecated and cannot be combined with `rowInteraction`.
+  
+  **Breaking for direct consumers of `UseDataTableReturn`:** Replace `table.onClickRow` with `table.rowActivation?.type === "legacy" ? table.rowActivation.onClick : undefined`. When configured, the new `rowInteraction` option is also returned under `rowActivation`. Apps that pass the hook's return value straight to `DataTable.Root` need no changes. The legacy `onClickRow` option and `useDataTableContext().onClickRow` still work.
+
+### Patch Changes
+
+- 3ba3599: Make the `DataTable` footer more compact at phone widths. When the footer is narrower than 480px, `DataTable.Pagination` hides the page-size switcher, shortens the page text to `1/5`, and shrinks the page buttons from 36px to 28px, so the row count and the page buttons fit on one line. The selection count is shortened to `3/240 selected` in the bulk-action bar and in `DataTable.Pagination`; screen readers still get the full text. With rows selected, the footer now takes two lines at 375px instead of three. The English row count now uses `row` or `rows` by count instead of `row(s)`.
+- 3a072b4: Updated [react-router](https://www.npmjs.com/package/react-router) (^8.5.1 -> ^8.5.4)
+- 09a6e6f: `DescriptionCard` date fields, `ActivityCard` timestamps and day groups, and `DataTable` cells that hold a raw `Date` now follow `<AppShell timeZone>`. Before, they used the browser's timezone, so an app that set `timeZone` could show the same instant on different dates in different components. A date-only `DescriptionCard` value such as `"2026-03-21"` now shows that day in every timezone, as `DataTable` does. Otherwise nothing changes when `timeZone` isn't set.
+- 88102a1: The document detail page guide no longer has open questions. It now says that `Layout.Header` carries the title only. The actions panel lists every action, and a related-records card may repeat the one that creates its own record type. A child record opens as a summary in a `Sheet`, and a parent or sibling opens in a new tab. Fields are edited in place unless the change must save or be re-approved as a whole, which uses an edit route. Related-records tables link first and show only the data that matters in context. The guide also notes that a `LineItems` component is coming.
+- 2763169: Use the same pattern identifiers in the documentation and the `app-shell-patterns` skill. If you link directly to a pattern doc, update paths such as `patterns/form-wizard.md` to `patterns/form/wizard.md`. Pattern citations such as `form/wizard` are unchanged.
+- e7471fc: `--secondary` now fills only the secondary `Button`. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`, which default to `--secondary` and `--secondary-foreground`, so they look the same unless a theme sets those roles. `Badge` now has `data-slot="badge"` and `data-variant`.
+  
+  Two colours change: the ActivityCard "show more" hover uses `--accent`, and the DataTable filter input label uses `--foreground`. A theme that matched `bg-secondary` to restyle the Badge or the chip should set `--neutral-solid` or select `[data-slot="badge"][data-variant="neutral"]` instead.
+- eb09945: Make the default light palette's borders translucent so they adapt to the surface behind them. Standard borders, form controls, and sidebar separators keep the same shade on white cards and gain definition on the light gray page background. ActivityCard's default dot is now opaque, so the timeline connector no longer shows through it with translucent borders.
+- 9414970: Preserve explicit `caseSensitive` settings when saving and restoring collection filters through `useURLCollectionVariables` or `withURLCollectionState`.
+  Case-insensitive filters now keep the same query after a refresh or shared link, while existing URLs remain supported.
+
 ## 1.23.0
 
 ### Minor Changes
 
 - 994a699: Add optional per-action confirmation dialogs to `ActionPanel`. Configure `confirmation` and keep the operation in `onClick`; `variant: "destructive"` also styles the confirm button.
   Confirmed callbacks are awaited, with duplicate-execution and dismissal guards while pending. Fulfillment closes the dialog; throwing or rejecting keeps it open with an inline error for retry. Return the Promise and throw a safe, user-facing Error on failure.
-  
+
   ```tsx
   <ActionPanel
     title="Order Actions"
@@ -28,7 +138,7 @@
     ]}
   />
   ```
-  
+
   The exported `ConfirmationDialogOptions` type requires `title` and `description`. `confirmLabel` defaults to the action label and stays visible beside a spinner while pending. `cancelLabel` defaults to localized “Cancel”. Actions without confirmation retain their existing click behavior. Confirmation applies only to the panel row, not to callbacks registered independently with the CommandPalette.
 
 ### Patch Changes
@@ -40,27 +150,27 @@
 ### Minor Changes
 
 - 9b110a5: The package now ships its docs at `dist/docs/`, with a guide at `dist/docs/AGENTS.md` that indexes them and lists the house rules, so coding agents can read the docs for the installed version without a skill having to trigger. Point your `AGENTS.md` at the guide with an `@` import (Claude Code, Amp and Gemini CLI load it directly; other agents follow the path):
-  
+
   ```md
   @node_modules/@tailor-platform/app-shell/dist/docs/AGENTS.md
   ```
-  
+
   See the new Coding Agents guide for the details.
-  
+
   The `app-shell-patterns` skill no longer carries its own copy of the docs. It reads them from the installed package, and its `references/` folder now holds pointers to the new location. If you keep a copy of the skill in your repo, replace it with the one in the installed package's `skills/` folder.
 - a4898de: Add `DataTable.SortSettings`, a "Sort" toolbar control next to `DataTable.ColumnSettings`. Its popover lists the active sort keys in priority order, each with an Ascending / Descending select and a remove button, adds keys from a searchable list of sortable columns, and clears them all. With `sort: { multiple: true }`, drag a key's handle (or focus it and press Arrow Up / Arrow Down) to change its priority. The trigger shows how many keys are active.
-  
+
   ```tsx
   <Toolbar.Group>
     <DataTable.SortSettings />
     <DataTable.ColumnSettings />
   </Toolbar.Group>
   ```
-  
+
   Sorted column headers now show stacked up/down carets with the active direction highlighted, replacing the single ▲/▼ glyph. In forced-colors mode, only the active caret is shown. The caret slot is reserved on every sortable header, so applying a sort no longer widens the column; unsorted sortable headers are about 8px wider than before as a result.
-  
+
   **Breaking:** `useDataTable`, `UseDataTableReturn`, and `DataTableContextValue` replace `onSort(field, direction)` with `onSortStatesChange(nextStates)`. Every header and SortSettings action now replaces the ordered keys in one call. `CollectionControl.setSortStates` is required and must reset pagination; its existing `setSort` and `clearSort` methods remain available. On metadata-backed controls, `sortStates` and `setSortStates` share the same field-name type, so the current keys can be reordered without a cast.
-  
+
   ```ts
   // Before
   table.onSort?.("name", "Desc");
@@ -69,21 +179,21 @@
     table.sortStates.map((sort) => (sort.field === "name" ? { ...sort, direction: "Desc" } : sort)),
   );
   ```
-  
-  `useDataTable` also returns `sortMultiple`. In single-sort mode, adding a new field replaces existing keys; changing direction or removing an existing field preserves the other keys, including persisted multiple keys. See the [migration guide](../../docs/migrations.md#1220-datatable-sorting-uses-one-ordered-state-callback) for custom control and hand-built root migrations.
+
+  `useDataTable` also returns `sortMultiple`. In single-sort mode, adding a new field replaces existing keys; changing direction or removing an existing field preserves the other keys, including persisted multiple keys. See the [migration guide](../docs/migrations.md#1220-datatable-sorting-uses-one-ordered-state-callback) for custom control and hand-built root migrations.
 - bcce0a6: Add `typeOptions.currencySign` to DataTable money columns and `meta.currencySign` to DescriptionCard money fields, accepting `"standard"` (the default) or `"accounting"`.
   For example, `typeOptions: { currency: "USD", currencySign: "accounting", locale: "en-US" }` displays negative amounts as `($12.35)` in DataTable. Use `meta: { currencySign: "accounting" }` in DescriptionCard for accounting notation in the environment's locale.
 - a878213: Breaking change: remove automatic CommandPalette registration from `ActionPanel`. Panel rows keep their existing behavior, and the panel can now render outside `AppShell`.
   Apps that need panel actions in the palette must register them explicitly with `useRegisterCommandPaletteActions` inside `AppShell`.
-  
+
   Before:
-  
+
   ```tsx
   <ActionPanel title="Order Actions" actions={actions} />
   ```
-  
+
   After, inside the component that renders the panel:
-  
+
   ```tsx
   useRegisterCommandPaletteActions(
     "Order Actions",
@@ -93,20 +203,20 @@
         : [],
     ),
   );
-  
+
   return <ActionPanel title="Order Actions" actions={actions} />;
   ```
-  
+
   Import `useRegisterCommandPaletteActions` from `@tailor-platform/app-shell`. The filter preserves the previous eligibility rules; register only a subset if desired.
 - 268c833: Add `Stepper` for showing progress through a fixed sequence of steps: the steps of a wizard form, the stages of an approval flow, the quality gates of a project. Pass the `steps` in order (each with an `id`, a required `label`, and either an optional `description` under it or a custom `render({ label, status })` for the text area) and one `progress` value: `not-started`, or `started` with `passedSteps`, an ordered prefix of `"complete"` / `"skipped"` results. The prefix length determines the current step; a result for every step means the flow is complete. This prevents a current or future step from also being marked skipped. The steps sit in a row that scrolls sideways when they don't fit and, below 400px of container width, shows only its markers with "Step 2 of 4" and the current step's label, and each marker names its step in a tooltip. `onStepClick` makes completed and skipped steps clickable, and its ids are inferred from `steps`.
-  
+
   `description` and `render` are mutually exclusive. The standard layout only adds an optional `description` below the label. Use `render` only when a custom text-area layout is needed. Return non-interactive content only: Stepper owns passed-step buttons, markers, connectors, and progress announcements. Custom passed-step buttons include their visible text, common label, and status in the accessible name. Below 400px, captions and tooltips use the required `label` instead of custom content.
-  
+
   For local wizard navigation, `useStepper` manages typed progress with `next`, `back`, `skip`, and `moveStep`. `next()` completes the flow on the last step. The return type is a discriminated union: narrow with `flow.hasNext` to call `next` / `skip`, which are `undefined` once complete. `hasNext` stays true on the last step; call `next()` after successful final submission, whose state belongs to the page. `hasPrevious` indicates whether Back can move to or reopen a step. `back` and `moveStep` remain available after completion. Use `moveStep(id, { skipped: true })` to skip the current step through the destination's predecessor; the default completes them. Server-owned flows can pass `progress` directly.
-  
+
   ```tsx
   import { Stepper, useStepper } from "@tailor-platform/app-shell";
-  
+
   const flow = useStepper({
     steps: [
       { id: "supplier", label: "Supplier", description: "Choose a supplier" },
@@ -115,7 +225,7 @@
     ],
     initialStepId: "delivery",
   });
-  
+
   <Stepper
     aria-label="New purchase order"
     steps={flow.steps}
@@ -124,9 +234,9 @@
   />;
   ```
 - 8a193ac: Error toasts, and toasts with an `action`, now stay until the user closes them. `useToast` gives `toast.error(...)`, the error state of `toast.promise(...)`, and any call with an `action` the defaults `duration: Infinity` and `closeButton: true`. Before, Sonner closed every toast after 4 seconds, so a failed save could disappear before the user read it, and an Undo could vanish while the user reached for it.
-  
+
   This changes what users see after the update. To keep the previous behavior, or to set your own defaults, use the new `toastDefaults` prop of `AppShell`. A field set there replaces that field only; fields and kinds left out keep the new default. An empty object such as `error: {}` is a type error. See the migration guide (`docs/migrations.md`, 1.22.0).
-  
+
   ```tsx
   // The previous behavior (4 seconds, no close button) for both kinds
   <AppShell
@@ -137,19 +247,19 @@
     modules={modules}
   />
   ```
-  
+
   A `duration` or `closeButton` passed to the call still wins:
-  
+
   ```ts
   toast.error("Retrying in 5s", { duration: 5000 }); // closes after 5 seconds
   ```
-  
+
   A call without an `action` that updates one of these toasts by `id` resets `duration` and `closeButton` to Sonner's defaults unless it passes its own. `toast.custom`, toasts with `dismissible: false`, and success, info, warning and plain toasts without an `action` keep Sonner's defaults. The position (bottom right), the number of visible toasts (3) and the z-index are unchanged. A `toast` imported from `sonner` directly does not get the new defaults.
-  
+
   The toast docs (`patterns/interaction-toast`, `api/use-toast`) now describe the real position, count and durations. They used to say top right, one at a time, and 3 seconds for success.
 - 6ce3d2b: Add `Card.Header.action` for controls beside the title and `Card.Footer` for footer content with consistent padding and a top border.
   Header descriptions and children keep their existing below-title layout; action groups wrap in narrow cards. Footer content is start-aligned by default; use `className="justify-end"` for right-aligned actions.
-  
+
   ```tsx
   <Card.Root>
     <Card.Header title="Order details" action={<Button type="button">Edit</Button>} />
@@ -167,12 +277,12 @@
 
 - 7bd022e: DataTable's built-in header now shows a faint sort caret on every sortable column, which gets stronger on hover and keyboard focus, so you can tell sortable columns from non-sortable ones without clicking. In a multi-sort, secondary keys show their direction dimmed so the primary key stands out, and `DataTable.SortSettings` shows their order. Custom `header(ctx)` renderers are unaffected.
 - 30a0197: The sidebar's item list and the icon rail's group flyout scroll more quietly.
-  
+
   - The scrollbar is thin with no track, and shows only while the list is scrolling.
   - In the default inset sidebar, it sits on the sidebar's edge instead of 8px inside it, including when the sidebar is resizable.
   - The resize handle's hit area now starts at the sidebar's edge instead of overlapping its last 6px, so it no longer covers the scrollbar. The handle's pill stays where it was.
   - While there is more to scroll, the bottom of the list fades out, like the top of the page content does.
-  
+
   The global scrollbar style and every other scroll area are unchanged.
 - 88e13ce: The shell no longer shifts when a page jumps to an anchor, calls `scrollIntoView` or focuses a field below the fold. On long forms, the hidden inputs inside `Select` and `Combobox` made the shell's outer frame taller than the window, and those jumps scrolled the frame itself, pushing the header out of view. The content scroll area now contains those inputs, and the frame can no longer be scrolled.
 - dda13c7: Expand public API documentation with more complete reference coverage and usage examples.

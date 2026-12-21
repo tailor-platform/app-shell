@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: layout
+slug: layout
 title: Layout
 description: Responsive column layout component for organizing page content in 1, 2, or 3 columns
 sources:
@@ -241,11 +241,13 @@ By default a layout spans the whole content area. On wide screens a form stretch
   />
   <Layout.Column>
     <Form id="po-form" onFormSubmit={save}>
-      <Grid maxColumns={2}>{/* … */}</Grid>
+      {/* fields */}
     </Form>
   </Layout.Column>
 </Layout>
 ```
+
+> These names are page widths, not the `size` steps of `Sheet`: `Layout maxWidth="md"` is 48rem, while `Sheet.Content size="md"` is 32rem.
 
 Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
 
@@ -259,50 +261,9 @@ Use the `gap` prop to control the space between columns. Supported steps are `4`
 
 ### Order Detail Page
 
-```tsx
-function OrderDetailPage() {
-  const { id } = useParams();
-  const order = useOrder(id);
+Put the order fields in the main column and actions and activity in the side column. This example stacks the columns based on the preview width. Try **Delete demo order** to scroll through the confirmation and see a toast after the simulated request. No data is deleted.
 
-  return (
-    <Layout>
-      <Layout.Header
-        title={`Order #${order.orderNumber}`}
-        actions={[
-          <Button key="print" variant="outline">
-            Print
-          </Button>,
-          <Button key="edit">Edit Order</Button>,
-        ]}
-      />
-      <Layout.Column>
-        <DescriptionCard
-          data={order}
-          fields={[
-            { key: "customer.name", label: "Customer" },
-            { key: "orderDate", label: "Order Date", type: "date" },
-            { key: "status", label: "Status", type: "badge" },
-            { type: "divider" },
-            { key: "total", label: "Total", type: "money" },
-            { key: "shippingAddress", label: "Shipping", type: "address" },
-          ]}
-        />
-      </Layout.Column>
-      <Layout.Column>
-        <Card>
-          <Text.h3>Quick Actions</Text.h3>
-          <Button fullWidth>Mark as Shipped</Button>
-          <Button fullWidth>Send Invoice</Button>
-        </Card>
-        <Card>
-          <Text.h3>Order History</Text.h3>
-          <Timeline events={order.history} />
-        </Card>
-      </Layout.Column>
-    </Layout>
-  );
-}
-```
+<!-- example: order-detail-page -->
 
 ### Dashboard with 3 Columns
 
@@ -346,6 +307,8 @@ function Dashboard() {
 
 ```tsx
 function ProductEditor() {
+  const [product, setProduct] = useState(initialProduct);
+
   return (
     <Layout>
       <Layout.Header
@@ -354,38 +317,35 @@ function ProductEditor() {
           <Button key="cancel" variant="outline">
             Cancel
           </Button>,
-          <Button key="save" type="submit" form="product-form">
-            Save Changes
-          </Button>,
+          <Button key="save">Save Changes</Button>,
         ]}
       />
       <Layout.Column>
-        <Form id="product-form" onFormSubmit={saveProduct}>
-          <Grid maxColumns={2} gapX={6} gapY={4}>
-            <Field.Root name="name">
-              <Field.Label required>Name</Field.Label>
-              <Field.Control required />
-            </Field.Root>
-            <Field.Root name="price">
-              <Field.Label>Price</Field.Label>
-              <Field.Control type="number" />
-            </Field.Root>
-            <Grid.Item colSpan="full">
-              <Field.Root name="description">
-                <Field.Label>Description</Field.Label>
-                <Textarea />
-              </Field.Root>
-            </Grid.Item>
-          </Grid>
-        </Form>
+        <Card>
+          <Text.h3>Product Details</Text.h3>
+          <Input
+            label="Name"
+            value={product.name}
+            onChange={(e) => setProduct({ ...product, name: e.target.value })}
+          />
+          <Input
+            label="Price"
+            type="number"
+            value={product.price}
+            onChange={(e) => setProduct({ ...product, price: e.target.value })}
+          />
+          <Textarea
+            label="Description"
+            value={product.description}
+            onChange={(e) => setProduct({ ...product, description: e.target.value })}
+          />
+        </Card>
       </Layout.Column>
       <Layout.Column>
-        <Card.Root>
-          <Card.Header title="Preview" />
-          <Card.Content>
-            <ProductCard />
-          </Card.Content>
-        </Card.Root>
+        <Card>
+          <Text.h3>Preview</Text.h3>
+          <ProductCard product={product} />
+        </Card>
       </Layout.Column>
     </Layout>
   );

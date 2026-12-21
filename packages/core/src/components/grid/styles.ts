@@ -1,5 +1,13 @@
 import type * as React from "react";
-import type { Breakpoint, GridItemProps, GridProps, Responsive } from "./types";
+import type {
+  Breakpoint,
+  GridColumns,
+  GridColumnsMax,
+  GridColumnsMinWidth,
+  GridItemProps,
+  GridProps,
+  Responsive,
+} from "./types";
 
 // ============================================================================
 // Grid style resolution
@@ -225,7 +233,7 @@ const ITEM_COLEND_CLASS: Record<Breakpoint, string> = {
   "2xl": "astw:2xl:[grid-column-end:var(--gi-col-end-2xl)]",
 };
 
-// --- Container-responsive columns (`maxColumns`) ----------------------------
+// --- Container-responsive columns (`columns={{ max }}`) ----------------------------
 //
 // Container queries style descendants of the container, so Grid renders a
 // wrapper that is the `@container` and the grid inside it follows its width.
@@ -235,7 +243,7 @@ const ITEM_COLEND_CLASS: Record<Breakpoint, string> = {
 // rules are more specific than the cell's own `--gi-col` class, so they win.
 // Class strings MUST stay literal so Tailwind's compiler emits them.
 
-export const MAX_COLUMNS_CLASS: Record<NonNullable<GridProps["maxColumns"]>, string> = {
+export const MAX_COLUMNS_CLASS: Record<GridColumnsMax["max"], string> = {
   1: "astw:grid-cols-1",
   2: "astw:grid-cols-1 astw:@[400px]:grid-cols-2",
   3: "astw:grid-cols-1 astw:@[400px]:grid-cols-2 astw:@[640px]:grid-cols-3",
@@ -256,7 +264,7 @@ const SPAN_THREE =
   "astw:@[640px]:[&>[data-col-span='3']]:col-span-3 astw:@[640px]:[&>[data-col-span='4']]:col-span-3";
 const SPAN_FOUR = "astw:@[880px]:[&>[data-col-span='4']]:col-span-4";
 
-export const MAX_COLUMNS_SPAN_CLASS: Record<NonNullable<GridProps["maxColumns"]>, string> = {
+export const MAX_COLUMNS_SPAN_CLASS: Record<GridColumnsMax["max"], string> = {
   1: SPAN_BASE,
   2: `${SPAN_BASE} ${SPAN_TWO}`,
   3: `${SPAN_BASE} ${SPAN_TWO} ${SPAN_THREE}`,
@@ -267,17 +275,21 @@ export const MAX_COLUMNS_SPAN_CLASS: Record<NonNullable<GridProps["maxColumns"]>
 
 type GridStyleProps = Pick<
   GridProps,
-  | "columns"
-  | "rows"
-  | "gap"
-  | "gapX"
-  | "gapY"
-  | "minChildWidth"
-  | "maxColumns"
-  | "flow"
-  | "align"
-  | "justify"
+  "columns" | "rows" | "gap" | "gapX" | "gapY" | "minChildWidth" | "flow" | "align" | "justify"
 >;
+
+/** The `max` of a `columns={{ max }}` grid, or `undefined` for any other strategy. */
+export function getColumnsMax(columns: GridColumns | undefined): GridColumnsMax["max"] | undefined {
+  return typeof columns === "object" && columns !== null && "max" in columns
+    ? (columns as GridColumnsMax).max
+    : undefined;
+}
+
+function getColumnsMinWidth(columns: GridColumns | undefined): number | string | undefined {
+  return typeof columns === "object" && columns !== null && "minWidth" in columns
+    ? (columns as GridColumnsMinWidth).minWidth
+    : undefined;
+}
 
 /** Resolve the container's CSS variables, utility classes, and inline style. */
 export function resolveGridStyles({
@@ -287,25 +299,27 @@ export function resolveGridStyles({
   gapX,
   gapY,
   minChildWidth,
-  maxColumns,
   flow,
   align,
   justify,
 }: GridStyleProps): ResolvedStyles & { minChildStyle?: React.CSSProperties } {
   const out: ResolvedStyles = { vars: {}, classes: [] };
 
-  // `minChildWidth` (auto-fit) is applied as an inline template and takes
-  // precedence over `columns`.
-  const usingMaxColumns = maxColumns !== undefined;
-  const usingMinChild = !usingMaxColumns && minChildWidth !== undefined;
-  if (usingMaxColumns) {
-    out.classes.push(
-      MAX_COLUMNS_CLASS[maxColumns],
-      MAX_COLUMNS_SPAN_CLASS[maxColumns],
-      MAX_COLUMNS_CELL_CLASS,
+  // Auto-fit (`{ minWidth }`, or the deprecated `minChildWidth`) is applied as
+  // an inline template. The deprecated prop keeps its old precedence over
+  // plain `columns`, but not over the `{ max }` / `{ minWidth }` strategies.
+  const max = getColumnsMax(columns);
+  const minWidth = getColumnsMinWidth(columns) ?? (max === undefined ? minChildWidth : undefined);
+  if (max !== undefined) {
+    out.classes.push(MAX_COLUMNS_CLASS[max], MAX_COLUMNS_SPAN_CLASS[max], MAX_COLUMNS_CELL_CLASS);
+  } else if (minWidth === undefined) {
+    applyResponsive(
+      columns as Responsive<number | string> | undefined,
+      COLS_VAR,
+      COLS_CLASS,
+      trackTemplate,
+      out,
     );
-  } else if (!usingMinChild) {
-    applyResponsive(columns, COLS_VAR, COLS_CLASS, trackTemplate, out);
   }
   applyResponsive(rows, ROWS_VAR, ROWS_CLASS, trackTemplate, out);
   applyResponsive(gapX ?? gap, GAPX_VAR, GAPX_CLASS, gapValue, out);
@@ -315,13 +329,14 @@ export function resolveGridStyles({
   if (align) out.classes.push(ALIGN_CLASS[align]);
   if (justify) out.classes.push(JUSTIFY_CLASS[justify]);
 
-  const minChildStyle = usingMinChild
-    ? {
-        gridTemplateColumns: `repeat(auto-fit, minmax(${
-          typeof minChildWidth === "number" ? `${minChildWidth}px` : minChildWidth
-        }, 1fr))`,
-      }
-    : undefined;
+  const minChildStyle =
+    minWidth === undefined
+      ? undefined
+      : {
+          gridTemplateColumns: `repeat(auto-fit, minmax(${
+            typeof minWidth === "number" ? `${minWidth}px` : minWidth
+          }, 1fr))`,
+        };
 
   return { ...out, minChildStyle };
 }

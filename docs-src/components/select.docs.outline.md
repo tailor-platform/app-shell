@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: select
+slug: select
 title: Select
 description: Single or multi-select dropdown with optional async data fetching
 sources:
@@ -88,6 +88,10 @@ Use `Select.Async` to load items from an API. The fetcher is called each time th
 This example uses local data with a short delay so you can try loading and selection without a backend. Reopen the dropdown to load the items again. For a real API, replace the mock fetcher with `fetch(url, { signal })` and parse the response, forwarding the supplied `AbortSignal` to cancel requests when the dropdown closes.
 
 <!-- example: async-loading -->
+
+`Select.Async` also supports `multiple` and renders a retry action on failure. Open the picker to see the simulated first failure, then choose **Retry loading** and select more than one region.
+
+<!-- example: async-multiple-with-retry -->
 
 ### Select.Async Props
 

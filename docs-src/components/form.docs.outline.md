@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: form
+slug: form
 title: Form, Field, and Fieldset
 description: Components for building validated forms with automatic accessibility wiring, validation state management, and optional React Hook Form integration
 sources:
@@ -19,7 +19,7 @@ sources:
 import { Form, Field, Fieldset } from "@tailor-platform/app-shell";
 ```
 
-The runnable examples also import `useId`, `useRef`, and `useState` from `react`, and `Button`, `Combobox`, `Select`, and `Text` from `@tailor-platform/app-shell`.
+The runnable examples also import `useId`, `useRef`, and `useState` from `react`, and `Attachment`, `Autocomplete`, `Button`, `Combobox`, `Select`, `Text`, and `useAttachment` from `@tailor-platform/app-shell`.
 
 ## Basic Usage
 
@@ -97,14 +97,6 @@ A compound component that groups all parts of a form field and manages its valid
 | `validationMode`         | `"onSubmit" \| "onBlur" \| "onChange"`   | -       | Overrides the parent Form's `validationMode` for this field.                                        |
 | `validationDebounceTime` | `number`                                 | -       | Debounce delay (ms) for `"onChange"` validation mode.                                               |
 | `className`              | `string`                                 | -       | Additional CSS classes for the field wrapper.                                                       |
-
-### Field.Label Props
-
-Accepts all standard `<label>` props, plus:
-
-| Prop       | Type      | Default | Description                                                                                                                               |
-| ---------- | --------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `required` | `boolean` | `false` | Shows the required marker (`*`) after the label. Visual only — also set `required` on the control, which is what's checked and announced. |
 
 ### Field.Error Props
 
@@ -234,6 +226,18 @@ Here **Save product** is outside the form. Click it with an empty product name t
 
 <!-- example: custom-validation -->
 
+### Dropdown validation
+
+Pass `validate` to `Field.Root` to validate a selection, an array of selections, or free text. Try choosing anything other than Mango, clearing the fruit basket, or typing a keyword other than Cherry.
+
+<!-- example: dropdown-validation -->
+
+### Submitting with attachments
+
+`Attachment` keeps its items outside the registered form fields. Read them alongside the values supplied by `onFormSubmit` when assembling the submission payload. This preview shows the note and filenames without uploading anything.
+
+<!-- example: with-attachment -->
+
 ---
 
 ## Fieldset
@@ -269,38 +273,17 @@ genuinely needs cross-field validation, field arrays, or a schema resolver (Zod)
 rather than compete: `Field` handles accessibility wiring and visual state, RHF handles values and
 the validation lifecycle.
 
-`Field.Root` accepts `isTouched`, `isDirty`, `invalid`, and `error` props that align with React Hook Form's `fieldState` shape, so you can spread `fieldState` directly. Use `Form`'s `onSubmit` prop to connect RHF's `handleSubmit`.
+`Field.Root` accepts `isTouched`, `isDirty`, `invalid`, and `error` props that align with React Hook Form's `fieldState` shape, so you can spread `fieldState` directly. Use `Form`'s `onSubmit` prop to connect RHF's `handleSubmit`. The example keeps the age input as a string and lets Zod convert it to a number on submission. A blank age becomes a validation error, not zero.
+
+To run this example in your app, install `react-hook-form`, `@hookform/resolvers`, and `zod`, then add these imports:
 
 ```tsx
-import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-
-const schema = z.object({ email: z.string().email() });
-
-function MyForm() {
-  const { control, handleSubmit } = useForm({
-    resolver: zodResolver(schema),
-  });
-
-  return (
-    <Form onSubmit={handleSubmit((data) => save(data))}>
-      <Controller
-        name="email"
-        control={control}
-        render={({ field, fieldState }) => (
-          <Field.Root {...fieldState}>
-            <Field.Label>Email</Field.Label>
-            <Field.Control {...field} type="email" />
-            <Field.Error>{fieldState.error?.message}</Field.Error>
-          </Field.Root>
-        )}
-      />
-      <button type="submit">Save</button>
-    </Form>
-  );
-}
 ```
+
+<!-- example: zod-form -->
 
 The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describedby`) and visual state (`data-invalid`, `data-dirty`, `data-touched`) — it does not interfere with RHF's value management or validation lifecycle.
 
@@ -308,7 +291,7 @@ The `Field` context handles only accessibility wiring (`htmlFor`, `aria-describe
 
 ## Related
 
-- [Grid](./grid.md) — `maxColumns` lays fields out in columns that fit their container.
+- [Grid](./grid.md) — `columns={{ max }}` lays fields out in columns that fit their container.
 - [Forms pattern](../patterns/forms.md) — Containers, sections and sizing rules for a whole form.
 - [Testing](../concepts/testing.md#find-form-controls-by-role-and-accessible-name) — Role-based field interactions, form submission, and validation tests.
 - [Input](./input.md) — Standalone styled input, useful outside of forms.

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: sidebar-layout
+slug: sidebar-layout
 title: SidebarLayout
 description: Default AppShell layout with a built-in sidebar, content header, optional app-wide top bar, and an escape-hatch body slot
 sources:
@@ -192,7 +192,10 @@ import {
 `topBar` renders above the whole shell, spanning both the sidebar and the content region.
 
 ```tsx
-<SidebarLayout topBar={<MyGlobalTopBar />} sidebar={<SidebarLayout.DefaultSidebar hideHeader />} />
+<SidebarLayout
+  topBar={<MyGlobalTopBar />}
+  sidebar={<SidebarLayout.DefaultSidebar header={null} />}
+/>
 ```
 
 When `topBar` is present, the fixed sidebar is offset below it. The bar should be `3.5rem` tall (`h-14`) to match the built-in layout.

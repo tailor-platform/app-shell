@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: tabs
+slug: tabs
 title: Tabs
 description: Tab navigation with a compound component API
 sources:
@@ -131,6 +131,18 @@ icons default to `16px`, so the square is consistent regardless of the icon.
 > `aria-label`. Without it, screen readers announce an unnamed tab.
 
 <!-- example: icon-tabs -->
+
+### Variants and badges
+
+Compare `default`, `line`, and `capsule` with the same labels and count badge.
+
+<!-- example: variants-and-badge -->
+
+### Capsule sizes
+
+Compare text and icon-only capsule tabs at all four sizes. Each track matches the height of the corresponding Button size.
+
+<!-- example: capsule-sizes -->
 
 ### Sizing the capsule variant
 

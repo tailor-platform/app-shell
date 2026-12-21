@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: migrations
+slug: migrations
 title: Migrations
 description: Breaking changes and required migration steps for AppShell upgrades, newest first
 ---
@@ -15,7 +15,9 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
 | 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
+| 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
 | 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                 |
 | 1.22.0        | [ActionPanel no longer registers CommandPalette actions](#1220-actionpanel-no-longer-registers-commandpalette-actions)       |
 | 1.22.0        | [Error and action toasts stay until the user closes them](#1220-error-and-action-toasts-stay-until-the-user-closes-them)     |
@@ -33,6 +35,22 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+
+## 1.24.0: `DefaultSidebar` removes `hideHeader`
+
+**Applies to:** apps passing `hideHeader` or `header={null}` to `DefaultSidebar`, `SidebarLayout.DefaultSidebar`, or `GlobalHeaderLayout.DefaultSidebar`.
+
+Search for `hideHeader` on these components. Replace it with `header={null}` to hide the entire header row, including its toggle. If visibility is conditional, pass `null` when hidden and your custom header (or `undefined` for the default) otherwise.
+
+```tsx
+// Before
+<SidebarLayout.DefaultSidebar hideHeader />
+
+// After
+<SidebarLayout.DefaultSidebar header={null} />
+```
+
+`header={null}` no longer falls back to the built-in title and toggle. If you relied on that fallback, omit `header` or pass `undefined`. `GlobalHeaderLayout.DefaultSidebar` still omits the stock row by default; pass `header` to render custom content above the navigation. On tablets, a custom sidebar header appears in the open drawer, not in the collapsed icon rail.
 
 ## 1.24.0: scroll a dialog's content in `Dialog.Body`
 
@@ -59,6 +77,28 @@ After:
   <Dialog.Body>{list}</Dialog.Body>
 </Dialog.Content>
 ```
+
+## 1.24.0: DataTable returns `rowActivation` instead of `onClickRow`
+
+**Applies to:** apps that read `onClickRow` from the return value of `useDataTable()` or supply it in a hand-built `DataTable.Root` value.
+
+`UseDataTableReturn.onClickRow` was replaced by `rowActivation`. Apps that pass the hook result directly to `DataTable.Root` need no changes. The `onClickRow` hook option and `useDataTableContext().onClickRow` still work but are deprecated. Migrating to the new `rowInteraction` option is not required for this upgrade.
+
+How to detect it: search for `onClickRow` reads or destructuring on the hook result and for hand-built root values with an `onClickRow` field. An old field on an untyped root value is ignored, so row clicks may stop working without a type error.
+
+To call the legacy callback from the hook result:
+
+```ts
+// Before
+table.onClickRow?.(row);
+
+// After
+if (table.rowActivation?.type === "legacy") {
+  table.rowActivation.onClick(row);
+}
+```
+
+For a hand-built root value, replace `onClickRow: handleRowClick` with `rowActivation: { type: "legacy", onClick: handleRowClick }`.
 
 ## 1.22.0: DataTable sorting uses one ordered-state callback
 
@@ -394,7 +434,7 @@ To find it, search every CSS file the app loads — not just the entry point, si
 grep -rnE "@theme inline|@custom-variant|app-shell/theme\.css|--(card|popover|muted|sidebar|destructive|accent)(-foreground)?:" --include="*.css" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next .
 ```
 
-Excluding `node_modules` matters: AppShell's own palette files declare these tokens too, and they must not be touched. In your own CSS, hits are either the workaround, which goes, or deliberate overrides, which should take the `:root` / `:root.dark` form described in [Overriding tokens](./concepts/styling-theming.md#overriding-tokens).
+Excluding `node_modules` matters: AppShell's own palette files declare these tokens too, and they must not be touched. In your own CSS, hits are either the workaround, which goes, or deliberate overrides, which should take the `:root` / `:root.dark` form described in [Theming with CSS variables](./concepts/styling-theming.md#theming-with-css-variables).
 
 What remains is short — [`examples/vite-app/src/index.css`](../examples/vite-app/src/index.css) is a working reference for the shape (it also imports a branded palette, which is optional):
 

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: alert
+slug: alert
 title: Alert
 description: Contextual status messages with automatic variant icons
 sources:
@@ -85,6 +85,12 @@ Alerts are styled with the library's internal `astw:`-prefixed utilities. Write 
 2. **Using `alertVariants`** utility to apply variant classes to custom elements
 
 <!-- example: styling-utility -->
+
+### Deprecated token comparison
+
+If you are migrating a custom callout, compare the deprecated `alert-*` utilities to the built-in Alert in light and dark mode. The utilities remain for compatibility; `Alert` reads the [semantic color roles](../concepts/styling-theming.md#semantic-color-roles) directly. Do not copy the legacy classes into new code.
+
+<!-- example: legacy-token-comparison -->
 
 ## Related Components
 

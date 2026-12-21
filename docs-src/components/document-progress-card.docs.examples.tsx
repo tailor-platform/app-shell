@@ -14,6 +14,19 @@ export function BasicUsage() {
   );
 }
 
+export function StatusBreakdown() {
+  return (
+    <DocumentProgressCard
+      title="Invoice batch"
+      segments={[
+        { label: "Paid", value: 18, color: "green" },
+        { label: "Overdue", value: 4, color: "red" },
+        { label: "Draft", value: 8, color: "neutral" },
+      ]}
+    />
+  );
+}
+
 export function CustomLegend() {
   return (
     <DocumentProgressCard

@@ -1,10 +1,8 @@
 ---
 kind: prose
-group: document-collection
+slug: document-collection
 title: Document Collection Page
-slug: page/document-collection
 name: Document Collection Page
-category: page
 description: The index screen for a document type — a table of records, filtered and sorted, from which one record is opened
 requiredImports:
   [
@@ -368,8 +366,8 @@ The page decides the frame; these build what sits in it.
 | Need                                 | Pattern                                                               |
 | ------------------------------------ | --------------------------------------------------------------------- |
 | Creating a new document              | [`forms`](../patterns/forms.md#page-forms) as a page on its own route |
-| Confirming a destructive bulk action | [`interaction/confirm`](../patterns/interaction-confirm.md)           |
-| Reporting a bulk action's outcome    | [`interaction/toast`](../patterns/interaction-toast.md)               |
+| Confirming a destructive bulk action | [`interaction/confirm`](../patterns/interaction/confirm.md)           |
+| Reporting a bulk action's outcome    | [`interaction/toast`](../patterns/interaction/toast.md)               |
 
 ### Create new document
 
@@ -379,9 +377,9 @@ The create page itself is a [page form](../patterns/forms.md#page-forms), with c
 
 ### Confirming and reporting bulk actions
 
-A bulk action that is destructive or hard to reverse – cancelling, voiding, rejecting – should confirm first, via the [confirm pattern](../patterns/interaction-confirm.md). Say how many records are affected, since the user may have built the selection up across several pages.
+A bulk action that is destructive or hard to reverse – cancelling, voiding, rejecting – should confirm first, via the [confirm pattern](../patterns/interaction/confirm.md). Say how many records are affected, since the user may have built the selection up across several pages.
 
-Report the outcome with a [toast](../patterns/interaction-toast.md), and report what actually happened rather than what was asked for. A bulk call can succeed for some records and not others, so "Cancelled 12 of 15 orders" is more use than "Orders cancelled".
+Report the outcome with a [toast](../patterns/interaction/toast.md), and report what actually happened rather than what was asked for. A bulk call can succeed for some records and not others, so "Cancelled 12 of 15 orders" is more use than "Orders cancelled".
 
 ## Reference implementation
 

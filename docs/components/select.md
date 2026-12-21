@@ -175,6 +175,41 @@ function AsyncLoading() {
 }
 ```
 
+`Select.Async` also supports `multiple` and renders a retry action on failure. Open the picker to see the simulated first failure, then choose **Retry loading** and select more than one region.
+
+<example-preview name="async-multiple-with-retry"></example-preview>
+
+```tsx
+function AsyncMultipleWithRetry() {
+  const failFirst = useRef(true);
+  const [selected, setSelected] = useState<string[]>([]);
+
+  return (
+    <div className="space-y-3">
+      <Select.Async<string>
+        multiple
+        fetcher={async ({ signal }) => {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          signal.throwIfAborted();
+          if (failFirst.current) {
+            failFirst.current = false;
+            throw new Error("Simulated connection failure");
+          }
+          return ["North", "South", "West"];
+        }}
+        value={selected}
+        onValueChange={setSelected}
+        aria-label="Warehouse regions"
+        placeholder="Pick regions"
+        errorText="Couldn't load regions."
+        retryText="Retry loading"
+      />
+      <Text.p role="status">Selected: {selected.join(", ") || "None"}</Text.p>
+    </div>
+  );
+}
+```
+
 ### Select.Async Props
 
 Accepts all the same props as `Select` except `items`, plus:

@@ -333,11 +333,13 @@ By default a layout spans the whole content area. On wide screens a form stretch
   />
   <Layout.Column>
     <Form id="po-form" onFormSubmit={save}>
-      <Grid maxColumns={2}>{/* … */}</Grid>
+      {/* fields */}
     </Form>
   </Layout.Column>
 </Layout>
 ```
+
+> These names are page widths, not the `size` steps of `Sheet`: `Layout maxWidth="md"` is 48rem, while `Sheet.Content size="md"` is 32rem.
 
 Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
 
@@ -366,47 +368,100 @@ function GapSpacing() {
 
 ### Order Detail Page
 
+Put the order fields in the main column and actions and activity in the side column. This example stacks the columns based on the preview width. Try **Delete demo order** to scroll through the confirmation and see a toast after the simulated request. No data is deleted.
+
+<example-preview name="order-detail-page"></example-preview>
+
 ```tsx
 function OrderDetailPage() {
-  const { id } = useParams();
-  const order = useOrder(id);
+  const toast = useToast();
+  const updates = useRef<HTMLDivElement>(null);
+  const order = {
+    number: "PO-1042",
+    supplier: { name: "Northwind Supplies" },
+    delivery: new Date(2026, 2, 25),
+    note: "Deliver to the Main Warehouse.",
+  };
 
   return (
-    <Layout>
-      <Layout.Header
-        title={`Order #${order.orderNumber}`}
-        actions={[
-          <Button key="print" variant="outline">
-            Print
-          </Button>,
-          <Button key="edit">Edit Order</Button>,
-        ]}
-      />
-      <Layout.Column>
-        <DescriptionCard
-          data={order}
-          fields={[
-            { key: "customer.name", label: "Customer" },
-            { key: "orderDate", label: "Order Date", type: "date" },
-            { key: "status", label: "Status", type: "badge" },
-            { type: "divider" },
-            { key: "total", label: "Total", type: "money" },
-            { key: "shippingAddress", label: "Shipping", type: "address" },
+    <div className="@container">
+      <Layout className="grid-cols-1! @min-[38rem]:grid-cols-[minmax(0,1fr)_280px]!">
+        <Layout.Header
+          title={`Order ${order.number}`}
+          actions={[
+            <Button
+              key="updates"
+              size="sm"
+              variant="outline"
+              onClick={() => updates.current?.focus()}
+            >
+              Jump to updates
+            </Button>,
           ]}
         />
-      </Layout.Column>
-      <Layout.Column>
-        <Card>
-          <Text.h3>Quick Actions</Text.h3>
-          <Button fullWidth>Mark as Shipped</Button>
-          <Button fullWidth>Send Invoice</Button>
-        </Card>
-        <Card>
-          <Text.h3>Order History</Text.h3>
-          <Timeline events={order.history} />
-        </Card>
-      </Layout.Column>
-    </Layout>
+        <Layout.Column>
+          <DescriptionCard
+            title="Order overview"
+            data={order}
+            fields={[
+              { key: "number", label: "Order number", meta: { copyable: true } },
+              { key: "supplier.name", label: "Supplier" },
+              { key: "delivery", label: "Expected delivery", type: "date" },
+              { key: "note", label: "Notes" },
+            ]}
+          />
+        </Layout.Column>
+        <Layout.Column>
+          <ActionPanel
+            title="Order actions"
+            actions={[
+              {
+                key: "delete",
+                label: "Delete demo order",
+                icon: <Trash2 />,
+                variant: "destructive",
+                confirmation: {
+                  title: `Delete order ${order.number}?`,
+                  description: (
+                    <>
+                      This is a demo. Review the line items below; no data will be changed.
+                      {Array.from({ length: 30 }, (_, index) => (
+                        <span className="mt-1 block" key={index}>
+                          Line {index + 1} — Warehouse supplies
+                        </span>
+                      ))}
+                    </>
+                  ),
+                  cancelLabel: "Keep order",
+                },
+                onClick: async () => {
+                  await new Promise((resolve) => setTimeout(resolve, 750));
+                  toast.success("Demo deletion completed. No order was deleted.");
+                },
+              },
+            ]}
+          />
+          <div ref={updates} role="region" aria-label="Order updates" tabIndex={-1}>
+            <ActivityCard
+              title="Updates"
+              groupBy="day"
+              items={[
+                {
+                  id: "confirmed",
+                  description: "Order confirmed",
+                  timestamp: new Date(2026, 2, 21, 15),
+                },
+                {
+                  id: "created",
+                  description: "Order created",
+                  timestamp: new Date(2026, 2, 20, 9),
+                },
+              ]}
+            />
+          </div>
+        </Layout.Column>
+      </Layout>
+    </div>
   );
 }
 ```
@@ -453,6 +508,8 @@ function Dashboard() {
 
 ```tsx
 function ProductEditor() {
+  const [product, setProduct] = useState(initialProduct);
+
   return (
     <Layout>
       <Layout.Header
@@ -461,38 +518,35 @@ function ProductEditor() {
           <Button key="cancel" variant="outline">
             Cancel
           </Button>,
-          <Button key="save" type="submit" form="product-form">
-            Save Changes
-          </Button>,
+          <Button key="save">Save Changes</Button>,
         ]}
       />
       <Layout.Column>
-        <Form id="product-form" onFormSubmit={saveProduct}>
-          <Grid maxColumns={2} gapX={6} gapY={4}>
-            <Field.Root name="name">
-              <Field.Label required>Name</Field.Label>
-              <Field.Control required />
-            </Field.Root>
-            <Field.Root name="price">
-              <Field.Label>Price</Field.Label>
-              <Field.Control type="number" />
-            </Field.Root>
-            <Grid.Item colSpan="full">
-              <Field.Root name="description">
-                <Field.Label>Description</Field.Label>
-                <Textarea />
-              </Field.Root>
-            </Grid.Item>
-          </Grid>
-        </Form>
+        <Card>
+          <Text.h3>Product Details</Text.h3>
+          <Input
+            label="Name"
+            value={product.name}
+            onChange={(e) => setProduct({ ...product, name: e.target.value })}
+          />
+          <Input
+            label="Price"
+            type="number"
+            value={product.price}
+            onChange={(e) => setProduct({ ...product, price: e.target.value })}
+          />
+          <Textarea
+            label="Description"
+            value={product.description}
+            onChange={(e) => setProduct({ ...product, description: e.target.value })}
+          />
+        </Card>
       </Layout.Column>
       <Layout.Column>
-        <Card.Root>
-          <Card.Header title="Preview" />
-          <Card.Content>
-            <ProductCard />
-          </Card.Content>
-        </Card.Root>
+        <Card>
+          <Text.h3>Preview</Text.h3>
+          <ProductCard product={product} />
+        </Card>
       </Layout.Column>
     </Layout>
   );

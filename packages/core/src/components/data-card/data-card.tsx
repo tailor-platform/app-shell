@@ -334,7 +334,7 @@ export function DataCard<TData extends Record<string, unknown>>({
         {sections.map((fields, index) => (
           <React.Fragment key={index}>
             {index > 0 && <hr className="astw:h-px astw:border-none astw:bg-border" />}
-            <Grid maxColumns={maxColumns} gapX={6} gapY={4}>
+            <Grid columns={{ max: maxColumns }} gapX={6} gapY={4}>
               {fields.map((field, fieldIndex) => (
                 <Grid.Item key={`${field.key}-${fieldIndex}`} colSpan={field.colSpan}>
                   <FieldCell

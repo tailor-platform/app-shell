@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: csv-importer
+slug: csv-importer
 title: CsvImporter
 description: Guided multi-step CSV import flow with drag-and-drop upload, column mapping, validation, and inline error correction
 sources:
@@ -132,6 +132,10 @@ const { open, props } = useCsvImporter({
   onImport: (event) => { /* ... */ },
 });
 ```
+
+Try the sample with a duplicate SKU. Correct the flagged cell in the review step and import to see `buildRows()` return the corrected SKU and coerced numeric quantity.
+
+<!-- example: validate-and-correct-rows -->
 
 ### `CsvCellIssue`
 

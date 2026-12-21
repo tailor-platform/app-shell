@@ -26,7 +26,7 @@
  * Typography roles (--type-*) inherit too: do not copy the defaults,
  * override only the variables whose values differ.
  *
- * PREVIEW: `/showcase/colors` in the Vite example app.
+ * PREVIEW: the Color Swatches example on Styling & Theming in the docs browser.
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
@@ -36,7 +36,7 @@
   /* ── 1. BRAND — required; set explicitly for light and dark ─────────── */
   --primary: /* brand action color */;
   --primary-foreground: /* contrast text on primary */;
-  --secondary: /* filled secondary actions, badges */;
+  --secondary: /* fill of the secondary Button only */;
   --secondary-foreground: /* contrast text on secondary */;
   --accent: /* menu/sidebar hover & selection — tune by eye */;
   --accent-foreground: /* contrast text on accent */;
@@ -54,11 +54,11 @@
   --popover-foreground: rgba(10, 10, 10, 1);
   --muted: rgba(245, 245, 245, 1);
   --muted-foreground: rgba(115, 115, 115, 1);
-  --border: rgba(229, 229, 229, 1);
-  --input: rgba(229, 229, 229, 1);
+  --border: #0000001a;
+  --input: #0000001a;
   --sidebar: rgba(250, 250, 250, 1);
   --sidebar-foreground: rgba(10, 10, 10, 1);
-  --sidebar-border: rgba(229, 229, 229, 1);
+  --sidebar-border: #0000001a;
 
   /* ── 4. PALETTE — optional overrides (else inherited from :root) ──────── */
   --radius: 0.625rem;
@@ -79,7 +79,7 @@
   /* ── 1. BRAND (dark) ─────────────────────────────────────────────────── */
   --primary: /* lighter/desaturated for dark surfaces */;
   --primary-foreground: /* dark text on light primary */;
-  --secondary: /* dark secondary fill */;
+  --secondary: /* dark fill of the secondary Button only */;
   --secondary-foreground: /* light text on secondary */;
   --accent: /* sidebar/menu selection on dark — tune by eye */;
   --accent-foreground: /* light text on accent */;

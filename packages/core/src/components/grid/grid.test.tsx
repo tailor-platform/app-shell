@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Grid } from "./grid";
 
 afterEach(() => {
@@ -268,13 +269,13 @@ describe("Grid", () => {
   });
 
   // ==========================================================================
-  // maxColumns — container-responsive columns
+  // columns={{ max }} — container-responsive columns
   // ==========================================================================
 
-  describe("maxColumns", () => {
+  describe("columns={{ max }}", () => {
     it("renders the grid inside an @container wrapper", () => {
       const { container } = render(
-        <Grid maxColumns={3}>
+        <Grid columns={{ max: 3 }}>
           <div>A</div>
         </Grid>,
       );
@@ -286,7 +287,7 @@ describe("Grid", () => {
 
     it("steps columns down from the max as the container narrows", () => {
       const { container } = render(
-        <Grid maxColumns={3}>
+        <Grid columns={{ max: 3 }}>
           <div>A</div>
         </Grid>,
       );
@@ -297,9 +298,9 @@ describe("Grid", () => {
       expect(grid.className).not.toContain("grid-cols-4");
     });
 
-    it("overrides columns and minChildWidth", () => {
+    it("takes precedence over the deprecated minChildWidth", () => {
       const { container } = render(
-        <Grid maxColumns={2} columns={5} minChildWidth={100}>
+        <Grid columns={{ max: 2 }} minChildWidth={100}>
           <div>A</div>
         </Grid>,
       );
@@ -310,7 +311,7 @@ describe("Grid", () => {
 
     it("clamps numeric spans to the columns shown", () => {
       const { container } = render(
-        <Grid maxColumns={2}>
+        <Grid columns={{ max: 2 }}>
           <Grid.Item colSpan={3}>Wide</Grid.Item>
         </Grid>,
       );
@@ -322,7 +323,7 @@ describe("Grid", () => {
 
     it("exposes full spans and skips responsive spans", () => {
       render(
-        <Grid maxColumns={2}>
+        <Grid columns={{ max: 2 }}>
           <Grid.Item colSpan="full">Full</Grid.Item>
           <Grid.Item colSpan={{ initial: 1, md: 2 }}>Responsive</Grid.Item>
         </Grid>,
@@ -334,7 +335,7 @@ describe("Grid", () => {
 
     it("stretches fields to fill their cell", () => {
       const { container } = render(
-        <Grid maxColumns={2}>
+        <Grid columns={{ max: 2 }}>
           <div data-slot="field">A</div>
         </Grid>,
       );
@@ -345,13 +346,123 @@ describe("Grid", () => {
       );
     });
 
-    it("does not wrap the grid without maxColumns", () => {
+    it("keeps explicit colStart / colEnd placement instead of clamping", () => {
+      render(
+        <Grid columns={{ max: 3 }}>
+          <Grid.Item colStart={2} colSpan={2}>
+            Placed
+          </Grid.Item>
+          <Grid.Item colEnd={4} colSpan={2}>
+            Ends
+          </Grid.Item>
+        </Grid>,
+      );
+      expect(screen.getByText("Placed").getAttribute("data-col-span")).toBeNull();
+      expect(screen.getByText("Ends").getAttribute("data-col-span")).toBeNull();
+      expect(screen.getByText("Placed").style.getPropertyValue("--gi-col-start")).toBe("2");
+    });
+
+    it("exposes spans above 4 as 4 so they clamp too", () => {
+      render(
+        <Grid columns={{ max: 2 }}>
+          <Grid.Item colSpan={5}>Wide</Grid.Item>
+        </Grid>,
+      );
+      expect(screen.getByText("Wide").getAttribute("data-col-span")).toBe("4");
+    });
+
+    it("puts className and style on the wrapper, which the width is measured from", () => {
+      const { container } = render(
+        <Grid columns={{ max: 4 }} className="col-span-2" style={{ width: 300 }} data-testid="g">
+          <div>A</div>
+        </Grid>,
+      );
+      const wrapper = getRoot(container);
+      const grid = wrapper.firstElementChild as HTMLElement;
+      expect(wrapper.classList.contains("col-span-2")).toBe(true);
+      expect(wrapper.style.width).toBe("300px");
+      expect(grid.classList.contains("col-span-2")).toBe(false);
+      expect(grid.style.width).toBe("");
+    });
+
+    it("puts the ref and native props on the same wrapper as className and style", () => {
+      const ref = createRef<HTMLDivElement>();
+      const onScroll = vi.fn();
+      const { container } = render(
+        <Grid
+          ref={ref}
+          columns={{ max: 3 }}
+          className="data-[state=closed]:hidden"
+          id="fields"
+          data-state="closed"
+          aria-label="Fields"
+          hidden
+          onScroll={onScroll}
+        >
+          <div>A</div>
+        </Grid>,
+      );
+      const wrapper = getRoot(container);
+      const grid = wrapper.firstElementChild as HTMLElement;
+      expect(ref.current).toBe(wrapper);
+      expect(wrapper.id).toBe("fields");
+      expect(wrapper.getAttribute("data-state")).toBe("closed");
+      expect(wrapper.getAttribute("aria-label")).toBe("Fields");
+      expect(wrapper.hidden).toBe(true);
+      fireEvent.scroll(wrapper);
+      expect(onScroll).toHaveBeenCalledTimes(1);
+      for (const attr of ["id", "data-state", "aria-label", "hidden"]) {
+        expect(grid.hasAttribute(attr)).toBe(false);
+      }
+    });
+
+    it("does not wrap the grid for other column strategies", () => {
       const { container } = render(
         <Grid columns={2}>
           <div>A</div>
         </Grid>,
       );
       expect(getRoot(container).getAttribute("data-slot")).toBe("grid");
+    });
+  });
+
+  // ==========================================================================
+  // columns={{ minWidth }} — auto-fit
+  // ==========================================================================
+
+  describe("columns={{ minWidth }}", () => {
+    it("sets an auto-fit template from a pixel number", () => {
+      const { container } = render(
+        <Grid columns={{ minWidth: 240 }}>
+          <div>A</div>
+        </Grid>,
+      );
+      const grid = getRoot(container);
+      expect(grid.getAttribute("data-slot")).toBe("grid");
+      expect(grid.style.gridTemplateColumns).toBe("repeat(auto-fit, minmax(240px, 1fr))");
+      expect(grid.className).not.toContain("grid-cols-[var(--grid-cols)]");
+    });
+
+    it("accepts a CSS length", () => {
+      const { container } = render(
+        <Grid columns={{ minWidth: "16rem" }}>
+          <div>A</div>
+        </Grid>,
+      );
+      expect(getRoot(container).style.gridTemplateColumns).toBe(
+        "repeat(auto-fit, minmax(16rem, 1fr))",
+      );
+    });
+
+    it("takes precedence over the deprecated minChildWidth", () => {
+      const { container } = render(
+        <Grid columns={{ minWidth: 300 }} minChildWidth={100}>
+          <div>A</div>
+        </Grid>,
+      );
+      expect(getRoot(container).style.gridTemplateColumns).toBe(
+        "repeat(auto-fit, minmax(300px, 1fr))",
+      );
     });
   });
 });

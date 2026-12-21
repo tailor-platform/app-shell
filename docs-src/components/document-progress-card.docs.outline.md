@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: document-progress-card
+slug: document-progress-card
 title: DocumentProgressCard
 description: Generic card visualising a document's lifecycle state — optional percentage, stacked progress bar, and status legend
 sources:
@@ -38,6 +38,10 @@ import { DocumentProgressCard } from "@tailor-platform/app-shell";
 ## Progress Bar
 
 The bar tiles `segments` left-to-right, each sized as `value / (total ?? sum of values)`. When `total` exceeds the segment sum, the shortfall renders as an empty `bg-muted` track — useful for a "remaining" portion you don't want as a colored segment. A `"neutral"` segment reads as a muted/track-like fill.
+
+Omit `percent` when there is no single measure of completion and you only want the segment breakdown.
+
+<!-- example: status-breakdown -->
 
 ## Legend
 

@@ -68,12 +68,12 @@ export function computeAgents(
 
   const docsDir = posix.join(agents.packageDir, agents.docsDir);
   const docs = new Map<string, string>();
-  for (const section of SKILL_SECTIONS) {
-    for (const o of sections[section]) {
-      const srcAbs = join(repoRoot, o.mdPath);
-      if (!existsSync(srcAbs)) continue;
-      docs.set(posix.join(docsDir, section, `${o.slug}.md`), readFileSync(srcAbs, "utf8"));
-    }
+  // Root guides ship alongside the indexed sections without becoming a skill section.
+  for (const o of outlines) {
+    if (o.outDir !== "docs" && !SECTION_BY_OUTDIR[o.outDir]) continue;
+    const srcAbs = join(repoRoot, o.mdPath);
+    if (!existsSync(srcAbs)) continue;
+    docs.set(posix.join(docsDir, posix.relative("docs", o.mdPath)), readFileSync(srcAbs, "utf8"));
   }
 
   // The guide carries everything that changes between versions, so it lives in

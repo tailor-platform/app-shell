@@ -350,9 +350,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "aac474400fedee59",
+        "outline": "fb4049bf77bc4660",
         "snapshot": null,
-        "outputMd": "35b5972a3af78eb3",
+        "outputMd": "d85aeb407de26119",
         "examples": null
       }
     },
@@ -1335,9 +1335,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "a3ffaccd929016ec",
+        "outline": "81fa0847e645eca2",
         "snapshot": null,
-        "outputMd": "229cf670b44ab53f",
+        "outputMd": "52131017a960f4b6",
         "examples": null
       },
       "skillReferences": {
@@ -2284,7 +2284,7 @@
     "output": "packages/core/dist/docs/AGENTS.md",
     "template": {
       "path": "docs-src/agents/AGENTS.guide.template.md",
-      "hash": "8f1ff527346d7234"
+      "hash": "e114800bf180eedd"
     }
   }
 }

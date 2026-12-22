@@ -245,6 +245,7 @@ function CopyButton({ value }: { value: string }) {
       <Tooltip.Trigger
         render={
           <button
+            type="button"
             onClick={handleCopy}
             // The `::after` extends the 20×20 button to a 24×24 hit area (WCAG 2.5.8
             // target size) without changing its box, hover background or focus ring.

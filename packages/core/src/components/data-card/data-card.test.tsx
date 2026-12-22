@@ -1,5 +1,6 @@
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createPortal } from "react-dom";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createAppShellWrapper } from "../../../tests/test-utils";
@@ -205,6 +206,55 @@ describe("DataCard", () => {
     expect(onPrint).toHaveBeenCalledTimes(1);
     expect(onSave).not.toHaveBeenCalled();
     expect(button("Save")).toBeDefined();
+  });
+
+  // A field can draw anything, so what's inside one must not save the card.
+  it.each([
+    [
+      "a plain button",
+      // eslint-disable-next-line react/button-has-type -- The missing type is the case under test
+      <button key="plain">Inner</button>,
+    ],
+    [
+      "a form in a portal",
+      createPortal(
+        <form onSubmit={(event) => event.preventDefault()}>
+          <button type="submit">Inner</button>
+        </form>,
+        document.body,
+      ),
+    ],
+  ])("does not save from %s drawn by a field", async (_name, inner) => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const fields: DataCardFieldConfig<Order>[] = [
+      { key: "shipTo", label: "Ship to", edit: { editorType: "text" } },
+      { key: "status", label: "Status", render: () => inner },
+    ];
+    renderCard(<OrderCard fields={fields} onSave={onSave} />);
+    await user.click(button("Inner"));
+    expect(document.activeElement).toBe(button("Inner"));
+
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Inner"));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(control("Ship to").value).toBe("Osaka DC!");
+  });
+
+  it("copies a value while editing without saving", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const fields: DataCardFieldConfig<Order>[] = [
+      { key: "shipTo", label: "Ship to", edit: { editorType: "text" } },
+      { key: "status", label: "Status", meta: { copyable: true } },
+    ];
+    renderCard(<OrderCard fields={fields} onSave={onSave} />);
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(cell("Status").querySelector("button")!);
+    expect(onSave).not.toHaveBeenCalled();
+    expect(control("Ship to").value).toBe("Osaka DC!");
   });
 
   it("offers Edit and Cancel but no Save without onSave", async () => {

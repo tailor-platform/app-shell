@@ -208,7 +208,7 @@ export interface UseDataCardReturn<TData extends Record<string, unknown>> {
    * nothing changed it only leaves edit mode. For a save button of your own,
    * as `DataCard.Actions` already calls it. Resolves to `false` when the card
    * stays in edit mode: a field is invalid, `onSave` rejected (the error is
-   * logged), or a save is already running. Throws without `onSave`.
+   * logged), or a save is already running. Rejects without `onSave`.
    */
   save: () => Promise<boolean>;
   /**

@@ -23,7 +23,7 @@ import { DataCard, useDataCard } from "@tailor-platform/app-shell";
 
 <!-- example: basic-usage -->
 
-The card shows the record and has no buttons.
+The card shows the record and has no buttons. `useDataCard` reads `defaultData` once, so when the record changes outside the card, such as after a refetch, pass the new one to `replaceData`, or give the component that calls the hook a new `key`.
 
 ## Actions
 
@@ -37,7 +37,7 @@ Three things make a card editable:
 
 - an `edit` config on each field that can change;
 - `onSave` on `useDataCard`, which saves the changes;
-- `<DataCard.Actions />` in `actions`, which shows Edit, then Cancel and Save while editing. It shows no Edit button when no field can be edited.
+- `<DataCard.Actions />` in `actions`, which shows Edit, then Cancel and Save while editing. It shows no Edit button when no field can be edited, and no Save button without `onSave`.
 
 Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry. Return the record as the server saved it (trimmed, recalculated) to make it the card's saved record.
 

@@ -247,6 +247,16 @@ function DataCardRoot<TData extends Record<string, unknown>>({
     setFocusRequest({ to: "settled" });
   };
 
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    // A field's `render` can draw anything: a form in a dialog, whose submit
+    // React bubbles here, or a button without a `type`, which submits this one.
+    if (event.target !== event.currentTarget) return;
+    event.preventDefault();
+    const { submitter } = event.nativeEvent;
+    if (submitter && fieldsRef.current?.contains(submitter)) return;
+    void save();
+  };
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     // Without `onSave` the page owns the edit session, so one card can't leave it
     if (event.key !== "Escape" || !onSave || !editing || locked) return;
@@ -335,14 +345,7 @@ function DataCardRoot<TData extends Record<string, unknown>>({
         {onSave ? (
           // Around the fields only: a button or dialog in `actions` must not
           // submit it. The standard Save points here with its `form` attribute.
-          <form
-            id={formId}
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save();
-            }}
-          >
+          <form id={formId} noValidate onSubmit={handleSubmit}>
             {fieldSections}
           </form>
         ) : (

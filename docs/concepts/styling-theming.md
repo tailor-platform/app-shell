@@ -320,6 +320,24 @@ function SemanticColorRoles() {
 }
 ```
 
+**Which tokens each variant reads.** A variant name selects an intent, a fill style, or both. This table lists the tokens behind each variant of `Button`, `Badge` and `Alert`. In the `Badge` and `Alert` rows, "intent" is the intent in the variant name:
+
+| Component | Variant                                                                                   | Background                | Text                                      | Border or dot                                 |
+| --------- | ----------------------------------------------------------------------------------------- | ------------------------- | ----------------------------------------- | --------------------------------------------- |
+| `Button`  | `default`                                                                                 | `--primary`               | `--primary-foreground`                    | none                                          |
+| `Button`  | `danger`                                                                                  | danger `solid`            | danger `contrast`                         | none                                          |
+| `Button`  | `subtle`                                                                                  | neutral `solid`           | neutral `contrast`                        | none                                          |
+| `Button`  | `outline`                                                                                 | none, `--accent` on hover | inherited, `--accent-foreground` on hover | `--border`                                    |
+| `Button`  | `ghost`                                                                                   | none, `--accent` on hover | inherited, `--accent-foreground` on hover | none                                          |
+| `Button`  | `link`                                                                                    | none                      | `--primary`                               | none                                          |
+| `Badge`   | `default`                                                                                 | `--primary`               | `--primary-foreground`                    | none                                          |
+| `Badge`   | `info`, `success`, `warning`, `danger`, `neutral`                                         | intent `solid`            | intent `contrast`                         | none                                          |
+| `Badge`   | `subtle-info`, `subtle-success`, `subtle-warning`, `subtle-danger`, `subtle-neutral`      | intent `surface`          | intent `text`                             | none                                          |
+| `Badge`   | `outline-info`, `outline-success`, `outline-warning`, `outline-danger`, `outline-neutral` | `--card`                  | `--foreground`                            | `--border`, and the dot is intent `indicator` |
+| `Alert`   | `info`, `success`, `warning`, `danger`, `neutral`                                         | intent `surface`          | intent `text`                             | intent `border`                               |
+
+`Button` has no `info`, `success` or `warning` variant. The `outline` and `ghost` variants of `Button` read system tokens, not the neutral roles, and in dark mode `outline` reads `--input` for its background and border. The description of the `neutral` `Alert` reads `--muted-foreground`. A deprecated name reads the same tokens as its new name, except the `secondary` `Button`, which reads `--secondary` and `--secondary-foreground`.
+
 The `subtle` `Button`, the `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`. By default these two roles read `--secondary` and `--secondary-foreground`, so a theme that sets only `--secondary` changes all of them. `--secondary` itself is read only by the deprecated `secondary` `Button`. To change the Badge, the chips and the `subtle` `Button` without the `secondary` `Button`, set `--neutral-solid` and `--neutral-contrast`. To target one component, select `[data-slot="badge"][data-variant="neutral"]` or `[data-slot="combobox-chip"]`.
 
 The hue roles have the same values in every shipped palette. `cream` and `bloom` change brand and surface colors, not status colors. The `neutral` roles follow the palette, because they read the system tokens.

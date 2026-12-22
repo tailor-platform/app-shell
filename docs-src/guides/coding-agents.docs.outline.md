@@ -14,7 +14,7 @@ Skills only load when something triggers them, so an agent can build a whole scr
 ## What ships
 
 - **`dist/docs/AGENTS.md`**, the guide: an index of the docs by category (pages, patterns, components, hooks and functions, concepts), and rules such as one primary action per view and forms going through `Form` and `Field`. It names the AppShell version it was built from.
-- **`dist/docs/<category>/<slug>.md`**, the docs themselves, the same ones published in this repo's `docs/` folder.
+- **`dist/docs/`**, the docs themselves, with guides such as `quickstart.md` at the root and other docs under `<category>/<slug>.md`. The layout matches this repo's `docs/` folder.
 
 The guide's path is stable across releases. Upgrading AppShell updates the guide and the docs, so whatever points at them doesn't need to change.
 

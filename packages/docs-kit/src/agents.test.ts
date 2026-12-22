@@ -10,8 +10,8 @@ import type { AgentsConfig, Outline } from "./types";
 const outline = (dir: string, slug: string, description: string): Outline =>
   ({
     slug,
-    outDir: `docs/${dir}`,
-    mdPath: `docs/${dir}/${slug}.md`,
+    outDir: dir,
+    mdPath: `${dir}/${slug}.md`,
     frontmatter: { title: slug, description },
   }) as unknown as Outline;
 
@@ -20,10 +20,12 @@ const GUIDE = "# Docs {{APP_SHELL_VERSION}}\n\n{{COMPONENTS_SLUGS}}\n\n{{API_TEA
 const fixture = (templates: { guide?: string } = {}, overrides: Partial<AgentsConfig> = {}) => {
   const root = mkdtempSync(join(tmpdir(), "docs-kit-agents-"));
   const outlines = [
-    outline("components", "button", "Clickable"),
-    outline("components", "alert", "Inline message"),
-    outline("api", "guards/pass", "Allow the route"),
-    outline("references", "glossary", "Not shipped"),
+    outline("docs/components", "button", "Clickable"),
+    outline("docs/components", "alert", "Inline message"),
+    outline("docs/api", "guards/pass", "Allow the route"),
+    outline("docs/references", "glossary", "Not shipped"),
+    outline("docs", "introduction", "Start here"),
+    outline("docs", "quickstart", "Build your first app"),
   ];
   for (const o of outlines) {
     mkdirSync(join(root, o.mdPath, ".."), { recursive: true });
@@ -40,11 +42,13 @@ const fixture = (templates: { guide?: string } = {}, overrides: Partial<AgentsCo
 };
 
 describe("computeAgents", () => {
-  it("ships each section's docs under the package docs dir, keeping nesting", () => {
+  it("ships root guides and section docs without changing their relative paths", () => {
     expect([...fixture().docs.keys()].toSorted()).toEqual([
       "packages/core/dist/docs/api/guards/pass.md",
       "packages/core/dist/docs/components/alert.md",
       "packages/core/dist/docs/components/button.md",
+      "packages/core/dist/docs/introduction.md",
+      "packages/core/dist/docs/quickstart.md",
     ]);
   });
 

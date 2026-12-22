@@ -45,7 +45,7 @@ export function Confirmation() {
                 key: "delete-order",
                 label: "Delete order",
                 icon: <Trash2 />,
-                variant: "destructive",
+                variant: "danger",
                 confirmation: {
                   title: "Delete order ORD-1024?",
                   description:

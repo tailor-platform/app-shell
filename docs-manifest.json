@@ -12,10 +12,10 @@
       "symbols": ["ActionPanel", "ActionPanelProps", "ConfirmationDialogOptions"],
       "hashes": {
         "typeSurface": "550438251e1e59ae",
-        "outline": "5330ae402730072c",
+        "outline": "73dbe9b691f76870",
         "snapshot": "64cbcb56c46f8c27",
-        "outputMd": "3c88338ed7ad3237",
-        "examples": "a3d1e46d1686d02f"
+        "outputMd": "3b206ae8b12a268f",
+        "examples": "50772440339ee305"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/action-panel.md"]
@@ -42,8 +42,8 @@
         "typeSurface": "8aa0f940fced61be",
         "outline": "6d3478f7c4fa01fa",
         "snapshot": null,
-        "outputMd": "267eb322affc28f2",
-        "examples": "15be8b2c7aa541b1"
+        "outputMd": "edab654d2e6228d5",
+        "examples": "b7495064744c55d7"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/activity-card.md"]
@@ -110,11 +110,11 @@
       "claims": [],
       "symbols": ["Alert", "AlertProps", "alertVariants"],
       "hashes": {
-        "typeSurface": "f28bf34ae1466912",
-        "outline": "7487cd60cca58a9b",
+        "typeSurface": "ec34b8b9b1cc4866",
+        "outline": "9bd3db6511c2b725",
         "snapshot": "049e72553f5b7a6f",
-        "outputMd": "7ce4978384bbb8f6",
-        "examples": "704ec06da6bb2d43"
+        "outputMd": "443a1ae75ef6e162",
+        "examples": "3c926f8340c71138"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/alert.md"]
@@ -269,11 +269,11 @@
       "claims": [],
       "symbols": ["Badge", "BadgeOptions", "BadgeProps", "BadgeVariant", "badgeVariants"],
       "hashes": {
-        "typeSurface": "404b610eb5fb6d8b",
-        "outline": "8f004ef6612e6530",
+        "typeSurface": "b5e3ab20aae7b7b5",
+        "outline": "3d3a9565514cfa49",
         "snapshot": null,
-        "outputMd": "215b0837fd79bbcf",
-        "examples": "e1241d5ce9845e2e"
+        "outputMd": "ba972261865394be",
+        "examples": "0ed8f82ac8534ccb"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/badge.md"]
@@ -289,11 +289,11 @@
       "claims": [],
       "symbols": ["Button", "ButtonProps", "buttonVariants"],
       "hashes": {
-        "typeSurface": "16df9927f8394548",
-        "outline": "eebf5b8c454a623c",
+        "typeSurface": "ed7e7344692d55eb",
+        "outline": "f487a9bdb9800c5a",
         "snapshot": "f57af2cc49c8b4d8",
-        "outputMd": "be862b0bff15cc1a",
-        "examples": "4cd35b34c317297a"
+        "outputMd": "d2b33d1ea8cfbd74",
+        "examples": "bae7a5f8746e3b43"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/button.md"]
@@ -589,10 +589,10 @@
       ],
       "hashes": {
         "typeSurface": "bf53f7d8f09586cb",
-        "outline": "4a2dfbbaf3d5182c",
+        "outline": "b900c6bd9e98773c",
         "snapshot": "086508560262377e",
-        "outputMd": "73740bc86bbec252",
-        "examples": "60aee1d2a2fb2d36"
+        "outputMd": "4e989f73f1349329",
+        "examples": "040e6d72b95f9451"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-table.md"]
@@ -769,10 +769,10 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "b26b5f2aaae7e3a6",
+        "outline": "9dca8ced63a45fea",
         "snapshot": null,
-        "outputMd": "44adc5ae25a27246",
-        "examples": "a5eb77c04d06ab08"
+        "outputMd": "4f8d6fe0a62f5924",
+        "examples": "6898cc9ecb7cb74e"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/description-card.md"]
@@ -808,8 +808,8 @@
         "typeSurface": "970c4f4b295f98ac",
         "outline": "759e01bb901ccbac",
         "snapshot": "f42862fe75de5e2d",
-        "outputMd": "097ac39f6a80a2d2",
-        "examples": "bd813bb21937fe11"
+        "outputMd": "cce27cf36ac6f3f5",
+        "examples": "b9028fba94845f19"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/dialog.md"]
@@ -828,8 +828,8 @@
         "typeSurface": null,
         "outline": "2fc7963b32e84ba7",
         "snapshot": null,
-        "outputMd": "081386e80c862df0",
-        "examples": "aaa5dfa2cd5b39e7"
+        "outputMd": "fd1d9176c0a1d573",
+        "examples": "a00749411b1a7245"
       },
       "skillReferences": {
         "app-shell-patterns": ["pages/document-collection.md"]
@@ -846,9 +846,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "fa3e424eba3b4202",
+        "outline": "642197b361e1a678",
         "snapshot": null,
-        "outputMd": "ddb79a92fd4d2cf3",
+        "outputMd": "624f03621e9a6408",
         "examples": null
       },
       "skillReferences": {
@@ -972,8 +972,8 @@
         "typeSurface": null,
         "outline": "4617a14705a98861",
         "snapshot": null,
-        "outputMd": "8d4bd377f4badddb",
-        "examples": "965dddd81658f5ef"
+        "outputMd": "30bb495b74add740",
+        "examples": "672a7b746852eaa6"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/forms.md"]
@@ -1178,10 +1178,10 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "8cc89a83b682c4c7",
+        "outline": "9db81ba983b1e4f5",
         "snapshot": null,
-        "outputMd": "2db70f423c6fdf97",
-        "examples": "c76447e12f161a81"
+        "outputMd": "3db207b3a0c4e0c9",
+        "examples": "d74e66f86ae63f9a"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/interaction/confirm.md"]
@@ -1200,8 +1200,8 @@
         "typeSurface": null,
         "outline": "e2d1a369188c7f60",
         "snapshot": null,
-        "outputMd": "253fcea1c4e5a42c",
-        "examples": "f0779197b3ba9e47"
+        "outputMd": "9fbbdcaf266b29cb",
+        "examples": "bbb2d5c8b508b88f"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/interaction/multi-select.md"]
@@ -1277,8 +1277,8 @@
         "typeSurface": "c7e8fec79020d657",
         "outline": "a4bd337cc77739b7",
         "snapshot": "03dedb3cc14b1eaf",
-        "outputMd": "ee44d62cd193d2e1",
-        "examples": "88e33cf7d51d4f07"
+        "outputMd": "06b195e249103457",
+        "examples": "ce040de28ce5de60"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/layout.md"]
@@ -1335,9 +1335,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "a3ffaccd929016ec",
+        "outline": "23d42a17fe4fad97",
         "snapshot": null,
-        "outputMd": "229cf670b44ab53f",
+        "outputMd": "0e3e70c2da3dccce",
         "examples": null
       },
       "skillReferences": {
@@ -1558,8 +1558,8 @@
         "typeSurface": "e760949efcbe4c38",
         "outline": "001b74385899d2ca",
         "snapshot": "8c75bb4dad18f7b8",
-        "outputMd": "0be1c6430a4b7ec1",
-        "examples": "8f93acd2d478616f"
+        "outputMd": "578c8c376b921d2c",
+        "examples": "c1497584f92d3426"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/sheet.md"]
@@ -1596,9 +1596,9 @@
       "symbols": ["SidebarItem", "SidebarItemProps"],
       "hashes": {
         "typeSurface": "37530cafa374d799",
-        "outline": "bc8189e8175a1151",
+        "outline": "e2571d7f6e7cf675",
         "snapshot": null,
-        "outputMd": "9236c03e53aa79f2",
+        "outputMd": "7d3b6e270e3a8ba3",
         "examples": null
       },
       "skillReferences": {
@@ -1741,10 +1741,10 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "777f209589e8f08b",
+        "outline": "23d1ada35efa60d1",
         "snapshot": null,
-        "outputMd": "a43ad3da8494d8a0",
-        "examples": "36cd835ddbd53edc"
+        "outputMd": "68a5814eac55e9c7",
+        "examples": "bb3cb1876cc69329"
       },
       "skillReferences": {
         "app-shell-patterns": ["concepts/styling-theming.md"]
@@ -1900,8 +1900,8 @@
         "typeSurface": "2d88f0306efcaa77",
         "outline": "da9be2a9935665f2",
         "snapshot": "56d61f993125508c",
-        "outputMd": "4242ae8779c88220",
-        "examples": "83087d21679536b9"
+        "outputMd": "0d0eb1a8120446d5",
+        "examples": "e35b7c5d49a9ba0f"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/toolbar.md"]
@@ -2014,9 +2014,9 @@
       ],
       "hashes": {
         "typeSurface": "c35bd01fe0f186e7",
-        "outline": "419fe1f34e9c3f23",
+        "outline": "9f14cfa247e4341d",
         "snapshot": null,
-        "outputMd": "3ca2ab1005dd456d",
+        "outputMd": "88e7acaaeaceb836",
         "examples": "f70172b3ffe4a317"
       },
       "skillReferences": {
@@ -2269,7 +2269,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "dfc6ea71b539da90"
+        "hash": "13efa331a92f4e7e"
       }
     },
     "app-shell-upgrade": {
@@ -2284,7 +2284,7 @@
     "output": "packages/core/dist/docs/AGENTS.md",
     "template": {
       "path": "docs-src/agents/AGENTS.guide.template.md",
-      "hash": "8f1ff527346d7234"
+      "hash": "d560461894304b72"
     }
   }
 }

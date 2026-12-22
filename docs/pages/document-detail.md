@@ -377,7 +377,7 @@ do to what they are looking at.
 Mechanics:
 
 - **Include an action only when the record's status allows it** — in code, by spreading each status's actions into the array conditionally — so the panel only ever offers what's legal now. A hidden entry beats a disabled one.
-- **Bind `loading`** on any entry that fires a mutation, from that mutation's own in-flight state; `variant="destructive"` for the destructive ones.
+- **Bind `loading`** on any entry that fires a mutation, from that mutation's own in-flight state; `variant="danger"` for the destructive ones.
 - **Don't pre-compute a disabled state the server owns.** Some commands refuse on state the page can't see — cancelling once a line is billed, closing before every line settles. Leave the action enabled and let the failure surface the server's own message. A guessed disabled state drifts from the command and leaves a dead button with no explanation.
 - **Report both outcomes.** Success and failure both toast; no silent writes.
 - **An action needing input or confirmation** opens a dialog from the same place — see `pattern/interaction/confirm`. The confirm button mirrors the command's own conditions and is **no stricter**: making a reason unconditionally required when the command only wants it in one case blocks the path the server would have accepted. Say in the dialog what the action does when the button doesn't make it obvious — that rejecting returns the record to draft, or that posting can't be undone.
@@ -664,7 +664,7 @@ export default function PurchaseOrderDetailPage({
             // enabled even though the server may refuse — a guessed disabled
             // state drifts from the command and explains nothing.
             loading: closing,
-            variant: "destructive" as const,
+            variant: "danger" as const,
           },
         ]
       : []),
@@ -719,7 +719,7 @@ export default function PurchaseOrderDetailPage({
                 DRAFT: "neutral",
                 CONFIRMED: "info",
                 SETTLED: "success",
-                CANCELLED: "error",
+                CANCELLED: "danger",
               },
             },
           },

@@ -28,11 +28,11 @@ function BasicUsage() {
       <Badge>Default</Badge>
       <Badge variant="success">Success</Badge>
       <Badge variant="warning">Warning</Badge>
-      <Badge variant="error">Error</Badge>
+      <Badge variant="danger">Error</Badge>
       <Badge variant="info">Info</Badge>
       <Badge variant="subtle-success">Subtle Success</Badge>
       <Badge variant="subtle-warning">Subtle Warning</Badge>
-      <Badge variant="subtle-error">Subtle Error</Badge>
+      <Badge variant="subtle-danger">Subtle Error</Badge>
       <Badge variant="subtle-info">Subtle Info</Badge>
       <Badge variant="subtle-neutral">Subtle Neutral</Badge>
     </div>
@@ -55,12 +55,12 @@ function SolidAndSubtleVariants() {
       <Badge variant="default">Default</Badge>
       <Badge variant="success">Approved</Badge>
       <Badge variant="warning">Pending</Badge>
-      <Badge variant="error">Rejected</Badge>
+      <Badge variant="danger">Rejected</Badge>
       <Badge variant="neutral">Draft</Badge>
       <Badge variant="info">New</Badge>
       <Badge variant="subtle-success">Matched</Badge>
       <Badge variant="subtle-warning">Needs Attention</Badge>
-      <Badge variant="subtle-error">Needs Review</Badge>
+      <Badge variant="subtle-danger">Needs Review</Badge>
       <Badge variant="subtle-info">In Progress</Badge>
       <Badge variant="subtle-neutral">Archived</Badge>
     </div>
@@ -80,7 +80,7 @@ function OutlineVariants() {
     <div className="flex flex-wrap gap-2">
       <Badge variant="outline-success">Active</Badge>
       <Badge variant="outline-warning">In Progress</Badge>
-      <Badge variant="outline-error">Failed</Badge>
+      <Badge variant="outline-danger">Failed</Badge>
       <Badge variant="outline-info">Info</Badge>
       <Badge variant="outline-neutral">Inactive</Badge>
     </div>
@@ -90,7 +90,7 @@ function OutlineVariants() {
 
 ### Theming
 
-The `neutral` variant reads `--neutral-solid` and `--neutral-contrast`, not `--secondary`. A theme can change it without changing the secondary `Button`. Every Badge has `data-slot="badge"` and `data-variant` (the variant name, `default` when none is given), so a theme can select one variant, for example `[data-slot="badge"][data-variant="neutral"]`.
+The `neutral` variant reads `--neutral-solid` and `--neutral-contrast`, the same roles as the `subtle` `Button`. It does not read `--secondary`, so a theme can change it without changing the deprecated `secondary` `Button`. Every Badge has `data-slot="badge"` and `data-variant` (the variant name, `default` when none is given), so a theme can select one variant, for example `[data-slot="badge"][data-variant="neutral"]`.
 
 ## Props
 
@@ -98,9 +98,9 @@ _Generated from the type surface — first-party props only._
 
 ### BadgeProps
 
-| Prop       | Type                                                                                                                                                                                                                                                                               | Default     | Description          |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------- |
-| `variant?` | `"error" \| "neutral" \| "success" \| "warning" \| "info" \| "default" \| "subtle-success" \| "subtle-warning" \| "subtle-error" \| "subtle-info" \| "subtle-neutral" \| "outline-success" \| "outline-warning" \| "outline-error" \| "outline-info" \| "outline-neutral" \| null` | `"default"` | Visual style variant |
+| Prop       | Type                                                                                                                                                                                                                                                                                                                                  | Default     | Description          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------- |
+| `variant?` | `"error" \| "neutral" \| "success" \| "warning" \| "danger" \| "info" \| "default" \| "subtle-success" \| "subtle-warning" \| "subtle-danger" \| "subtle-error" \| "subtle-info" \| "subtle-neutral" \| "outline-success" \| "outline-warning" \| "outline-danger" \| "outline-error" \| "outline-info" \| "outline-neutral" \| null` | `"default"` | Visual style variant |
 
 ## Exports
 
@@ -118,21 +118,23 @@ type BadgeVariant =
   | "default" // Primary color
   | "success" // Green
   | "warning" // Yellow
-  | "error" // Red/destructive
+  | "danger" // Red
   | "neutral" // Neutral solid (`--neutral-solid`)
   | "info" // Blue
   | "subtle-success" // Low-emphasis green
   | "subtle-warning" // Low-emphasis yellow
-  | "subtle-error" // Low-emphasis red/destructive
+  | "subtle-danger" // Low-emphasis red
   | "subtle-info" // Low-emphasis blue
   | "subtle-neutral" // Low-emphasis gray
   // Outline variants with status dots
   | "outline-success"
   | "outline-warning"
-  | "outline-error"
+  | "outline-danger"
   | "outline-info"
   | "outline-neutral";
 ```
+
+**Deprecated names.** `error`, `subtle-error` and `outline-error` are the old names of `danger`, `subtle-danger` and `outline-danger`. They render the same and are removed in the next major.
 
 ### BadgeOptions
 
@@ -162,7 +164,7 @@ function OrderStatuses() {
     processing: "outline-info",
     shipped: "outline-success",
     delivered: "success",
-    cancelled: "outline-error",
+    cancelled: "outline-danger",
   };
 
   return (
@@ -184,7 +186,7 @@ const priorities = [
   { label: "Low", variant: "outline-neutral" },
   { label: "Medium", variant: "outline-info" },
   { label: "High", variant: "outline-warning" },
-  { label: "Critical", variant = "error" },
+  { label: "Critical", variant = "danger" },
 ];
 
 <div className="flex gap-2">
@@ -212,7 +214,7 @@ function WithIcons() {
         <AlertCircle aria-hidden className="mr-1 size-3" />
         Review
       </Badge>
-      <Badge variant="error">
+      <Badge variant="danger">
         <XCircle aria-hidden className="mr-1 size-3" />
         Blocked
       </Badge>
@@ -230,7 +232,7 @@ function DynamicVariants() {
   function ProductBadge({ product }: { product: { name: string; stock: number } }) {
     let variant: BadgeVariant = "success";
     if (product.stock === 0) {
-      variant = "error";
+      variant = "danger";
     } else if (product.stock < 10) {
       variant = "warning";
     }
@@ -271,12 +273,12 @@ function CustomStyling() {
 | `default`        | ![Blue badge]          | Primary actions, default status            |
 | `success`        | ![Green badge]         | Completed, approved, active                |
 | `warning`        | ![Yellow badge]        | Pending, in progress, attention needed     |
-| `error`          | ![Red badge]           | Failed, rejected, critical                 |
+| `danger`         | ![Red badge]           | Failed, rejected, critical                 |
 | `neutral`        | ![Gray badge]          | Draft, inactive, disabled                  |
 | `info`           | ![Blue badge]          | Informational, new, in-progress            |
 | `subtle-success` | ![Subtle green badge]  | Low-emphasis completed or matched statuses |
 | `subtle-warning` | ![Subtle yellow badge] | Low-emphasis pending or attention states   |
-| `subtle-error`   | ![Subtle red badge]    | Low-emphasis failures or exceptions        |
+| `subtle-danger`  | ![Subtle red badge]    | Low-emphasis failures or exceptions        |
 | `subtle-info`    | ![Subtle blue badge]   | Low-emphasis informational or in-progress  |
 | `subtle-neutral` | ![Subtle gray badge]   | Low-emphasis tags with no status           |
 
@@ -286,7 +288,7 @@ function CustomStyling() {
 | ----------------- | ----------------------- | -------------------------- |
 | `outline-success` | ![Green dot + outline]  | Active, available, healthy |
 | `outline-warning` | ![Orange dot + outline] | In progress, scheduled     |
-| `outline-error`   | ![Red dot + outline]    | Error, unavailable, down   |
+| `outline-danger`  | ![Red dot + outline]    | Error, unavailable, down   |
 | `outline-info`    | ![Blue dot + outline]   | Information, processing    |
 | `outline-neutral` | ![Gray dot + outline]   | Neutral state, inactive    |
 

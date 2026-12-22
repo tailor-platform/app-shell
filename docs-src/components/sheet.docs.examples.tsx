@@ -124,7 +124,7 @@ export function BottomSheet() {
         <div className="p-4 flex flex-col gap-2">
           <Sheet.Close render={<Button variant="ghost" />}>Edit</Sheet.Close>
           <Sheet.Close render={<Button variant="ghost" />}>Duplicate</Sheet.Close>
-          <Sheet.Close render={<Button variant="destructive" />}>Delete</Sheet.Close>
+          <Sheet.Close render={<Button variant="danger" />}>Delete</Sheet.Close>
         </div>
       </Sheet.Content>
     </Sheet.Root>

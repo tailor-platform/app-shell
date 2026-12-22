@@ -895,7 +895,11 @@ export interface DataTableAction {
   id: string;
   label: string;
   icon?: ReactNode;
-  variant?: "default" | "destructive";
+  /**
+   * Use "danger" for dangerous actions like delete. "destructive" is a
+   * deprecated name for "danger".
+   */
+  variant?: "default" | "danger" | "destructive";
 }
 
 /**

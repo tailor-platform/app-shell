@@ -2597,7 +2597,7 @@ function BulkDeleteConfirmation() {
         {
           id: "delete",
           label: "Delete selected",
-          variant: "destructive",
+          variant: "danger",
           onClick: (ids) => setDeleteTargetIds(ids),
         },
       ],
@@ -2636,7 +2636,7 @@ function BulkDeleteConfirmation() {
           </Dialog.Header>
           <Dialog.Footer>
             <Dialog.Close render={<Button type="button" variant="outline" />}>Cancel</Dialog.Close>
-            <Button type="button" variant="destructive" onClick={confirmDelete}>
+            <Button type="button" variant="danger" onClick={confirmDelete}>
               Delete orders
             </Button>
           </Dialog.Footer>
@@ -2654,7 +2654,7 @@ Confirmation, eligibility checks, and execution remain consumer-owned. A real ap
 - **Confirm dialogs can hand a later request back with `run`.** An `onClick` that only opens a dialog returns nothing. Keep the `run` helper and call it from the dialog's confirm button — `await run(deleteVendors(ids))` — to track that request in the bar. This only tracks pending state; it does not clear selection. Clear is disabled while a request is pending, and pending state survives the bar closing and reopening. Use controlled `rowSelection` to remove only successful ids, or call the explicit `clearSelection` helper if clearing every page is intentional.
 - **Selection spans pages.** The header checkbox adds or removes only the current page; **Clear** empties everything.
 - **Three actions stay inline.** The fourth onward collapse into a **More actions** menu, in array order. Put the most frequent first; a destructive action placed last sits safely in the menu. When the footer is narrower than 480px (for example, on a phone), every action moves into the menu, so the bar keeps to one line and the table rows stay visible. The menu button then gets an outline, like the inline actions, and the count is shortened to `3/240 selected` (screen readers still get `3 of 240 selected`).
-- **Confirm destructive actions.** `variant: "destructive"` only styles the action. Open a confirm dialog from `onClick` before deleting — see the [confirm pattern](../patterns/interaction/confirm.md).
+- **Confirm destructive actions.** `variant: "danger"` only styles the action. Open a confirm dialog from `onClick` before deleting — see the [confirm pattern](../patterns/interaction/confirm.md).
 - **The bar stays reachable.** In `<Layout fill>` the footer is already pinned. On a page that scrolls, the bar sticks to the bottom of the viewport while rows are selected and settles back into place at the end of the table. It sticks to the nearest scrolling container: inside a scrolling drawer or panel it rides that container instead, and inside a wrapper that clips its overflow (such as a card with `overflow: hidden`) it simply stays in the footer.
 - **Share presentation with `rowActions`.** Both action types extend the non-generic [`DataTableAction`](#datatableaction) (`id`, `label`, `icon`, `variant`). Keep row predicates on `RowAction<TRow>` and bulk business rules in the consumer's ID-based handler.
 
@@ -3000,7 +3000,7 @@ function BadgeCells() {
           badgeVariantMap: {
             shipped: "success",
             processing: "outline-warning",
-            cancelled: "subtle-error",
+            cancelled: "subtle-danger",
           },
           badgeLabelMap: { shipped: "Shipped", processing: "Processing", cancelled: "Cancelled" },
           defaultBadgeVariant: "outline-neutral",
@@ -3428,12 +3428,12 @@ A non-generic bulk action for selected ids. Extends [`DataTableAction`](#datatab
 
 Non-generic presentation shared by `RowAction<TRow>` and `SelectionAction`. Share these fields, not eligibility rules: row actions can evaluate a concrete row, while selection actions operate on ids.
 
-| Property  | Type                         | Description                                                                                                   |
-| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `id`      | `string`                     | Stable identifier for the action.                                                                             |
-| `label`   | `string`                     | Display label — the menu item for a row action, the button (or **More actions** item) for a selection action. |
-| `icon`    | `ReactNode`                  | Optional icon shown beside the label.                                                                         |
-| `variant` | `"default" \| "destructive"` | Visual style. A destructive action still needs its own confirmation step.                                     |
+| Property  | Type                    | Description                                                                                                               |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `id`      | `string`                | Stable identifier for the action.                                                                                         |
+| `label`   | `string`                | Display label — the menu item for a row action, the button (or **More actions** item) for a selection action.             |
+| `icon`    | `ReactNode`             | Optional icon shown beside the label.                                                                                     |
+| `variant` | `"default" \| "danger"` | Visual style. A danger action still needs its own confirmation step. `"destructive"` is a deprecated name for `"danger"`. |
 
 ```tsx
 const archive: DataTableAction = {

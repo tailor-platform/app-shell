@@ -178,8 +178,8 @@ export function LayeredSurfaces() {
         <Text.p>Card surface</Text.p>
         <div className="flex flex-wrap gap-2">
           <Button type="button">Primary</Button>
-          <Button type="button" variant="secondary">
-            Secondary
+          <Button type="button" variant="subtle">
+            Subtle
           </Button>
           <Menu.Root>
             <Menu.Trigger render={<Button variant="outline" />}>Preview popover</Menu.Trigger>

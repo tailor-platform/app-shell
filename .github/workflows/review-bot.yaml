@@ -84,7 +84,8 @@ jobs:
         with:
           repository: tailor-sandbox/copilot-review-agent
           ref: 0fd489f47cb21d1846014f55852112efad38c49f
-          token: ${{ secrets.CRAG_REPO_TOKEN }}
+          # Read-only deploy key on the crag repo, so no personal token is stored.
+          ssh-key: ${{ secrets.CRAG_DEPLOY_KEY }}
           path: crag
           persist-credentials: false
 

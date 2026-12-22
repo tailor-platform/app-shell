@@ -67,7 +67,7 @@ function OrderCard({
   cardRef,
   ...props
 }: HarnessProps) {
-  const card = useDataCard({ defaultData: data, fields, onSave });
+  const card = useDataCard({ data, fields, onSave });
   const [started] = React.useState(() => editing);
   React.useLayoutEffect(() => {
     if (started) card.setEditing(true);
@@ -633,6 +633,110 @@ describe("useDataCard", () => {
 });
 
 // ============================================================================
+// Following the record passed in
+// ============================================================================
+
+describe("DataCard live data", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  // The same order after someone else changed its status and notes
+  const THEIRS: Order = { ...ORDER, status: "Shipped", notes: "Dock 9" };
+
+  const renderLive = (props: HarnessProps = {}) => {
+    const { rerender } = renderCard(<OrderCard {...props} />);
+    return (data: Order) => rerender(<OrderCard {...props} data={data} />);
+  };
+
+  it("shows a new record in view mode", () => {
+    const pass = renderLive();
+    pass(THEIRS);
+    expect(screen.getByText("Shipped")).toBeDefined();
+    expect(screen.queryByText("Confirmed")).toBeNull();
+  });
+
+  it("keeps the record while editing and shows the new one after Cancel", async () => {
+    const user = userEvent.setup();
+    const pass = renderLive({ onSave: () => {} });
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    pass(THEIRS);
+
+    expect(screen.getByText("Confirmed")).toBeDefined();
+    expect(control("Notes").value).toBe("Dock 3");
+    expect(control("Ship to").value).toBe("Osaka DC!");
+
+    await user.click(button("Cancel"));
+    expect(screen.getByText("Shipped")).toBeDefined();
+    expect(screen.getByText("Dock 9")).toBeDefined();
+    expect(screen.getByText("Osaka DC")).toBeDefined();
+  });
+
+  it("saves against the record editing started from, then shows both people's changes", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const pass = renderLive({ onSave });
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    pass(THEIRS);
+    await user.click(button("Save"));
+
+    // A version on the record is the one the user saw, so a server can tell
+    await waitFor(() =>
+      expect(onSave).toHaveBeenCalledWith(
+        { shipTo: "Osaka DC!" },
+        { ...ORDER, shipTo: "Osaka DC!" },
+      ),
+    );
+    await waitFor(() => expect(screen.getByText("Osaka DC!")).toBeDefined());
+    expect(screen.getByText("Shipped")).toBeDefined();
+    expect(screen.getByText("Dock 9")).toBeDefined();
+  });
+
+  it("shows what was saved until a new record is passed", async () => {
+    const user = userEvent.setup();
+    const pass = renderLive({ onSave: () => {} });
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Save"));
+    await waitFor(() => expect(screen.getByText("Osaka DC!")).toBeDefined());
+
+    pass(ORDER);
+    expect(screen.getByText("Osaka DC!")).toBeDefined();
+    pass({ ...ORDER, shipTo: "Kobe DC" });
+    expect(screen.getByText("Kobe DC")).toBeDefined();
+  });
+
+  it("shows a record that arrives while saving", async () => {
+    const user = userEvent.setup();
+    const save = deferred();
+    const pass = renderLive({ onSave: () => save.promise });
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Save"));
+    // A page that refetches before `onSave` settles
+    pass({ ...THEIRS, shipTo: "Osaka DC (normalised)" });
+    await act(async () => save.resolve());
+    expect(screen.getByText("Osaka DC (normalised)")).toBeDefined();
+    expect(screen.getByText("Shipped")).toBeDefined();
+  });
+
+  it("keeps the changes and the starting record when a conflicting save is rejected", async () => {
+    const user = userEvent.setup();
+    const cardRef = React.createRef<UseDataCardReturn<Order>>();
+    const pass = renderLive({ onSave: () => Promise.reject(new Error("conflict")), cardRef });
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Save"));
+    await waitFor(() => expect((button("Save") as HTMLButtonElement).disabled).toBe(false));
+    pass(THEIRS);
+    expect(control("Ship to").value).toBe("Osaka DC!");
+    expect(cardRef.current!.savedData).toEqual(ORDER);
+  });
+});
+
+// ============================================================================
 // Editors and edit rules
 // ============================================================================
 
@@ -700,7 +804,7 @@ describe("DataCard editors", () => {
     type Dated = { due: string | null };
     function DatedCard() {
       const card = useDataCard<Dated>({
-        defaultData: { due: "2026-11-04" },
+        data: { due: "2026-11-04" },
         fields: [{ key: "due", label: "Due", edit: { editorType: "date" } }],
       });
       return <DataCard value={card} title="Dates" actions={<DataCard.Actions />} />;
@@ -752,13 +856,15 @@ describe("useDataCard edit rules", () => {
     },
   ];
 
+  const DRAFT: Draftable = { status: "draft", shipTo: "Osaka" };
+
   function RuleCard({
     cardRef,
   }: {
     cardRef: React.RefObject<UseDataCardReturn<Draftable> | null>;
   }) {
     const card = useDataCard({
-      defaultData: { status: "draft", shipTo: "Osaka" },
+      data: DRAFT,
       fields: FIELDS_WITH_RULE,
     });
     cardRef.current = card;

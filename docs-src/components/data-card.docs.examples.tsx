@@ -1,3 +1,4 @@
+import * as React from "react";
 import {
   Button,
   DataCard,
@@ -44,7 +45,7 @@ const SUMMARY_FIELDS: DataCardFieldConfig<Order>[] = [
 ];
 
 export function BasicUsage() {
-  const summary = useDataCard({ defaultData: ORDER, fields: SUMMARY_FIELDS });
+  const summary = useDataCard({ data: ORDER, fields: SUMMARY_FIELDS });
   return <DataCard value={summary} title="Order details" maxColumns={4} />;
 }
 
@@ -72,13 +73,14 @@ async function saveOrder(changes: Partial<Order>) {
 }
 
 export function Editing() {
-  const details = useDataCard({ defaultData: ORDER, fields: FIELDS, onSave: saveOrder });
+  const details = useDataCard({ data: ORDER, fields: FIELDS, onSave: saveOrder });
   return <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />;
 }
 
 export function DocumentSave() {
-  const details = useDataCard({ defaultData: ORDER, fields: FIELDS.slice(0, 3) });
-  const extra = useDataCard({ defaultData: ORDER, fields: FIELDS.slice(3) });
+  const [order, setOrder] = React.useState(ORDER);
+  const details = useDataCard({ data: order, fields: FIELDS.slice(0, 3) });
+  const extra = useDataCard({ data: order, fields: FIELDS.slice(3) });
   const cards = [details, extra];
 
   const save = async () => {
@@ -88,10 +90,12 @@ export function DocumentSave() {
       return;
     }
     try {
-      await saveOrder(Object.assign({}, ...results));
-      // Each card holds the whole record, but only its own fields are edited:
-      // build the saved record from the saved one plus every card's changes.
-      const confirmed = { ...details.savedData, ...Object.assign({}, ...results) };
+      const changes: Partial<Order> = Object.assign({}, ...results);
+      await saveOrder(changes);
+      // Each card edits only its own fields, so add every card's changes to
+      // the page's record. With a query, refetch it instead.
+      const confirmed = { ...order, ...changes };
+      setOrder(confirmed);
       cards.forEach((card) => {
         card.replaceData(confirmed);
         card.setEditing(false);
@@ -144,8 +148,8 @@ const SHIPPING_FIELDS: DataCardFieldConfig<Order>[] = [
 ];
 
 export function SeveralCards() {
-  const details = useDataCard({ defaultData: ORDER, fields: DETAIL_FIELDS, onSave: saveOrder });
-  const shipping = useDataCard({ defaultData: ORDER, fields: SHIPPING_FIELDS, onSave: saveOrder });
+  const details = useDataCard({ data: ORDER, fields: DETAIL_FIELDS, onSave: saveOrder });
+  const shipping = useDataCard({ data: ORDER, fields: SHIPPING_FIELDS, onSave: saveOrder });
   return (
     <div className="flex flex-col gap-4">
       <DataCard
@@ -158,6 +162,35 @@ export function SeveralCards() {
         title="Shipping"
         actions={<DataCard.Actions editable={!details.isEditing} />}
       />
+    </div>
+  );
+}
+
+export function LiveData() {
+  // Stands in for a query, and the button for a refetch after someone else's change
+  const [order, setOrder] = React.useState(ORDER);
+  const details = useDataCard({
+    data: order,
+    fields: FIELDS,
+    onSave: async (changes) => {
+      await saveOrder(changes);
+      setOrder((current) => ({ ...current, ...changes }));
+    },
+  });
+  const receiveChange = () =>
+    setOrder((current) => ({
+      ...current,
+      status: current.status === "SHIPPED" ? "CONFIRMED" : "SHIPPED",
+    }));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <Button variant="outline" onClick={receiveChange}>
+          Change status as someone else
+        </Button>
+      </div>
+      <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />
     </div>
   );
 }

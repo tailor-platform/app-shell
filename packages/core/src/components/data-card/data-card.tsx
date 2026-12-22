@@ -168,7 +168,7 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
  * @example
  * ```tsx
  * const details = useDataCard({
- *   defaultData: order,
+ *   data: order,
  *   fields: [
  *     { key: "status", label: "Status", type: "badge" },
  *     {

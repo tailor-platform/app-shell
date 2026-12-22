@@ -15,7 +15,7 @@ type MaxColumns = 1 | 2 | 3 | 4;
 
 function TestCard({ maxColumns }: { maxColumns?: MaxColumns }) {
   const card = useDataCard({
-    defaultData: RECORD,
+    data: RECORD,
     fields: [
       ...FIELDS,
       { type: "divider" },
@@ -65,7 +65,7 @@ describe("DataCard columns", () => {
 describe("DataCard Enter to save", () => {
   function EditCard({ onSave, savable }: { onSave: () => void; savable: boolean }) {
     const card = useDataCard({
-      defaultData: RECORD,
+      data: RECORD,
       fields: [
         { key: "a", label: "Field A", edit: { editorType: "text" } },
         { key: "b", label: "Field B", edit: { editorType: "text" } },

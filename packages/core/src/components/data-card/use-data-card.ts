@@ -62,7 +62,7 @@ export function getEditableFields<TData extends Record<string, unknown>>(
  * @example
  * ```tsx
  * // The card saves itself
- * const details = useDataCard({ defaultData: order, fields, onSave: saveDetails });
+ * const details = useDataCard({ data: order, fields, onSave: saveDetails });
  * <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />
  *
  * // Or, without `onSave`, the page saves the whole document
@@ -81,18 +81,25 @@ export function getEditableFields<TData extends Record<string, unknown>>(
  */
 export function useDataCard<TData extends Record<string, unknown>>({
   fields,
-  defaultData,
+  data: source,
   onSave,
 }: UseDataCardOptions<TData>): UseDataCardReturn<TData> {
   const t = useDataCardT();
-  const [baseline, setBaseline] = React.useState(defaultData);
+  // The record that editing started from, or null in view mode. Keeping it means
+  // a refetch can't change fields under the user, or hand `onSave` a newer
+  // version than the one they saw.
+  const [session, setSession] = React.useState<TData | null>(null);
+  // A confirmed record, shown until the consumer passes a new one.
+  const [confirmed, setConfirmed] = React.useState<{ record: TData; source: TData } | null>(null);
   const [draft, setDraft] = React.useState<Partial<TData>>({});
   const [errors, setErrorsState] = React.useState<DataCardErrors>({});
-  const [isEditing, setIsEditing] = React.useState(false);
   const [isSaveLocked, setIsSaveLocked] = React.useState(false);
   // State updates are async; the ref makes a second call in the same tick see the lock.
   const lockRef = React.useRef(false);
 
+  const isEditing = session != null;
+  const latest = confirmed?.source === source ? confirmed.record : source;
+  const baseline = session ?? latest;
   const data = React.useMemo(() => ({ ...baseline, ...draft }), [baseline, draft]);
 
   const editable = getEditableFields(fields, baseline);
@@ -162,8 +169,12 @@ export function useDataCard<TData extends Record<string, unknown>>({
     }
   };
 
+  const setEditing = (editing: boolean) =>
+    setSession((current) => (editing ? (current ?? latest) : null));
+
   const replaceData = (next: TData) => {
-    setBaseline(next);
+    setConfirmed({ record: next, source });
+    setSession((current) => current && next);
     setDraft({});
     setErrorsState({});
   };
@@ -180,7 +191,7 @@ export function useDataCard<TData extends Record<string, unknown>>({
     if (!onSave) throw new Error("[useDataCard] save needs the onSave option.");
     if (lockRef.current) return false;
     if (!isDirty) {
-      setIsEditing(false);
+      setEditing(false);
       return true;
     }
     let changes: Partial<TData> | null;
@@ -191,12 +202,12 @@ export function useDataCard<TData extends Record<string, unknown>>({
       return false;
     }
     if (changes == null) return false;
-    const next = { ...baseline, ...changes };
     try {
-      const saved = await onSave(changes, next);
-      // A returned record (normalised by the server) becomes the saved one
-      replaceData(saved ?? next);
-      setIsEditing(false);
+      const saved = await onSave(changes, { ...baseline, ...changes });
+      // A returned record (normalised by the server) becomes the saved one.
+      // Otherwise build on the latest, which others may have changed meanwhile.
+      replaceData(saved ?? { ...latest, ...changes });
+      setEditing(false);
       return true;
     } catch (error) {
       reportSaveFailure(error);
@@ -211,7 +222,7 @@ export function useDataCard<TData extends Record<string, unknown>>({
     data,
     savedData: baseline,
     isEditing,
-    setEditing: setIsEditing,
+    setEditing,
     isDirty,
     getChanges,
     updateField,

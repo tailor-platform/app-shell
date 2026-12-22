@@ -149,14 +149,17 @@ export type DataCardErrors = Partial<Record<string, string>>;
 export interface UseDataCardOptions<TData extends Record<string, unknown>> {
   fields: readonly DataCardFieldConfig<TData>[];
   /**
-   * The saved record, read once. After a save, pass the confirmed record to
-   * `replaceData`; remount the hook's owner to show another record.
+   * The record to show, followed as it changes, as in `DescriptionCard`.
+   * While editing the card keeps the record it started from, and shows the
+   * latest one again afterwards. Pass the same object until the record
+   * changes: a new one replaces what was just saved.
    */
-  defaultData: TData;
+  data: TData;
   /**
    * Saves this card on its own, from `save()` or the Save button of
-   * `DataCard.Actions`. Gets the changes and the saved record with them
-   * applied. A returned promise keeps the card in edit mode until it settles;
+   * `DataCard.Actions`. Gets the changes, and the record that editing started
+   * from with them applied. Send only the changes: the rest of the record may
+   * be out of date by now. A returned promise keeps the card in edit mode until it settles;
    * a rejection keeps the user's changes so they can retry. Return the record
    * as saved (for example normalised by the server) to make it the card's
    * saved record.
@@ -179,11 +182,14 @@ type DataCardSaveHandler<TData> = (
 export interface UseDataCardReturn<TData extends Record<string, unknown>> {
   readonly fields: readonly DataCardFieldConfig<TData>[];
   /**
-   * The saved record with the unsaved changes applied. While editing, an
+   * `savedData` with the unsaved changes applied. While editing, an
    * emptied field may hold `null` or `""` until `commitChanges()` checks it.
    */
   readonly data: TData;
-  /** The saved record: the baseline that changes are measured against. */
+  /**
+   * The record that changes are measured against: the latest one, or while
+   * editing the one that editing started from.
+   */
   readonly savedData: TData;
   /** Whether the card shows editors. */
   readonly isEditing: boolean;
@@ -219,7 +225,10 @@ export interface UseDataCardReturn<TData extends Record<string, unknown>> {
    * rethrows when a `validate` throws instead of returning a message.
    */
   commitChanges: () => Promise<Partial<TData> | null>;
-  /** Adopts a confirmed record as the saved record and drops unsaved changes. Does not release the lock. */
+  /**
+   * Shows a confirmed record until `data` changes, and drops unsaved changes.
+   * Does not release the lock.
+   */
   replaceData: (data: TData) => void;
   /** Releases the save lock without changing data. Call in `finally` after a successful `commitChanges()`. */
   finishSave: () => void;

@@ -526,10 +526,10 @@
       ],
       "hashes": {
         "typeSurface": "bb9e42b9103de926",
-        "outline": "00f8d01a9f6af237",
+        "outline": "fb2bb800a8de490d",
         "snapshot": "6947cf8b88e1e737",
-        "outputMd": "af144b48bad0c14e",
-        "examples": "ca977704e8b2e33e"
+        "outputMd": "9a4c3da2c0aecd42",
+        "examples": "a121797ac5027c20"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-card.md"]
@@ -2297,7 +2297,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "dd56653a312c3936"
+        "hash": "2833aac39adacb1b"
       }
     },
     "app-shell-upgrade": {

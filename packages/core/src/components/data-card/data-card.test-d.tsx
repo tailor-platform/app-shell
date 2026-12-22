@@ -164,7 +164,7 @@ describe("DataCard types", () => {
 
   it("types the hook's changes and onSave", () => {
     const card = useDataCard({
-      defaultData: order,
+      data: order,
       fields: [],
       onSave: (changes, data) => {
         expectTypeOf(changes).toEqualTypeOf<Partial<Order>>();

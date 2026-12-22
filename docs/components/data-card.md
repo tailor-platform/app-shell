@@ -23,12 +23,55 @@ import { DataCard, useDataCard } from "@tailor-platform/app-shell";
 
 ```tsx
 function BasicUsage() {
-  const summary = useDataCard({ defaultData: ORDER, fields: SUMMARY_FIELDS });
+  const summary = useDataCard({ data: ORDER, fields: SUMMARY_FIELDS });
   return <DataCard value={summary} title="Order details" maxColumns={4} />;
 }
 ```
 
-The card shows the record and has no buttons. `useDataCard` reads `defaultData` once, so when the record changes outside the card, such as after a refetch, pass the new one to `replaceData`, or give the component that calls the hook a new `key`.
+The card shows the record and has no buttons.
+
+## Data
+
+<example-preview name="live-data"></example-preview>
+
+```tsx
+function LiveData() {
+  // Stands in for a query, and the button for a refetch after someone else's change
+  const [order, setOrder] = React.useState(ORDER);
+  const details = useDataCard({
+    data: order,
+    fields: FIELDS,
+    onSave: async (changes) => {
+      await saveOrder(changes);
+      setOrder((current) => ({ ...current, ...changes }));
+    },
+  });
+  const receiveChange = () =>
+    setOrder((current) => ({
+      ...current,
+      status: current.status === "SHIPPED" ? "CONFIRMED" : "SHIPPED",
+    }));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <Button variant="outline" onClick={receiveChange}>
+          Change status as someone else
+        </Button>
+      </div>
+      <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />
+    </div>
+  );
+}
+```
+
+Pass the record as `data`, usually straight from a query. The card follows it:
+
+- **Viewing** — it shows the latest record, like `DescriptionCard`, so a refetch appears by itself.
+- **Editing** — it keeps the record that editing started from, so a refetch doesn't change fields under the user. Cancel shows the latest record.
+- **After a save** — it shows the saved values until you pass a new record.
+
+Pass the same object until the record changes, as a query does. An object built on every render counts as a new record each time and replaces what was just saved.
 
 ## Actions
 
@@ -40,7 +83,7 @@ The card shows the record and has no buttons. `useDataCard` reads `defaultData` 
 
 ```tsx
 function Editing() {
-  const details = useDataCard({ defaultData: ORDER, fields: FIELDS, onSave: saveOrder });
+  const details = useDataCard({ data: ORDER, fields: FIELDS, onSave: saveOrder });
   return <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />;
 }
 ```
@@ -53,6 +96,32 @@ Three things make a card editable:
 
 Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry. Return the record as the server saved it (trimmed, recalculated) to make it the card's saved record.
 
+### When several people edit
+
+Send only `changes` to the server, not the whole record in the second argument, which would write back other people's fields as they were when editing started. Two people who change different fields then both keep their changes.
+
+When they change the same field, the last save wins unless the server checks for it. Send a version along: the second argument has the version that editing started from, even after a refetch, so the server can reject the save when the record has moved on.
+
+```tsx
+const toast = useToast();
+const details = useDataCard({
+  data: order,
+  fields,
+  onSave: async (changes, { id, version }) => {
+    const result = await updateOrder({ id, version, changes });
+    if (result.conflict) {
+      toast.error("Someone else changed this order. Cancel to see the latest version.");
+      throw new Error("Order version conflict");
+    }
+    return result.order;
+  },
+});
+```
+
+A rejected save keeps the card in edit mode with the user's changes.
+
+### Your own buttons
+
 For buttons of your own, call the hook: `setEditing(true)` to start, `save()` to save, and `revert()` then `setEditing(false)` to cancel.
 
 ## Several cards that save themselves
@@ -61,8 +130,8 @@ For buttons of your own, call the hook: `setEditing(true)` to start, `save()` to
 
 ```tsx
 function SeveralCards() {
-  const details = useDataCard({ defaultData: ORDER, fields: DETAIL_FIELDS, onSave: saveOrder });
-  const shipping = useDataCard({ defaultData: ORDER, fields: SHIPPING_FIELDS, onSave: saveOrder });
+  const details = useDataCard({ data: ORDER, fields: DETAIL_FIELDS, onSave: saveOrder });
+  const shipping = useDataCard({ data: ORDER, fields: SHIPPING_FIELDS, onSave: saveOrder });
   return (
     <div className="flex flex-col gap-4">
       <DataCard
@@ -88,8 +157,9 @@ Each card saves only its own fields. Set `editable` to `false` while the other c
 
 ```tsx
 function DocumentSave() {
-  const details = useDataCard({ defaultData: ORDER, fields: FIELDS.slice(0, 3) });
-  const extra = useDataCard({ defaultData: ORDER, fields: FIELDS.slice(3) });
+  const [order, setOrder] = React.useState(ORDER);
+  const details = useDataCard({ data: order, fields: FIELDS.slice(0, 3) });
+  const extra = useDataCard({ data: order, fields: FIELDS.slice(3) });
   const cards = [details, extra];
 
   const save = async () => {
@@ -99,10 +169,12 @@ function DocumentSave() {
       return;
     }
     try {
-      await saveOrder(Object.assign({}, ...results));
-      // Each card holds the whole record, but only its own fields are edited:
-      // build the saved record from the saved one plus every card's changes.
-      const confirmed = { ...details.savedData, ...Object.assign({}, ...results) };
+      const changes: Partial<Order> = Object.assign({}, ...results);
+      await saveOrder(changes);
+      // Each card edits only its own fields, so add every card's changes to
+      // the page's record. With a query, refetch it instead.
+      const confirmed = { ...order, ...changes };
+      setOrder(confirmed);
       cards.forEach((card) => {
         card.replaceData(confirmed);
         card.setEditing(false);
@@ -130,9 +202,9 @@ function DocumentSave() {
 }
 ```
 
-Leave out `onSave` and `DataCard.Actions` when the page saves several cards — and its line items — together. The page calls `setEditing` on each hook, and on Save calls `commitChanges()` on each one: it validates, locks the card and returns the changed properties (or `null` when a field is invalid, releasing the lock). After persisting, call `replaceData` with the confirmed record and `finishSave()` to release the lock.
+Leave out `onSave` and `DataCard.Actions` when the page saves several cards — and its line items — together. The page calls `setEditing` on each hook, and on Save calls `commitChanges()` on each one: it validates, locks the card and returns the changed properties (or `null` when a field is invalid, releasing the lock). After persisting, update the page's record, call `replaceData` with it on each card to drop the unsaved changes, and call `finishSave()` to release the lock.
 
-Each card holds the whole record, but only its own fields change, so build the confirmed record from `savedData` plus every card's changes — not by spreading the cards' `data`, which would put other cards' old values back.
+Each card holds the whole record, but only its own fields change, so build the confirmed record from the page's record plus every card's changes — not by spreading the cards' `data`, which would put other cards' old values back.
 
 ## Props
 

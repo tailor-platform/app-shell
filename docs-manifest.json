@@ -709,9 +709,9 @@
       "symbols": ["I18nLabels", "defineI18nLabels"],
       "hashes": {
         "typeSurface": "38a1d271bf54751a",
-        "outline": "7382b4b1310f6e85",
+        "outline": "09c2041f07825f3f",
         "snapshot": null,
-        "outputMd": "d3ae34c78e733763",
+        "outputMd": "1ddc899051e2cebf",
         "examples": "e477bcbfa866cfda"
       },
       "skillReferences": {
@@ -1127,24 +1127,21 @@
         "app-shell-patterns": ["api/guards/redirect-to.md"]
       }
     },
-    "i18n/labels": {
-      "slug": "i18n/labels",
+    "i18n-labels": {
+      "slug": "i18n-labels",
       "kind": "prose",
-      "outline": "docs-src/patterns/i18n-labels.docs.outline.md",
-      "output": "docs/patterns/i18n/labels.md",
-      "examples": "docs-src/patterns/i18n-labels.docs.examples.tsx",
+      "outline": "docs-src/guides/i18n-labels.docs.outline.md",
+      "output": "docs/i18n-labels.md",
+      "examples": "docs-src/guides/i18n-labels.docs.examples.tsx",
       "sources": [],
       "claims": [],
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "1d0f37d29e1a8398",
+        "outline": "109ba2e08d225f12",
         "snapshot": null,
-        "outputMd": "f116b33df9b79a42",
+        "outputMd": "fcf6871dd01621c2",
         "examples": "36ed6ed7b6040de0"
-      },
-      "skillReferences": {
-        "app-shell-patterns": ["patterns/i18n/labels.md"]
       }
     },
     "input": {
@@ -2269,7 +2266,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "dfc6ea71b539da90"
+        "hash": "97d976ff1fffa1e7"
       }
     },
     "app-shell-upgrade": {
@@ -2284,7 +2281,7 @@
     "output": "packages/core/dist/docs/AGENTS.md",
     "template": {
       "path": "docs-src/agents/AGENTS.guide.template.md",
-      "hash": "8f1ff527346d7234"
+      "hash": "adbc975c6bcbab6a"
     }
   }
 }

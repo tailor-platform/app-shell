@@ -311,7 +311,7 @@
       "hashes": {
         "typeSurface": "d454951a1c8028c5",
         "outline": "174fbb0d9cc8b992",
-        "snapshot": "b4a20d40cfc291bd",
+        "snapshot": "05c5fe202cb29b54",
         "outputMd": "a6227893a0a6bcc6",
         "examples": "1f6d654cdf5d222f"
       },
@@ -517,6 +517,7 @@
       "claims": [],
       "symbols": [
         "DataCard",
+        "DataCardActionsProps",
         "DataCardFieldConfig",
         "DataCardProps",
         "UseDataCardOptions",
@@ -524,11 +525,11 @@
         "useDataCard"
       ],
       "hashes": {
-        "typeSurface": "a30b1143c96a26fe",
-        "outline": "ccb87c3612a1742a",
-        "snapshot": "24780a4a285707d1",
-        "outputMd": "991b2b604c7a0f9d",
-        "examples": "ad9ddffb0c26a7b3"
+        "typeSurface": "bb9e42b9103de926",
+        "outline": "c15287d3025446be",
+        "snapshot": "6947cf8b88e1e737",
+        "outputMd": "74dfe290161d43cd",
+        "examples": "ca977704e8b2e33e"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-card.md"]
@@ -2296,7 +2297,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "3f1e2b3916bc59ac"
+        "hash": "dd56653a312c3936"
       }
     },
     "app-shell-upgrade": {

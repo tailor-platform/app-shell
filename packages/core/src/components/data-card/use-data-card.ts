@@ -26,6 +26,15 @@ export function isDivider(field: DataCardFieldConfig<never>): field is FieldDivi
   return field.type === "divider";
 }
 
+/**
+ * A failed save keeps the card in edit mode with the user's changes so they
+ * can retry. The caller reports the failure (`setErrors`, a toast); log it
+ * rather than rethrow, as a rethrow would surface as an unhandled rejection.
+ */
+function reportSaveFailure(error: unknown) {
+  console.error("[DataCard] Save failed:", error);
+}
+
 const isEmptyValue = (value: unknown) => value === null || value === undefined || value === "";
 
 /**
@@ -47,17 +56,16 @@ export function getEditableFields<TData extends Record<string, unknown>>(
 
 /**
  * useDataCard — owns one record's values, unsaved changes and save lock for
- * a `DataCard`. Consumers own persistence: either the card's `onSave`, or a
- * page that commits several cards (and its line items) in one handler.
+ * a `DataCard`. Consumers own persistence: either `onSave`, or a page that
+ * commits several cards (and its line items) in one handler.
  *
  * @example
  * ```tsx
- * const details = useDataCard({ defaultData: order, fields });
- *
  * // The card saves itself
- * <DataCard value={details} title="Order details" onSave={saveDetails} />
+ * const details = useDataCard({ defaultData: order, fields, onSave: saveDetails });
+ * <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />
  *
- * // Or the page saves the whole document
+ * // Or, without `onSave`, the page saves the whole document
  * const save = async () => {
  *   const changes = await details.commitChanges();
  *   if (!changes) return; // a field is invalid; the card shows why
@@ -74,6 +82,7 @@ export function getEditableFields<TData extends Record<string, unknown>>(
 export function useDataCard<TData extends Record<string, unknown>>({
   fields,
   defaultData,
+  onSave,
 }: UseDataCardOptions<TData>): UseDataCardReturn<TData> {
   const t = useDataCardT();
   const [baseline, setBaseline] = React.useState(defaultData);
@@ -165,18 +174,52 @@ export function useDataCard<TData extends Record<string, unknown>>({
     setErrorsState({});
   };
 
+  const isDirty = Object.keys(getChanges()).length > 0;
+
+  const save = async (): Promise<boolean> => {
+    if (!onSave) throw new Error("[useDataCard] save needs the onSave option.");
+    if (lockRef.current) return false;
+    if (!isDirty) {
+      setIsEditing(false);
+      return true;
+    }
+    let changes: Partial<TData> | null;
+    try {
+      changes = await commitChanges();
+    } catch (error) {
+      reportSaveFailure(error);
+      return false;
+    }
+    if (changes == null) return false;
+    const next = { ...baseline, ...changes };
+    try {
+      const saved = await onSave(changes, next);
+      // A returned record (normalised by the server) becomes the saved one
+      replaceData(saved ?? next);
+      setIsEditing(false);
+      return true;
+    } catch (error) {
+      reportSaveFailure(error);
+      return false;
+    } finally {
+      lock(false);
+    }
+  };
+
   return {
     fields,
     data,
     savedData: baseline,
     isEditing,
     setEditing: setIsEditing,
-    isDirty: Object.keys(getChanges()).length > 0,
+    isDirty,
     getChanges,
     updateField,
     errors,
     setErrors: setErrorsState,
     isSaveLocked,
+    onSave,
+    save,
     commitChanges,
     replaceData,
     finishSave: () => lock(false),

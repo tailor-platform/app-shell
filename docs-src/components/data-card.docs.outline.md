@@ -2,14 +2,14 @@
 kind: code-backed
 slug: data-card
 title: DataCard
-description: One record's fields, shown and edited in place — fields keep their exact position between view and edit, saved per card or with the whole page
+description: One record's fields, shown and optionally edited in place — fields keep their exact position between view and edit, saved per card or with the whole page
 sources:
   - packages/core/src/components/data-card/**
 ---
 
 # DataCard
 
-`DataCard` shows the fields of one record and lets the user edit them in place. Fields are described once: the same display settings as [`DescriptionCard`](./description-card.md), plus an optional `edit` config. Both modes use the same grid, so pressing Edit swaps values for editors without moving any field.
+`DataCard` shows the fields of one record. Fields are described once, with the same display settings as [`DescriptionCard`](./description-card.md). Editing is opt-in: add an `edit` config to the fields that can change, and the card's buttons. Both modes use the same grid, so editing swaps values for editors without moving any field.
 
 `DataTable` presents many records; `DataCard` presents one. Its state lives in `useDataCard`, passed in as `value` — the same split as `useDataTable`.
 
@@ -23,19 +23,37 @@ import { DataCard, useDataCard } from "@tailor-platform/app-shell";
 
 <!-- example: basic-usage -->
 
-With `onSave`, the card shows Edit / Save / Cancel and saves only its own changes. Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry. Return the record as the server saved it (trimmed, recalculated) to make it the card's saved record.
+The card shows the record and has no buttons.
+
+## Actions
+
+`actions` puts buttons at the end of the header: a link, a menu, the standard editing buttons below, or several together in a fragment. They stay while the card is edited, and a button of your own never submits the card.
+
+## Editing
+
+<!-- example: editing -->
+
+Three things make a card editable:
+
+- an `edit` config on each field that can change;
+- `onSave` on `useDataCard`, which saves the changes;
+- `<DataCard.Actions />` in `actions`, which shows Edit, then Cancel and Save while editing. It shows no Edit button when no field can be edited.
+
+Save validates the fields, then calls `onSave` with the changed properties. An async `onSave` keeps the card in edit mode until it settles; a rejection keeps the user's changes so they can retry. Return the record as the server saved it (trimmed, recalculated) to make it the card's saved record.
+
+For buttons of your own, call the hook: `setEditing(true)` to start, `save()` to save, and `revert()` then `setEditing(false)` to cancel.
 
 ## Several cards that save themselves
 
 <!-- example: several-cards -->
 
-Each card saves only its own fields. Pass the other card's `isEditing` to `editDisabled` so one card is edited at a time. Pick "Tokyo Central" to see `validate` stop the save and show its message under the field.
+Each card saves only its own fields. Set `editable` to `false` while the other card is being edited, so one card is edited at a time. Pick "Tokyo Central" to see `validate` stop the save and show its message under the field.
 
 ## Saving the whole document
 
 <!-- example: document-save -->
 
-Leave `onSave` out when the page saves several cards — and its line items — together. The card then shows no buttons. The page calls `setEditing` on each hook, and on Save calls `commitChanges()` on each one: it validates, locks the card and returns the changed properties (or `null` when a field is invalid, releasing the lock). After persisting, call `replaceData` with the confirmed record and `finishSave()` to release the lock.
+Leave out `onSave` and `DataCard.Actions` when the page saves several cards — and its line items — together. The page calls `setEditing` on each hook, and on Save calls `commitChanges()` on each one: it validates, locks the card and returns the changed properties (or `null` when a field is invalid, releasing the lock). After persisting, call `replaceData` with the confirmed record and `finishSave()` to release the lock.
 
 Each card holds the whole record, but only its own fields change, so build the confirmed record from `savedData` plus every card's changes — not by spreading the cards' `data`, which would put other cards' old values back.
 
@@ -66,15 +84,11 @@ The editor kinds a field accepts follow its value type: `string` takes `text`, `
 | `canEdit`       | `(data) => boolean`                                          | Whether the field can be edited, checked against the saved record so an unsaved edit never adds or removes editors. When `false` it keeps its value and is left out of validation and of the changes |
 | `validate`      | `(value, data) => string \| null \| Promise<string \| null>` | Checks a changed value on save. Return a message to show it under the field and stop the save, or `null` when it's valid. For a server check, catch a failed request and return a message too        |
 
-When no field can be edited, the card has no Edit button, so a `DataCard` with only display fields shows a record that's never edited:
-
-<!-- example: display-only -->
-
 ## Keyboard and focus
 
 - Edit moves focus to the first editor.
-- Escape cancels (with `onSave`); an Escape that closes a popup only closes the popup.
-- Cancel and a successful save return focus to Edit; a failed validation moves it to the first invalid field.
+- With `onSave`, Escape cancels; an Escape that closes a popup only closes the popup. Without it the page decides when editing ends.
+- Cancel and a successful save return focus to Edit, or to the card's title when there's no Edit button; a failed validation moves it to the first invalid field.
 
 ## Layout
 
@@ -84,6 +98,6 @@ The label row and the value slot have a fixed height in both modes, and the titl
 
 ## Related
 
-- [`DescriptionCard`](./description-card.md) — the same display settings, for a card that's never edited
+- [`DescriptionCard`](./description-card.md) — the same display settings, without a hook
 - [`Grid`](./grid.md) — `columns={{ max }}` and `colSpan`
 - The [`forms`](../patterns/forms.md) pattern — for a whole record or a form with its own URL

@@ -153,7 +153,24 @@ export interface UseDataCardOptions<TData extends Record<string, unknown>> {
    * `replaceData`; remount the hook's owner to show another record.
    */
   defaultData: TData;
+  /**
+   * Saves this card on its own, from `save()` or the Save button of
+   * `DataCard.Actions`. Gets the changes and the saved record with them
+   * applied. A returned promise keeps the card in edit mode until it settles;
+   * a rejection keeps the user's changes so they can retry. Return the record
+   * as saved (for example normalised by the server) to make it the card's
+   * saved record.
+   *
+   * Leave it out for a card that is only displayed, or when the page saves
+   * the whole document with `commitChanges()`.
+   */
+  onSave?: DataCardSaveHandler<NoInfer<TData>>;
 }
+
+type DataCardSaveHandler<TData> = (
+  changes: Partial<TData>,
+  data: TData,
+) => void | TData | Promise<void | TData>;
 
 /**
  * State and lifecycle of one `DataCard`: the hook owns the record and its
@@ -184,6 +201,16 @@ export interface UseDataCardReturn<TData extends Record<string, unknown>> {
   setErrors: (errors: DataCardErrors) => void;
   /** Blocks edits while changes are prepared and saved. */
   readonly isSaveLocked: boolean;
+  /** The `onSave` option. */
+  readonly onSave?: DataCardSaveHandler<TData>;
+  /**
+   * Validates, calls `onSave` with the changes and leaves edit mode; with
+   * nothing changed it only leaves edit mode. For a save button of your own,
+   * as `DataCard.Actions` already calls it. Resolves to `false` when the card
+   * stays in edit mode: a field is invalid, `onSave` rejected (the error is
+   * logged), or a save is already running. Throws without `onSave`.
+   */
+  save: () => Promise<boolean>;
   /**
    * Locks, then validates required fields and runs `validate` for the
    * changed ones. Returns the changes and stays locked on success; returns
@@ -211,21 +238,20 @@ export interface DataCardProps<TData extends Record<string, unknown>> {
   /** The most columns to show, as `columns={{ max }}` on `Grid`. Default: `3`. */
   maxColumns?: 1 | 2 | 3 | 4;
   /**
-   * Saves this card on its own. When set, the card shows Edit / Save /
-   * Cancel and handles Escape; Save calls `commitChanges()`, then `onSave`
-   * with the changes and the saved record with them applied. A returned
-   * promise keeps the card in edit mode until it settles; a rejection keeps
-   * the user's changes so they can retry. Return the record as saved (for
-   * example normalised by the server) to make it the card's saved record.
-   *
-   * Leave it out when the page saves the whole document: the card shows no
-   * buttons and the page drives `setEditing` and `commitChanges`.
+   * Buttons at the end of the header: `<DataCard.Actions />` for the standard
+   * Edit / Save / Cancel, your own, or both. Default: none.
    */
-  onSave?: (changes: Partial<TData>, data: TData) => void | TData | Promise<void | TData>;
-  /** Disables the Edit button, e.g. while another card is being edited. */
-  editDisabled?: boolean;
+  actions?: ReactNode;
   /** Additional CSS classes */
   className?: string;
   /** Inline styles */
   style?: CSSProperties;
+}
+
+/** Props for `DataCard.Actions`. */
+export interface DataCardActionsProps {
+  /** Whether Edit is enabled, e.g. `false` while another card is being edited. Default: `true`. */
+  editable?: boolean;
+  /** Whether Save is enabled. Cancel stays available. Default: `true`. */
+  savable?: boolean;
 }

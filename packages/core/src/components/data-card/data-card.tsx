@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { Button } from "../button";
 import { Card } from "../card";
 import { Field } from "../field";
 import { Grid } from "../grid";
@@ -9,7 +8,7 @@ import { Tooltip } from "../tooltip";
 import { getNestedValue, renderField } from "../description-card/field-renderers";
 import { LabelTooltip } from "../description-card/label-tooltip";
 import { FieldEditor } from "./editors";
-import { useDataCardT } from "./i18n";
+import { DataCardActions, DataCardContext } from "./data-card-actions";
 import { getEditableFields, isDivider, type EditableFieldView } from "./use-data-card";
 import type { DataCardField, DataCardProps } from "./types";
 
@@ -24,7 +23,8 @@ import type { DataCardField, DataCardProps } from "./types";
 // - the label row has a fixed height whatever it holds (label, required
 //   marker, tooltip);
 // - view values sit in `ValueSlot`, which reserves an input's height;
-// - the header's action area has a fixed height and the title never wraps.
+// - the header reserves the height of the standard buttons and the title
+//   never wraps.
 //
 // Multi-line editors (a textarea) grow their own cell; put them last.
 // ============================================================================
@@ -33,8 +33,11 @@ const LABEL_ROW = "astw:flex astw:h-5 astw:min-w-0 astw:items-center astw:gap-1"
 
 type AnyField = DataCardField<Record<string, unknown>>;
 
-/** Where focus goes once a mode switch the user started has rendered. */
-type FocusTarget = "fields" | "edit" | "save" | "error";
+/**
+ * Where focus goes after a mode switch the user made in this card: into the
+ * fields when editing starts, or to wherever the card settled afterwards.
+ */
+type FocusRequest = { to: "fields" | "settled" };
 
 const FOCUSABLE = 'input, select, textarea, button, [tabindex], [contenteditable="true"]';
 
@@ -48,15 +51,6 @@ function focusable(root: HTMLElement | null, within?: string): HTMLElement | und
       !element.matches(':disabled, input[type="hidden"]') &&
       !element.closest('[aria-hidden="true"], [data-slot="label-tooltip"]'),
   );
-}
-
-/**
- * A failed save keeps the card in edit mode with the user's changes so they
- * can retry. The caller reports the failure (`setErrors`, a toast); log it
- * rather than rethrow, as a rethrow would surface as an unhandled rejection.
- */
-function reportSaveFailure(error: unknown) {
-  console.error("[DataCard] Save failed:", error);
 }
 
 // ============================================================================
@@ -155,21 +149,21 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
 // ============================================================================
 
 /**
- * DataCard — One record's fields, shown and edited in place.
+ * DataCard — One record's fields, shown and, when you opt in, edited in place.
  *
  * Fields are described once, with `DescriptionCard`'s display settings plus
- * an optional `edit` config, and the same grid serves both modes: pressing
- * Edit swaps values for editors without moving any field. State lives in
+ * an optional `edit` config, and the same grid serves both modes: editing
+ * swaps values for editors without moving any field. State lives in
  * {@link useDataCard}, passed in as `value`.
  *
- * - With `onSave`, the card shows Edit / Save / Cancel and saves only itself.
- *   It has no Edit button when no field can be edited.
- * - Without `onSave`, the card shows no buttons: the page drives
- *   `setEditing` and `commitChanges`, so header cards and line items can be
- *   saved together.
+ * - On its own the card shows the record, with no buttons. Put any in
+ *   `actions`.
+ * - `<DataCard.Actions />` in `actions` adds the standard Edit / Save /
+ *   Cancel, for a card that saves itself through the hook's `onSave`.
+ * - Without `onSave`, the page drives `setEditing` and `commitChanges`, so
+ *   header cards and line items can be saved together.
  *
- * Edit moves focus to the first editor; Cancel, Escape and a successful
- * save return it to Edit. A rejected `onSave` keeps the user's changes.
+ * With `onSave`, Escape cancels editing.
  *
  * @example
  * ```tsx
@@ -183,97 +177,78 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
  *       edit: { editorType: "combobox", editorOptions: { options: warehouses, required: true } },
  *     },
  *   ],
+ *   onSave: saveDetails,
  * });
  *
- * <DataCard value={details} title="Order details" onSave={saveDetails} />
+ * // Display only
+ * <DataCard value={details} title="Order details" />
+ *
+ * // With Edit / Save / Cancel
+ * <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />
  * ```
  */
-export function DataCard<TData extends Record<string, unknown>>({
+function DataCardRoot<TData extends Record<string, unknown>>({
   value: card,
   title,
   maxColumns = 3,
-  onSave,
-  editDisabled = false,
+  actions,
   className,
   style,
 }: DataCardProps<TData>) {
-  const t = useDataCardT();
-  const { data, isEditing: editing, isSaveLocked: locked, errors } = card;
+  const { data, isEditing: editing, isSaveLocked: locked, errors, onSave } = card;
   const record = data as Record<string, unknown>;
   const editable = getEditableFields(card.fields, card.savedData);
   const editorFor = new Map(editable.map((field) => [field.key, field]));
-  const hasActions = onSave != null && (editing || editable.length > 0);
 
+  const formId = React.useId();
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
   const fieldsRef = React.useRef<HTMLDivElement>(null);
-  const editButtonRef = React.useRef<HTMLButtonElement>(null);
-  const saveButtonRef = React.useRef<HTMLButtonElement>(null);
-  // Set by the card's own buttons and Escape, so a mode switch from outside
-  // (a page-level Edit) leaves focus where it is. The element to focus only
-  // exists once the new mode has rendered, so the effect moves it after that.
-  const focusAfterSwitch = React.useRef<FocusTarget | null>(null);
+  // Requested by the card's own controls and Escape, so a mode switch from
+  // outside (a page-level Edit) leaves focus where it is. The element to focus
+  // only exists once the new mode has rendered, so an effect moves it then.
+  const [focusRequest, setFocusRequest] = React.useState<FocusRequest | null>(null);
 
   React.useEffect(() => {
-    const target = focusAfterSwitch.current;
-    if (target == null || locked) return;
-    focusAfterSwitch.current = null;
-    if (target === "fields" && editing) {
+    const root = rootRef.current;
+    if (focusRequest == null || root == null) return;
+    if (focusRequest.to === "fields") {
       focusable(fieldsRef.current)?.focus();
-    } else if (target === "error" && editing) {
-      focusable(fieldsRef.current, "[data-data-card-field][data-invalid]")?.focus();
-    } else if (target === "edit" && !editing) {
-      editButtonRef.current?.focus();
-    } else if (target === "save" && editing) {
-      // Save was disabled while saving, which drops focus.
-      const active = rootRef.current?.ownerDocument.activeElement;
-      if (active == null || active === active.ownerDocument.body) saveButtonRef.current?.focus();
+    } else if (root.dataset.mode === "view") {
+      const edit = root.querySelector<HTMLButtonElement>('[data-slot="data-card-edit"]');
+      // Without a usable Edit button, the title keeps focus in the card
+      (edit && !edit.disabled ? edit : titleRef.current)?.focus();
+    } else {
+      const invalid = focusable(fieldsRef.current, "[data-data-card-field][data-invalid]");
+      const active = root.ownerDocument.activeElement;
+      if (invalid) {
+        invalid.focus();
+      } else if (active == null || active === root.ownerDocument.body) {
+        // Save was disabled while saving, which drops focus
+        root.querySelector<HTMLElement>('[data-slot="data-card-save"]')?.focus();
+      }
     }
-  }, [editing, locked, errors]);
+  }, [focusRequest]);
 
-  const switchMode = (next: boolean) => {
-    focusAfterSwitch.current = next ? "fields" : "edit";
-    card.setEditing(next);
+  const startEditing = () => {
+    card.setEditing(true);
+    setFocusRequest({ to: "fields" });
   };
 
   const cancel = () => {
     card.revert();
-    switchMode(false);
+    card.setEditing(false);
+    setFocusRequest({ to: "settled" });
   };
 
   const save = async () => {
-    if (!onSave || locked) return;
-    if (!card.isDirty) {
-      switchMode(false);
-      return;
-    }
-    // Set before committing: the failed commit's render may land before
-    // `commitChanges` resolves here. The effect waits while the card is locked.
-    focusAfterSwitch.current = "error";
-    let changes: Partial<TData> | null;
-    try {
-      changes = await card.commitChanges();
-    } catch (error) {
-      focusAfterSwitch.current = null;
-      reportSaveFailure(error);
-      return;
-    }
-    if (changes == null) return;
-    focusAfterSwitch.current = null;
-    const next = { ...card.savedData, ...changes };
-    try {
-      const saved = await onSave(changes, next);
-      // A returned record (normalised by the server) becomes the saved one
-      card.replaceData(saved ?? next);
-      switchMode(false);
-    } catch (error) {
-      focusAfterSwitch.current = "save";
-      reportSaveFailure(error);
-    } finally {
-      card.finishSave();
-    }
+    if (locked) return;
+    await card.save();
+    setFocusRequest({ to: "settled" });
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // Without `onSave` the page owns the edit session, so one card can't leave it
     if (event.key !== "Escape" || !onSave || !editing || locked) return;
     // A control that handles Escape itself (closing a Combobox list) marks it
     // handled. React also bubbles events out of portals, so an Escape in a
@@ -290,76 +265,32 @@ export function DataCard<TData extends Record<string, unknown>>({
     else sections[sections.length - 1].push(config as AnyField);
   }
 
-  const body = (
-    <>
-      {/* Header — one line, with an action area of fixed height */}
-      <div className="astw:flex astw:items-center astw:justify-between astw:gap-4 astw:px-6 astw:py-6">
-        <Text.h3
-          variant="heading-md"
-          className="astw:min-w-0 astw:truncate astw:leading-none"
-          data-slot="data-card-title"
-        >
-          {title}
-        </Text.h3>
-        {hasActions && (
-          <div className="astw:flex astw:h-8 astw:shrink-0 astw:items-center astw:gap-2">
-            {editing ? (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={locked}
-                  onClick={cancel}
-                >
-                  {t("cancel")}
-                </Button>
-                <Button ref={saveButtonRef} type="submit" size="sm" disabled={locked}>
-                  {t("save")}
-                </Button>
-              </>
-            ) : (
-              <Button
-                ref={editButtonRef}
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={editDisabled}
-                onClick={() => switchMode(true)}
-              >
-                {t("edit")}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* Fields — one grid per section, the same in both modes */}
-      <div ref={fieldsRef} className="astw:flex astw:flex-col astw:gap-4 astw:px-6 astw:pb-6">
-        {sections.map((fields, index) => (
-          <React.Fragment key={index}>
-            {index > 0 && <hr className="astw:h-px astw:border-none astw:bg-border" />}
-            <Grid columns={{ max: maxColumns }} gapX={6} gapY={4}>
-              {fields.map((field, fieldIndex) => (
-                <Grid.Item key={`${field.key}-${fieldIndex}`} colSpan={field.colSpan}>
-                  <FieldCell
-                    field={field}
-                    data={record}
-                    editor={editorFor.get(field.key)}
-                    editing={editing}
-                    locked={locked}
-                    error={errors[field.key]}
-                    onChange={(next) =>
-                      card.updateField(field.key as keyof TData & string, next as never)
-                    }
-                  />
-                </Grid.Item>
-              ))}
-            </Grid>
-          </React.Fragment>
-        ))}
-      </div>
-    </>
+  // One grid per section, the same in both modes
+  const fieldSections = (
+    <div ref={fieldsRef} className="astw:flex astw:flex-col astw:gap-4 astw:px-6 astw:pb-6">
+      {sections.map((fields, index) => (
+        <React.Fragment key={index}>
+          {index > 0 && <hr className="astw:h-px astw:border-none astw:bg-border" />}
+          <Grid columns={{ max: maxColumns }} gapX={6} gapY={4}>
+            {fields.map((field, fieldIndex) => (
+              <Grid.Item key={`${field.key}-${fieldIndex}`} colSpan={field.colSpan}>
+                <FieldCell
+                  field={field}
+                  data={record}
+                  editor={editorFor.get(field.key)}
+                  editing={editing}
+                  locked={locked}
+                  error={errors[field.key]}
+                  onChange={(next) =>
+                    card.updateField(field.key as keyof TData & string, next as never)
+                  }
+                />
+              </Grid.Item>
+            ))}
+          </Grid>
+        </React.Fragment>
+      ))}
+    </div>
   );
 
   return (
@@ -373,20 +304,53 @@ export function DataCard<TData extends Record<string, unknown>>({
         style={style}
         onKeyDown={handleKeyDown}
       >
+        <div className="astw:flex astw:items-center astw:justify-between astw:gap-4 astw:px-6 astw:py-6">
+          <Text.h3
+            ref={titleRef}
+            tabIndex={-1}
+            variant="heading-md"
+            className="astw:min-w-0 astw:truncate astw:leading-none astw:outline-none"
+            data-slot="data-card-title"
+          >
+            {title}
+          </Text.h3>
+          {actions != null && (
+            <div className="astw:flex astw:min-h-8 astw:shrink-0 astw:items-center astw:gap-2">
+              <DataCardContext.Provider
+                value={{
+                  formId,
+                  editing,
+                  locked,
+                  hasEditableFields: editable.length > 0,
+                  canSave: onSave != null,
+                  startEditing,
+                  cancel,
+                }}
+              >
+                {actions}
+              </DataCardContext.Provider>
+            </div>
+          )}
+        </div>
         {onSave ? (
+          // Around the fields only: a button or dialog in `actions` must not
+          // submit it. The standard Save points here with its `form` attribute.
           <form
+            id={formId}
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
               void save();
             }}
           >
-            {body}
+            {fieldSections}
           </form>
         ) : (
-          body
+          fieldSections
         )}
       </Card.Root>
     </Tooltip.Provider>
   );
 }
+
+export const DataCard = Object.assign(DataCardRoot, { Actions: DataCardActions });

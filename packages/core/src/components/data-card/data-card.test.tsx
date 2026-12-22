@@ -5,7 +5,12 @@ import userEvent from "@testing-library/user-event";
 import { createAppShellWrapper } from "../../../tests/test-utils";
 import { DataCard } from "./data-card";
 import { useDataCard } from "./use-data-card";
-import type { DataCardFieldConfig, DataCardProps, UseDataCardReturn } from "./types";
+import type {
+  DataCardFieldConfig,
+  DataCardProps,
+  UseDataCardOptions,
+  UseDataCardReturn,
+} from "./types";
 
 afterEach(() => {
   cleanup();
@@ -47,6 +52,7 @@ type HarnessProps = Partial<Omit<DataCardProps<Order>, "value">> & {
   fields?: DataCardFieldConfig<Order>[];
   data?: Order;
   editing?: boolean;
+  onSave?: UseDataCardOptions<Order>["onSave"];
   cardRef?: React.RefObject<UseDataCardReturn<Order> | null>;
 };
 
@@ -54,10 +60,13 @@ function OrderCard({
   fields = FIELDS,
   data = ORDER,
   editing = false,
+  onSave,
+  // The standard buttons for a card that saves itself
+  actions = onSave && <DataCard.Actions />,
   cardRef,
   ...props
 }: HarnessProps) {
-  const card = useDataCard({ defaultData: data, fields });
+  const card = useDataCard({ defaultData: data, fields, onSave });
   const [started] = React.useState(() => editing);
   React.useLayoutEffect(() => {
     if (started) card.setEditing(true);
@@ -65,7 +74,7 @@ function OrderCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (cardRef) cardRef.current = card;
-  return <DataCard value={card} title="Order details" {...props} />;
+  return <DataCard value={card} title="Order details" actions={actions} {...props} />;
 }
 
 const renderCard = (ui: React.ReactElement, locale = "en") =>
@@ -168,9 +177,46 @@ describe("DataCard", () => {
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
   });
 
-  it("shows no buttons without onSave", () => {
-    renderCard(<OrderCard />);
+  it("shows no Edit button without actions", () => {
+    renderCard(<OrderCard onSave={() => {}} actions={null} />);
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+  });
+
+  it("shows custom actions beside the standard ones", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    const onPrint = vi.fn();
+    renderCard(
+      <OrderCard
+        onSave={onSave}
+        actions={
+          <>
+            {/* No `type`: a plain button must not submit the card */}
+            {/* eslint-disable-next-line react/button-has-type */}
+            <button onClick={onPrint}>Print</button>
+            <DataCard.Actions />
+          </>
+        }
+      />,
+    );
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Print"));
+    expect(onPrint).toHaveBeenCalledTimes(1);
+    expect(onSave).not.toHaveBeenCalled();
+    expect(button("Save")).toBeDefined();
+  });
+
+  it("offers Edit and Cancel but no Save without onSave", async () => {
+    const user = userEvent.setup();
+    renderCard(<OrderCard actions={<DataCard.Actions />} />);
+    await user.click(button("Edit"));
+    expect(button("Cancel")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+
+  it("rejects DataCard.Actions outside a card", () => {
+    expect(() => renderCard(<DataCard.Actions />)).toThrow(/within the actions of a DataCard/);
   });
 
   it("shows a dash for an empty value", () => {
@@ -414,9 +460,39 @@ describe("DataCard", () => {
     expect(screen.queryByText("Warehouse is closed.")).toBeNull();
   });
 
-  it("disables Edit when editDisabled is set", () => {
-    renderCard(<OrderCard onSave={() => {}} editDisabled />);
+  it("disables Edit when editable is false", () => {
+    renderCard(<OrderCard onSave={() => {}} actions={<DataCard.Actions editable={false} />} />);
     expect((button("Edit") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("blocks saving but not Cancel when savable is false", async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn();
+    renderCard(<OrderCard onSave={onSave} actions={<DataCard.Actions savable={false} />} />);
+    await user.click(button("Edit"));
+    await user.type(control("Ship to"), "!");
+    await user.click(button("Save"));
+    expect(onSave).not.toHaveBeenCalled();
+    expect((button("Save") as HTMLButtonElement).disabled).toBe(true);
+    await user.click(button("Cancel"));
+    expect(screen.getByText("Osaka DC")).toBeDefined();
+  });
+
+  it("moves focus to the title on Escape when there is no Edit button", async () => {
+    const user = userEvent.setup();
+    renderCard(<OrderCard onSave={() => {}} actions={null} editing />);
+    await user.type(control("Ship to"), "!");
+    await user.keyboard("{Escape}");
+    expect(screen.getByText("Osaka DC")).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Order details" }));
+  });
+
+  it("leaves Escape to the page without onSave", async () => {
+    const user = userEvent.setup();
+    renderCard(<OrderCard editing />);
+    await user.type(control("Ship to"), "!");
+    await user.keyboard("{Escape}");
+    expect(control("Ship to").value).toBe("Osaka DC!");
   });
 });
 
@@ -454,6 +530,29 @@ describe("useDataCard", () => {
     expect(cardRef.current!.isSaveLocked).toBe(false);
     expect(cardRef.current!.isDirty).toBe(false);
     expect(screen.getByText("Kobe DC")).toBeDefined();
+  });
+
+  it("saves from a page's own button with save()", async () => {
+    const cardRef = React.createRef<UseDataCardReturn<Order>>();
+    const onSave = vi.fn();
+    renderCard(<OrderCard cardRef={cardRef} onSave={onSave} actions={null} editing />);
+
+    act(() => cardRef.current!.updateField("shipTo", ""));
+    await act(async () => expect(await cardRef.current!.save()).toBe(false));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(cardRef.current!.isEditing).toBe(true);
+
+    act(() => cardRef.current!.updateField("shipTo", "Kobe DC"));
+    await act(async () => expect(await cardRef.current!.save()).toBe(true));
+    expect(onSave).toHaveBeenCalledWith({ shipTo: "Kobe DC" }, expect.anything());
+    expect(cardRef.current!.isEditing).toBe(false);
+    expect(cardRef.current!.savedData.shipTo).toBe("Kobe DC");
+  });
+
+  it("rejects save() without onSave", async () => {
+    const cardRef = React.createRef<UseDataCardReturn<Order>>();
+    renderCard(<OrderCard cardRef={cardRef} />);
+    await expect(cardRef.current!.save()).rejects.toThrow(/needs the onSave option/);
   });
 
   it("returns null and releases the lock when a field is invalid", async () => {
@@ -554,7 +653,7 @@ describe("DataCard editors", () => {
         defaultData: { due: "2026-11-04" },
         fields: [{ key: "due", label: "Due", edit: { editorType: "date" } }],
       });
-      return <DataCard value={card} title="Dates" onSave={() => {}} />;
+      return <DataCard value={card} title="Dates" actions={<DataCard.Actions />} />;
     }
     renderCard(<DatedCard />);
     await user.click(button("Edit"));

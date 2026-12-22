@@ -192,6 +192,7 @@ export {
   DataCard,
   useDataCard,
   type DataCardProps,
+  type DataCardActionsProps,
   type DataCardFieldConfig,
   type UseDataCardOptions,
   type UseDataCardReturn,

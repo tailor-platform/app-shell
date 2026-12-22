@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { DataCard, useDataCard } from "@tailor-platform/app-shell";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 const RECORD = { a: "A", b: "B", c: "C", d: "D", wide: "Wide", notes: "Notes" };
 const FIELDS = [
@@ -56,5 +57,36 @@ describe("DataCard columns", () => {
     const [wide, notes] = Array.from(grid.children, (cell) => cell.getBoundingClientRect().width);
     expect(wide).toBeCloseTo(track * span + gap * (span - 1), 0);
     expect(notes).toBeCloseTo(grid.clientWidth, 0);
+  });
+});
+
+// Needs the browser's own Enter: Testing Library's doesn't follow a Save button
+// linked with the `form` attribute.
+describe("DataCard Enter to save", () => {
+  function EditCard({ onSave, savable }: { onSave: () => void; savable: boolean }) {
+    const card = useDataCard({
+      defaultData: RECORD,
+      fields: [
+        { key: "a", label: "Field A", edit: { editorType: "text" } },
+        { key: "b", label: "Field B", edit: { editorType: "text" } },
+      ],
+      onSave,
+    });
+    return <DataCard value={card} title="Data" actions={<DataCard.Actions savable={savable} />} />;
+  }
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])("with savable=%s saves %i time(s)", async (savable, times) => {
+    const onSave = vi.fn();
+    render(<EditCard onSave={onSave} savable={savable} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+    const [input] = screen.getAllByRole<HTMLInputElement>("textbox");
+    await userEvent.type(input, "!");
+    await userEvent.keyboard("{Enter}");
+    if (times > 0) await waitFor(() => expect(onSave).toHaveBeenCalledTimes(times));
+    else await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(onSave).toHaveBeenCalledTimes(times);
   });
 });

@@ -162,17 +162,17 @@ describe("DataCard types", () => {
     expectTypeOf(fields).toBeArray();
   });
 
-  it("types the hook's changes and the card's onSave", () => {
-    const card = useDataCard({ defaultData: order, fields: [] });
-    expectTypeOf(card.getChanges()).toEqualTypeOf<Partial<Order>>();
-    expectTypeOf(card.commitChanges()).resolves.toEqualTypeOf<Partial<Order> | null>();
-    <DataCard
-      value={card}
-      title="Order"
-      onSave={(changes, data) => {
+  it("types the hook's changes and onSave", () => {
+    const card = useDataCard({
+      defaultData: order,
+      fields: [],
+      onSave: (changes, data) => {
         expectTypeOf(changes).toEqualTypeOf<Partial<Order>>();
         expectTypeOf(data).toEqualTypeOf<Order>();
-      }}
-    />;
+      },
+    });
+    expectTypeOf(card.getChanges()).toEqualTypeOf<Partial<Order>>();
+    expectTypeOf(card.commitChanges()).resolves.toEqualTypeOf<Partial<Order> | null>();
+    <DataCard value={card} title="Order" actions={<DataCard.Actions editable savable />} />;
   });
 });

@@ -27,6 +27,27 @@ const WAREHOUSES = [
   { value: "tokyo", label: "Tokyo Central" },
 ];
 
+const SUMMARY_FIELDS: DataCardFieldConfig<Order>[] = [
+  {
+    key: "status",
+    label: "Status",
+    type: "badge",
+    meta: { tooltip: "Changes as the order moves through approval." },
+  },
+  { key: "supplier", label: "Supplier" },
+  {
+    key: "shipTo",
+    label: "Ship to",
+    render: (order) => WAREHOUSES.find((w) => w.value === order.shipTo)?.label,
+  },
+  { key: "quantity", label: "Quantity" },
+];
+
+export function BasicUsage() {
+  const summary = useDataCard({ defaultData: ORDER, fields: SUMMARY_FIELDS });
+  return <DataCard value={summary} title="Order details" maxColumns={4} />;
+}
+
 const FIELDS: DataCardFieldConfig<Order>[] = [
   {
     key: "status",
@@ -50,9 +71,9 @@ async function saveOrder(changes: Partial<Order>) {
   console.info("save", changes);
 }
 
-export function BasicUsage() {
-  const details = useDataCard({ defaultData: ORDER, fields: FIELDS });
-  return <DataCard value={details} title="Order details" onSave={saveOrder} />;
+export function Editing() {
+  const details = useDataCard({ defaultData: ORDER, fields: FIELDS, onSave: saveOrder });
+  return <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />;
 }
 
 export function DocumentSave() {
@@ -123,38 +144,20 @@ const SHIPPING_FIELDS: DataCardFieldConfig<Order>[] = [
 ];
 
 export function SeveralCards() {
-  const details = useDataCard({ defaultData: ORDER, fields: DETAIL_FIELDS });
-  const shipping = useDataCard({ defaultData: ORDER, fields: SHIPPING_FIELDS });
+  const details = useDataCard({ defaultData: ORDER, fields: DETAIL_FIELDS, onSave: saveOrder });
+  const shipping = useDataCard({ defaultData: ORDER, fields: SHIPPING_FIELDS, onSave: saveOrder });
   return (
     <div className="flex flex-col gap-4">
       <DataCard
         value={details}
         title="Order details"
-        editDisabled={shipping.isEditing}
-        onSave={saveOrder}
+        actions={<DataCard.Actions editable={!shipping.isEditing} />}
       />
       <DataCard
         value={shipping}
         title="Shipping"
-        editDisabled={details.isEditing}
-        onSave={saveOrder}
+        actions={<DataCard.Actions editable={!details.isEditing} />}
       />
     </div>
   );
-}
-
-const SUMMARY_FIELDS: DataCardFieldConfig<Order>[] = [
-  { key: "status", label: "Status", type: "badge" },
-  { key: "supplier", label: "Supplier" },
-  {
-    key: "shipTo",
-    label: "Ship to",
-    render: (order) => WAREHOUSES.find((w) => w.value === order.shipTo)?.label,
-  },
-  { key: "quantity", label: "Quantity" },
-];
-
-export function DisplayOnly() {
-  const summary = useDataCard({ defaultData: ORDER, fields: SUMMARY_FIELDS });
-  return <DataCard value={summary} title="Summary" maxColumns={4} />;
 }

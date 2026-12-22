@@ -28,7 +28,7 @@ type OrderLine = {
 const previewValue = (_key: string, value: unknown) =>
   value === undefined ? "[undefined]" : value;
 
-const validateQuantity = async (_row: Readonly<OrderLine>, value: number | null) => {
+const validateQuantity = async (value: number | null) => {
   await new Promise((resolve) => setTimeout(resolve, 200));
   if (value === null || !Number.isSafeInteger(value) || value <= 0) {
     throw new CellEditError("Quantity must be a positive safe integer.");

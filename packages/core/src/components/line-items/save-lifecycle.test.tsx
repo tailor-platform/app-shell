@@ -235,7 +235,7 @@ describe("LineItems save lifecycle", () => {
   });
 
   it("keeps partial successful commits and rejected drafts, then retries", async () => {
-    const check = vi.fn((_row: Readonly<Row>, value: number | null) => {
+    const check = vi.fn((value: number | null) => {
       if (value === null || value <= 0) throw new CellEditError("Positive only");
     });
     const editor = setup([

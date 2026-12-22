@@ -14,7 +14,7 @@ function deferred() {
   return { promise, resolve, reject };
 }
 function setup(
-  check?: (row: Readonly<Row>, value: string | null) => void | Promise<void>,
+  check?: (value: string | null, row: Readonly<Row>) => void | Promise<void>,
   error?: NonNullable<LineItemsColumn<Row>["edit"]>["error"],
 ) {
   const columns: LineItemsColumn<Row>[] = [
@@ -121,8 +121,8 @@ describe("document-owned cell editing", () => {
     expect(session.getState()).toEqual({ status: "idle" });
     expect(store.getSnapshot()[0]).toMatchObject({ name: "Confirmed", quantity: 2 });
     expect(check).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "First", quantity: 1 }),
       "Confirmed",
+      expect.objectContaining({ name: "First", quantity: 1 }),
     );
     expect(listener).toHaveBeenCalledTimes(2);
   });
@@ -315,7 +315,7 @@ describe("document-owned cell editing", () => {
     expect(after).not.toHaveBeenCalled();
     confirm("Next");
     expect(store.getSnapshot()[0].name).toBe("Next");
-    expect(after).toHaveBeenCalledWith(expect.objectContaining({ name: "Pending" }), "Next");
+    expect(after).toHaveBeenCalledWith("Next", expect.objectContaining({ name: "Pending" }));
   });
 
   it("retains a rejected callback draft without adopting data or publishing a row snapshot", async () => {
@@ -358,7 +358,7 @@ describe("document-owned cell editing", () => {
     expect(session.getState()).toBe(draft);
     expect(store.getSnapshot()).toBe(snapshot);
     confirm("Confirmed");
-    expect(before).toHaveBeenCalledWith(snapshot[0], "Confirmed");
+    expect(before).toHaveBeenCalledWith("Confirmed", snapshot[0]);
     expect(after).not.toHaveBeenCalled();
   });
 
@@ -372,7 +372,7 @@ describe("document-owned cell editing", () => {
     expect(session.getState()).toBe(draft);
     expect(store.getSnapshot()).toBe(snapshot);
     confirm("Confirmed");
-    expect(check).toHaveBeenCalledWith(snapshot[0], "Confirmed");
+    expect(check).toHaveBeenCalledWith("Confirmed", snapshot[0]);
   });
 
   it("preserves a draft on display-only configuration changes", () => {
@@ -435,7 +435,7 @@ describe("document-owned cell editing", () => {
         expect(store.getSnapshot()).toBe(initial);
         expect(store.isDirty()).toBe(false);
         expect(listener).not.toHaveBeenCalled();
-        expect(check).toHaveBeenCalledExactlyOnceWith(initial[0], "Candidate");
+        expect(check).toHaveBeenCalledExactlyOnceWith("Candidate", initial[0]);
 
         const error = new Error("Rejected");
         if (outcome === "resolve") request.resolve();

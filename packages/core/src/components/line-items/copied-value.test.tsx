@@ -58,8 +58,8 @@ it.each(["spread", "assign"] as const)(
     expect(restored.value).toBe("Retained");
     fireEvent.keyDown(restored, { key: "Enter" });
     expect(check).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ name: "Initial" }),
       "Retained",
+      expect.objectContaining({ name: "Initial" }),
     );
     expect(value.lines[0].name).toBe("Retained");
     expect(value.isDirty).toBe(true);

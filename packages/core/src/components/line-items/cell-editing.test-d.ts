@@ -27,7 +27,7 @@ test("cell editors retain property-specific nullable output and row callback typ
     accessorKey: "name",
     edit: {
       editorType: "text",
-      validate: (row, value) => {
+      validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
         expectTypeOf(value).toEqualTypeOf<string | null>();
       },
@@ -41,7 +41,7 @@ test("cell editors retain property-specific nullable output and row callback typ
     accessorKey: "quantity",
     edit: {
       editorType: "number",
-      validate: async (_row, value) => {
+      validate: async (value) => {
         expectTypeOf(value).toEqualTypeOf<number | null>();
       },
     },
@@ -131,7 +131,7 @@ test("fixed choices and confirmation values follow nullable string enum properti
       editorType: "combobox",
       // A partial choice list does not narrow the callback's property-based value type.
       editorOptions: { options: [{ value: "draft", label: "Draft" }] },
-      validate: (row, value) => {
+      validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<EnumRow>>();
         expectTypeOf(value).toEqualTypeOf<EnumRow["status"]>();
       },
@@ -181,7 +181,7 @@ test("public editor settings and confirmation values follow the concrete editors
   >;
   type ConfirmedValue<K extends LineItemsEditor<Row, unknown>["editorType"]> = Parameters<
     NonNullable<PublicEditor<K>["validate"]>
-  >[1];
+  >[0];
 
   expectTypeOf<ConfirmedValue<"text">>().toEqualTypeOf<CellEditorOutput<typeof textEditor>>();
   expectTypeOf<ConfirmedValue<"number">>().toEqualTypeOf<CellEditorOutput<typeof numberEditor>>();

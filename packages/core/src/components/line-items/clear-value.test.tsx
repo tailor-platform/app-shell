@@ -85,8 +85,8 @@ describe("LineItems Clear policy", () => {
       await clear(kind, view.user);
       expect(resolve).toHaveBeenCalledTimes(1);
       expect(check).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ value: initialValue(kind) }),
         undefined,
+        expect.objectContaining({ value: initialValue(kind) }),
       );
       expect(view.value.lines[0].value).toBeUndefined();
       expect(Object.hasOwn(view.value.lines[0], "value")).toBe(true);
@@ -100,7 +100,7 @@ describe("LineItems Clear policy", () => {
       const check = vi.fn();
       const view = setup({ ...editor(kind), validate: check }, initialValue(kind));
       await clear(kind, view.user);
-      expect(check).toHaveBeenCalledExactlyOnceWith(expect.anything(), null);
+      expect(check).toHaveBeenCalledExactlyOnceWith(null, expect.anything());
       expect(view.value.lines[0].value).toBeNull();
     },
   );
@@ -203,7 +203,7 @@ describe("LineItems Clear policy", () => {
     const check = vi.fn();
     const view = setup({ ...editor(kind, () => empty), validate: check }, initialValue(kind));
     await clear(kind, view.user);
-    expect(check).toHaveBeenCalledExactlyOnceWith(expect.anything(), empty);
+    expect(check).toHaveBeenCalledExactlyOnceWith(empty, expect.anything());
     expect(view.value.lines[0].value).toBe(empty);
   });
 
@@ -223,7 +223,7 @@ describe("LineItems Clear policy", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     view.rerender();
     expect(resolve).toHaveBeenCalledTimes(1);
-    expect(check).toHaveBeenCalledExactlyOnceWith(expect.anything(), undefined);
+    expect(check).toHaveBeenCalledExactlyOnceWith(undefined, expect.anything());
     expect(view.value.lines[0].value).toBe(2);
     expect(view.value.isDirty).toBe(false);
     await act(async () => {
@@ -247,7 +247,7 @@ describe("LineItems Clear policy", () => {
       expect(resolve).not.toHaveBeenCalled();
       await clear(kind, view.user);
       expect(resolve).toHaveBeenCalledTimes(1);
-      expect(check).toHaveBeenCalledExactlyOnceWith(expect.anything(), "2026-12-01");
+      expect(check).toHaveBeenCalledExactlyOnceWith("2026-12-01", expect.anything());
       expect(view.value.lines[0].value).toBeUndefined();
       expect(document.querySelector('[data-slot="line-items-cell-confirming"]')).not.toBeNull();
       await act(async () => {

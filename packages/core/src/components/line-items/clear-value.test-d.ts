@@ -18,7 +18,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
       edit: {
         editorType: "text",
         clearValue: false,
-        validate: (row, value) => {
+        validate: (value, row) => {
           expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
           expectTypeOf(value).toEqualTypeOf<string>();
         },
@@ -31,7 +31,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
       edit: {
         editorType: "number",
         clearValue: () => undefined,
-        validate: (_row, value) => {
+        validate: (value) => {
           expectTypeOf(value).toEqualTypeOf<number | undefined>();
         },
       },
@@ -40,7 +40,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
       accessorKey: "nullable",
       edit: {
         editorType: "number",
-        validate: (_row, value) => {
+        validate: (value) => {
           expectTypeOf(value).toEqualTypeOf<number | null>();
         },
       },
@@ -51,7 +51,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
         editorType: "combobox",
         editorOptions: { options: [{ value: "draft", label: "Draft" }] },
         clearValue: () => "confirmed",
-        validate: (_row, value) => {
+        validate: (value) => {
           expectTypeOf(value).toEqualTypeOf<"draft" | "confirmed">();
         },
       },
@@ -61,7 +61,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
       edit: {
         editorType: "number",
         clearValue: () => "not set",
-        validate: (_row, value) => {
+        validate: (value) => {
           // Clear can return any synchronous property value, not just a number.
           expectTypeOf(value).toEqualTypeOf<Row["mixed"]>();
         },
@@ -105,7 +105,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
 
 test("callbacks cover the property domain after Clear and keep the intentional void contract", () => {
   type Editor = Extract<LineItemsEditor<Row, unknown>, { editorType: "text" }>;
-  expectTypeOf<Parameters<NonNullable<Editor["validate"]>>[1]>().toEqualTypeOf<unknown>();
+  expectTypeOf<Parameters<NonNullable<Editor["validate"]>>[0]>().toEqualTypeOf<unknown>();
   const editor: LineItemsEditor<Row, number | null> = {
     editorType: "number",
     // @ts-expect-error Successful response values still need to be discarded by the caller.

@@ -825,7 +825,7 @@ describe("LineItems cell editing integration", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(editor.value.lines[0].name).toBe("Retained");
     expect(before).not.toHaveBeenCalled();
-    expect(after).toHaveBeenCalledWith(expect.objectContaining({ id: "A" }), "Retained");
+    expect(after).toHaveBeenCalledWith("Retained", expect.objectContaining({ id: "A" }));
   });
 
   it("applies changed row permissions without losing document state or adopting a pending edit", async () => {

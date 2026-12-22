@@ -1,7 +1,15 @@
 import { render } from "@testing-library/react";
-import { Alert, Badge, Button, Text } from "@tailor-platform/app-shell";
+import {
+  ActivityCard,
+  Alert,
+  Badge,
+  Button,
+  SidebarSeparator,
+  Text,
+  Textarea,
+} from "@tailor-platform/app-shell";
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyPalette, contrastOn } from "./theme-utils";
+import { applyPalette, contrastOn, sample } from "./theme-utils";
 
 const html = document.documentElement;
 
@@ -121,8 +129,62 @@ for (const palette of palettes) {
         ).toBeGreaterThanOrEqual(4.5);
       },
     );
+
+    it("keeps the default ActivityCard dot opaque and matched to its connector", () => {
+      const view = render(
+        <ActivityCard
+          items={[
+            { id: "1", description: "Approved", timestamp: new Date("2025-03-21T09:00:00") },
+            { id: "2", description: "Created", timestamp: new Date("2025-03-21T08:00:00") },
+          ]}
+        />,
+      );
+      const root = view.container.querySelector('[data-slot="activity-card"]')!;
+      const item = view.container.querySelector('[data-slot="activity-card-item"]')!;
+      const dot = item.querySelector('[data-slot="activity-card-indicator"] > div')!;
+      const connector = item.parentElement!.querySelector(":scope > [aria-hidden]")!;
+
+      const card = getComputedStyle(root).backgroundColor;
+      const line = getComputedStyle(connector).backgroundColor;
+      const { backgroundColor, backgroundImage } = getComputedStyle(dot);
+      // The dot paints one flat --border layer over an opaque --card base.
+      const fill = /^linear-gradient\((.+), \1\)$/.exec(backgroundImage)?.[1];
+      expect(fill, backgroundImage).toBeDefined();
+      // An opaque dot hides the connector that runs behind it.
+      expect(sample(backgroundColor)[3]).toBe(255);
+      expect(sample(backgroundColor, fill!)).toEqual(sample(card, line));
+    });
   });
 }
+
+describe("default light borders", () => {
+  beforeEach(() => applyPalette("default", "light"));
+
+  it.each([
+    { surface: "bg-card", expected: ["#e5e5e5"] },
+    // Alpha compositing can round the gray surface to either adjacent byte.
+    { surface: "bg-background", expected: ["#e0e0e0", "#e1e1e1"] },
+  ])("composites the standard, input, and sidebar lines on $surface", ({ surface, expected }) => {
+    const view = render(
+      <div className={surface} data-testid="surface">
+        <Button variant="outline" data-testid="button">
+          Save
+        </Button>
+        <Textarea data-testid="textarea" />
+        <SidebarSeparator />
+      </div>,
+    );
+    const background = getComputedStyle(view.getByTestId("surface")).backgroundColor;
+    const button = getComputedStyle(view.getByTestId("button")).borderTopColor;
+    const textarea = getComputedStyle(view.getByTestId("textarea")).borderTopColor;
+    const sidebar = getComputedStyle(view.getByRole("none")).backgroundColor;
+
+    const expectedPixels = expected.map((color) => sample(color));
+    for (const line of [button, textarea, sidebar]) {
+      expect(expectedPixels).toContainEqual(sample(background, line));
+    }
+  });
+});
 
 describe.each(["light", "dark"] as const)("consumer overrides / %s", (mode) => {
   beforeEach(() => applyPalette("default", mode));

@@ -15,7 +15,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                            |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 1.24.0        | [Variants named `danger` and `subtle`; old names are deprecated](#1240-variants-named-danger-and-subtle-old-names-are-deprecated) |
+| 1.25.0        | [Variants named `danger` and `subtle`; old names are deprecated](#1250-variants-named-danger-and-subtle-old-names-are-deprecated) |
 | 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                                  |
 | 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                        |
 | 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)          |
@@ -37,11 +37,11 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                             |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                            |
 
-## 1.24.0: variants named `danger` and `subtle`; old names are deprecated
+## 1.25.0: variants named `danger` and `subtle`; old names are deprecated
 
 **Applies to:** apps that use `Button variant="destructive"` or `variant="secondary"`, a `Badge` or `Alert` `error` variant, or `variant: "destructive"` on an `ActionPanel` action or a DataTable row or selection action.
 
-1.24.0 adds variant names that use the same words as the colour roles. The old names keep working and are deprecated. They will be removed in the next major. Nothing errors.
+1.25.0 adds variant names that use the same words as the colour roles. The old names keep working and are deprecated. They will be removed in the next major. Nothing errors.
 
 | Component                           | Deprecated name                          | New name                                    |
 | ----------------------------------- | ---------------------------------------- | ------------------------------------------- |

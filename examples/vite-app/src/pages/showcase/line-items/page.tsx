@@ -102,7 +102,7 @@ const LineItemsPage = () => {
         label: "Quantity",
         type: "number",
         typeOptions: { maxDecimals: 0 },
-        edit: { editorType: "number", canEdit, onValueCommitted: validateQuantity },
+        edit: { editorType: "number", canEdit, validate: validateQuantity },
       },
       {
         accessorKey: "unitPrice",

@@ -15,7 +15,7 @@ function setup() {
   const columns: LineItemsColumn<Row>[] = [
     {
       accessorKey: "name",
-      edit: { editorType: "text", canEdit: () => allowed, onValueCommitted: check },
+      edit: { editorType: "text", canEdit: () => allowed, validate: check },
     },
     { accessorKey: "quantity" },
   ];

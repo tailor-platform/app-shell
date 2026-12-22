@@ -27,7 +27,7 @@ test("cell editors retain property-specific nullable output and row callback typ
     accessorKey: "name",
     edit: {
       editorType: "text",
-      onValueCommitted: (row, value) => {
+      validate: (row, value) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
         expectTypeOf(value).toEqualTypeOf<string | null>();
       },
@@ -41,7 +41,7 @@ test("cell editors retain property-specific nullable output and row callback typ
     accessorKey: "quantity",
     edit: {
       editorType: "number",
-      onValueCommitted: async (_row, value) => {
+      validate: async (_row, value) => {
         expectTypeOf(value).toEqualTypeOf<number | null>();
       },
     },
@@ -106,7 +106,7 @@ test("cell editors retain property-specific nullable output and row callback typ
     error: false,
   };
   expectTypeOf<
-    ReturnType<NonNullable<LineItemsEditor<Row, string | null>["onValueCommitted"]>>
+    ReturnType<NonNullable<LineItemsEditor<Row, string | null>["validate"]>>
   >().toEqualTypeOf<void | Promise<void>>();
   void unhandled;
   void text;
@@ -131,7 +131,7 @@ test("fixed choices and confirmation values follow nullable string enum properti
       editorType: "combobox",
       // A partial choice list does not narrow the callback's property-based value type.
       editorOptions: { options: [{ value: "draft", label: "Draft" }] },
-      onValueCommitted: (row, value) => {
+      validate: (row, value) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<EnumRow>>();
         expectTypeOf(value).toEqualTypeOf<EnumRow["status"]>();
       },
@@ -180,7 +180,7 @@ test("public editor settings and confirmation values follow the concrete editors
     { editorType: K }
   >;
   type ConfirmedValue<K extends LineItemsEditor<Row, unknown>["editorType"]> = Parameters<
-    NonNullable<PublicEditor<K>["onValueCommitted"]>
+    NonNullable<PublicEditor<K>["validate"]>
   >[1];
 
   expectTypeOf<ConfirmedValue<"text">>().toEqualTypeOf<CellEditorOutput<typeof textEditor>>();

@@ -18,7 +18,7 @@ it.each(["spread", "assign"] as const)(
   (copy) => {
     const check = vi.fn();
     const columns: LineItemsColumn<Row>[] = [
-      { accessorKey: "name", label: "Name", edit: { editorType: "text", onValueCommitted: check } },
+      { accessorKey: "name", label: "Name", edit: { editorType: "text", validate: check } },
     ];
     let value!: UseLineItemsReturn<Row>;
     function Harness({ show = true }: { show?: boolean }) {

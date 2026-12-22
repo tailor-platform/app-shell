@@ -24,7 +24,7 @@ it("adopts selected nullable enum values rather than their labels", async () => 
             { value: "confirmed", label: "Confirmed" },
           ],
         },
-        onValueCommitted: checked,
+        validate: checked,
       },
     },
   ];

@@ -93,7 +93,7 @@ describe("document-owned draft presentation", () => {
           {
             accessorKey: "name",
             label: "Name",
-            edit: { editorType: "text", onValueCommitted: commit },
+            edit: { editorType: "text", validate: commit },
           },
         ],
         defaultLines: [{ id: "A", name: "Initial" }],

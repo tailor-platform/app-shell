@@ -87,9 +87,9 @@ Date editors read and write values in the time zone of the containing `AppShell`
 
 - `edit.canEdit(row)` controls whether a cell can be edited in the UI. It does not restrict direct row commands or replace server-side checks. If a cell loses permission while it has a draft, the draft is discarded and any pending check is not adopted.
 - Clearing a nullable field commits `null` by default. For non-nullable fields, provide `clearValue: false` or a synchronous `clearValue: () => value` (for example, `() => undefined` for an optional field).
-- `edit.onValueCommitted(row, value)` is an optional check that runs before LineItems adopts a value. Throw or reject to keep an invalid draft visible without adopting it. Use `CellEditError` for a user-facing message or `edit.error.render` for custom error content.
+- `edit.validate(row, value)` is an optional check that runs before LineItems adopts a value. Throw or reject to keep an invalid draft visible without adopting it. Use `CellEditError` for a user-facing message or `edit.error.render` for custom error content.
 
-`onValueCommitted` has the same name as DataTable's callback but the opposite ownership. In DataTable it is required and your code adopts the value, often by saving it and updating `data`. In LineItems it is optional and LineItems adopts the value itself, so the callback only checks it. Do not update rows or call your backend here; if you move a column over from DataTable, remove that code and save the whole document from Save instead.
+Unlike DataTable's required `edit.onValueCommitted`, LineItems' optional `edit.validate` only checks the value. LineItems adopts the value itself after validation succeeds. If you reuse a DataTable column, move only its validation into `edit.validate`. Save the whole document when the user clicks Save rather than updating rows or calling your backend from the callback.
 
 ### Editing behavior
 

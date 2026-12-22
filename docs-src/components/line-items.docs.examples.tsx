@@ -41,7 +41,7 @@ export function BasicUsage() {
         accessorKey: "quantity",
         label: "Quantity",
         type: "number",
-        edit: { editorType: "number", onValueCommitted: validateQuantity },
+        edit: { editorType: "number", validate: validateQuantity },
       },
       { accessorKey: "unitPrice", label: "Unit price", type: "money" },
       {

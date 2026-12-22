@@ -21,7 +21,7 @@ function setup(
     {
       accessorKey: "name",
       label: "Name",
-      edit: { editorType: "text", onValueCommitted: check, error },
+      edit: { editorType: "text", validate: check, error },
     },
     { accessorKey: "quantity" },
   ];
@@ -139,7 +139,7 @@ describe("document-owned cell editing", () => {
           accessorKey: "name",
           edit: {
             editorType: "text",
-            onValueCommitted: check,
+            validate: check,
             canEdit: (row) => allowed && row.name !== "Closed",
           },
         },
@@ -235,7 +235,7 @@ describe("document-owned cell editing", () => {
         accessorKey: "name",
         edit: {
           editorType: "text",
-          onValueCommitted: check,
+          validate: check,
           canEdit: () => !editing.isSaveLocked(),
         },
       },
@@ -278,7 +278,7 @@ describe("document-owned cell editing", () => {
           edit:
             action === "editor-removed"
               ? undefined
-              : { editorType: "text", onValueCommitted: check, canEdit: () => false },
+              : { editorType: "text", validate: check, canEdit: () => false },
         },
         columns[1],
       ]);
@@ -303,7 +303,7 @@ describe("document-owned cell editing", () => {
     confirm("Pending");
     const pending = session.getState();
     editing.reconcileColumns([
-      { accessorKey: "name", edit: { editorType: "text", onValueCommitted: after } },
+      { accessorKey: "name", edit: { editorType: "text", validate: after } },
       columns[1],
     ]);
     expect(session.getState()).toBe(pending);
@@ -351,7 +351,7 @@ describe("document-owned cell editing", () => {
     const snapshot = store.getSnapshot();
     editing.assertColumns([{ accessorKey: "name" }, columns[1]]);
     editing.assertColumns([
-      { accessorKey: "name", edit: { editorType: "text", onValueCommitted: after } },
+      { accessorKey: "name", edit: { editorType: "text", validate: after } },
       columns[1],
     ]);
     expect(() => editing.assertColumns([])).toThrow("change document property ownership");

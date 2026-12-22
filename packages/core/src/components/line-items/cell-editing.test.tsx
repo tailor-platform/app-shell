@@ -375,7 +375,7 @@ describe("LineItems cell editing integration", () => {
     const column = {
       ...nameColumn,
       id: "editable",
-      edit: { ...nameColumn.edit, onValueCommitted: check },
+      edit: { ...nameColumn.edit, validate: check },
     };
     const editor = setup([column, { id: "other", accessorKey: "status" }]);
     const input = textbox();
@@ -586,7 +586,7 @@ describe("LineItems cell editing integration", () => {
             maxValue: parseDate("2026-10-25"),
             isDateUnavailable: (day: DateValue) => day.day === 10,
           },
-          onValueCommitted: commit,
+          validate: commit,
         },
       };
       const editor = setup([column], [{ ...rows[0], date: "2026-10-15" }]);
@@ -631,7 +631,7 @@ describe("LineItems cell editing integration", () => {
             isDateUnavailable:
               restriction === "unavailable" ? (day: DateValue) => day.day === 2 : undefined,
           },
-          onValueCommitted: commit,
+          validate: commit,
         },
       };
       const editor = setup([column]);
@@ -694,7 +694,7 @@ describe("LineItems cell editing integration", () => {
         ...nameColumn,
         edit: {
           editorType: "text" as const,
-          onValueCommitted: check,
+          validate: check,
           error:
             kind === "custom"
               ? {
@@ -735,7 +735,7 @@ describe("LineItems cell editing integration", () => {
       const check = vi.fn(() => request.promise);
       const column: LineItemsColumn<Row> = {
         ...nameColumn,
-        edit: { editorType: "text" as const, onValueCommitted: check },
+        edit: { editorType: "text" as const, validate: check },
       };
       const editor = setup([column]);
       const input = textbox();
@@ -758,7 +758,7 @@ describe("LineItems cell editing integration", () => {
     const request = deferred();
     const column: LineItemsColumn<Row> = {
       ...nameColumn,
-      edit: { editorType: "text" as const, onValueCommitted: () => request.promise },
+      edit: { editorType: "text" as const, validate: () => request.promise },
     };
     const editor = setup([column]);
     draft(textbox(), "Retained");
@@ -805,11 +805,11 @@ describe("LineItems cell editing integration", () => {
   it("preserves a focused draft when editor callbacks are recreated and uses the latest callback", () => {
     const before = vi.fn();
     const after = vi.fn();
-    const column = (onValueCommitted: () => void): LineItemsColumn<Row> => ({
+    const column = (validate: () => void): LineItemsColumn<Row> => ({
       ...nameColumn,
       edit: {
         ...nameColumn.edit,
-        onValueCommitted,
+        validate,
         canEdit: (row: Row) => row.allowed,
         error: { render: () => null },
       },
@@ -835,7 +835,7 @@ describe("LineItems cell editing integration", () => {
       edit: {
         editorType: "text" as const,
         canEdit: (row: Row) => row.allowed,
-        onValueCommitted: () => request.promise,
+        validate: () => request.promise,
       },
     };
     const editor = setup([column, { accessorKey: "allowed" }]);
@@ -857,7 +857,7 @@ describe("LineItems cell editing integration", () => {
       edit: {
         editorType: "text" as const,
         canEdit: () => allowed,
-        onValueCommitted: () => request.promise,
+        validate: () => request.promise,
       },
     };
     const editor = setup([column]);

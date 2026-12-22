@@ -202,7 +202,7 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         if (Object.is(value, row[column.accessorKey])) return;
       }
       // The correlated property contract is checked before this heterogeneous cell boundary.
-      const check = column.edit.onValueCommitted as
+      const check = column.edit.validate as
         | ((row: Readonly<T>, value: unknown) => void | Promise<void>)
         | undefined;
       const adopt = () => {

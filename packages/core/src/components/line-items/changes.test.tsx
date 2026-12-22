@@ -84,7 +84,7 @@ describe("useLineItems changeset inspection", () => {
     const check = vi.fn(() => request);
     const canEdit = vi.fn(() => true);
     const columns: LineItemsColumn<Row>[] = [
-      { accessorKey: "name", edit: { editorType: "text", onValueCommitted: check, canEdit } },
+      { accessorKey: "name", edit: { editorType: "text", validate: check, canEdit } },
       { accessorKey: "quantity" },
     ];
     const store = createLineItemsDocumentStore({ columns, lines: rows });

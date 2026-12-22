@@ -79,7 +79,7 @@ describe("LineItems Clear policy", () => {
     async (kind) => {
       const resolve = vi.fn(() => undefined);
       const check = vi.fn();
-      const view = setup({ ...editor(kind, resolve), onValueCommitted: check }, initialValue(kind));
+      const view = setup({ ...editor(kind, resolve), validate: check }, initialValue(kind));
       view.rerender();
       expect(resolve).not.toHaveBeenCalled();
       await clear(kind, view.user);
@@ -98,7 +98,7 @@ describe("LineItems Clear policy", () => {
     "keeps the existing null default for %s",
     async (kind) => {
       const check = vi.fn();
-      const view = setup({ ...editor(kind), onValueCommitted: check }, initialValue(kind));
+      const view = setup({ ...editor(kind), validate: check }, initialValue(kind));
       await clear(kind, view.user);
       expect(check).toHaveBeenCalledExactlyOnceWith(expect.anything(), null);
       expect(view.value.lines[0].value).toBeNull();
@@ -110,7 +110,7 @@ describe("LineItems Clear policy", () => {
     async (kind) => {
       const resolve = vi.fn(() => null);
       const check = vi.fn();
-      const view = setup({ ...editor(kind, resolve), onValueCommitted: check }, undefined);
+      const view = setup({ ...editor(kind, resolve), validate: check }, undefined);
       if (kind === "date") {
         await view.user.click(dateTrigger());
         await view.user.keyboard("{Escape}");
@@ -137,7 +137,7 @@ describe("LineItems Clear policy", () => {
     "rejects forbidden empty $kind input on $action without losing its draft",
     ({ kind, action }) => {
       const check = vi.fn();
-      const view = setup({ ...editor(kind, false), onValueCommitted: check }, initialValue(kind));
+      const view = setup({ ...editor(kind, false), validate: check }, initialValue(kind));
       const input = textbox();
       act(() => input.focus());
       fireEvent.change(input, { target: { value: "" } });
@@ -163,7 +163,7 @@ describe("LineItems Clear policy", () => {
 
   it("retains and explains a forbidden Clear first attempted on blur", () => {
     const check = vi.fn();
-    const view = setup({ ...editor("number", false), onValueCommitted: check }, 2, "ja");
+    const view = setup({ ...editor("number", false), validate: check }, 2, "ja");
     const input = textbox();
     act(() => input.focus());
     fireEvent.change(input, { target: { value: "" } });
@@ -201,10 +201,7 @@ describe("LineItems Clear policy", () => {
     { kind: "number" as const, empty: 0 },
   ])("uses an explicitly chosen $empty for $kind", async ({ kind, empty }) => {
     const check = vi.fn();
-    const view = setup(
-      { ...editor(kind, () => empty), onValueCommitted: check },
-      initialValue(kind),
-    );
+    const view = setup({ ...editor(kind, () => empty), validate: check }, initialValue(kind));
     await clear(kind, view.user);
     expect(check).toHaveBeenCalledExactlyOnceWith(expect.anything(), empty);
     expect(view.value.lines[0].value).toBe(empty);
@@ -217,7 +214,7 @@ describe("LineItems Clear policy", () => {
     });
     const resolve = vi.fn(() => undefined);
     const check = vi.fn(() => pending);
-    const view = setup({ ...editor("number", resolve), onValueCommitted: check }, 2);
+    const view = setup({ ...editor("number", resolve), validate: check }, 2);
     const input = textbox();
     act(() => input.focus());
     fireEvent.change(input, { target: { value: "" } });
@@ -246,7 +243,7 @@ describe("LineItems Clear policy", () => {
       });
       const resolve = vi.fn(() => "2026-12-01");
       const check = vi.fn(() => pending);
-      const view = setup({ ...editor(kind, resolve), onValueCommitted: check }, undefined);
+      const view = setup({ ...editor(kind, resolve), validate: check }, undefined);
       expect(resolve).not.toHaveBeenCalled();
       await clear(kind, view.user);
       expect(resolve).toHaveBeenCalledTimes(1);
@@ -265,7 +262,7 @@ describe("LineItems Clear policy", () => {
   it("does not run a check when the resolved Clear value is already adopted", async () => {
     const resolve = vi.fn(() => 0);
     const check = vi.fn();
-    const view = setup({ ...editor("number", resolve), onValueCommitted: check }, 0);
+    const view = setup({ ...editor("number", resolve), validate: check }, 0);
     await clear("number", view.user);
     expect(resolve).toHaveBeenCalledTimes(1);
     expect(check).not.toHaveBeenCalled();
@@ -278,7 +275,7 @@ describe("LineItems Clear policy", () => {
     const invalid = {
       editorType: "number",
       clearValue: () => Promise.reject(new Error("Async Clear")),
-      onValueCommitted: check,
+      validate: check,
     } as unknown as LineItemsEditor<Row, Row["value"]>;
     const view = setup(invalid, 2);
     await clear("number", view.user);

@@ -22,6 +22,7 @@ import { version } from "@tailor-platform/app-shell/package.json";
 import { Code } from "./Code";
 import RECENT_RELEASES from "virtual:recent-releases";
 
+import { STUDIO_PATH } from "../theme-studio/paths";
 import { releaseHref } from "./releases";
 
 const CONTAINER = "mx-auto w-full max-w-[1200px] px-6";
@@ -624,6 +625,7 @@ export function HomeFooter({ repositoryUrl }: { repositoryUrl: string }) {
           <Link to="/guides/quickstart">Quick start</Link>
           <Link to="/components">Components</Link>
           <Link to="/patterns">Patterns</Link>
+          <a href={STUDIO_PATH}>Theme Studio</a>
         </div>
         <div className={col}>
           <span className="font-medium text-(--h-fg)">Project</span>

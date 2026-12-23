@@ -7,11 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "type-check": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "tsx --test \"tests/**/*.test.{mjs,ts}\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "@material/material-color-utilities": "0.4.0",
+    "@radix-ui/colors": "3.0.0",
     "@tailor-platform/app-shell": "workspace:*",
+    "colorjs.io": "0.5.2",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -29,6 +32,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "tsx": "4.23.1",
     "typescript": "5.9.3",
     "vite": "catalog:"
   }

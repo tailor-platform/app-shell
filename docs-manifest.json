@@ -1308,10 +1308,10 @@
       ],
       "hashes": {
         "typeSurface": "1372c3b83dcaf78e",
-        "outline": "e23e6e10c33c6064",
+        "outline": "f0afb14c061b6643",
         "snapshot": null,
-        "outputMd": "d8005fca90746e35",
-        "examples": "9acbd17568e8216b"
+        "outputMd": "d4fee6184134ae32",
+        "examples": "bcdd644a8708f9dd"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/line-items.md"]

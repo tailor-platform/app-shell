@@ -5,23 +5,23 @@ import type { LineItemsColumn } from "./types";
 
 type Row = { id?: string; name: string | null; quantity: number | null };
 function deferred() {
-  let resolve!: () => void;
+  let resolve!: (value: null) => void;
   let reject!: (error: unknown) => void;
-  const promise = new Promise<void>((success, failure) => {
+  const promise = new Promise<null>((success, failure) => {
     resolve = success;
     reject = failure;
   });
-  return { promise, resolve, reject };
+  return { promise, resolve: () => resolve(null), reject };
 }
 function setup(
-  check?: (row: Readonly<Row>, value: string | null) => void | Promise<void>,
+  check?: (value: string | null, row: Readonly<Row>) => string | null | Promise<string | null>,
   error?: NonNullable<LineItemsColumn<Row>["edit"]>["error"],
 ) {
   const columns: LineItemsColumn<Row>[] = [
     {
       accessorKey: "name",
       label: "Name",
-      edit: { editorType: "text", onValueCommitted: check, error },
+      edit: { editorType: "text", validate: check, error },
     },
     { accessorKey: "quantity" },
   ];
@@ -121,8 +121,8 @@ describe("document-owned cell editing", () => {
     expect(session.getState()).toEqual({ status: "idle" });
     expect(store.getSnapshot()[0]).toMatchObject({ name: "Confirmed", quantity: 2 });
     expect(check).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "First", quantity: 1 }),
       "Confirmed",
+      expect.objectContaining({ name: "First", quantity: 1 }),
     );
     expect(listener).toHaveBeenCalledTimes(2);
   });
@@ -139,7 +139,7 @@ describe("document-owned cell editing", () => {
           accessorKey: "name",
           edit: {
             editorType: "text",
-            onValueCommitted: check,
+            validate: check,
             canEdit: (row) => allowed && row.name !== "Closed",
           },
         },
@@ -214,6 +214,7 @@ describe("document-owned cell editing", () => {
   it("interrupts preparation when a synchronous commit callback removes its editor", async () => {
     const check = vi.fn(() => {
       editing.reconcileColumns([{ accessorKey: "name" }, columns[1]]);
+      return null;
     });
     const { columns, editing, store, session } = setup(check);
     session.change("Closed");
@@ -228,14 +229,14 @@ describe("document-owned cell editing", () => {
   });
 
   it("interrupts preparation when permission is denied before validation starts", async () => {
-    const check = vi.fn();
+    const check = vi.fn(() => null);
     const { columns, editing, store, session } = setup(check);
     editing.reconcileColumns([
       {
         accessorKey: "name",
         edit: {
           editorType: "text",
-          onValueCommitted: check,
+          validate: check,
           canEdit: () => !editing.isSaveLocked(),
         },
       },
@@ -278,7 +279,7 @@ describe("document-owned cell editing", () => {
           edit:
             action === "editor-removed"
               ? undefined
-              : { editorType: "text", onValueCommitted: check, canEdit: () => false },
+              : { editorType: "text", validate: check, canEdit: () => false },
         },
         columns[1],
       ]);
@@ -298,12 +299,12 @@ describe("document-owned cell editing", () => {
   it("retains an in-flight check when callbacks are recreated and uses the latest callback next time", async () => {
     const request = deferred();
     const before = vi.fn(() => request.promise);
-    const after = vi.fn();
+    const after = vi.fn(() => null);
     const { columns, editing, store, session, confirm } = setup(before);
     confirm("Pending");
     const pending = session.getState();
     editing.reconcileColumns([
-      { accessorKey: "name", edit: { editorType: "text", onValueCommitted: after } },
+      { accessorKey: "name", edit: { editorType: "text", validate: after } },
       columns[1],
     ]);
     expect(session.getState()).toBe(pending);
@@ -315,7 +316,7 @@ describe("document-owned cell editing", () => {
     expect(after).not.toHaveBeenCalled();
     confirm("Next");
     expect(store.getSnapshot()[0].name).toBe("Next");
-    expect(after).toHaveBeenCalledWith(expect.objectContaining({ name: "Pending" }), "Next");
+    expect(after).toHaveBeenCalledWith("Next", expect.objectContaining({ name: "Pending" }));
   });
 
   it("retains a rejected callback draft without adopting data or publishing a row snapshot", async () => {
@@ -329,7 +330,11 @@ describe("document-owned cell editing", () => {
     request.reject(error);
     await request.promise.catch(() => {});
     await Promise.resolve();
-    expect(session.getFailure()).toMatchObject({ error, source: "commit", draft: "Rejected" });
+    expect(session.getFailure()).toMatchObject({
+      error: { cause: error },
+      source: "commit",
+      draft: "Rejected",
+    });
     expect(store.getSnapshot()).toBe(initial);
     expect(listener).not.toHaveBeenCalled();
   });
@@ -343,27 +348,27 @@ describe("document-owned cell editing", () => {
   });
 
   it("validates proposed columns without changing drafts or committed callbacks", () => {
-    const before = vi.fn();
-    const after = vi.fn();
+    const before = vi.fn(() => null);
+    const after = vi.fn(() => null);
     const { columns, editing, store, session, confirm } = setup(before);
     session.begin("Retained");
     const draft = session.getState();
     const snapshot = store.getSnapshot();
     editing.assertColumns([{ accessorKey: "name" }, columns[1]]);
     editing.assertColumns([
-      { accessorKey: "name", edit: { editorType: "text", onValueCommitted: after } },
+      { accessorKey: "name", edit: { editorType: "text", validate: after } },
       columns[1],
     ]);
     expect(() => editing.assertColumns([])).toThrow("change document property ownership");
     expect(session.getState()).toBe(draft);
     expect(store.getSnapshot()).toBe(snapshot);
     confirm("Confirmed");
-    expect(before).toHaveBeenCalledWith(snapshot[0], "Confirmed");
+    expect(before).toHaveBeenCalledWith("Confirmed", snapshot[0]);
     expect(after).not.toHaveBeenCalled();
   });
 
   it("rejects invalid reconciliation without changing drafts or committed callbacks", () => {
-    const check = vi.fn();
+    const check = vi.fn(() => null);
     const { editing, store, session, confirm } = setup(check);
     session.begin("Retained");
     const draft = session.getState();
@@ -372,7 +377,7 @@ describe("document-owned cell editing", () => {
     expect(session.getState()).toBe(draft);
     expect(store.getSnapshot()).toBe(snapshot);
     confirm("Confirmed");
-    expect(check).toHaveBeenCalledWith(snapshot[0], "Confirmed");
+    expect(check).toHaveBeenCalledWith("Confirmed", snapshot[0]);
   });
 
   it("preserves a draft on display-only configuration changes", () => {
@@ -412,7 +417,11 @@ describe("document-owned cell editing", () => {
 
       expect(() => confirm("Rejected")).not.toThrow();
 
-      expect(session.getFailure()).toMatchObject({ error, source: "commit", draft: "Rejected" });
+      expect(session.getFailure()).toMatchObject({
+        error: { cause: error },
+        source: "commit",
+        draft: "Rejected",
+      });
       expect(store.getSnapshot()).toBe(initial);
       expect(store.isDirty()).toBe(false);
       expect(listener).not.toHaveBeenCalled();
@@ -435,7 +444,7 @@ describe("document-owned cell editing", () => {
         expect(store.getSnapshot()).toBe(initial);
         expect(store.isDirty()).toBe(false);
         expect(listener).not.toHaveBeenCalled();
-        expect(check).toHaveBeenCalledExactlyOnceWith(initial[0], "Candidate");
+        expect(check).toHaveBeenCalledExactlyOnceWith("Candidate", initial[0]);
 
         const error = new Error("Rejected");
         if (outcome === "resolve") request.resolve();
@@ -450,7 +459,7 @@ describe("document-owned cell editing", () => {
           expect(listener).toHaveBeenCalledTimes(1);
         } else {
           expect(session.getFailure()).toMatchObject({
-            error,
+            error: { cause: error },
             source: "commit",
             draft: "Candidate",
           });

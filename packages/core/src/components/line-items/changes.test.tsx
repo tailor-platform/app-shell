@@ -78,13 +78,13 @@ describe("useLineItems changeset inspection", () => {
 
   it("keeps committed changes inspectable without confirming, validating, or discarding pending/rejected drafts", async () => {
     let reject!: (reason: unknown) => void;
-    const request = new Promise<void>((_resolve, failure) => {
+    const request = new Promise<null>((_resolve, failure) => {
       reject = failure;
     });
     const check = vi.fn(() => request);
     const canEdit = vi.fn(() => true);
     const columns: LineItemsColumn<Row>[] = [
-      { accessorKey: "name", edit: { editorType: "text", onValueCommitted: check, canEdit } },
+      { accessorKey: "name", edit: { editorType: "text", validate: check, canEdit } },
       { accessorKey: "quantity" },
     ];
     const store = createLineItemsDocumentStore({ columns, lines: rows });
@@ -119,7 +119,7 @@ describe("useLineItems changeset inspection", () => {
     await request.catch(() => {});
     await Promise.resolve();
     const failed = session.getState();
-    expect(session.getFailure()).toMatchObject({ error, draft: "Unconfirmed" });
+    expect(session.getFailure()).toMatchObject({ error: { cause: error }, draft: "Unconfirmed" });
     expect(store.getChanges()).toEqual(committed);
     expect(store.getSnapshot()).toBe(snapshot);
     expect(session.getState()).toBe(failed);

@@ -41,7 +41,7 @@ export type UseLineItemsReturn<TRow extends Record<string, unknown>> = {
   getChanges: () => LineItemsChangeset<TRow>;
   /** Blocks new user edits and mutation commands throughout preparation and consumer-owned saving. */
   readonly isSaveLocked: boolean;
-  /** Locks immediately and confirms drafts. Only a ready result holds the lock; invalid input or interrupted confirmation releases it. Never persists or advances the baseline. Throws on concurrent use or unexpected errors. */
+  /** Locks immediately and confirms drafts. Only a ready result holds the lock; invalid input or interrupted confirmation releases it. Never persists or advances the baseline. Rejects on concurrent use or unexpected errors, including validators that throw or reject. */
   commitChanges: () => Promise<LineItemsSavePreparation<TRow>>;
   /** With no rows, restores the saved baseline and discards unsaved creations and drafts; unavailable while save-locked. With rows, adopts them as the new baseline and discards drafts; every row requires a persisted ID. Available after preparation without releasing the save lock. */
   reset: (confirmedLines?: readonly TRow[]) => void;

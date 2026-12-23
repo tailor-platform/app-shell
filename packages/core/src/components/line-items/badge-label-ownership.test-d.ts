@@ -24,9 +24,10 @@ test("combobox badge labels have one definition while variants remain configurab
         expectTypeOf(row).toEqualTypeOf<Row>();
         return row.status !== "closed";
       },
-      onValueCommitted: (row, value) => {
+      validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
         expectTypeOf(value).toEqualTypeOf<Row["status"]>();
+        return null;
       },
     },
   };
@@ -56,9 +57,10 @@ test("non-combobox badges retain their ordinary label map", () => {
       typeOptions: { badgeLabelMap: { open: "Open" } },
       edit: {
         editorType: "text",
-        onValueCommitted: (row, value) => {
+        validate: (value, row) => {
           expectTypeOf(row).toEqualTypeOf<Readonly<TextRow>>();
           expectTypeOf(value).toEqualTypeOf<string | null>();
+          return null;
         },
       },
     },

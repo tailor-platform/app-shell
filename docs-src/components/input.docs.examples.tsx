@@ -1,11 +1,11 @@
 import { Input } from "@tailor-platform/app-shell";
 
 export function BasicUsage() {
-  return <Input placeholder="Enter your name" />;
+  return <Input aria-label="Customer name" />;
 }
 
 export function TextInput() {
-  return <Input type="text" aria-label="Name" placeholder="Enter your name" />;
+  return <Input type="text" aria-label="Name" />;
 }
 
 export function EmailInput() {

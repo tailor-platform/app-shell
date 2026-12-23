@@ -1,12 +1,5 @@
-import {
-  Badge,
-  Button,
-  Grid,
-  Layout,
-  MetricCard,
-  type AppShellPageProps,
-} from "@tailor-platform/app-shell";
-import { DownloadIcon, LayoutDashboardIcon, PlusIcon } from "lucide-react";
+import { Badge, Button, Grid, Layout, MetricCard } from "@tailor-platform/app-shell";
+import { DownloadIcon, PlusIcon } from "lucide-react";
 import { OrdersBarChart, SpendDonut, TrendLineChart } from "./Charts.tsx";
 import { OrdersTable } from "./OrdersTable.tsx";
 import { SidePanel } from "./SidePanel.tsx";
@@ -68,9 +61,5 @@ const DashboardPage = () => (
     </Layout.Column>
   </Layout>
 );
-
-DashboardPage.appShellPageProps = {
-  meta: { title: "Dashboard", icon: <LayoutDashboardIcon /> },
-} satisfies AppShellPageProps;
 
 export default DashboardPage;

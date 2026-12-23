@@ -76,7 +76,6 @@ export const usd = new Intl.NumberFormat("en-US", { style: "currency", currency:
 export const orderDetail = {
   orderNumber: "PO-2026-0412",
   supplier: "Nakamura Steel Works",
-  supplierUrl: "https://example.com/suppliers/nakamura",
   status: "approved",
   tags: ["urgent", "fragile", "international", "bulk"],
   totalAmount: 18450,

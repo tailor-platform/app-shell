@@ -2,13 +2,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { appShellRoutes } from "@tailor-platform/app-shell/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 import { parseReleases } from "./src/home/releases";
-import { themeStudioEntries, themeStudioInputs } from "./theme-studio-plugin";
+import { themeStudioInputs, themeStudioNotices } from "./theme-studio-plugin.ts";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const appRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -51,18 +50,7 @@ function recentReleases(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [
-    resolveExampleDeps(),
-    recentReleases(),
-    themeStudioEntries(),
-    react(),
-    tailwindcss(),
-    // File-based routes for the Theme Studio's preview app only. The docs declare their modules.
-    appShellRoutes({
-      entrypoint: "src/theme-studio/preview/App.tsx",
-      pagesDir: "src/theme-studio/preview/pages",
-    }),
-  ],
+  plugins: [resolveExampleDeps(), recentReleases(), themeStudioNotices(), react(), tailwindcss()],
   build: {
     rolldownOptions: {
       input: { main: "index.html", ...themeStudioInputs },

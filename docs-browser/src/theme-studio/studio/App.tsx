@@ -19,7 +19,7 @@ import {
   Undo2Icon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PREVIEW_PATH, SCENES, STUDIO_PATH } from "../paths.ts";
+import { PREVIEW_PATH, SCENES, STUDIO_PATH, type Scene } from "../paths.ts";
 import { DEFAULT_INPUT, type Mode, type ThemeInput } from "../engine/model.ts";
 import { decodeInput, encodeInput } from "../engine/share.ts";
 import { buildTheme } from "../engine/theme.ts";
@@ -34,7 +34,7 @@ import { VISION_OPTIONS, VisionFilters, type Vision } from "./vision.tsx";
 
 type Tab = "generate" | "variables" | "checks" | "export";
 
-export function Studio() {
+export function Studio({ entryUrl }: { entryUrl: string }) {
   // Which held features this studio offers. Read once: it comes from the address the studio was opened at.
   const [offered] = useState(() => offeredFrom(window.location.search));
   const {
@@ -67,9 +67,7 @@ export function Studio() {
   });
   const [tab, setTab] = useState<Tab>("generate");
   const [view, setView] = useState<Mode | "both">("light");
-  const [scene, setScene] = useState<string>(SCENES[0].path);
-  // Counts scene-button clicks, so a click on the current scene still navigates the preview back to it.
-  const [navigation, setNavigation] = useState(0);
+  const [scene, setScene] = useState<Scene>(SCENES[0].id);
   const [device, setDevice] = useState<Device>("desktop");
   const [vision, setVision] = useState<Vision>("normal");
   const [layout, setLayout] = useState<PreviewLayout>("sidebar");
@@ -126,7 +124,7 @@ export function Studio() {
   // The brand roles come with the proposed output. Where it is not offered, the studio lists neither their
   // scene nor their measurements, so the counts below do not include a row that Checks does not show.
   const proposed = offered.has("proposed-output");
-  const scenes = useMemo(() => SCENES.filter((s) => proposed || s.path !== "brand"), [proposed]);
+  const scenes = useMemo(() => SCENES.filter((s) => proposed || s.id !== "brand"), [proposed]);
   const rows = useMemo(
     () =>
       measured && !proposed ? measured.filter((r) => r.pair.group !== "brand-role") : measured,
@@ -267,14 +265,11 @@ export function Studio() {
           <div className="flex flex-wrap gap-1">
             {scenes.map((s) => (
               <button
-                key={s.path}
+                key={s.id}
                 type="button"
-                aria-pressed={scene === s.path}
-                onClick={() => {
-                  setScene(s.path);
-                  setNavigation((n) => n + 1);
-                }}
-                className={`rounded-md px-2.5 py-1 text-xs ${scene === s.path ? "bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
+                aria-pressed={scene === s.id}
+                onClick={() => setScene(s.id)}
+                className={`rounded-md px-2.5 py-1 text-xs ${scene === s.id ? "bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`}
               >
                 {s.label}
               </button>
@@ -319,7 +314,7 @@ export function Studio() {
               value={layout}
               onChange={setLayout}
               options={[
-                { value: "sidebar", label: "Side nav" },
+                { value: "sidebar", label: "Sidebar" },
                 { value: "header", label: "Global header" },
               ]}
             />
@@ -368,14 +363,14 @@ export function Studio() {
           </Button>
         </div>
         <PreviewHost
+          entryUrl={entryUrl}
           css={shown.previewCss}
           view={view}
           scene={scene}
-          navigation={navigation}
           device={device}
           vision={vision}
           layout={layout}
-          offered={offered}
+          proposed={proposed}
         />
       </main>
     </div>

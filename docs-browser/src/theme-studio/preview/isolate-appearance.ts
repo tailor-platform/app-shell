@@ -1,29 +1,23 @@
-// AppShell saves light/dark under one fixed localStorage key,
-// "appshell-ui-theme" (packages/core/src/contexts/theme-context.tsx). Every
-// AppShell app on the same origin shares it, so a preview that switches mode
-// would also switch the docs site, and two previews side by side would
-// overwrite each other.
-//
-// AppShell has no option to change or turn off that key. Until it has one,
-// this keeps the key in memory for this document only: reads and writes of
-// that single key never reach localStorage. Everything else is untouched.
 import type { PreviewMode } from "./bridge.ts";
 
-const KEY = "appshell-ui-theme";
-
-export function isolateAppearance(initial: PreviewMode | null) {
-  let value: string | null = initial;
-  const proto = Storage.prototype;
-  const getItem = proto.getItem;
-  const setItem = proto.setItem;
-  proto.getItem = function (key: string) {
-    return this === window.localStorage && key === KEY ? value : getItem.call(this, key);
+// shortcut: AppShell has no non-persistent appearance mode; replace this when it exposes one.
+// This preview realm shares localStorage with Docs and the other preview. Intercept only the
+// AppShell appearance key so the real shell cannot read or overwrite their preference.
+export function isolateAppearance(initial: PreviewMode) {
+  let storage: Storage;
+  try {
+    storage = window.localStorage;
+  } catch {
+    return;
+  }
+  let mode: string = initial;
+  const key = "appshell-ui-theme";
+  const { getItem, setItem } = Storage.prototype;
+  Storage.prototype.getItem = function (name: string) {
+    return this === storage && name === key ? mode : getItem.call(this, name);
   };
-  proto.setItem = function (key: string, next: string) {
-    if (this === window.localStorage && key === KEY) {
-      value = String(next);
-      return;
-    }
-    setItem.call(this, key, next);
+  Storage.prototype.setItem = function (name: string, value: string) {
+    if (this === storage && name === key) mode = String(value);
+    else setItem.call(this, name, value);
   };
 }

@@ -10,9 +10,8 @@ export const orderColumns = [
   column({
     id: "id",
     label: "Order",
-    type: "link",
+    type: "text",
     accessor: (row) => row.id,
-    typeOptions: { href: (row) => `/orders/${row.id}` },
     pin: "left",
     width: 120,
     sort: { field: "id", type: "string" },

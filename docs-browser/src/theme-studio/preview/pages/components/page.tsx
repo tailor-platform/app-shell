@@ -1,5 +1,4 @@
-import { Layout, type AppShellPageProps } from "@tailor-platform/app-shell";
-import { ComponentIcon } from "lucide-react";
+import { Layout } from "@tailor-platform/app-shell";
 import { AlertsSection, BadgesSection, ButtonsSection } from "./actions-section.tsx";
 import { TextFieldsSection } from "./forms-section.tsx";
 import { DatesSection, NavigationSection } from "./misc-section.tsx";
@@ -27,9 +26,5 @@ const ComponentsPage = () => (
     </Layout.Column>
   </Layout>
 );
-
-ComponentsPage.appShellPageProps = {
-  meta: { title: "Components", icon: <ComponentIcon /> },
-} satisfies AppShellPageProps;
 
 export default ComponentsPage;

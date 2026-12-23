@@ -120,12 +120,7 @@ export function DetailSection() {
           }
           fields={[
             { key: "orderNumber", label: "Order number", meta: { copyable: true } },
-            {
-              key: "supplier",
-              label: "Supplier",
-              type: "link",
-              meta: { hrefKey: "supplierUrl", external: true },
-            },
+            { key: "supplier", label: "Supplier" },
             {
               key: "status",
               label: "Status",

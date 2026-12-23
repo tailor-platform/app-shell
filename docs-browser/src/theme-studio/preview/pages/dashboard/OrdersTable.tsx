@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Link, Menu, Table } from "@tailor-platform/app-shell";
+import { Badge, Button, Card, Menu, Table } from "@tailor-platform/app-shell";
 import { EllipsisVerticalIcon } from "lucide-react";
 import { purchaseOrders } from "./data.ts";
 
@@ -32,9 +32,7 @@ export const OrdersTable = () => (
           {purchaseOrders.map((po) => (
             <Table.Row key={po.id}>
               <Table.Cell>
-                <Link to="/orders" className="font-medium text-primary hover:underline">
-                  {po.id}
-                </Link>
+                <span className="font-medium text-primary">{po.id}</span>
               </Table.Cell>
               <Table.Cell>{po.supplier}</Table.Cell>
               <Table.Cell align="right" className="tabular-nums">
@@ -54,7 +52,6 @@ export const OrdersTable = () => (
                     <EllipsisVerticalIcon />
                   </Menu.Trigger>
                   <Menu.Content position={{ side: "bottom", align: "end", sideOffset: 4 }}>
-                    <Menu.Item>View details</Menu.Item>
                     <Menu.Item>Duplicate</Menu.Item>
                     <Menu.Separator />
                     <Menu.Item>Cancel order</Menu.Item>
@@ -65,11 +62,6 @@ export const OrdersTable = () => (
           ))}
         </Table.Body>
       </Table.Root>
-      <div className="flex justify-end border-t border-border px-6 py-3">
-        <Button size="sm" variant="outline">
-          View all orders
-        </Button>
-      </div>
     </Card.Content>
   </Card.Root>
 );

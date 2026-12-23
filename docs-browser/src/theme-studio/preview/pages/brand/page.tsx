@@ -1,16 +1,5 @@
-import {
-  Button,
-  Card,
-  Layout,
-  Text,
-  hidden,
-  pass,
-  type AppShellPageProps,
-  type Guard,
-} from "@tailor-platform/app-shell";
-import { SwatchBookIcon } from "lucide-react";
+import { Button, Card, Layout, Text } from "@tailor-platform/app-shell";
 import type { CSSProperties, ReactNode } from "react";
-import type { Offered } from "../../../studio/offered.ts";
 
 // Everything on this page is drawn with plain elements and CSS variables, so
 // it shows the generated scales and the PROPOSED brand roles directly. AppShell
@@ -149,13 +138,9 @@ const BrandPage = () => (
               note="Links, the active tab and tinted chips all read the fill colour."
             >
               <div className={row}>
-                <a
-                  href="#today"
-                  style={{ color: "var(--primary)" }}
-                  className="underline underline-offset-4"
-                >
+                <span style={{ color: "var(--primary)" }} className="underline underline-offset-4">
                   View purchase order
-                </a>
+                </span>
                 <span style={{ color: "var(--primary)" }} className="font-medium">
                   12 open
                 </span>
@@ -190,13 +175,12 @@ const BrandPage = () => (
               note="Step 11 for text, alpha step 3 for the tinted surface, step 9 for the fill."
             >
               <div className={row}>
-                <a
-                  href="#proposed"
+                <span
                   style={{ color: "var(--brand-text)" }}
                   className="underline underline-offset-4"
                 >
                   View purchase order
-                </a>
+                </span>
                 <span style={{ color: "var(--brand-text)" }} className="font-medium">
                   12 open
                 </span>
@@ -275,15 +259,5 @@ const BrandPage = () => (
     </Layout.Column>
   </Layout>
 );
-
-// The roles on this page are proposed: AppShell does not have them. The page is in the sidebar and at its
-// address only when the preview's address offers the proposed output, the same switch the studio reads.
-const whenProposedOutputIsOffered: Guard = ({ context }) =>
-  (context.offered as Offered | undefined)?.has("proposed-output") ? pass() : hidden();
-
-BrandPage.appShellPageProps = {
-  meta: { title: "Brand roles", icon: <SwatchBookIcon /> },
-  guards: [whenProposedOutputIsOffered],
-} satisfies AppShellPageProps;
 
 export default BrandPage;

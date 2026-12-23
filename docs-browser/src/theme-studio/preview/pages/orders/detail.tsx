@@ -1,36 +1,20 @@
 import { useState } from "react";
-import {
-  Alert,
-  Badge,
-  Button,
-  Dialog,
-  Layout,
-  Menu,
-  Tabs,
-  Text,
-  useOverrideBreadcrumb,
-  useParams,
-  useToast,
-  type AppShellPageProps,
-} from "@tailor-platform/app-shell";
-import { Check, ChevronDown, FileText, Pencil } from "lucide-react";
-import { findOrder, HISTORY, LINES, SHIPMENTS } from "../data";
-import { BILLING_VARIANT, RECEIPT_VARIANT, STATUS_VARIANT, formatDay } from "../status";
-import { EditSheet } from "../parts/edit-sheet";
-import { HistoryTab } from "../parts/history-tab";
-import { LinesTab } from "../parts/lines-tab";
-import { ShipmentsTab } from "../parts/shipments-tab";
-import { SideColumn } from "../parts/side-column";
-import { OrderSummary } from "../parts/summary";
+import { Alert, Badge, Button, Dialog, Layout, Menu, Tabs, Text } from "@tailor-platform/app-shell";
+import { Check, ChevronDown, Pencil } from "lucide-react";
+import { findOrder, HISTORY, LINES, SHIPMENTS } from "./data";
+import { BILLING_VARIANT, RECEIPT_VARIANT, STATUS_VARIANT, formatDay } from "./status";
+import { EditSheet } from "./parts/edit-sheet";
+import { HistoryTab } from "./parts/history-tab";
+import { LinesTab } from "./parts/lines-tab";
+import { ShipmentsTab } from "./parts/shipments-tab";
+import { SideColumn } from "./parts/side-column";
+import { OrderSummary } from "./parts/summary";
 
 const OrderDetailPage = () => {
-  const { id = "PO-1042" } = useParams<{ id: string }>();
-  const order = findOrder(id);
-  const toast = useToast();
+  const order = findOrder("PO-1042");
+  const [message, setMessage] = useState("");
   const [editOpen, setEditOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-
-  useOverrideBreadcrumb(order.id);
 
   return (
     <>
@@ -38,7 +22,7 @@ const OrderDetailPage = () => {
         <Layout.Header
           title={`Purchase order ${order.id}`}
           actions={[
-            <Button key="approve" onClick={() => toast.success(`${order.id} approved`)}>
+            <Button key="approve" onClick={() => setMessage(`${order.id} approved`)}>
               <Check />
               Approve order
             </Button>,
@@ -74,6 +58,9 @@ const OrderDetailPage = () => {
         </Layout.Header>
 
         <Layout.Column>
+          <p role="status" className="empty:sr-only">
+            {message}
+          </p>
           <Alert.Root variant="warning">
             <Alert.Title>Shipment SHP-7796 is delayed</Alert.Title>
             <Alert.Description>
@@ -110,7 +97,7 @@ const OrderDetailPage = () => {
 
         <Layout.Column area="right">
           <SideColumn
-            onCreateReceipt={() => toast.info("Goods receipt form would open here")}
+            onCreateReceipt={() => setMessage("Goods receipt form would open here")}
             onCancel={() => setCancelOpen(true)}
           />
         </Layout.Column>
@@ -132,7 +119,7 @@ const OrderDetailPage = () => {
               variant="destructive"
               onClick={() => {
                 setCancelOpen(false);
-                toast.error(`${order.id} cancelled`);
+                setMessage(`${order.id} cancelled`);
               }}
             >
               Cancel order
@@ -143,9 +130,5 @@ const OrderDetailPage = () => {
     </>
   );
 };
-
-OrderDetailPage.appShellPageProps = {
-  meta: { title: "Order detail", icon: <FileText /> },
-} satisfies AppShellPageProps;
 
 export default OrderDetailPage;

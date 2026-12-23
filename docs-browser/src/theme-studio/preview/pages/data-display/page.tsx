@@ -1,5 +1,4 @@
-import { Grid, Layout, Text, type AppShellPageProps } from "@tailor-platform/app-shell";
-import { LayoutGrid } from "lucide-react";
+import { Grid, Layout, Text } from "@tailor-platform/app-shell";
 import type { ReactNode } from "react";
 import { ActivitySection, CardsSection, DetailSection, MetricsSection } from "./cards.tsx";
 import { BadgeListCard, ItemListCard, TimelineCard, ToolbarCard, TreeCard } from "./lists.tsx";
@@ -85,9 +84,5 @@ const DataDisplayPage = () => (
     </Layout.Column>
   </Layout>
 );
-
-DataDisplayPage.appShellPageProps = {
-  meta: { title: "Data display", icon: <LayoutGrid size={16} /> },
-} satisfies AppShellPageProps;
 
 export default DataDisplayPage;

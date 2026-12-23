@@ -4,10 +4,10 @@ Makes a theme for AppShell. Pick a neutral scale and a brand colour; the studio 
 
 It is served as its own HTML documents, linked from the docs header and the home page footer.
 
-| Path              | Content                                                  |
-| ----------------- | -------------------------------------------------------- |
-| `/theme/`         | The editor: the controls and the preview's iframe        |
-| `/theme/preview/` | The preview: an AppShell app with the edited theme on it |
+| Path              | Content                                            |
+| ----------------- | -------------------------------------------------- |
+| `/theme/`         | The editor, with one or two live preview frames    |
+| `/theme/preview/` | The same showcase opened on its own by Full screen |
 
 ## Structure
 
@@ -15,19 +15,17 @@ It is served as its own HTML documents, linked from the docs header and the home
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `engine/`  | The colour rules: makes scales from the input, assigns them to tokens, writes the CSS. Independent of React |
 | `studio/`  | The editor, drawn with AppShell's default theme                                                             |
-| `preview/` | The preview app. Each page under `pages/` is a scene                                                        |
+| `preview/` | Fixed showcase scenes made of AppShell components, plus the studio-to-preview message contract              |
 | `shared/`  | The CSS that both documents load                                                                            |
 | `paths.ts` | The URLs and the list of scenes                                                                             |
 
-An AppShell theme applies to `:root`, so one document cannot show the editor and the preview in different themes. That is why the preview is a separate document. The editor sends it the theme and the mode with a same-origin `postMessage`.
-
-The static host sends `X-Frame-Options: DENY` with every page, so the browser refuses an `<iframe src>`, also from the same site. The editor fetches the preview's HTML and writes it into the iframe instead (`studio/preview-host.tsx`).
+The editor creates its own `srcdoc` document for each live preview. The frame loads the same JS entry and stylesheet as the editor, but runs its own React root. This keeps `:root` theme values, viewport breakpoints, and component popups in the frame. The editor sends the current CSS, mode, layout, and scene with a same-origin `postMessage`.
 
 ## Hosting
 
-The host answers an unknown path with the site's root `index.html`. The preview's address changes as you navigate in it, so the build writes a copy of the preview's HTML at each of its addresses: the scenes in `paths.ts` and the order detail pages. `theme-studio-plugin.ts` does this.
+Live frames never navigate to a served HTML page. The static host can keep `X-Frame-Options: DENY` on every response. Full screen is a normal tab at `/theme/preview/`; its query holds the scene and the theme so it can be reloaded or shared. There are no scene routes, special redirects, or per-order HTML files. Inside a scene, controls such as tabs, filters, and dialogs still work.
 
-To add a scene, add it to `SCENES` in `paths.ts`. The copies and the editor's buttons are made from that list.
+To add a scene, add its ID to `SCENES` in `paths.ts` and its component to `PAGES` in `preview/App.tsx`. Keep business data and interaction state local to the scene.
 
 ## Tests
 
@@ -44,7 +42,7 @@ To add a scene, add it to `SCENES` in `paths.ts`. The copies and the editor's bu
 
 - The brand roles do not exist in AppShell yet, and only "Scales (proposed)" exports them, so `offer=proposed-output` switches them too. Without it, their scene, their groups in Variables and Checks, and any override in a shared link are left out.
 - `studio/offered.ts` decides what is offered. It also resets the input of a hidden feature to its default when the input comes from a shared link or Random.
-- The preview on its own does not reset its input. It lists the "Brand roles" scene only when its address has `offer=proposed-output`; the editor passes its own `offer` on.
+- Full screen uses the same restrictions as the editor and opens the same scene. Both layouts use the stock AppShell sidebar and header. A single in-memory route supplies their AppShell context; the Studio selects the scene, and sidebar entries do not navigate. Appearance and table settings stay in the preview.
 - The rules for a coloured sidebar select AppShell's `data-slot` attributes, which are internal. Check a coloured sidebar on a real screen when the sidebar's markup changes.
 
 ## Copied code

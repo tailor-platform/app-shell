@@ -4,12 +4,10 @@ import {
   DateField,
   DatePicker,
   Field,
-  Link,
   Spinner,
   Tabs,
   parseDate,
 } from "@tailor-platform/app-shell";
-import { ExternalLinkIcon } from "lucide-react";
 import { orderTabs, people } from "./data.ts";
 import { Group, Section } from "./group.tsx";
 
@@ -77,7 +75,7 @@ export const DatesSection = () => (
 );
 
 export const NavigationSection = () => (
-  <Section title="Navigation and identity" description="Tabs, Avatar, Spinner and Link">
+  <Section title="Navigation and identity" description="Tabs, Avatar and Spinner">
     {(["default", "line", "capsule"] as const).map((variant) => (
       <Group
         key={variant}
@@ -119,27 +117,6 @@ export const NavigationSection = () => (
       <Spinner size="lg" aria-label="Loading lg" />
       <Spinner className="text-muted-foreground" aria-label="Loading muted" />
       <Spinner size="lg" className="text-primary" aria-label="Loading primary" />
-    </Group>
-    <Group
-      name="Link"
-      note="text-primary, underline on hover"
-      className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm"
-    >
-      <Link to="/components" className="text-primary underline-offset-4 hover:underline">
-        View purchase order
-      </Link>
-      <Link to="/components" className="font-mono text-primary underline-offset-4 hover:underline">
-        PO-2043
-      </Link>
-      <a
-        href="https://example.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline"
-      >
-        Supplier portal
-        <ExternalLinkIcon className="size-3" aria-hidden />
-      </a>
     </Group>
   </Section>
 );

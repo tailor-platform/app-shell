@@ -9,11 +9,8 @@ import {
   MetricCard,
   Tabs,
   Toolbar,
+  useCollectionVariables,
   useDataTable,
-  useNavigate,
-  useToast,
-  useURLCollectionVariables,
-  type AppShellPageProps,
   type CollectionControl,
   type RowAction,
   type SelectionAction,
@@ -58,14 +55,13 @@ const StatusPresets = ({ control }: { control: CollectionControl }) => {
 type PendingCancel = { ids: string[]; run: SelectionActionHelpers["run"] };
 
 const OrdersPage = () => {
-  const navigate = useNavigate();
-  const toast = useToast();
+  const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [removedIds, setRemovedIds] = useState<string[]>([]);
   const [pendingCancel, setPendingCancel] = useState<PendingCancel | null>(null);
 
-  const { variables, control } = useURLCollectionVariables({
+  const { variables, control } = useCollectionVariables({
     params: { pageSize: 10, initialSort: [{ field: "orderDate", direction: "Desc" }] },
   });
   const data = useMemo(
@@ -74,12 +70,11 @@ const OrdersPage = () => {
   );
 
   const rowActions: RowAction<Order>[] = [
-    { id: "view", label: "View details", onClick: (row) => navigate(`/orders/${row.id}`) },
     {
       id: "duplicate",
       label: "Duplicate",
       icon: <Copy />,
-      onClick: (row) => toast.success(`Copied ${row.id} to a new draft`),
+      onClick: (row) => setMessage(`Copied ${row.id} to a new draft`),
     },
     {
       id: "cancel",
@@ -97,7 +92,7 @@ const OrdersPage = () => {
       label: "Approve",
       icon: <Check />,
       onClick: (ids) => {
-        toast.success(`Approved ${ids.length} orders`);
+        setMessage(`Approved ${ids.length} orders`);
       },
     },
     {
@@ -105,7 +100,7 @@ const OrdersPage = () => {
       label: "Export",
       icon: <Download />,
       onClick: (ids) => {
-        toast.info(`Exported ${ids.length} orders to CSV`);
+        setMessage(`Exported ${ids.length} orders to CSV`);
       },
     },
     {
@@ -124,7 +119,6 @@ const OrdersPage = () => {
     control,
     // No tableId: with one, AppShell saves the column settings to localStorage, which the preview
     // shares with the docs. A preview should not leave anything behind.
-    onClickRow: (row) => navigate(`/orders/${row.id}`),
     rowActions,
     rowSelection: { selectedIds, onChange: setSelectedIds, actions },
   });
@@ -136,7 +130,7 @@ const OrdersPage = () => {
     await run(Promise.resolve(ids));
     setRemovedIds((current) => [...current, ...ids]);
     setSelectedIds((current) => current.filter((id) => !ids.includes(id)));
-    toast.error(`Cancelled ${ids.length} of ${ids.length} orders`);
+    setMessage(`Cancelled ${ids.length} of ${ids.length} orders`);
   };
 
   return (
@@ -145,13 +139,16 @@ const OrdersPage = () => {
         <Layout.Header
           title="Purchase orders"
           actions={[
-            <Button key="new" onClick={() => toast.success("New order form would open here")}>
+            <Button key="new" onClick={() => setMessage("New order form would open here")}>
               <Plus />
               New order
             </Button>,
           ]}
         />
         <Layout.Column>
+          <p role="status" className="empty:sr-only">
+            {message}
+          </p>
           <Grid columns={{ initial: 1, md: 2, xl: 4 }} gap={4}>
             <MetricCard
               title="Open orders"
@@ -201,7 +198,7 @@ const OrdersPage = () => {
                 <Toolbar.Group>
                   <Button
                     variant="outline"
-                    onClick={() => toast.info("Exported all matching orders")}
+                    onClick={() => setMessage("Exported all matching orders")}
                   >
                     <Download />
                     Export
@@ -245,9 +242,5 @@ const OrdersPage = () => {
     </>
   );
 };
-
-OrdersPage.appShellPageProps = {
-  meta: { title: "Orders", icon: <ReceiptText /> },
-} satisfies AppShellPageProps;
 
 export default OrdersPage;

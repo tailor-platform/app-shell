@@ -84,13 +84,10 @@ export const SideColumn = ({ onCreateReceipt, onCancel }: Props) => {
               </Text.p>
             </div>
           </div>
-          <a
-            href={`mailto:${SUPPLIER_CONTACT.email}`}
-            className="flex min-w-0 items-center gap-2 text-body-md text-primary underline-offset-4 hover:underline"
-          >
-            <Mail className="size-4 shrink-0" />
+          <Text.span variant="body-md" className="flex min-w-0 items-center gap-2 text-foreground">
+            <Mail className="size-4 shrink-0 text-muted-foreground" />
             <span className="truncate">{SUPPLIER_CONTACT.email}</span>
-          </a>
+          </Text.span>
           <Text.span variant="body-md" className="inline-flex items-center gap-2 text-foreground">
             <Phone className="size-4 shrink-0 text-muted-foreground" />
             {SUPPLIER_CONTACT.phone}

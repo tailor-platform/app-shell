@@ -23,7 +23,6 @@ export const OrderSummary = ({ order }: { order: Order }) => {
   const data = {
     ...order,
     docNumber: order.id,
-    supplierHref: "/orders",
     terms: "Net 30",
     incoterm: "FOB Yokohama",
     tags: ["Priority", "Seasonal", "Fragile", "Insured", "Tracked", "Rush"],
@@ -47,7 +46,7 @@ export const OrderSummary = ({ order }: { order: Order }) => {
           type: "badge",
           meta: { badgeVariantMap: RECEIPT_VARIANT },
         },
-        { key: "supplier", label: "Supplier", type: "link", meta: { hrefKey: "supplierHref" } },
+        { key: "supplier", label: "Supplier" },
         {
           key: "billing",
           label: "Billing",

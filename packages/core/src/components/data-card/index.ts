@@ -3,7 +3,7 @@ export { useDataCard } from "./use-data-card";
 export type {
   DataCardProps,
   DataCardActionsProps,
-  DataCardFieldConfig,
+  DataCardFieldDefinition,
   UseDataCardOptions,
   UseDataCardReturn,
 } from "./types";

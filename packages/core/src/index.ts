@@ -193,7 +193,7 @@ export {
   useDataCard,
   type DataCardProps,
   type DataCardActionsProps,
-  type DataCardFieldConfig,
+  type DataCardFieldDefinition,
   type UseDataCardOptions,
   type UseDataCardReturn,
 } from "./components/data-card";

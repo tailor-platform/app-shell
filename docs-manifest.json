@@ -518,18 +518,18 @@
       "symbols": [
         "DataCard",
         "DataCardActionsProps",
-        "DataCardFieldConfig",
+        "DataCardFieldDefinition",
         "DataCardProps",
         "UseDataCardOptions",
         "UseDataCardReturn",
         "useDataCard"
       ],
       "hashes": {
-        "typeSurface": "bb9e42b9103de926",
-        "outline": "fb2bb800a8de490d",
+        "typeSurface": "f7ad29663ff30298",
+        "outline": "82a9191d68f33500",
         "snapshot": "6947cf8b88e1e737",
-        "outputMd": "9a4c3da2c0aecd42",
-        "examples": "a121797ac5027c20"
+        "outputMd": "7f05c03686e6594e",
+        "examples": "775f2c0e66b200db"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-card.md"]
@@ -616,7 +616,7 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "bf53f7d8f09586cb",
+        "typeSurface": "eed34a680e899bd1",
         "outline": "4a2dfbbaf3d5182c",
         "snapshot": "086508560262377e",
         "outputMd": "e04e6782e5757e38",

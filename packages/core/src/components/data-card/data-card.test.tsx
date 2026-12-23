@@ -1,13 +1,14 @@
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createPortal } from "react-dom";
+import { MemoryRouter } from "react-router";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createAppShellWrapper } from "../../../tests/test-utils";
 import { DataCard } from "./data-card";
 import { useDataCard } from "./use-data-card";
 import type {
-  DataCardFieldConfig,
+  DataCardFieldDefinition,
   DataCardProps,
   UseDataCardOptions,
   UseDataCardReturn,
@@ -22,6 +23,7 @@ type Order = {
   status: string;
   shipTo: string;
   quantity: number | null;
+  currency?: string;
   createdBy: string;
   notes: string;
   carrier?: string | null;
@@ -36,8 +38,8 @@ const ORDER: Order = {
   carrier: null,
 };
 
-const FIELDS: DataCardFieldConfig<Order>[] = [
-  { key: "status", label: "Status", meta: { tooltip: "Set by the approval flow." } },
+const FIELDS: DataCardFieldDefinition<Order>[] = [
+  { key: "status", label: "Status", tooltip: "Set by the approval flow." },
   {
     key: "shipTo",
     label: "Ship to",
@@ -50,7 +52,7 @@ const FIELDS: DataCardFieldConfig<Order>[] = [
 ];
 
 type HarnessProps = Partial<Omit<DataCardProps<Order>, "value">> & {
-  fields?: DataCardFieldConfig<Order>[];
+  fields?: DataCardFieldDefinition<Order>[];
   data?: Order;
   editing?: boolean;
   onSave?: UseDataCardOptions<Order>["onSave"];
@@ -155,7 +157,7 @@ describe("DataCard", () => {
 
   it("keeps a field whose canEdit returns false as a value", async () => {
     const user = userEvent.setup();
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       {
         key: "shipTo",
         label: "Ship to",
@@ -170,7 +172,7 @@ describe("DataCard", () => {
   });
 
   it("has no Edit button when no field can be edited", () => {
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       { key: "status", label: "Status" },
       { key: "shipTo", label: "Ship to", edit: { editorType: "text", canEdit: () => false } },
     ];
@@ -227,7 +229,7 @@ describe("DataCard", () => {
   ])("does not save from %s drawn by a field", async (_name, inner) => {
     const user = userEvent.setup();
     const onSave = vi.fn();
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       { key: "shipTo", label: "Ship to", edit: { editorType: "text" } },
       { key: "status", label: "Status", render: () => inner },
     ];
@@ -245,9 +247,9 @@ describe("DataCard", () => {
   it("copies a value while editing without saving", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       { key: "shipTo", label: "Ship to", edit: { editorType: "text" } },
-      { key: "status", label: "Status", meta: { copyable: true } },
+      { key: "status", label: "Status", typeOptions: { copyable: true } },
     ];
     renderCard(<OrderCard fields={fields} onSave={onSave} />);
     await user.click(button("Edit"));
@@ -279,7 +281,67 @@ describe("DataCard", () => {
     expect(screen.getByRole("group", { name: "Created by" }).textContent).toBe("Priya Nair");
   });
 
-  it("shows meta.tooltip in both modes", async () => {
+  it("renders the badge label from typeOptions", () => {
+    renderCard(
+      <OrderCard
+        fields={[
+          {
+            key: "status",
+            label: "Status",
+            type: "badge",
+            typeOptions: { badgeLabelMap: { Confirmed: "Approved" } },
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Status" }).textContent).toBe("Approved");
+  });
+
+  it("formats money with DataTable's currency resolver and precision options", () => {
+    renderCard(
+      <OrderCard
+        data={{ ...ORDER, quantity: 12.345, currency: "USD" }}
+        fields={[
+          {
+            key: "quantity",
+            label: "Amount",
+            type: "money",
+            typeOptions: {
+              currency: (order) => order.currency ?? "JPY",
+              locale: "en-US",
+              maxDecimals: 3,
+            },
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("group", { name: "Amount" }).textContent).toBe("$12.345");
+  });
+
+  it("only renders a link when href provides a destination", () => {
+    renderCard(
+      <MemoryRouter>
+        <OrderCard
+          fields={[
+            { key: "shipTo", label: "Ship to", type: "link", typeOptions: { href: () => null } },
+            {
+              key: "status",
+              label: "Status",
+              type: "link",
+              typeOptions: { href: (order) => `/statuses/${order.status.toLowerCase()}` },
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole("link", { name: "Osaka DC" })).toBeNull();
+    expect(screen.getByRole("group", { name: "Ship to" }).textContent).toBe("Osaka DC");
+    expect(screen.getByRole("link", { name: "Confirmed" }).getAttribute("href")).toBe(
+      "/statuses/confirmed",
+    );
+  });
+
+  it("shows the tooltip in both modes", async () => {
     const user = userEvent.setup();
     renderCard(<OrderCard onSave={() => {}} />);
     expect(button("Status: Set by the approval flow.")).toBeDefined();
@@ -287,13 +349,13 @@ describe("DataCard", () => {
     expect(button("Status: Set by the approval flow.")).toBeDefined();
   });
 
-  it("keeps meta.tooltip on a field while it shows its editor", async () => {
+  it("keeps the tooltip on a field while it shows its editor", async () => {
     const user = userEvent.setup();
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       {
         key: "shipTo",
         label: "Ship to",
-        meta: { tooltip: "Where the goods go." },
+        tooltip: "Where the goods go.",
         edit: { editorType: "text" },
       },
     ];
@@ -395,7 +457,7 @@ describe("DataCard", () => {
   it("shows the message returned by validate and does not save", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       {
         key: "shipTo",
         label: "Ship to",
@@ -421,7 +483,7 @@ describe("DataCard", () => {
     const validate = vi.fn(async (value: string, order: Readonly<Order>) =>
       order.status === "changed" && value === "Mars" ? "Not for this status." : null,
     );
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       { key: "status", label: "Status", edit: { editorType: "text" } },
       { key: "shipTo", label: "Ship to", edit: { editorType: "text", validate } },
     ];
@@ -447,7 +509,7 @@ describe("DataCard", () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
-    const fields: DataCardFieldConfig<Order>[] = [
+    const fields: DataCardFieldDefinition<Order>[] = [
       {
         key: "shipTo",
         label: "Ship to",
@@ -745,7 +807,7 @@ const CARRIERS = [
   { value: "sagawa", label: "Sagawa" },
 ];
 
-const CARRIER_FIELDS: DataCardFieldConfig<Order>[] = [
+const CARRIER_FIELDS: DataCardFieldDefinition<Order>[] = [
   {
     key: "carrier",
     label: "Carrier",
@@ -834,7 +896,7 @@ describe("DataCard editors", () => {
 
 describe("useDataCard edit rules", () => {
   type Draftable = { status: string; shipTo: string };
-  const FIELDS_WITH_RULE: DataCardFieldConfig<Draftable>[] = [
+  const FIELDS_WITH_RULE: DataCardFieldDefinition<Draftable>[] = [
     {
       key: "status",
       label: "Status",

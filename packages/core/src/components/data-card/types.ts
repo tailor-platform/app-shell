@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { FieldDefinition, FieldDivider } from "../description-card/types";
+import type { BadgeOptions } from "../badge-list";
+import type { LinkCellOptions, MoneyCellOptions } from "../data-table/types";
 
 // ============================================================================
 // DATA CARD TYPES
@@ -103,18 +104,55 @@ export type DataCardEditor<TData, TValue> = [NonNullable<TValue>] extends [never
       ? NumberEditor<TData, TValue>
       : never;
 
-/**
- * Display settings, the same as a `DescriptionCard` field so one `fields`
- * array can describe both cards. `emptyBehavior: "hide"` isn't supported:
- * hiding a field would move the others when editing starts.
- */
-type DisplayField<TData extends Record<string, unknown>> = Omit<
-  FieldDefinition<TData>,
-  "emptyBehavior"
-> & {
+type FieldOptions<TData extends Record<string, unknown>> = {
+  text: { copyable?: boolean; truncateLines?: number };
+  badge: BadgeOptions & { sentenceCaseBadges?: boolean; maxVisible?: number };
+  money: MoneyCellOptions<TData>;
+  date: { dateFormat?: "short" | "medium" | "long" | "relative" };
+  link: LinkCellOptions<TData> & { external?: boolean };
+  address: { copyable?: boolean };
+  reference: { referenceIdKey?: string; referenceUrlPattern?: string };
+};
+
+type FieldType = keyof FieldOptions<never>;
+type FieldOptionKey = { [K in FieldType]: keyof FieldOptions<never>[K] }[FieldType];
+
+type TypeOptions<
+  TData extends Record<string, unknown>,
+  K extends FieldType,
+> = FieldOptions<TData>[K] & {
+  [Other in Exclude<
+    FieldOptionKey | "tooltip" | "currencyKey" | "hrefKey",
+    keyof FieldOptions<TData>[K]
+  >]?: never;
+};
+
+type BuiltInField<TData extends Record<string, unknown>> = {
+  [K in FieldType]: (K extends "text" ? { type?: K } : { type: K }) &
+    (K extends "link"
+      ? { typeOptions: TypeOptions<TData, K> }
+      : { typeOptions?: TypeOptions<TData, K> }) & { render?: never };
+}[FieldType];
+
+type CustomField<TData> = {
+  type?: never;
+  typeOptions?: never;
+  /** Draws the value whenever this field is not showing its editor. */
+  render: (data: TData) => ReactNode;
+};
+
+type DisplayField<TData extends Record<string, unknown>> = {
+  /** Path to the value in the record. Only display-only fields support dot paths. */
+  key: string;
+  label: string;
+  /** Hint shown from an info icon next to the label. */
+  tooltip?: string;
   /** Grid columns the field covers, as `colSpan` on `Grid.Item`. */
   colSpan?: number | "full";
-};
+  // Reject DescriptionCard settings even on previously typed objects.
+  meta?: never;
+  emptyBehavior?: never;
+} & (BuiltInField<TData> | CustomField<TData>);
 
 /** A display-only field. `key` may be a dot path, as in `DescriptionCard`. */
 type ReadOnlyField<TData extends Record<string, unknown>> = DisplayField<TData> & {
@@ -138,16 +176,16 @@ export type DataCardField<TData extends Record<string, unknown>> =
   | ReadOnlyField<TData>;
 
 /** A field or a `{ type: "divider" }` between groups of fields. */
-export type DataCardFieldConfig<TData extends Record<string, unknown>> =
+export type DataCardFieldDefinition<TData extends Record<string, unknown>> =
   | DataCardField<TData>
-  | FieldDivider;
+  | { type: "divider" };
 
 /** Field messages keyed by field `key`. */
 export type DataCardErrors = Partial<Record<string, string>>;
 
 /** Options for `useDataCard`. */
 export interface UseDataCardOptions<TData extends Record<string, unknown>> {
-  fields: readonly DataCardFieldConfig<TData>[];
+  fields: readonly DataCardFieldDefinition<TData>[];
   /**
    * The record to show, followed as it changes, as in `DescriptionCard`.
    * While editing the card keeps the record it started from, and shows the
@@ -180,7 +218,7 @@ type DataCardSaveHandler<TData> = (
  * unsaved changes, consumers own persistence.
  */
 export interface UseDataCardReturn<TData extends Record<string, unknown>> {
-  readonly fields: readonly DataCardFieldConfig<TData>[];
+  readonly fields: readonly DataCardFieldDefinition<TData>[];
   /**
    * `savedData` with the unsaved changes applied. While editing, an
    * emptied field may hold `null` or `""` until `commitChanges()` checks it.

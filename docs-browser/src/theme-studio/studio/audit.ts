@@ -84,18 +84,13 @@ export async function audit(css: string): Promise<AuditRow[]> {
         )
       : [null];
     for (const pair of PAIRS) {
-      const pg = resolve(pair.page, pair.scope);
-      const bg = resolve(pair.bg, pair.scope);
       const fg = resolve(pair.fg, pair.scope);
-      // The surfaces under the text, bottom first. When the pair sits directly on the page, the page
-      // is painted once: painting a translucent surface twice would make it look more opaque.
-      const surfaces: [string, string][] =
-        pair.page === pair.bg
-          ? [[pair.bg, bg]]
-          : [
-              [pair.page, pg],
-              [pair.bg, bg],
-            ];
+      // The surfaces under the text, bottom first. The page is beneath all of them, because a theme
+      // can make the card or the sidebar translucent. Each surface is painted once: painting a
+      // translucent surface twice would make it look more opaque.
+      const surfaces = [...new Set(["var(--background)", pair.page, pair.bg])].map(
+        (expr): [string, string] => [expr, resolve(expr, pair.scope)],
+      );
       // With the shell gradient the page and the desktop sidebar are transparent, and the gradient is
       // beneath every surface. Measure on every stop of the gradient and keep the lowest ratio.
       const ratio = Math.min(

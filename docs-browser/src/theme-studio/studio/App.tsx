@@ -21,11 +21,12 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PREVIEW_PATH, SCENES, STUDIO_PATH, type Scene } from "../paths.ts";
 import { DEFAULT_INPUT, type Mode, type ThemeInput } from "../engine/model.ts";
+import { randomize, type Locks } from "../engine/random.ts";
 import { decodeInput, encodeInput } from "../engine/share.ts";
 import { buildTheme } from "../engine/theme.ts";
 import { previewUrl, type PreviewLayout } from "../preview/bridge.ts";
 import { audit, type AuditRow } from "./audit.ts";
-import { GeneratePanel, randomize, Segmented, type Locks } from "./controls.tsx";
+import { GeneratePanel, Segmented } from "./controls.tsx";
 import { useHistory } from "./history.ts";
 import { offeredFrom, restrict } from "./offered.ts";
 import { ChecksPanel, ExportPanel, VariablesPanel } from "./panels.tsx";
@@ -62,7 +63,7 @@ export function Studio({ entryUrl }: { entryUrl: string }) {
   const [locks, setLocks] = useState<Locks>({
     neutral: false,
     brand: false,
-    surfaces: true,
+    surfaces: false,
     style: false,
   });
   const [tab, setTab] = useState<Tab>("generate");

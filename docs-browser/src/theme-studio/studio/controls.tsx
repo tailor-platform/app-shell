@@ -1,4 +1,3 @@
-import Color from "colorjs.io";
 import { LockIcon, LockOpenIcon } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import {
@@ -13,64 +12,11 @@ import {
   type Surfaces,
   type ThemeInput,
 } from "../engine/model.ts";
+import type { LockKey, Locks } from "../engine/random.ts";
 import { neutralScale } from "../engine/scales.ts";
 import { cleanName, isHex } from "../engine/share.ts";
 import type { BuiltTheme } from "../engine/theme.ts";
 import type { Offered } from "./offered.ts";
-
-export type LockKey = "neutral" | "brand" | "surfaces" | "style";
-export type Locks = Record<LockKey, boolean>;
-
-const pick = <T,>(xs: readonly T[]) => xs[Math.floor(Math.random() * xs.length)];
-
-export function randomize(input: ThemeInput, locks: Locks): ThemeInput {
-  const next: ThemeInput = { ...input, overrides: { light: {}, dark: {} } };
-  if (!locks.brand) {
-    const c = new Color("oklch", [
-      0.45 + Math.random() * 0.27,
-      0.11 + Math.random() * 0.1,
-      Math.random() * 360,
-    ]);
-    next.brand = c
-      .to("srgb")
-      .toGamut({ method: "clip" })
-      .toString({ format: "hex", collapse: false });
-  }
-  if (!locks.neutral) {
-    next.neutral = pick(NEUTRAL_FAMILIES);
-    next.neutralTint = pick([0.5, 1, 1, 1.5]);
-  }
-  if (!locks.surfaces) {
-    next.surfaces = {
-      light: {
-        page: pick(SURFACE_CHOICES.light.page),
-        card: "white",
-        sidebar: pick(SURFACE_CHOICES.light.sidebar),
-      },
-      dark: {
-        page: "gray-950",
-        card: pick(SURFACE_CHOICES.dark.card),
-        sidebar: pick(SURFACE_CHOICES.dark.sidebar),
-      },
-    };
-    next.borderStrength = pick([1, 1, 2] as const);
-    next.sidebarStyle = pick([
-      "neutral",
-      "neutral",
-      "neutral",
-      "tint",
-      "brand",
-      "inverse",
-    ] as const);
-  }
-  if (!locks.style) {
-    next.tint = pick(["neutral", "brand"] as const);
-    next.shell = Math.random() < 0.35;
-    next.radius = pick([0.375, 0.5, 0.625, 0.75, 1]);
-    next.chart = pick(["brand", "categorical"] as const);
-  }
-  return next;
-}
 
 // ── small building blocks (plain elements, styled with the default AppShell tokens) ──
 

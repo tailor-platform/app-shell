@@ -1,3 +1,4 @@
+import { CellEditError } from "@/components/internals/table-core/cell-edit-error";
 import { createCellEditSession } from "@/components/internals/table-core/cell-session";
 import type { createLineItemsDocumentStore } from "./document/store";
 import type { LineItemsColumn, LineItemsSavePreparation } from "./types";
@@ -10,6 +11,13 @@ const columnId = <T extends Record<string, unknown>>(column: LineItemsColumn<T>)
 
 /** Internal refusal translated by the cell owner before entering error presentation. */
 export class LineItemsClearError extends Error {}
+
+class LineItemsValidationFailure extends Error {}
+
+function failValidation(cause: unknown): never {
+  // Use the generic cell error UI even if a validator throws a CellEditError.
+  throw new LineItemsValidationFailure("Cell validation failed", { cause });
+}
 
 /** Binds logical cell drafts to a document, without owning another copy of its rows. @internal */
 export function createLineItemsEditing<T extends Record<string, unknown>>(
@@ -122,9 +130,18 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
           results.some(
             (success, index) => !success && sessions[index].getState().status !== "failed",
           );
-        if (interrupted || results.includes(false)) {
+        if (interrupted) {
           setPhase("idle");
-          return { status: interrupted ? "interrupted" : "invalid" };
+          return { status: "interrupted" };
+        }
+        if (results.includes(false)) {
+          for (const [index, success] of results.entries()) {
+            if (success) continue;
+            const failure = sessions[index].getFailure()?.error;
+            if (failure instanceof LineItemsValidationFailure) throw failure.cause;
+          }
+          setPhase("idle");
+          return { status: "invalid" };
         }
         const changes = store.getChanges(comparisonColumns);
         setPhase("locked");
@@ -202,10 +219,11 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         if (Object.is(value, row[column.accessorKey])) return;
       }
       // The correlated property contract is checked before this heterogeneous cell boundary.
-      const check = column.edit.onValueCommitted as
-        | ((row: Readonly<T>, value: unknown) => void | Promise<void>)
+      const check = column.edit.validate as
+        | ((value: unknown, row: Readonly<T>) => string | null | Promise<string | null>)
         | undefined;
-      const adopt = () => {
+      const adopt = (message: string | null | undefined) => {
+        if (message) throw new CellEditError(message);
         const current = getCurrentRow(key);
         const currentColumn = columnFor(id);
         if (
@@ -224,9 +242,15 @@ export function createLineItemsEditing<T extends Record<string, unknown>>(
         });
         cancelProperty(key, column.accessorKey!, source);
       };
-      const result = check?.(row, value);
-      if (result && typeof result.then === "function") return Promise.resolve(result).then(adopt);
-      return adopt();
+      let result: ReturnType<NonNullable<typeof check>> | undefined;
+      try {
+        result = check?.(value, row);
+      } catch (error) {
+        failValidation(error);
+      }
+      if (result && typeof result !== "string")
+        return Promise.resolve(result).then(adopt, failValidation);
+      return adopt(result);
     },
     addLine(input: T) {
       assertCanMutate();

@@ -27,9 +27,10 @@ test("cell editors retain property-specific nullable output and row callback typ
     accessorKey: "name",
     edit: {
       editorType: "text",
-      onValueCommitted: (row, value) => {
+      validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
         expectTypeOf(value).toEqualTypeOf<string | null>();
+        return null;
       },
       canEdit: (row) => {
         expectTypeOf(row).toEqualTypeOf<Row>();
@@ -41,8 +42,9 @@ test("cell editors retain property-specific nullable output and row callback typ
     accessorKey: "quantity",
     edit: {
       editorType: "number",
-      onValueCommitted: async (_row, value) => {
+      validate: async (value) => {
         expectTypeOf(value).toEqualTypeOf<number | null>();
+        return value === null ? "Required" : null;
       },
     },
   };
@@ -106,8 +108,8 @@ test("cell editors retain property-specific nullable output and row callback typ
     error: false,
   };
   expectTypeOf<
-    ReturnType<NonNullable<LineItemsEditor<Row, string | null>["onValueCommitted"]>>
-  >().toEqualTypeOf<void | Promise<void>>();
+    ReturnType<NonNullable<LineItemsEditor<Row, string | null>["validate"]>>
+  >().toEqualTypeOf<string | null | Promise<string | null>>();
   void unhandled;
   void text;
   void numeric;
@@ -131,9 +133,10 @@ test("fixed choices and confirmation values follow nullable string enum properti
       editorType: "combobox",
       // A partial choice list does not narrow the callback's property-based value type.
       editorOptions: { options: [{ value: "draft", label: "Draft" }] },
-      onValueCommitted: (row, value) => {
+      validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<EnumRow>>();
         expectTypeOf(value).toEqualTypeOf<EnumRow["status"]>();
+        return null;
       },
     },
   };
@@ -180,8 +183,8 @@ test("public editor settings and confirmation values follow the concrete editors
     { editorType: K }
   >;
   type ConfirmedValue<K extends LineItemsEditor<Row, unknown>["editorType"]> = Parameters<
-    NonNullable<PublicEditor<K>["onValueCommitted"]>
-  >[1];
+    NonNullable<PublicEditor<K>["validate"]>
+  >[0];
 
   expectTypeOf<ConfirmedValue<"text">>().toEqualTypeOf<CellEditorOutput<typeof textEditor>>();
   expectTypeOf<ConfirmedValue<"number">>().toEqualTypeOf<CellEditorOutput<typeof numberEditor>>();

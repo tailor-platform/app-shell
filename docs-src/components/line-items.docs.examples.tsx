@@ -1,6 +1,5 @@
 import {
   Button,
-  CellEditError,
   LineItems,
   Text,
   parseDate,
@@ -26,11 +25,11 @@ export function BasicUsage() {
   const mockServerRows = useRef(initialLines);
   const [saveStatus, setSaveStatus] = useState("Not saved.");
 
-  async function validateQuantity(_line: Readonly<OrderLine>, quantity: number | null) {
+  async function validateQuantity(quantity: number | null) {
     await new Promise((resolve) => setTimeout(resolve, 200));
-    if (quantity === null || !Number.isSafeInteger(quantity) || quantity <= 0) {
-      throw new CellEditError("Quantity must be a positive integer.");
-    }
+    return quantity === null || !Number.isSafeInteger(quantity) || quantity <= 0
+      ? "Quantity must be a positive integer."
+      : null;
   }
 
   const items = useLineItems<OrderLine>({
@@ -41,7 +40,7 @@ export function BasicUsage() {
         accessorKey: "quantity",
         label: "Quantity",
         type: "number",
-        edit: { editorType: "number", onValueCommitted: validateQuantity },
+        edit: { editorType: "number", validate: validateQuantity },
       },
       { accessorKey: "unitPrice", label: "Unit price", type: "money" },
       {

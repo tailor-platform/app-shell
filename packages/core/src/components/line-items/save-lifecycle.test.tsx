@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-context";
-import { CellEditError } from "@/components/internals/table-core/cell-edit-error";
 import { LineItems } from "./line-items";
 import { getLineItemsEditing } from "./editing";
 import { useLineItems } from "./use-line-items";
@@ -70,8 +69,8 @@ function draft(control: HTMLInputElement, text: string) {
 function deferred() {
   let resolve!: () => void;
   let reject!: (error: unknown) => void;
-  const promise = new Promise<void>((success, failure) => {
-    resolve = success;
+  const promise = new Promise<null>((success, failure) => {
+    resolve = () => success(null);
     reject = failure;
   });
   return { promise, resolve, reject };
@@ -128,9 +127,7 @@ describe("LineItems save lifecycle", () => {
   it("awaits in-flight validation without running the callback twice", async () => {
     const request = deferred();
     const check = vi.fn(() => request.promise);
-    const editor = setup([
-      { ...nameColumn, edit: { ...nameColumn.edit, onValueCommitted: check } },
-    ]);
+    const editor = setup([{ ...nameColumn, edit: { ...nameColumn.edit, validate: check } }]);
     draft(input(), "Changed");
     fireEvent.keyDown(input(), { key: "Enter" });
     expect(check).toHaveBeenCalledTimes(1);
@@ -163,7 +160,7 @@ describe("LineItems save lifecycle", () => {
   it("locks synchronously against retained commands and preserves input during preparation", async () => {
     const request = deferred();
     const editor = setup([
-      { ...nameColumn, edit: { ...nameColumn.edit, onValueCommitted: () => request.promise } },
+      { ...nameColumn, edit: { ...nameColumn.edit, validate: () => request.promise } },
     ]);
     const retained = editor.value;
     const control = input();
@@ -203,7 +200,7 @@ describe("LineItems save lifecycle", () => {
   it("rejects concurrent preparation without unlocking the first attempt", async () => {
     const request = deferred();
     const editor = setup([
-      { ...nameColumn, edit: { ...nameColumn.edit, onValueCommitted: () => request.promise } },
+      { ...nameColumn, edit: { ...nameColumn.edit, validate: () => request.promise } },
     ]);
     draft(input(), "Changed");
     let first!: PendingSave;
@@ -236,13 +233,13 @@ describe("LineItems save lifecycle", () => {
     expect(editor.value.isSaveLocked).toBe(false);
   });
 
-  it("keeps partial successful commits and rejected drafts, then retries", async () => {
-    const check = vi.fn((_row: Readonly<Row>, value: number | null) => {
-      if (value === null || value <= 0) throw new CellEditError("Positive only");
-    });
+  it("keeps partial successful commits and drafts with validation messages, then retries", async () => {
+    const check = vi.fn(async (value: number | null) =>
+      value === null || value <= 0 ? "Positive only" : null,
+    );
     const editor = setup([
       nameColumn,
-      { ...quantityColumn, edit: { ...quantityColumn.edit, onValueCommitted: check } },
+      { ...quantityColumn, edit: { ...quantityColumn.edit, validate: check } },
     ]);
     draft(input("Quantity"), "0");
     draft(input(), "Changed");
@@ -258,6 +255,37 @@ describe("LineItems save lifecycle", () => {
     expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed", quantity: 5 } }]);
   });
 
+  it.each(["synchronous throw", "pending rejection"] as const)(
+    "rejects save on a validator's %s and lets the user retry the same draft",
+    async (kind) => {
+      const error = new Error("Validation service unavailable");
+      const request = deferred();
+      const check = vi
+        .fn((): null | Promise<null> => null)
+        .mockImplementationOnce(() => {
+          if (kind === "synchronous throw") throw error;
+          return request.promise;
+        });
+      const editor = setup([{ ...nameColumn, edit: { ...nameColumn.edit, validate: check } }]);
+      draft(input(), "Changed");
+      if (kind === "pending rejection") fireEvent.keyDown(input(), { key: "Enter" });
+
+      await act(async () => {
+        const pending = editor.value.commitChanges();
+        if (kind === "pending rejection") request.reject(error);
+        await expect(pending).rejects.toBe(error);
+      });
+      expect(check).toHaveBeenCalledOnce();
+      expect(editor.value.isSaveLocked).toBe(false);
+      expect(editor.value.getChanges()).toEqual(empty);
+      expect(input().value).toBe("Changed");
+
+      const { changes, finish } = ready(await prepare(editor.value));
+      expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed" } }]);
+      act(finish);
+    },
+  );
+
   it("prioritizes permission loss over invalid input and keeps successful changes unsaved", async () => {
     const request = deferred();
     const check = vi.fn(() => request.promise);
@@ -269,7 +297,7 @@ describe("LineItems save lifecycle", () => {
         edit: {
           ...quantityColumn.edit,
           canEdit: (row: Readonly<Row>) => row.id !== "A" || !editor?.value.isSaveLocked,
-          onValueCommitted: check,
+          validate: check,
         },
       },
     ]);
@@ -320,7 +348,7 @@ describe("LineItems save lifecycle", () => {
   it("settles an unmounted preparation without adopting late validation", async () => {
     const request = deferred();
     const editor = setup([
-      { ...nameColumn, edit: { ...nameColumn.edit, onValueCommitted: () => request.promise } },
+      { ...nameColumn, edit: { ...nameColumn.edit, validate: () => request.promise } },
     ]);
     draft(input(), "Late");
     const retained = editor.value;
@@ -471,7 +499,7 @@ describe("LineItems save lifecycle", () => {
   it("invalidates obsolete draft validation before publishing replacement data", async () => {
     const request = deferred();
     const editor = setup([
-      { ...nameColumn, edit: { ...nameColumn.edit, onValueCommitted: () => request.promise } },
+      { ...nameColumn, edit: { ...nameColumn.edit, validate: () => request.promise } },
     ]);
     draft(input(), "Late");
     fireEvent.keyDown(input(), { key: "Enter" });

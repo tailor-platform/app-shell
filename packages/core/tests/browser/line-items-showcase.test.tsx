@@ -227,7 +227,7 @@ it("retains failed saves and saves creations, clears, and deletions with confirm
   await draft("Item", "New saved item", 6);
   const temporaryKey = preview("Committed lines")[5].lineKey;
   await user.click(screen.getByRole("button", { name: "Save" }));
-  await waitForSave("Simulated save failed. Unsaved changes are retained.");
+  await waitForSave("The save could not be completed. Try again.");
 
   expect(preview("getChanges()").added).toMatchObject([{ item: "New saved item" }]);
   expect(preview("getChanges()").updated).toEqual([

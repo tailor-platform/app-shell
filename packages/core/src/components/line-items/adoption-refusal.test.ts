@@ -7,15 +7,15 @@ type Row = { id?: string; name: string | null; quantity: number | null };
 
 function setup() {
   let allowed = true;
-  let resolve!: () => void;
-  const request = new Promise<void>((success) => {
+  let resolve!: (value: null) => void;
+  const request = new Promise<null>((success) => {
     resolve = success;
   });
   const check = vi.fn(() => request);
   const columns: LineItemsColumn<Row>[] = [
     {
       accessorKey: "name",
-      edit: { editorType: "text", canEdit: () => allowed, onValueCommitted: check },
+      edit: { editorType: "text", canEdit: () => allowed, validate: check },
     },
     { accessorKey: "quantity" },
   ];
@@ -40,7 +40,7 @@ function setup() {
       allowed = false;
     },
     async complete() {
-      resolve();
+      resolve(null);
       await request;
       await Promise.resolve();
     },

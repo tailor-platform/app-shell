@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 it("adopts selected nullable enum values rather than their labels", async () => {
   type Row = { id?: string; status: "draft" | "confirmed" | null };
-  const checked = vi.fn((_row: Readonly<Row>, _value: Row["status"]) => {});
+  const checked = vi.fn(() => null);
   const columns: LineItemsColumn<Row>[] = [
     {
       accessorKey: "status",
@@ -24,7 +24,7 @@ it("adopts selected nullable enum values rather than their labels", async () => 
             { value: "confirmed", label: "Confirmed" },
           ],
         },
-        onValueCommitted: checked,
+        validate: checked,
       },
     },
   ];
@@ -54,8 +54,8 @@ it("adopts selected nullable enum values rather than their labels", async () => 
   await user.click(screen.getByRole("combobox", { name: "Status, Row 1" }));
   await user.click(screen.getByRole("option", { name: "Confirmed" }));
   expect(checked).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ status: "draft" }),
     "confirmed",
+    expect.objectContaining({ status: "draft" }),
   );
   expect(value.lines[0].status).toBe("confirmed");
   expect(value.isDirty).toBe(true);

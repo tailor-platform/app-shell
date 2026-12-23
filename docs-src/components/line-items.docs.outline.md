@@ -19,7 +19,7 @@ import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
 ## Basic usage
 
-The example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
+The example also imports `Button`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
 
 **Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API; its `mockServerRows` ref only stores the simulated server data. A real app sends the changeset to its backend and does not need that ref. **Discard changes** restores the last saved rows and order.
 
@@ -87,9 +87,9 @@ Date editors read and write values in the time zone of the containing `AppShell`
 
 - `edit.canEdit(row)` controls whether a cell can be edited in the UI. It does not restrict direct row commands or replace server-side checks. If a cell loses permission while it has a draft, the draft is discarded and any pending check is not adopted.
 - Clearing a nullable field commits `null` by default. For non-nullable fields, provide `clearValue: false` or a synchronous `clearValue: () => value` (for example, `() => undefined` for an optional field).
-- `edit.onValueCommitted(row, value)` is an optional check that runs before LineItems adopts a value. Throw or reject to keep an invalid draft visible without adopting it. Use `CellEditError` for a user-facing message or `edit.error.render` for custom error content.
+- `edit.validate(value, row)` is an optional check that receives the resolved candidate value and the current committed row before LineItems adopts the value. Return a non-empty error message to show it on the cell and keep the draft without adopting it, or `null` to accept the value. The check can be synchronous or asynchronous. A throw or rejected promise keeps the draft with a generic cell error instead of showing the exception message. If it happens during save preparation, `commitChanges()` rejects with the original error. Use `edit.error.render` for custom error content.
 
-`onValueCommitted` has the same name as DataTable's callback but the opposite ownership. In DataTable it is required and your code adopts the value, often by saving it and updating `data`. In LineItems it is optional and LineItems adopts the value itself, so the callback only checks it. Do not update rows or call your backend here; if you move a column over from DataTable, remove that code and save the whole document from Save instead.
+Unlike DataTable's required `edit.onValueCommitted`, LineItems' optional `edit.validate` only checks the value. LineItems adopts the value itself after validation succeeds. If you reuse a DataTable column, move only its validation into `edit.validate`. Save the whole document when the user clicks Save rather than updating rows or calling your backend from the callback.
 
 ### Editing behavior
 
@@ -121,9 +121,9 @@ Call `commitChanges()` from Save. It confirms pending cell drafts and prepares a
 | Stage or result        | Save lock                                | What happens and what to do                                                                                                                                                  |
 | ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Call `commitChanges()` | Acquired immediately                     | `LineItems` confirms pending drafts and waits for their validation. Do not start a backend write yet.                                                                        |
-| `invalid`              | Released                                 | A cell could not be confirmed. Correct the invalid input and retry.                                                                                                          |
+| `invalid`              | Released                                 | A draft contains malformed input or a validator returned an error message. Correct the input and retry.                                                                      |
 | `interrupted`          | Released                                 | Confirmation stopped, for example because an edited cell lost permission. Check whether editing is still allowed before retrying.                                            |
-| Promise rejects        | The failed attempt releases its own lock | Handle the error without persisting. A concurrent call rejects without releasing the first attempt's lock.                                                                   |
+| Promise rejects        | The failed attempt releases its own lock | Handle the error without persisting, for example when a validator throws or rejects. A concurrent call rejects without releasing the first attempt's lock.                   |
 | `ready`                | Held                                     | Persist the returned `changes` through your backend. Only `ready` returns `changes` and `finish()`.                                                                          |
 | Backend write succeeds | Still held                               | Call `reset(confirmedLines)` with the full confirmed collection in saved order and a persisted ID on every row. This advances the baseline but does not unlock the document. |
 | Backend write fails    | Still held                               | Show the error and leave local changes intact for retry. Do not call `reset`.                                                                                                |

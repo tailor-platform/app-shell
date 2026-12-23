@@ -16,9 +16,9 @@ const configurations = buildConfigurations({ modules: [], locale: "en" });
 it.each(["spread", "assign"] as const)(
   "edits through a %s copy and retains the document draft across fresh copies and view remounts",
   (copy) => {
-    const check = vi.fn();
+    const check = vi.fn(() => null);
     const columns: LineItemsColumn<Row>[] = [
-      { accessorKey: "name", label: "Name", edit: { editorType: "text", onValueCommitted: check } },
+      { accessorKey: "name", label: "Name", edit: { editorType: "text", validate: check } },
     ];
     let value!: UseLineItemsReturn<Row>;
     function Harness({ show = true }: { show?: boolean }) {
@@ -58,8 +58,8 @@ it.each(["spread", "assign"] as const)(
     expect(restored.value).toBe("Retained");
     fireEvent.keyDown(restored, { key: "Enter" });
     expect(check).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ name: "Initial" }),
       "Retained",
+      expect.objectContaining({ name: "Initial" }),
     );
     expect(value.lines[0].name).toBe("Retained");
     expect(value.isDirty).toBe(true);

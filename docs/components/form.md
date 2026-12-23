@@ -547,6 +547,44 @@ function BillingFieldset() {
 }
 ```
 
+### Fieldset accessibility
+
+`Fieldset.Legend` gives the group its accessible name; `Field.Label` names each
+individual control. Use a short legend for each group. For example, “Shipping
+address” and “Billing address” distinguish two groups that each contain a
+“Postal code” field.
+
+Use the legend as the visible section title when it can replace a duplicate
+heading. If you keep a separate heading such as `Card.Header`, keep
+`<Fieldset.Legend className="sr-only">…</Fieldset.Legend>` so assistive
+technology can still identify the group. A nearby heading does not name the
+fieldset on its own. Don't use `hidden` or `display: none` on the legend.
+
+<example-preview name="address-fieldsets"></example-preview>
+
+```tsx
+function AddressFieldsets() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Fieldset.Root className="space-y-2">
+        <Fieldset.Legend>Shipping address</Fieldset.Legend>
+        <Field.Root name="shippingPostalCode">
+          <Field.Label>Postal code</Field.Label>
+          <Field.Control autoComplete="shipping postal-code" />
+        </Field.Root>
+      </Fieldset.Root>
+      <Fieldset.Root className="space-y-2">
+        <Fieldset.Legend>Billing address</Fieldset.Legend>
+        <Field.Root name="billingPostalCode">
+          <Field.Label>Postal code</Field.Label>
+          <Field.Control autoComplete="billing postal-code" />
+        </Field.Root>
+      </Fieldset.Root>
+    </div>
+  );
+}
+```
+
 ---
 
 ## React Hook Form Integration

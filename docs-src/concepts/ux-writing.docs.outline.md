@@ -49,20 +49,36 @@ A confirm dialog is the main place a sentence earns its spot, because it states 
 <Table.Head>Lead time (LT)</Table.Head>
 ```
 
-### Don't repeat a section heading as the label of the group inside it
+### Use the fieldset legend as the section title
+
+Remove the duplicate heading, not the label that names the form group.
+`Card.Header` does not label a separate `Fieldset.Root`.
 
 ```tsx
 // Before
-<Card.Header title="Shipping address" />
-<Fieldset.Root>
-  <Fieldset.Legend>Shipping address</Fieldset.Legend>
-  …
-</Fieldset.Root>
+<Card.Root>
+  <Card.Header title="Shipping address" />
+  <Card.Content>
+    <Fieldset.Root>
+      <Fieldset.Legend>Shipping address</Fieldset.Legend>
+      {/* Address fields */}
+    </Fieldset.Root>
+  </Card.Content>
+</Card.Root>
 
 // After
-<Card.Header title="Shipping address" />
-<Fieldset.Root>…</Fieldset.Root>
+<Card.Root>
+  <Card.Content>
+    <Fieldset.Root>
+      <Fieldset.Legend>Shipping address</Fieldset.Legend>
+      {/* Address fields */}
+    </Fieldset.Root>
+  </Card.Content>
+</Card.Root>
 ```
+
+If the card header needs to stay, keep a visually hidden legend. See
+[Fieldset accessibility](../components/form.md#fieldset-accessibility).
 
 ### Put a unit in one place
 

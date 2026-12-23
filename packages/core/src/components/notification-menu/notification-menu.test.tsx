@@ -57,6 +57,14 @@ function setup(props: Partial<NotificationMenuProps> = {}, locale = "en") {
 
 const bell = () => screen.getByRole("button", { name: /^(Notifications|通知)/ });
 
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+
 function setVisibility(state: DocumentVisibilityState) {
   vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
   fireEvent(document, new Event("visibilitychange"));
@@ -148,6 +156,28 @@ describe("NotificationMenu", () => {
       expect(screen.getByRole("dialog")).toBeDefined();
     });
 
+    it("marks a notification read on middle click and stays open", async () => {
+      const { user, onMarkRead } = setup();
+      await user.click(bell());
+      const link = await screen.findByRole("link", { name: /PO-1042/ });
+      fireEvent(link, new MouseEvent("auxclick", { bubbles: true, button: 1 }));
+      expect(onMarkRead).toHaveBeenCalledExactlyOnceWith("1");
+      expect(screen.getByRole("dialog")).toBeDefined();
+    });
+
+    it("refreshes after the write succeeds, not before", async () => {
+      const onRefresh = vi.fn();
+      const write = deferred();
+      const onMarkRead = () => write.promise;
+      const { user } = setup({ onMarkRead, onRefresh });
+      await user.click(bell());
+      onRefresh.mockClear();
+      await user.click(await screen.findByRole("button", { name: /Maintenance finished/ }));
+      expect(onRefresh).not.toHaveBeenCalled();
+      await act(async () => write.resolve());
+      expect(onRefresh).toHaveBeenCalledTimes(1);
+    });
+
     it("sends one write while the first is pending", async () => {
       const onMarkRead = vi.fn(() => new Promise<void>(() => {}));
       const { user } = setup({ onMarkRead });
@@ -196,6 +226,22 @@ describe("NotificationMenu", () => {
       expect(button.disabled).toBe(true);
     });
 
+    it("is disabled while the write is pending, and keeps focus in the panel", async () => {
+      const write = deferred();
+      const onMarkAllRead = () => write.promise;
+      const { user } = setup({ onMarkAllRead });
+      await user.click(bell());
+      const button = await screen.findByRole<HTMLButtonElement>("button", {
+        name: "Mark all as read",
+      });
+      button.focus();
+      await user.keyboard("{Enter}");
+      expect(button.disabled).toBe(true);
+      expect(document.activeElement).toBe(screen.getByRole("dialog"));
+      await act(async () => write.resolve());
+      expect(button.disabled).toBe(false);
+    });
+
     it("refreshes after success and shows a toast after failure", async () => {
       const error = vi.spyOn(toast, "error").mockReturnValue("id");
       const onRefresh = vi.fn();
@@ -232,7 +278,8 @@ describe("NotificationMenu", () => {
       expect(screen.getByText("Weekly report")).toBeDefined();
       onRefresh.mockClear();
       await user.click(screen.getByRole("button", { name: "Retry" }));
-      expect(onRefresh).toHaveBeenCalledTimes(1);
+      // No click event: `refetch` functions passed directly would read it as variables.
+      expect(onRefresh.mock.calls).toEqual([[]]);
     });
   });
 
@@ -298,6 +345,21 @@ describe("NotificationMenu", () => {
       expect(onRefresh).toHaveBeenCalledTimes(1);
       fireEvent.click(bell());
       expect(onRefresh).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not poll when the page starts hidden", () => {
+      vi.useFakeTimers();
+      const onRefresh = vi.fn();
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      setup({ onRefresh });
+      advance(300_000);
+      expect(onRefresh).not.toHaveBeenCalled();
+    });
+
+    it.each([Infinity, 2 ** 31])("has no timer for an interval of %s", (refreshInterval) => {
+      const setInterval = vi.spyOn(window, "setInterval");
+      setup({ onRefresh: vi.fn(), refreshInterval });
+      expect(setInterval.mock.calls.filter(([, delay]) => delay === refreshInterval)).toEqual([]);
     });
 
     it("stops after unmount", () => {

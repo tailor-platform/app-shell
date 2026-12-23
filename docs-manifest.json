@@ -1386,9 +1386,9 @@
       "symbols": ["NotificationMenu", "NotificationMenuItem", "NotificationMenuProps"],
       "hashes": {
         "typeSurface": "2b39d2f55ed94898",
-        "outline": "8da0a80b6441bf02",
+        "outline": "7a6360e8157c01d4",
         "snapshot": "030cb1aac56b0f2d",
-        "outputMd": "c163f3adadf848ad",
+        "outputMd": "d6873d855731c217",
         "examples": "25466f745aba59bf"
       },
       "skillReferences": {

@@ -188,7 +188,7 @@ function PanelStates() {
 
 - **Opening the menu marks nothing read.** Only choosing a notification or pressing "Mark all as read" does.
 - **Navigation doesn't wait for the write.** The menu closes and the page changes at once, while `onMarkRead` runs. If it rejects, a toast says so and the notification stays unread.
-- **Items with an `href` are links.** Opening one in a new tab marks it read and leaves the menu open. `https://` URLs always open in a new tab.
+- **Items with an `href` are links.** A modified or middle click opens one in a new tab, marks it read and leaves the menu open. `https://` URLs always open in a new tab, and a plain click on one closes the menu.
 - **An `href` that isn't an app path or an `https://` URL is ignored**, because it often comes from stored data. The item is then a button that marks the notification read and keeps the menu open, the same as an item with no `href`.
 - **Labels and times** follow the AppShell `locale` and `timeZone`. English and Japanese are built in.
 

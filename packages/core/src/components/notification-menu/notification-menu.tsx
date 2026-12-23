@@ -104,24 +104,28 @@ function NotificationMenu({
     readsInFlight.current.add(item.id);
     try {
       await onMarkRead(item.id);
-      onRefresh?.();
     } catch {
       toast.error(t("markReadFailed"));
+      return;
     } finally {
       readsInFlight.current.delete(item.id);
     }
+    onRefresh?.();
   };
 
   const markAllRead = async () => {
+    // The button is about to be disabled, which would drop keyboard focus out of the panel.
+    popupRef.current?.focus();
     setMarkingAll(true);
     try {
       await onMarkAllRead?.();
-      onRefresh?.();
     } catch {
       toast.error(t("markAllReadFailed"));
+      return;
     } finally {
       setMarkingAll(false);
     }
+    onRefresh?.();
   };
 
   const label = unreadCount > 0 ? t("notificationsUnread", { count: unreadCount }) : undefined;
@@ -186,7 +190,8 @@ function NotificationMenu({
                     <AsyncErrorState
                       message={t("loadFailed")}
                       retryText={t("retry")}
-                      onRetry={onRefresh}
+                      // Not passed directly: an app's `refetch` would take the click event as its argument.
+                      onRetry={() => onRefresh()}
                     />
                   ) : (
                     <span role="alert">{t("loadFailed")}</span>

@@ -113,8 +113,8 @@
         "typeSurface": "f28bf34ae1466912",
         "outline": "7487cd60cca58a9b",
         "snapshot": "049e72553f5b7a6f",
-        "outputMd": "7ce4978384bbb8f6",
-        "examples": "704ec06da6bb2d43"
+        "outputMd": "6df91137f21a4166",
+        "examples": "7aecb5aa7d99cc18"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/alert.md"]
@@ -310,10 +310,10 @@
       "symbols": ["Card"],
       "hashes": {
         "typeSurface": "d454951a1c8028c5",
-        "outline": "174fbb0d9cc8b992",
+        "outline": "ee2905f694e686f5",
         "snapshot": "05c5fe202cb29b54",
-        "outputMd": "a6227893a0a6bcc6",
-        "examples": "1f6d654cdf5d222f"
+        "outputMd": "7fe871fcb5f97065",
+        "examples": "23119926e9b11c10"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/card.md"]
@@ -619,8 +619,8 @@
         "typeSurface": "bf53f7d8f09586cb",
         "outline": "4a2dfbbaf3d5182c",
         "snapshot": "086508560262377e",
-        "outputMd": "73740bc86bbec252",
-        "examples": "60aee1d2a2fb2d36"
+        "outputMd": "e04e6782e5757e38",
+        "examples": "c5e2092d86e26017"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/data-table.md"]
@@ -836,8 +836,8 @@
         "typeSurface": "970c4f4b295f98ac",
         "outline": "759e01bb901ccbac",
         "snapshot": "f42862fe75de5e2d",
-        "outputMd": "097ac39f6a80a2d2",
-        "examples": "bd813bb21937fe11"
+        "outputMd": "ea1df067ea4f7cd8",
+        "examples": "0d7f91d3e8a776b7"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/dialog.md"]
@@ -874,9 +874,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "fa3e424eba3b4202",
+        "outline": "2ba20bce43b41aa8",
         "snapshot": null,
-        "outputMd": "ddb79a92fd4d2cf3",
+        "outputMd": "f6a50d412348f513",
         "examples": null
       },
       "skillReferences": {
@@ -960,8 +960,8 @@
         "typeSurface": "1f163cea5d23f327",
         "outline": "78cff66eda96699b",
         "snapshot": "5d7a7904c5256f29",
-        "outputMd": "868ad043753932a1",
-        "examples": "c008bb198a3d3468"
+        "outputMd": "96407353a4d0c8ee",
+        "examples": "8342e6d77a8c1dd0"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/form.md"]
@@ -1000,8 +1000,8 @@
         "typeSurface": null,
         "outline": "4617a14705a98861",
         "snapshot": null,
-        "outputMd": "8d4bd377f4badddb",
-        "examples": "965dddd81658f5ef"
+        "outputMd": "f4758364ff5ff712",
+        "examples": "b4244bf08f7024e9"
       },
       "skillReferences": {
         "app-shell-patterns": ["patterns/forms.md"]
@@ -1186,10 +1186,10 @@
       "symbols": ["Input", "InputProps"],
       "hashes": {
         "typeSurface": "7c5b64c579f508ee",
-        "outline": "1fb0f96dc31905f7",
+        "outline": "bd4a837187b62c7b",
         "snapshot": "9e448d8e65418e9b",
-        "outputMd": "876dca4c3b3bc9c5",
-        "examples": "72db89e4438a02c8"
+        "outputMd": "70be2bac064f2833",
+        "examples": "23d7b2d8777e85c9"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/input.md"]
@@ -1586,8 +1586,8 @@
         "typeSurface": "e760949efcbe4c38",
         "outline": "001b74385899d2ca",
         "snapshot": "8c75bb4dad18f7b8",
-        "outputMd": "0be1c6430a4b7ec1",
-        "examples": "8f93acd2d478616f"
+        "outputMd": "bb0f268101a20f7f",
+        "examples": "1a1a69853f529c2e"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/sheet.md"]
@@ -1869,10 +1869,10 @@
       "symbols": ["Textarea", "TextareaProps"],
       "hashes": {
         "typeSurface": "3d9225f7356a29b2",
-        "outline": "a7b373ddd7ad34f6",
+        "outline": "9ef05731a798f948",
         "snapshot": "c8500808c03baa29",
-        "outputMd": "cf324904899ed318",
-        "examples": "26a86dec35082a06"
+        "outputMd": "a07c5eeac4a8ed6d",
+        "examples": "80382bed32e0d070"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/textarea.md"]
@@ -2264,11 +2264,31 @@
         "typeSurface": "3dd7627e4a33342d",
         "outline": "89d83e3077050c1f",
         "snapshot": null,
-        "outputMd": "1d5e1008b5b8d2d0",
-        "examples": "0dce35625d5e56cf"
+        "outputMd": "71cb090f680df38e",
+        "examples": "f4013a520a8178f7"
       },
       "skillReferences": {
         "app-shell-patterns": ["api/use-toast.md"]
+      }
+    },
+    "ux-writing": {
+      "slug": "ux-writing",
+      "kind": "prose",
+      "outline": "docs-src/concepts/ux-writing.docs.outline.md",
+      "output": "docs/concepts/ux-writing.md",
+      "examples": null,
+      "sources": [],
+      "claims": [],
+      "symbols": [],
+      "hashes": {
+        "typeSurface": null,
+        "outline": "7d45aa1294234348",
+        "snapshot": null,
+        "outputMd": "8f0ebb73f3e89582",
+        "examples": null
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["concepts/ux-writing.md"]
       }
     },
     "with-guard": {
@@ -2297,7 +2317,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "2833aac39adacb1b"
+        "hash": "937b4bffb8909dc7"
       }
     },
     "app-shell-upgrade": {
@@ -2312,7 +2332,7 @@
     "output": "packages/core/dist/docs/AGENTS.md",
     "template": {
       "path": "docs-src/agents/AGENTS.guide.template.md",
-      "hash": "8f1ff527346d7234"
+      "hash": "88055445923bec2a"
     }
   }
 }

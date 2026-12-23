@@ -202,7 +202,7 @@ function FieldTypes() {
         <Grid.Item colSpan="full">
           <Field.Root name="notes">
             <Field.Label>Notes</Field.Label>
-            <Textarea placeholder="Anything the warehouse should know" />
+            <Textarea />
           </Field.Root>
         </Grid.Item>
       </Grid>
@@ -601,12 +601,9 @@ function PageForm() {
           <Card.Root id={anchorIdFor("supplier")}>
             <Card.Content>
               <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{SECTIONS[0].title}</Text.h3>
-                  </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">{SECTIONS[0].description}</Text.p>
-                </div>
+                <Fieldset.Legend>
+                  <Text.h3 variant="heading-md">{SECTIONS[0].title}</Text.h3>
+                </Fieldset.Legend>
                 <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Field.Root name="supplier">
                     <Field.Label>Supplier</Field.Label>
@@ -637,12 +634,9 @@ function PageForm() {
           <Card.Root id={anchorIdFor("delivery")}>
             <Card.Content>
               <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{SECTIONS[1].title}</Text.h3>
-                  </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">{SECTIONS[1].description}</Text.p>
-                </div>
+                <Fieldset.Legend>
+                  <Text.h3 variant="heading-md">{SECTIONS[1].title}</Text.h3>
+                </Fieldset.Legend>
                 <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Field.Root name="deliveryDate">
                     <Field.Label>Delivery date</Field.Label>
@@ -672,12 +666,9 @@ function PageForm() {
           <Card.Root id={anchorIdFor("notes")}>
             <Card.Content>
               <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{SECTIONS[2].title}</Text.h3>
-                  </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">{SECTIONS[2].description}</Text.p>
-                </div>
+                <Fieldset.Legend>
+                  <Text.h3 variant="heading-md">{SECTIONS[2].title}</Text.h3>
+                </Fieldset.Legend>
                 <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Grid.Item colSpan="full">
                     <Field.Root name="notes">

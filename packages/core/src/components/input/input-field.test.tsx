@@ -7,6 +7,7 @@ import { Form } from "../form";
 import { TreePicker } from "../tree-picker";
 import { useForm, type UseFormReturn } from "react-hook-form";
 import { Input } from "./input";
+import { UnwiredInput } from "./unwired-input";
 
 afterEach(cleanup);
 
@@ -290,10 +291,10 @@ describe("Input with React Hook Form defaults, setValue and reset", () => {
 });
 
 describe("Input rendered by Field.Control", () => {
-  it("stays a single control and warns once per page", async () => {
+  it("stays a single control and warns once per mounted Input", async () => {
     const onFormSubmit = vi.fn();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { container } = render(
+    const form = () => (
       <SubmitForm onFormSubmit={onFormSubmit}>
         <Field.Root name="title">
           <Field.Label>Title</Field.Label>
@@ -303,8 +304,10 @@ describe("Input rendered by Field.Control", () => {
         <Field.Root name="subtitle">
           <Field.Control render={<Input />} defaultValue="world" />
         </Field.Root>
-      </SubmitForm>,
+      </SubmitForm>
     );
+    const { container, rerender } = render(form());
+    rerender(form());
     expect(container.querySelectorAll("input")).toHaveLength(2);
     const input = screen.getByLabelText("Title");
     expect(input.getAttribute("data-slot")).toBe("field-control");
@@ -314,7 +317,7 @@ describe("Input rendered by Field.Control", () => {
     const deprecations = warn.mock.calls.filter(([message]) =>
       String(message).includes("render={<Input />}"),
     );
-    expect(deprecations).toHaveLength(1);
+    expect(deprecations).toHaveLength(2);
     warn.mockRestore();
   });
 });
@@ -371,6 +374,25 @@ describe("Input outside Field.Root", () => {
 });
 
 describe("AppShell components that use Input internally", () => {
+  it("keeps UnwiredInput editable and unregistered inside a disabled field", async () => {
+    const onFormSubmit = vi.fn();
+    const onValueChange = vi.fn();
+    const ref = React.createRef<HTMLInputElement>();
+    render(
+      <SubmitForm onFormSubmit={onFormSubmit}>
+        <Field.Root name="products" disabled>
+          <UnwiredInput aria-label="Search" ref={ref} onValueChange={onValueChange} />
+        </Field.Root>
+      </SubmitForm>,
+    );
+    const search = screen.getByRole("textbox", { name: "Search" });
+    expect(ref.current).toBe(search);
+    await userEvent.type(search, "a");
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith("a");
+    await userEvent.click(screen.getByText("Submit"));
+    expect(onFormSubmit.mock.calls[0][0]).toEqual({});
+  });
+
   it("keep their own input out of a surrounding Field.Root", () => {
     const { baseElement } = render(
       <Field.Root name="products">

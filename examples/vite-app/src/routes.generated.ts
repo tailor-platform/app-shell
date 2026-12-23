@@ -24,6 +24,7 @@ export type GeneratedRouteParams = {
   "/dashboard/panels": {};
   "/dashboard/products": {};
   "/settings": {};
+  "/showcase/line-items": {};
 };
 
 /**

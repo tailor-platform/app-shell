@@ -25,7 +25,7 @@ The examples below also import `Field` from `@tailor-platform/app-shell`.
 
 ```tsx
 function BasicUsage() {
-  return <Textarea placeholder="Add a note…" />;
+  return <Textarea aria-label="Note" />;
 }
 ```
 
@@ -54,7 +54,7 @@ Accepts Base UI's field-control props plus the standard HTML `<textarea>` props,
 ```tsx
 const [note, setNote] = useState("");
 
-<Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note…" />;
+<Textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />;
 ```
 
 ### Height
@@ -67,7 +67,7 @@ const [note, setNote] = useState("");
 
 ```tsx
 function Height() {
-  return <Textarea aria-label="Incident log" rows={8} placeholder="Paste the incident log…" />;
+  return <Textarea aria-label="Incident log" rows={8} />;
 }
 ```
 
@@ -94,7 +94,7 @@ function WithField() {
   return (
     <Field.Root name="description">
       <Field.Label>Description</Field.Label>
-      <Textarea placeholder="What changed?" />
+      <Textarea />
       <Field.Description>Optional — visible to the whole team.</Field.Description>
     </Field.Root>
   );

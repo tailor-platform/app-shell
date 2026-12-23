@@ -133,7 +133,7 @@ The layout's default header is also exported as a top-level `GlobalHeader` compo
 - the route-driven breadcrumb
 - a right-aligned `actions` cluster
 
-`actions` behaves the same way as on `SidebarLayout.DefaultHeader`: omitting it renders the built-in [`AppearanceSwitcher`](./appearance-switcher.md), and passing it replaces the entire right-hand cluster.
+`actions` behaves the same way as on `SidebarLayout.DefaultHeader`: omitting it renders the built-in [`AppearanceSwitcher`](./appearance-switcher.md), and passing it replaces the entire right-hand cluster. Add a notification bell with [`NotificationMenu`](./notification-menu.md).
 
 ```tsx
 import { AppearanceSwitcher, GlobalHeader } from "@tailor-platform/app-shell";

@@ -59,6 +59,11 @@ export {
 export { useAppShellScrollContainer } from "./contexts/scroll-container-context";
 export { useTheme, type ColorTheme, type ResolvedColorTheme } from "./contexts/theme-context";
 export { AppearanceSwitcher } from "./components/appearance-switcher";
+export {
+  NotificationMenu,
+  type NotificationMenuProps,
+  type NotificationMenuItem,
+} from "./components/notification-menu";
 export { type I18nLabels, defineI18nLabels } from "./hooks/i18n";
 export {
   AuthProvider,

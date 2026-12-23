@@ -666,9 +666,9 @@
       "symbols": ["DefaultHeader", "DefaultHeaderProps"],
       "hashes": {
         "typeSurface": "dfc505929b8ef505",
-        "outline": "2875bdc87feefe01",
+        "outline": "3f25d98af930e25f",
         "snapshot": null,
-        "outputMd": "0b62919d777813e3",
+        "outputMd": "1f960f365191e3ec",
         "examples": null
       },
       "skillReferences": {
@@ -998,9 +998,9 @@
       ],
       "hashes": {
         "typeSurface": "1e8c3a931efa81dd",
-        "outline": "6d3fd2d2c8d3be78",
+        "outline": "361c17759ba6aead",
         "snapshot": null,
-        "outputMd": "9880acd5fd743ed0",
+        "outputMd": "e64288e2aadc4c53",
         "examples": null
       },
       "skillReferences": {
@@ -1296,7 +1296,7 @@
       "hashes": {
         "typeSurface": "70443316dbb76f50",
         "outline": "36d38e6013e2a744",
-        "snapshot": "212e64b91be708c9",
+        "snapshot": "51e975119bc10010",
         "outputMd": "05fdffa09d4c9289",
         "examples": "89ec4157ecbec118"
       },
@@ -1373,6 +1373,26 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["concepts/modules-and-resources.md"]
+      }
+    },
+    "notification-menu": {
+      "slug": "notification-menu",
+      "kind": "code-backed",
+      "outline": "docs-src/components/notification-menu.docs.outline.md",
+      "output": "docs/components/notification-menu.md",
+      "examples": "docs-src/components/notification-menu.docs.examples.tsx",
+      "sources": ["packages/core/src/components/notification-menu/**"],
+      "claims": [],
+      "symbols": ["NotificationMenu", "NotificationMenuItem", "NotificationMenuProps"],
+      "hashes": {
+        "typeSurface": "2b39d2f55ed94898",
+        "outline": "8da0a80b6441bf02",
+        "snapshot": "030cb1aac56b0f2d",
+        "outputMd": "c163f3adadf848ad",
+        "examples": "25466f745aba59bf"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/notification-menu.md"]
       }
     },
     "quickstart": {
@@ -1633,9 +1653,9 @@
       ],
       "hashes": {
         "typeSurface": "d0447013eda12f0a",
-        "outline": "f953baf6c67ceb3c",
+        "outline": "65647b18c01dc6ff",
         "snapshot": null,
-        "outputMd": "0f3796f385df884e",
+        "outputMd": "08ad53315df50357",
         "examples": null
       },
       "skillReferences": {

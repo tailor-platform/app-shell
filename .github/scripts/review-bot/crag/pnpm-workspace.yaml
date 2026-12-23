@@ -4,6 +4,10 @@
 # Same supply-chain policy as the root pnpm-workspace.yaml. `trustLockfile` is
 # left off, so CI rejects a locked version that is still under 3 days old.
 minimumReleaseAge: 4320
+# crag is written in-house, so its own releases skip the wait. Its dependencies
+# do not.
+minimumReleaseAgeExclude:
+  - "@izumisy-tailor/copilot-review-agent"
 trustPolicy: no-downgrade
 saveExact: true
 allowBuilds:

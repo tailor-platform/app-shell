@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 it("adopts selected nullable enum values rather than their labels", async () => {
   type Row = { id?: string; status: "draft" | "confirmed" | null };
-  const checked = vi.fn();
+  const checked = vi.fn(() => null);
   const columns: LineItemsColumn<Row>[] = [
     {
       accessorKey: "status",

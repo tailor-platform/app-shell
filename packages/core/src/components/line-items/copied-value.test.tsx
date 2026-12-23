@@ -16,7 +16,7 @@ const configurations = buildConfigurations({ modules: [], locale: "en" });
 it.each(["spread", "assign"] as const)(
   "edits through a %s copy and retains the document draft across fresh copies and view remounts",
   (copy) => {
-    const check = vi.fn();
+    const check = vi.fn(() => null);
     const columns: LineItemsColumn<Row>[] = [
       { accessorKey: "name", label: "Name", edit: { editorType: "text", validate: check } },
     ];

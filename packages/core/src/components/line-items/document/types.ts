@@ -11,8 +11,8 @@ import type {
 import type { createLineItemsIdentity } from "./identity";
 
 type EditorBase<TRow extends Record<string, unknown>, TValue> = {
-  /** Checks the resolved value before adoption, including Clear results; throw/rejection retains the draft. Not persistence. */
-  validate?: (value: TValue, row: Readonly<TRow>) => void | Promise<void>;
+  /** Checks the resolved value before adoption, including Clear results. Return a non-empty error message to retain the draft, or `null` to accept the value. Throwing or rejecting fails save preparation. Not persistence. */
+  validate?: (value: TValue, row: Readonly<TRow>) => string | null | Promise<string | null>;
   /** UI policy only; direct row commands remain available. */
   canEdit?: (row: TRow) => boolean;
   /** Replaces error content only; checks always finish before adoption and failures retain the draft. */

@@ -3,7 +3,7 @@
 ---
 
 Add `LineItems` and `useLineItems` for editing a document's rows in place, adding or removing rows, and reordering with drag handles or the keyboard.
-Use `edit.validate(value, row)` to check a cell value before LineItems adopts it.
+Use `edit.validate(value, row)` to return a validation message or `null` before LineItems adopts a cell value. A validator that throws or rejects fails save preparation rather than reporting invalid input.
 Inspect net changes with `getChanges()` or use `commitChanges()` to confirm cell drafts before saving through your own backend.
 
 ```tsx
@@ -32,9 +32,7 @@ function OrderLines({ rows }: { rows: OrderLine[] }) {
         typeOptions: { maxDecimals: 2 },
         edit: {
           editorType: "number",
-          validate: (value) => {
-            if (value !== null && value < 0) throw new Error("Quantity cannot be negative");
-          },
+          validate: (value) => (value !== null && value < 0 ? "Quantity cannot be negative" : null),
         },
       },
       {

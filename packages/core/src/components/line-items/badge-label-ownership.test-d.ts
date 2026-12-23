@@ -27,6 +27,7 @@ test("combobox badge labels have one definition while variants remain configurab
       validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
         expectTypeOf(value).toEqualTypeOf<Row["status"]>();
+        return null;
       },
     },
   };
@@ -59,6 +60,7 @@ test("non-combobox badges retain their ordinary label map", () => {
         validate: (value, row) => {
           expectTypeOf(row).toEqualTypeOf<Readonly<TextRow>>();
           expectTypeOf(value).toEqualTypeOf<string | null>();
+          return null;
         },
       },
     },

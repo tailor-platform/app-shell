@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import { afterEach, assert, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-context";
-import { CellEditError } from "@/components/internals/table-core/cell-edit-error";
 import { LineItems } from "./line-items";
 import { getLineItemsEditing } from "./editing";
 import { useLineItems } from "./use-line-items";
@@ -70,8 +69,8 @@ function draft(control: HTMLInputElement, text: string) {
 function deferred() {
   let resolve!: () => void;
   let reject!: (error: unknown) => void;
-  const promise = new Promise<void>((success, failure) => {
-    resolve = success;
+  const promise = new Promise<null>((success, failure) => {
+    resolve = () => success(null);
     reject = failure;
   });
   return { promise, resolve, reject };
@@ -234,10 +233,10 @@ describe("LineItems save lifecycle", () => {
     expect(editor.value.isSaveLocked).toBe(false);
   });
 
-  it("keeps partial successful commits and rejected drafts, then retries", async () => {
-    const check = vi.fn((value: number | null) => {
-      if (value === null || value <= 0) throw new CellEditError("Positive only");
-    });
+  it("keeps partial successful commits and drafts with validation messages, then retries", async () => {
+    const check = vi.fn(async (value: number | null) =>
+      value === null || value <= 0 ? "Positive only" : null,
+    );
     const editor = setup([
       nameColumn,
       { ...quantityColumn, edit: { ...quantityColumn.edit, validate: check } },
@@ -255,6 +254,37 @@ describe("LineItems save lifecycle", () => {
     const { changes } = ready(await prepare(editor.value));
     expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed", quantity: 5 } }]);
   });
+
+  it.each(["synchronous throw", "pending rejection"] as const)(
+    "rejects save on a validator's %s and lets the user retry the same draft",
+    async (kind) => {
+      const error = new Error("Validation service unavailable");
+      const request = deferred();
+      const check = vi
+        .fn((): null | Promise<null> => null)
+        .mockImplementationOnce(() => {
+          if (kind === "synchronous throw") throw error;
+          return request.promise;
+        });
+      const editor = setup([{ ...nameColumn, edit: { ...nameColumn.edit, validate: check } }]);
+      draft(input(), "Changed");
+      if (kind === "pending rejection") fireEvent.keyDown(input(), { key: "Enter" });
+
+      await act(async () => {
+        const pending = editor.value.commitChanges();
+        if (kind === "pending rejection") request.reject(error);
+        await expect(pending).rejects.toBe(error);
+      });
+      expect(check).toHaveBeenCalledOnce();
+      expect(editor.value.isSaveLocked).toBe(false);
+      expect(editor.value.getChanges()).toEqual(empty);
+      expect(input().value).toBe("Changed");
+
+      const { changes, finish } = ready(await prepare(editor.value));
+      expect(changes.updated).toEqual([{ lineKey: "A", changes: { name: "Changed" } }]);
+      act(finish);
+    },
+  );
 
   it("prioritizes permission loss over invalid input and keeps successful changes unsaved", async () => {
     const request = deferred();

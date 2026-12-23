@@ -21,6 +21,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
         validate: (value, row) => {
           expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
           expectTypeOf(value).toEqualTypeOf<string>();
+          return null;
         },
       },
     },
@@ -33,6 +34,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
         clearValue: () => undefined,
         validate: (value) => {
           expectTypeOf(value).toEqualTypeOf<number | undefined>();
+          return null;
         },
       },
     },
@@ -42,6 +44,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
         editorType: "number",
         validate: (value) => {
           expectTypeOf(value).toEqualTypeOf<number | null>();
+          return null;
         },
       },
     },
@@ -53,6 +56,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
         clearValue: () => "confirmed",
         validate: (value) => {
           expectTypeOf(value).toEqualTypeOf<"draft" | "confirmed">();
+          return null;
         },
       },
     },
@@ -64,6 +68,7 @@ test("Clear policy is explicit when null does not fit the property", () => {
         validate: (value) => {
           // Clear can return any synchronous property value, not just a number.
           expectTypeOf(value).toEqualTypeOf<Row["mixed"]>();
+          return null;
         },
       },
     },
@@ -103,12 +108,12 @@ test("Clear policy is explicit when null does not fit the property", () => {
   void outOfEnum;
 });
 
-test("callbacks cover the property domain after Clear and keep the intentional void contract", () => {
+test("validators cover the property domain after Clear and only return validation results", () => {
   type Editor = Extract<LineItemsEditor<Row, unknown>, { editorType: "text" }>;
   expectTypeOf<Parameters<NonNullable<Editor["validate"]>>[0]>().toEqualTypeOf<unknown>();
   const editor: LineItemsEditor<Row, number | null> = {
     editorType: "number",
-    // @ts-expect-error Successful response values still need to be discarded by the caller.
+    // @ts-expect-error Return a validation message or null, not a response object.
     validate: () => Promise.resolve(new Response()),
   };
   void editor;

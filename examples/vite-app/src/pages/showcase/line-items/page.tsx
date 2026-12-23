@@ -1,6 +1,5 @@
 import {
   Button,
-  CellEditError,
   Checkbox,
   Layout,
   LineItems,
@@ -30,9 +29,9 @@ const previewValue = (_key: string, value: unknown) =>
 
 const validateQuantity = async (value: number | null) => {
   await new Promise((resolve) => setTimeout(resolve, 200));
-  if (value === null || !Number.isSafeInteger(value) || value <= 0) {
-    throw new CellEditError("Quantity must be a positive safe integer.");
-  }
+  return value === null || !Number.isSafeInteger(value) || value <= 0
+    ? "Quantity must be a positive safe integer."
+    : null;
 };
 
 const initialLines: OrderLine[] = [
@@ -209,8 +208,8 @@ const LineItemsPage = () => {
       } finally {
         prepared.finish();
       }
-    } catch (error) {
-      setSaveStatus(error instanceof Error ? error.message : "The save could not be completed.");
+    } catch {
+      setSaveStatus("The save could not be completed. Try again.");
     }
   };
 

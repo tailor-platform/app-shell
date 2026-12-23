@@ -125,8 +125,8 @@ function draft(input: HTMLInputElement, text: string) {
 }
 function deferred() {
   let resolve!: () => void;
-  const promise = new Promise<void>((success) => {
-    resolve = success;
+  const promise = new Promise<null>((success) => {
+    resolve = () => success(null);
   });
   return { promise, resolve };
 }
@@ -371,7 +371,7 @@ describe("LineItems cell editing integration", () => {
 
   it("discards a pending check when a retained column is rebound and accepts the next edit", async () => {
     const request = deferred();
-    const check = vi.fn().mockImplementationOnce(() => request.promise);
+    const check = vi.fn((): null | Promise<null> => null).mockReturnValueOnce(request.promise);
     const column = {
       ...nameColumn,
       id: "editable",
@@ -575,7 +575,7 @@ describe("LineItems cell editing integration", () => {
   it.each([false, true])(
     "applies Calendar date restrictions through editorOptions (withTime: %s)",
     async (withTime) => {
-      const commit = vi.fn();
+      const commit = vi.fn(() => null);
       const column: LineItemsColumn<Row> = {
         ...dateColumn,
         edit: {
@@ -619,7 +619,7 @@ describe("LineItems cell editing integration", () => {
   it.each(["before", "after", "unavailable"] as const)(
     "does not confirm a time-only edit on a %s restricted day",
     async (restriction) => {
-      const commit = vi.fn();
+      const commit = vi.fn(() => null);
       const column: LineItemsColumn<Row> = {
         ...dateColumn,
         edit: {
@@ -677,19 +677,17 @@ describe("LineItems cell editing integration", () => {
     expect(editor.value.lines[0].date).toBe("2026-10-20T05:30:00.000Z");
   });
 
-  it.each(["safe", "generic", "custom"] as const)(
-    "retains and retries a %s callback failure without adopting it",
+  it.each(["returned", "async returned", "thrown CellEditError", "generic", "custom"] as const)(
+    "retains and retries a %s validation failure without adopting it",
     async (kind) => {
-      const error =
-        kind === "safe"
-          ? new CellEditError("Please correct this value")
-          : new Error("Private service detail");
-      const check = vi
-        .fn()
-        .mockImplementationOnce(() => {
-          throw error;
-        })
-        .mockImplementation(() => {});
+      const message = "Please correct this value";
+      const check = vi.fn((): string | null | Promise<string | null> => null);
+      check.mockImplementationOnce(() => {
+        if (kind === "returned") return message;
+        if (kind === "async returned") return Promise.resolve(message);
+        if (kind === "thrown CellEditError") throw new CellEditError("Private service detail");
+        throw new Error("Private service detail");
+      });
       const column: LineItemsColumn<Row> = {
         ...nameColumn,
         edit: {
@@ -712,10 +710,12 @@ describe("LineItems cell editing integration", () => {
       expect(editor.value.lines[0].name).toBe("Widget");
       expect(editor.value.isDirty).toBe(false);
       expect(input.value).toBe("Changed");
-      expect(input.getAttribute("aria-invalid")).toBe("true");
       const popup = await screen.findByRole("dialog", { name: "Error for Name, Row 1" });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
       const expected = {
-        safe: "Please correct this value",
+        returned: message,
+        "async returned": message,
+        "thrown CellEditError": "The value could not be confirmed.",
         custom: "Widget: custom failure",
         generic: "The value could not be confirmed.",
       }[kind];
@@ -803,9 +803,9 @@ describe("LineItems cell editing integration", () => {
   );
 
   it("preserves a focused draft when editor callbacks are recreated and uses the latest callback", () => {
-    const before = vi.fn();
-    const after = vi.fn();
-    const column = (validate: () => void): LineItemsColumn<Row> => ({
+    const before = vi.fn(() => null);
+    const after = vi.fn(() => null);
+    const column = (validate: () => null): LineItemsColumn<Row> => ({
       ...nameColumn,
       edit: {
         ...nameColumn.edit,

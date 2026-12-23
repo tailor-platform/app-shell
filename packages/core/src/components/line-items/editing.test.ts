@@ -5,16 +5,16 @@ import type { LineItemsColumn } from "./types";
 
 type Row = { id?: string; name: string | null; quantity: number | null };
 function deferred() {
-  let resolve!: () => void;
+  let resolve!: (value: null) => void;
   let reject!: (error: unknown) => void;
-  const promise = new Promise<void>((success, failure) => {
+  const promise = new Promise<null>((success, failure) => {
     resolve = success;
     reject = failure;
   });
-  return { promise, resolve, reject };
+  return { promise, resolve: () => resolve(null), reject };
 }
 function setup(
-  check?: (value: string | null, row: Readonly<Row>) => void | Promise<void>,
+  check?: (value: string | null, row: Readonly<Row>) => string | null | Promise<string | null>,
   error?: NonNullable<LineItemsColumn<Row>["edit"]>["error"],
 ) {
   const columns: LineItemsColumn<Row>[] = [
@@ -214,6 +214,7 @@ describe("document-owned cell editing", () => {
   it("interrupts preparation when a synchronous commit callback removes its editor", async () => {
     const check = vi.fn(() => {
       editing.reconcileColumns([{ accessorKey: "name" }, columns[1]]);
+      return null;
     });
     const { columns, editing, store, session } = setup(check);
     session.change("Closed");
@@ -228,7 +229,7 @@ describe("document-owned cell editing", () => {
   });
 
   it("interrupts preparation when permission is denied before validation starts", async () => {
-    const check = vi.fn();
+    const check = vi.fn(() => null);
     const { columns, editing, store, session } = setup(check);
     editing.reconcileColumns([
       {
@@ -298,7 +299,7 @@ describe("document-owned cell editing", () => {
   it("retains an in-flight check when callbacks are recreated and uses the latest callback next time", async () => {
     const request = deferred();
     const before = vi.fn(() => request.promise);
-    const after = vi.fn();
+    const after = vi.fn(() => null);
     const { columns, editing, store, session, confirm } = setup(before);
     confirm("Pending");
     const pending = session.getState();
@@ -329,7 +330,11 @@ describe("document-owned cell editing", () => {
     request.reject(error);
     await request.promise.catch(() => {});
     await Promise.resolve();
-    expect(session.getFailure()).toMatchObject({ error, source: "commit", draft: "Rejected" });
+    expect(session.getFailure()).toMatchObject({
+      error: { cause: error },
+      source: "commit",
+      draft: "Rejected",
+    });
     expect(store.getSnapshot()).toBe(initial);
     expect(listener).not.toHaveBeenCalled();
   });
@@ -343,8 +348,8 @@ describe("document-owned cell editing", () => {
   });
 
   it("validates proposed columns without changing drafts or committed callbacks", () => {
-    const before = vi.fn();
-    const after = vi.fn();
+    const before = vi.fn(() => null);
+    const after = vi.fn(() => null);
     const { columns, editing, store, session, confirm } = setup(before);
     session.begin("Retained");
     const draft = session.getState();
@@ -363,7 +368,7 @@ describe("document-owned cell editing", () => {
   });
 
   it("rejects invalid reconciliation without changing drafts or committed callbacks", () => {
-    const check = vi.fn();
+    const check = vi.fn(() => null);
     const { editing, store, session, confirm } = setup(check);
     session.begin("Retained");
     const draft = session.getState();
@@ -412,7 +417,11 @@ describe("document-owned cell editing", () => {
 
       expect(() => confirm("Rejected")).not.toThrow();
 
-      expect(session.getFailure()).toMatchObject({ error, source: "commit", draft: "Rejected" });
+      expect(session.getFailure()).toMatchObject({
+        error: { cause: error },
+        source: "commit",
+        draft: "Rejected",
+      });
       expect(store.getSnapshot()).toBe(initial);
       expect(store.isDirty()).toBe(false);
       expect(listener).not.toHaveBeenCalled();
@@ -450,7 +459,7 @@ describe("document-owned cell editing", () => {
           expect(listener).toHaveBeenCalledTimes(1);
         } else {
           expect(session.getFailure()).toMatchObject({
-            error,
+            error: { cause: error },
             source: "commit",
             draft: "Candidate",
           });

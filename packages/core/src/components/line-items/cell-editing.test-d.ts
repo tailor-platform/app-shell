@@ -30,6 +30,7 @@ test("cell editors retain property-specific nullable output and row callback typ
       validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<Row>>();
         expectTypeOf(value).toEqualTypeOf<string | null>();
+        return null;
       },
       canEdit: (row) => {
         expectTypeOf(row).toEqualTypeOf<Row>();
@@ -43,6 +44,7 @@ test("cell editors retain property-specific nullable output and row callback typ
       editorType: "number",
       validate: async (value) => {
         expectTypeOf(value).toEqualTypeOf<number | null>();
+        return value === null ? "Required" : null;
       },
     },
   };
@@ -107,7 +109,7 @@ test("cell editors retain property-specific nullable output and row callback typ
   };
   expectTypeOf<
     ReturnType<NonNullable<LineItemsEditor<Row, string | null>["validate"]>>
-  >().toEqualTypeOf<void | Promise<void>>();
+  >().toEqualTypeOf<string | null | Promise<string | null>>();
   void unhandled;
   void text;
   void numeric;
@@ -134,6 +136,7 @@ test("fixed choices and confirmation values follow nullable string enum properti
       validate: (value, row) => {
         expectTypeOf(row).toEqualTypeOf<Readonly<EnumRow>>();
         expectTypeOf(value).toEqualTypeOf<EnumRow["status"]>();
+        return null;
       },
     },
   };

@@ -13,7 +13,7 @@ type InputProps = React.ComponentProps<"input">;
  * ```tsx
  * import { Input } from "@tailor-platform/app-shell";
  *
- * <Input type="text" placeholder="Enter your name" />
+ * <Input type="text" aria-label="Name" />
  * <Input type="email" disabled />
  * ```
  */

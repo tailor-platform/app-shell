@@ -131,6 +131,15 @@ jobs:
           .github/scripts/review-bot/crag/node_modules/.bin/crag "${args[@]}" \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$PR_NUMBER" > "$RUNNER_TEMP/report.json"
 
+      # Temporary: crag hides the reason Copilot gives for refusing a request.
+      - name: Diagnose Copilot access
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          node .github/scripts/review-bot/probe.mjs
+          .github/scripts/review-bot/crag/node_modules/@izumisy-tailor/copilot-review-agent/package.json
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: review-report

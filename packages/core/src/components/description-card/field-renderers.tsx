@@ -245,6 +245,7 @@ function CopyButton({ value }: { value: string }) {
       <Tooltip.Trigger
         render={
           <button
+            type="button"
             onClick={handleCopy}
             // The `::after` extends the 20×20 button to a 24×24 hit area (WCAG 2.5.8
             // target size) without changing its box, hover background or focus ring.
@@ -439,7 +440,20 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
  * Render a link field
  */
 function LinkFieldRenderer({ field }: { field: ResolvedField }) {
-  if (isEmpty(field.value)) {
+  const hrefKey = field.meta?.hrefKey;
+  return renderLinkField(
+    field.value,
+    () => (hrefKey ? (getNestedValue(field.data, hrefKey) as string) : undefined),
+    field.meta?.external,
+  );
+}
+
+export function renderLinkField(
+  rawValue: unknown,
+  getHref: () => string | null | undefined,
+  external = false,
+): React.ReactNode {
+  if (isEmpty(rawValue)) {
     return (
       <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
@@ -447,10 +461,8 @@ function LinkFieldRenderer({ field }: { field: ResolvedField }) {
     );
   }
 
-  const hrefKey = field.meta?.hrefKey;
-  const href = hrefKey ? (getNestedValue(field.data, hrefKey) as string) : undefined;
-  const isExternal = field.meta?.external ?? false;
-  const value = String(field.value);
+  const href = getHref();
+  const value = String(rawValue);
 
   if (!href) {
     return (
@@ -460,7 +472,7 @@ function LinkFieldRenderer({ field }: { field: ResolvedField }) {
     );
   }
 
-  if (isExternal) {
+  if (external) {
     return (
       <Text
         variant="body-md"

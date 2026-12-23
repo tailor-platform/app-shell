@@ -123,22 +123,14 @@ jobs:
       - name: Review with crag
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          REVIEW_MODEL: ${{ vars.REVIEW_BOT_MODEL }}
+          # crag's own default is not enabled for the organization. An override has
+          # to be, and must support crag's fixed `xhigh` reasoning effort.
+          REVIEW_MODEL: ${{ vars.REVIEW_BOT_MODEL || 'gpt-5.3-codex' }}
         run: |
-          set -euo pipefail
-          args=(--instructions "$RUNNER_TEMP/instructions.md")
-          if [ -n "$REVIEW_MODEL" ]; then args+=(--model "$REVIEW_MODEL"); fi
-          .github/scripts/review-bot/crag/node_modules/.bin/crag "${args[@]}" \
+          .github/scripts/review-bot/crag/node_modules/.bin/crag \
+            --instructions "$RUNNER_TEMP/instructions.md" \
+            --model "$REVIEW_MODEL" \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$PR_NUMBER" > "$RUNNER_TEMP/report.json"
-
-      # Temporary: crag hides the reason Copilot gives for refusing a request.
-      - name: Diagnose Copilot access
-        if: failure()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: >-
-          node .github/scripts/review-bot/probe.mjs
-          .github/scripts/review-bot/crag/node_modules/@izumisy-tailor/copilot-review-agent/package.json
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

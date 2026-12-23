@@ -19,9 +19,9 @@ import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
 ## Basic usage
 
-The example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
+The example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
 
-**Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API; its `mockServerRows` ref only stores the simulated server data. A real app sends the changeset to its backend and does not need that ref. **Discard changes** restores the last saved rows and order.
+**Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API. After a successful save, **Last saved rows** shows the JSON returned by the mock backend, including persisted IDs and row order. Unsaved edits do not change that JSON. **Discard changes** restores the last saved rows and order.
 
 <!-- example: basic-usage | Editable order lines with async cell validation and an application-owned save. -->
 

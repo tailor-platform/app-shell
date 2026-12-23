@@ -17,9 +17,9 @@ import { LineItems, useLineItems } from "@tailor-platform/app-shell";
 
 ## Basic usage
 
-The example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useRef` and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
+The example also imports `Button`, `CellEditError`, `Text`, and the `LineItemsChangeset` type from AppShell, `XIcon` from `lucide-react`, and `useState` from React. Pass the loaded rows as `defaultLines` and render `LineItems.Table` inside `LineItems.Root`. Try adding or removing a line, or moving a row with its drag handle (Up/Down also works on a focused handle).
 
-**Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API; its `mockServerRows` ref only stores the simulated server data. A real app sends the changeset to its backend and does not need that ref. **Discard changes** restores the last saved rows and order.
+**Save** calls `commitChanges()` to confirm pending drafts. Try clicking Save while still editing a quantity, or enter `0` to see how async validation blocks the save. `saveMockLines` stands in for your backend API. After a successful save, **Last saved rows** shows the JSON returned by the mock backend, including persisted IDs and row order. Unsaved edits do not change that JSON. **Discard changes** restores the last saved rows and order.
 
 <example-preview name="basic-usage"></example-preview>
 
@@ -36,8 +36,7 @@ function BasicUsage() {
     { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
     { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
   ];
-  // Only the simulated backend uses this ref. LineItems owns the editable rows.
-  const mockServerRows = useRef(initialLines);
+  const [savedRows, setSavedRows] = useState<SavedLine[] | null>(null);
   const [saveStatus, setSaveStatus] = useState("Not saved.");
 
   async function validateQuantity(_line: Readonly<OrderLine>, quantity: number | null) {
@@ -85,16 +84,14 @@ function BasicUsage() {
 
   async function saveMockLines({ added, updated, removed, order }: LineItemsChangeset<OrderLine>) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const byKey = new Map(mockServerRows.current.map((line) => [line.id, line]));
+    const byKey = new Map((savedRows ?? initialLines).map((line) => [line.id, line]));
     for (const line of removed) byKey.delete(items.getLineKey(line));
     for (const { lineKey, changes } of updated)
       byKey.set(lineKey, { ...byKey.get(lineKey)!, ...changes, id: lineKey });
     for (const line of added)
       byKey.set(items.getLineKey(line), { ...line, id: crypto.randomUUID() });
 
-    const confirmed = (order ?? [...byKey.keys()]).map((key) => byKey.get(key)!);
-    mockServerRows.current = confirmed;
-    return confirmed;
+    return (order ?? [...byKey.keys()]).map((key) => byKey.get(key)!);
   }
 
   async function handleSave() {
@@ -114,6 +111,7 @@ function BasicUsage() {
         setSaveStatus("Saving…");
         const confirmed = await saveMockLines(prepared.changes);
         items.reset(confirmed);
+        setSavedRows(confirmed);
         setSaveStatus("Saved.");
       } finally {
         prepared.finish();
@@ -153,6 +151,14 @@ function BasicUsage() {
         {items.isDirty ? "Unsaved changes" : "No committed changes"}
       </Text>
       <Text render={<output aria-label="Save status" />}>{saveStatus}</Text>
+      {savedRows !== null && (
+        <div>
+          <Text.p className="font-medium">Last saved rows</Text.p>
+          <pre className="overflow-x-auto rounded bg-muted p-3 text-sm">
+            {JSON.stringify(savedRows, null, 2)}
+          </pre>
+        </div>
+      )}
     </div>
   );
 }

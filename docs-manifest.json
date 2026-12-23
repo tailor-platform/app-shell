@@ -1368,10 +1368,10 @@
       ],
       "hashes": {
         "typeSurface": "1372c3b83dcaf78e",
-        "outline": "8a7dc0f4d210404d",
+        "outline": "e23e6e10c33c6064",
         "snapshot": null,
-        "outputMd": "b68d461c2a168f02",
-        "examples": "4883d40562693536"
+        "outputMd": "d8005fca90746e35",
+        "examples": "9acbd17568e8216b"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/line-items.md"]

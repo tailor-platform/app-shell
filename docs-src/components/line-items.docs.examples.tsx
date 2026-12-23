@@ -8,7 +8,7 @@ import {
   type LineItemsChangeset,
 } from "@tailor-platform/app-shell";
 import { XIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 export function BasicUsage() {
   type OrderLine = {
@@ -22,8 +22,7 @@ export function BasicUsage() {
     { id: "1", item: "Notebook", quantity: 2, unitPrice: 5 },
     { id: "2", item: "Pen", quantity: 3, unitPrice: 1.5 },
   ];
-  // Only the simulated backend uses this ref. LineItems owns the editable rows.
-  const mockServerRows = useRef(initialLines);
+  const [savedRows, setSavedRows] = useState<SavedLine[] | null>(null);
   const [saveStatus, setSaveStatus] = useState("Not saved.");
 
   async function validateQuantity(_line: Readonly<OrderLine>, quantity: number | null) {
@@ -71,16 +70,14 @@ export function BasicUsage() {
 
   async function saveMockLines({ added, updated, removed, order }: LineItemsChangeset<OrderLine>) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    const byKey = new Map(mockServerRows.current.map((line) => [line.id, line]));
+    const byKey = new Map((savedRows ?? initialLines).map((line) => [line.id, line]));
     for (const line of removed) byKey.delete(items.getLineKey(line));
     for (const { lineKey, changes } of updated)
       byKey.set(lineKey, { ...byKey.get(lineKey)!, ...changes, id: lineKey });
     for (const line of added)
       byKey.set(items.getLineKey(line), { ...line, id: crypto.randomUUID() });
 
-    const confirmed = (order ?? [...byKey.keys()]).map((key) => byKey.get(key)!);
-    mockServerRows.current = confirmed;
-    return confirmed;
+    return (order ?? [...byKey.keys()]).map((key) => byKey.get(key)!);
   }
 
   async function handleSave() {
@@ -100,6 +97,7 @@ export function BasicUsage() {
         setSaveStatus("Saving…");
         const confirmed = await saveMockLines(prepared.changes);
         items.reset(confirmed);
+        setSavedRows(confirmed);
         setSaveStatus("Saved.");
       } finally {
         prepared.finish();
@@ -139,6 +137,14 @@ export function BasicUsage() {
         {items.isDirty ? "Unsaved changes" : "No committed changes"}
       </Text>
       <Text render={<output aria-label="Save status" />}>{saveStatus}</Text>
+      {savedRows !== null && (
+        <div>
+          <Text.p className="font-medium">Last saved rows</Text.p>
+          <pre className="overflow-x-auto rounded bg-muted p-3 text-sm">
+            {JSON.stringify(savedRows, null, 2)}
+          </pre>
+        </div>
+      )}
     </div>
   );
 }

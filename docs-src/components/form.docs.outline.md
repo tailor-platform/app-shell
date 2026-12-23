@@ -263,6 +263,21 @@ A compound component (`Fieldset.Root`, `Fieldset.Legend`) for grouping related f
 
 <!-- example: billing-fieldset -->
 
+### Fieldset accessibility
+
+`Fieldset.Legend` gives the group its accessible name; `Field.Label` names each
+individual control. Use a short legend for each group. For example, “Shipping
+address” and “Billing address” distinguish two groups that each contain a
+“Postal code” field.
+
+Use the legend as the visible section title when it can replace a duplicate
+heading. If you keep a separate heading such as `Card.Header`, keep
+`<Fieldset.Legend className="sr-only">…</Fieldset.Legend>` so assistive
+technology can still identify the group. A nearby heading does not name the
+fieldset on its own. Don't use `hidden` or `display: none` on the legend.
+
+<!-- example: address-fieldsets -->
+
 ---
 
 ## React Hook Form Integration

@@ -345,3 +345,24 @@ export function BillingFieldset() {
     </Fieldset.Root>
   );
 }
+
+export function AddressFieldsets() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Fieldset.Root className="space-y-2">
+        <Fieldset.Legend>Shipping address</Fieldset.Legend>
+        <Field.Root name="shippingPostalCode">
+          <Field.Label>Postal code</Field.Label>
+          <Field.Control autoComplete="shipping postal-code" />
+        </Field.Root>
+      </Fieldset.Root>
+      <Fieldset.Root className="space-y-2">
+        <Fieldset.Legend>Billing address</Fieldset.Legend>
+        <Field.Root name="billingPostalCode">
+          <Field.Label>Postal code</Field.Label>
+          <Field.Control autoComplete="billing postal-code" />
+        </Field.Root>
+      </Fieldset.Root>
+    </div>
+  );
+}

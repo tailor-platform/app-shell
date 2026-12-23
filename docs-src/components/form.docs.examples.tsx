@@ -1,5 +1,7 @@
 import { useId, useRef, useState } from "react";
 import {
+  Attachment,
+  Autocomplete,
   Button,
   Combobox,
   Field,
@@ -8,7 +10,11 @@ import {
   Input,
   Select,
   Text,
+  useAttachment,
 } from "@tailor-platform/app-shell";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { z } from "zod";
 
 export function BasicUsage() {
   const [submitted, setSubmitted] = useState<{ email: string } | null>(null);
@@ -22,7 +28,7 @@ export function BasicUsage() {
       <Field.Root name="email">
         <Field.Label>Email</Field.Label>
         <Input type="email" required />
-        <Field.Description>We'll never share your email.</Field.Description>
+        <Field.Description>Must end in @example.com.</Field.Description>
         <Field.Error match="valueMissing">Email is required.</Field.Error>
         <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
       </Field.Root>
@@ -102,7 +108,7 @@ export function WithSelect() {
       <Field.Root name="country">
         <Field.Label>Country</Field.Label>
         <Select items={["Japan", "United States"]} placeholder="Select a country" required />
-        <Field.Description>The field supplies the label and submitted name.</Field.Description>
+        {/* Select takes its label and submitted name from the surrounding Field.Root. */}
         <Field.Error match="valueMissing">Please select a country.</Field.Error>
       </Field.Root>
       <Button type="submit">Submit country</Button>
@@ -131,13 +137,11 @@ export function SubmittedValues() {
         <Combobox
           items={warehouses}
           mapItem={(warehouse) => ({ label: warehouse.name, key: String(warehouse.id) })}
+          // The name is displayed; itemToStringValue submits the ID.
           itemToStringValue={(warehouse) => String(warehouse.id)}
           placeholder="Select a warehouse"
           required
         />
-        <Field.Description>
-          The warehouse name is displayed, but its ID is submitted.
-        </Field.Description>
         <Field.Error match="valueMissing">Please select a warehouse.</Field.Error>
       </Field.Root>
       <Button type="submit">Submit warehouse</Button>
@@ -189,6 +193,141 @@ export function CustomValidation() {
         )}
       </Field.Validity>
     </Field.Root>
+  );
+}
+
+export function DropdownValidation() {
+  const fruits = ["Apple", "Cherry", "Mango"];
+  const [submitted, setSubmitted] = useState(false);
+
+  return (
+    <Form className="max-w-sm space-y-3" onFormSubmit={() => setSubmitted(true)}>
+      <Field.Root
+        name="favorite"
+        validationMode="onChange"
+        validate={(value) => (value === "Mango" ? null : "Choose Mango.")}
+      >
+        <Field.Label>Favorite fruit</Field.Label>
+        <Select items={fruits} placeholder="Choose a fruit" />
+        <Field.Error />
+      </Field.Root>
+      <Field.Root
+        name="fruits"
+        validationMode="onChange"
+        validate={(value) =>
+          Array.isArray(value) && value.length ? null : "Select at least one fruit."
+        }
+      >
+        <Field.Label>Fruit basket</Field.Label>
+        <Combobox items={fruits} multiple placeholder="Select fruits" />
+        <Field.Error />
+      </Field.Root>
+      <Field.Root
+        name="keyword"
+        validationMode="onChange"
+        validate={(value) => (value === "Cherry" ? null : "Enter Cherry.")}
+      >
+        <Field.Label>Confirmation keyword</Field.Label>
+        <Autocomplete items={fruits} placeholder="Type Cherry" />
+        <Field.Error />
+      </Field.Root>
+      <Button type="submit">Save basket</Button>
+      <Text.p role="status">
+        {submitted ? "Basket saved (demo)." : "No basket submitted yet."}
+      </Text.p>
+    </Form>
+  );
+}
+
+export function WithAttachment() {
+  const { props } = useAttachment({ accept: "image/*,.pdf" });
+  const [submission, setSubmission] = useState<{ note: string; files: string[] } | null>(null);
+
+  return (
+    <Form<{ note: string }>
+      className="max-w-lg space-y-3"
+      onFormSubmit={({ note }) =>
+        setSubmission({ note, files: props.items.map((item) => item.fileName) })
+      }
+    >
+      <Field.Root name="note">
+        <Field.Label>Packing instructions</Field.Label>
+        <Field.Control />
+      </Field.Root>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium">Supporting documents</legend>
+        <Attachment {...props} uploadLabel="Add files" uploadHint="Choose images or PDFs." />
+      </fieldset>
+      <Button type="submit">Review order payload</Button>
+      {submission && (
+        <pre role="status" className="overflow-x-auto text-sm">
+          {JSON.stringify(submission, null, 2)}
+        </pre>
+      )}
+    </Form>
+  );
+}
+
+export function ZodForm() {
+  const schema = z.object({
+    email: z.email({ error: "Enter a valid email address." }),
+    age: z
+      .string()
+      .transform((value) => (value === "" ? undefined : Number(value)))
+      .pipe(z.number({ error: "Enter your age." }).int().min(18, "You must be at least 18.")),
+  });
+  const [submitted, setSubmitted] = useState<z.output<typeof schema> | null>(null);
+  const { control, handleSubmit, reset } = useForm<
+    z.input<typeof schema>,
+    unknown,
+    z.output<typeof schema>
+  >({
+    resolver: zodResolver(schema),
+    defaultValues: { email: "", age: "" },
+    mode: "onChange",
+  });
+
+  return (
+    <Form noValidate className="max-w-sm space-y-3" onSubmit={handleSubmit(setSubmitted)}>
+      <Controller
+        control={control}
+        name="email"
+        render={({ field, fieldState }) => (
+          <Field.Root {...fieldState}>
+            <Field.Label>Email</Field.Label>
+            <Field.Control {...field} inputMode="email" autoComplete="email" />
+            <Field.Error match={fieldState.invalid}>{fieldState.error?.message}</Field.Error>
+          </Field.Root>
+        )}
+      />
+      <Controller
+        control={control}
+        name="age"
+        render={({ field, fieldState }) => (
+          <Field.Root {...fieldState}>
+            <Field.Label>Age</Field.Label>
+            <Field.Control {...field} type="number" step="any" />
+            <Field.Error match={fieldState.invalid}>{fieldState.error?.message}</Field.Error>
+          </Field.Root>
+        )}
+      />
+      <div className="flex gap-2">
+        <Button type="submit">Submit</Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            reset();
+            setSubmitted(null);
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+      <pre role="status" className="overflow-x-auto text-sm">
+        {submitted ? JSON.stringify(submitted, null, 2) : "No values submitted yet."}
+      </pre>
+    </Form>
   );
 }
 

@@ -79,17 +79,37 @@ function DecorativeLoading() {
 
 ## Sizing and styling
 
-Pass ordinary Tailwind utilities through `className` for color and layout, or override the dimensions directly with `width` / `height`.
+Compare the four size presets with an explicit `width` / `height` override. The spinner uses `currentColor`, so it inherits the surrounding text color unless you set its own color through `className`.
 
 <example-preview name="sizing-and-styling"></example-preview>
 
 ```tsx
 function SizingAndStyling() {
   return (
-    <div className="flex items-center gap-3">
-      <Spinner className="text-muted-foreground" />
-      <Spinner size="lg" className="text-primary" aria-label="Generating report" />
-      <Spinner width={24} height={24} aria-label="Loading" />
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-4">
+        {(["xs", "sm", "default", "lg"] as const).map((size) => (
+          <span key={size} className="flex items-center gap-2">
+            <Spinner size={size} />
+            <Text.span variant="body-sm">{size}</Text.span>
+          </span>
+        ))}
+        <span className="flex items-center gap-2">
+          <Spinner width={24} height={24} />
+          <Text.span variant="body-sm">24 px</Text.span>
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <span className="flex items-center gap-2 text-muted-foreground">
+          <Spinner /> Muted
+        </span>
+        <span className="flex items-center gap-2 text-primary">
+          <Spinner /> Primary
+        </span>
+        <span className="flex items-center gap-2 rounded-md bg-primary px-2 py-1 text-primary-foreground">
+          <Spinner /> On primary
+        </span>
+      </div>
     </div>
   );
 }

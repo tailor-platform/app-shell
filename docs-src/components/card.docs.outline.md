@@ -43,13 +43,13 @@ The examples below also import `Button`, `Table`, and `Text` from `@tailor-platf
 
 ## Card.Header Props
 
-| Prop          | Type              | Default | Description                                                 |
-| ------------- | ----------------- | ------- | ----------------------------------------------------------- |
-| `title`       | `React.ReactNode` | -       | Card title rendered in a `<h3>`.                            |
-| `description` | `React.ReactNode` | -       | Supplementary text rendered full-width below the title row. |
-| `action`      | `React.ReactNode` | -       | Actions aligned to the right of the title.                  |
-| `children`    | `React.ReactNode` | -       | Full-width content rendered after the title/description.    |
-| `className`   | `string`          | -       | Additional CSS classes.                                     |
+| Prop          | Type              | Default | Description                                                                             |
+| ------------- | ----------------- | ------- | --------------------------------------------------------------------------------------- |
+| `title`       | `React.ReactNode` | -       | Card title rendered in a `<h3>`.                                                        |
+| `description` | `React.ReactNode` | -       | A value rendered full-width below the title row: a count, a period, an updated-at time. |
+| `action`      | `React.ReactNode` | -       | Actions aligned to the right of the title.                                              |
+| `children`    | `React.ReactNode` | -       | Full-width content rendered after the title/description.                                |
+| `className`   | `string`          | -       | Additional CSS classes.                                                                 |
 
 ## Card.Content Props
 
@@ -74,7 +74,7 @@ The footer uses a wrapping flex row with start-aligned content, vertically cente
 
 ## Header and footer actions
 
-Use `Card.Header.action` for controls on the title row and `Card.Footer` for actions below the body:
+Use `Card.Header.action` for controls on the title row and `Card.Footer` for actions below the body. Change the draft filter, then Save to keep it or Cancel to restore the saved value:
 
 <!-- example: header-and-footer-actions -->
 
@@ -95,35 +95,15 @@ Don't add padding back on the table. `Table.Head` and `Table.Cell` already inset
 Edge-to-edge content also:
 
 - **Keeps row backgrounds inside the card's rounded corners.** A direct `Table` or `DataTable` child clips its row hover and pinned-cell backgrounds to the card's corners.
-- **Removes a nested `DataTable`'s own border**, so it doesn't draw a box inside the card. Its toolbar and footer stay as they are:
+- **Removes a nested `DataTable`'s own border**, so it doesn't draw a box inside the card. Its toolbar and footer stay as they are.
 
-```tsx
-<Card.Root>
-  <Card.Header title="Line items" />
-  <Card.Content padding="none">
-    <DataTable.Root value={table}>
-      <DataTable.Table />
-      <DataTable.Footer>
-        <DataTable.Pagination />
-      </DataTable.Footer>
-    </DataTable.Root>
-  </Card.Content>
-</Card.Root>
-```
+Turn off the header and pagination to see how the card clips the table's first and last rows, including the pinned quantity column.
+
+<!-- example: edge-to-edge-data-table -->
 
 For a scrollable list, put the overflow on `Card.Content`. Rows supply their own `px-6`, and dividers run to the card edges:
 
-```tsx
-<Card.Content padding="none" className="max-h-60 overflow-y-auto">
-  <ul className="divide-y divide-border border-t border-border">
-    {items.map((item) => (
-      <li key={item.id} className="px-6 py-3">
-        {item.name}
-      </li>
-    ))}
-  </ul>
-</Card.Content>
-```
+<!-- example: scrollable-list -->
 
 ## Examples
 

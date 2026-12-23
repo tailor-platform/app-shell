@@ -65,7 +65,7 @@ type FieldRootProps = Pick<
  * <Field.Root name="email">
  *   <Field.Label>Email</Field.Label>
  *   <Field.Control type="email" required />
- *   <Field.Description>We'll never share your email.</Field.Description>
+ *   <Field.Description>Must end in @example.com.</Field.Description>
  *   <Field.Error match="typeMismatch">Please enter a valid email.</Field.Error>
  * </Field.Root>
  * ```

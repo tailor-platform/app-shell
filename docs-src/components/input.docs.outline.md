@@ -66,7 +66,7 @@ Don't wrap `Input` in `Field.Control` (`<Field.Control render={<Input />} />`). 
 ```tsx
 const [value, setValue] = useState("");
 
-<Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Type something..." />;
+<Input value={value} onChange={(e) => setValue(e.target.value)} aria-label="Reference" />;
 ```
 
 ## TypeScript

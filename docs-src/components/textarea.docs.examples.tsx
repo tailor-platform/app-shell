@@ -1,11 +1,11 @@
 import { Field, Textarea } from "@tailor-platform/app-shell";
 
 export function BasicUsage() {
-  return <Textarea placeholder="Add a note…" />;
+  return <Textarea aria-label="Note" />;
 }
 
 export function Height() {
-  return <Textarea aria-label="Incident log" rows={8} placeholder="Paste the incident log…" />;
+  return <Textarea aria-label="Incident log" rows={8} />;
 }
 
 export function Disabled() {
@@ -16,7 +16,7 @@ export function WithField() {
   return (
     <Field.Root name="description">
       <Field.Label>Description</Field.Label>
-      <Textarea placeholder="What changed?" />
+      <Textarea />
       <Field.Description>Optional — visible to the whole team.</Field.Description>
     </Field.Root>
   );

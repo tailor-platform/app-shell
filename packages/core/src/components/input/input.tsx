@@ -29,7 +29,7 @@ const RENDERED_BY_FIELD_CONTROL_WARNING =
  * ```tsx
  * import { Field, Input } from "@tailor-platform/app-shell";
  *
- * <Input type="search" placeholder="Search orders" />
+ * <Input type="search" aria-label="Search orders" />
  *
  * <Field.Root name="email">
  *   <Field.Label>Email</Field.Label>

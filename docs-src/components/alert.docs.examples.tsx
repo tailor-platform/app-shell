@@ -5,7 +5,7 @@ export function BasicUsage() {
   return (
     <Alert.Root variant="success">
       <Alert.Title>Saved</Alert.Title>
-      <Alert.Description>Your changes have been saved.</Alert.Description>
+      <Alert.Description>3 line items updated on ORD-1024.</Alert.Description>
     </Alert.Root>
   );
 }
@@ -14,24 +14,24 @@ export function Variants() {
   return (
     <div className="flex flex-col gap-3">
       <Alert.Root variant="neutral">
-        <Alert.Title>Note</Alert.Title>
-        <Alert.Description>General information.</Alert.Description>
+        <Alert.Title>Closed</Alert.Title>
+        <Alert.Description>Closed on 2 Dec by Aiko Tanaka.</Alert.Description>
       </Alert.Root>
       <Alert.Root variant="success">
-        <Alert.Title>Success</Alert.Title>
-        <Alert.Description>Operation completed successfully.</Alert.Description>
+        <Alert.Title>Posted</Alert.Title>
+        <Alert.Description>Journal entry JE-0042 created.</Alert.Description>
       </Alert.Root>
       <Alert.Root variant="warning">
-        <Alert.Title>Warning</Alert.Title>
-        <Alert.Description>Proceed with caution.</Alert.Description>
+        <Alert.Title>Low stock</Alert.Title>
+        <Alert.Description>12 units left at Tokyo DC.</Alert.Description>
       </Alert.Root>
       <Alert.Root variant="error">
-        <Alert.Title>Error</Alert.Title>
-        <Alert.Description>Something went wrong.</Alert.Description>
+        <Alert.Title>Sync failed</Alert.Title>
+        <Alert.Description>3 of 20 orders were not sent.</Alert.Description>
       </Alert.Root>
       <Alert.Root variant="info">
-        <Alert.Title>Info</Alert.Title>
-        <Alert.Description>Here is some useful information.</Alert.Description>
+        <Alert.Title>Scheduled</Alert.Title>
+        <Alert.Description>Next run 18 Dec, 02:00 UTC.</Alert.Description>
       </Alert.Root>
     </div>
   );
@@ -48,7 +48,7 @@ export function WithAction() {
       }
     >
       <Alert.Title>Review Required</Alert.Title>
-      <Alert.Description>This record has pending changes that need review.</Alert.Description>
+      <Alert.Description>3 fields changed by Aiko Tanaka on 16 Dec.</Alert.Description>
     </Alert.Root>
   );
 }
@@ -64,8 +64,8 @@ export function DismissibleAlert() {
         </Button>
       ) : (
         <Alert.Root variant="info" dismissible onDismiss={() => setDismissed(true)}>
-          <Alert.Title>New Feature Available</Alert.Title>
-          <Alert.Description>Check out the new dashboard layout in Settings.</Alert.Description>
+          <Alert.Title>New dashboard layout</Alert.Title>
+          <Alert.Description>Settings → Dashboard</Alert.Description>
         </Alert.Root>
       )}
       <Text.p role="status">
@@ -89,15 +89,58 @@ export function WarningWithAction() {
         }
       >
         <Alert.Title>Payment Method Expiring</Alert.Title>
-        <Alert.Description>
-          Your credit card on file expires at the end of this month.
-        </Alert.Description>
+        <Alert.Description>Visa ending 4242 expires 31 Dec.</Alert.Description>
       </Alert.Root>
       <Text.p role="status">
         {requested
           ? "Billing settings would open here."
           : "Click Update Billing to try the action."}
       </Text.p>
+    </div>
+  );
+}
+
+export function LegacyTokenComparison() {
+  const legacyClasses = {
+    neutral: [
+      "bg-alert-neutral-background text-alert-neutral-foreground border-alert-neutral-border",
+      "text-alert-neutral-foreground-muted",
+    ],
+    info: [
+      "bg-alert-info-background text-alert-info-foreground border-alert-info-border",
+      "text-alert-info-foreground-muted",
+    ],
+    success: [
+      "bg-alert-success-background text-alert-success-foreground border-alert-success-border",
+      "text-alert-success-foreground-muted",
+    ],
+    warning: [
+      "bg-alert-warning-background text-alert-warning-foreground border-alert-warning-border",
+      "text-alert-warning-foreground-muted",
+    ],
+    error: [
+      "bg-alert-error-background text-alert-error-foreground border-alert-error-border",
+      "text-alert-error-foreground-muted",
+    ],
+  } as const;
+
+  return (
+    <div className="space-y-3">
+      {(["neutral", "info", "success", "warning", "error"] as const).map((variant) => {
+        const [surface, description] = legacyClasses[variant];
+        return (
+          <div key={variant} className="grid gap-2 sm:grid-cols-2">
+            <div className={`rounded-lg border p-3 ${surface}`}>
+              <Text.p className="font-medium capitalize">{variant}</Text.p>
+              <Text.p className={`text-sm ${description}`}>Legacy utilities (deprecated)</Text.p>
+            </div>
+            <Alert.Root variant={variant}>
+              <Alert.Title className="capitalize">{variant}</Alert.Title>
+              <Alert.Description>Alert using semantic color roles</Alert.Description>
+            </Alert.Root>
+          </div>
+        );
+      })}
     </div>
   );
 }

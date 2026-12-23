@@ -15,7 +15,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| 1.24.0        | [`Input` connects to `Field.Root`](#1240-input-connects-to-fieldroot)                                                        |
+| 1.25.0        | [`Input` connects to `Field.Root`](#1250-input-connects-to-fieldroot)                                                        |
 | 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
 | 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
 | 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
@@ -37,7 +37,7 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
 
-## 1.24.0: `Input` connects to `Field.Root`
+## 1.25.0: `Input` connects to `Field.Root`
 
 **Applies to:** apps that render `Input` inside a `Field.Root`, directly or through a component of their own, or wrap it in `Field.Control` (`<Field.Control render={<Input />} />`).
 

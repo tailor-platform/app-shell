@@ -208,8 +208,8 @@ time, and the record is unblocked only once every one is released.
 
 ### 4. Line items
 
-`Card.Root` → `Card.Header` (title, plus a one-line description where the
-columns need explaining) → `Card.Content padding="none"` → `Table.Root`.
+`Card.Root` → `Card.Header` (title, plus a description only when it holds a
+value, such as the line count) → `Card.Content padding="none"` → `Table.Root`.
 
 Fetch the line items with the record, sorted explicitly so the order is stable
 across reloads, and render them as a plain `Table`. For the typical document —
@@ -562,13 +562,13 @@ says "clickable" without a hover, and the resting underline is noise. Add
 
 The page decides the frame; these build what sits in it.
 
-| Need                                               | Pattern                                 |
-| -------------------------------------------------- | --------------------------------------- |
-| A related collection big enough for its own screen | `page/document-collection`              |
-| Editing a coherent group of header fields          | `pattern/form/modal`                    |
-| A full edit of the record and its line items       | `pattern/form/sectioned` on a sub-route |
-| Confirming a destructive transition                | `pattern/interaction/confirm`           |
-| Reporting an action's outcome                      | `pattern/interaction/toast`             |
+| Need                                               | Pattern                                  |
+| -------------------------------------------------- | ---------------------------------------- |
+| A related collection big enough for its own screen | `page/document-collection`               |
+| Editing a coherent group of header fields          | `pattern/forms` in a dialog              |
+| A full edit of the record and its line items       | `pattern/forms` as a page on a sub-route |
+| Confirming a destructive transition                | `pattern/interaction/confirm`            |
+| Reporting an action's outcome                      | `pattern/interaction/toast`              |
 
 ## Reference implementation
 
@@ -975,9 +975,7 @@ export default function PurchaseOrderDetailPage({
         {isSettled && (
           <Alert.Root variant="success">
             <Alert.Title>Settled</Alert.Title>
-            <Alert.Description>
-              Every line has been received and billed. The figures below are final.
-            </Alert.Description>
+            <Alert.Description>The figures below are final.</Alert.Description>
           </Alert.Root>
         )}
         {/* Live, but the next transition is irreversible — worth saying before
@@ -993,9 +991,7 @@ export default function PurchaseOrderDetailPage({
         {isCancelled && (
           <Alert.Root variant="neutral">
             <Alert.Title>Cancelled</Alert.Title>
-            <Alert.Description>
-              This order was cancelled before it was acted on. Raise a new one to reorder.
-            </Alert.Description>
+            <Alert.Description>Raise a new order to reorder.</Alert.Description>
           </Alert.Root>
         )}
 
@@ -1021,10 +1017,7 @@ export default function PurchaseOrderDetailPage({
                 acting on it means opening the journal entry's own page. */}
             <Tabs.Panel value="journal">
               <Card.Root>
-                <Card.Header
-                  title="Journal entry"
-                  description="Booked when this order was posted."
-                />
+                <Card.Header title="Journal entry" />
                 <Card.Content padding="none">
                   <Table.Root>
                     <Table.Header>

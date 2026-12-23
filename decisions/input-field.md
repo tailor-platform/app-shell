@@ -1,6 +1,6 @@
 # Decision: make `Input` Field-aware
 
-> Status: **Decided (2026-10-23): option A, rewire `Input` in place. Implemented for 1.24.0, released as a fix with a migration guide entry.**
+> Status: **Decided (2026-10-23): option A, rewire `Input` in place. Implemented for 1.25.0, released as a fix with a migration guide entry.**
 > Scope: the text-input story inside forms: `Input` and `Field.Control`. This does not cover the dev warning and docs for platform-planning#1977, which ship separately and stand on their own.
 
 ## Context
@@ -30,7 +30,7 @@ When any of these controls is placed directly under `Field.Root`, it gets label 
 | Toolbar roving focus (`useToolbarItem`) | no              | yes     |
 | Works standalone, outside a form        | yes             | yes     |
 
-So the rule a consumer has to learn is: "a text input goes through `Field.Control`; every other control must **not**." That is the analogy that leads people to `<Field.Control render={<Select />} />` and to `<Field.Control render={<Input />} />`. The second one is already called out as a mistake in `docs/patterns/form-modal.md`.
+So the rule a consumer has to learn is: "a text input goes through `Field.Control`; every other control must **not**." That is the analogy that leads people to `<Field.Control render={<Select />} />` and to `<Field.Control render={<Input />} />`. The second one is already called out as a mistake in `docs/patterns/forms.md`.
 
 ```tsx
 // ✅ Select: wired automatically

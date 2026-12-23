@@ -21,6 +21,8 @@ It is served as its own HTML documents, linked from the docs header and the home
 
 An AppShell theme applies to `:root`, so one document cannot show the editor and the preview in different themes. That is why the preview is a separate document. The editor sends it the theme and the mode with a same-origin `postMessage`.
 
+The static host sends `X-Frame-Options: DENY` with every page, so the browser refuses an `<iframe src>`, also from the same site. The editor fetches the preview's HTML and writes it into the iframe instead (`studio/preview-host.tsx`).
+
 ## Hosting
 
 The host answers an unknown path with the site's root `index.html`. The preview's address changes as you navigate in it, so the build writes a copy of the preview's HTML at each of its addresses: the scenes in `paths.ts` and the order detail pages. `theme-studio-plugin.ts` does this.

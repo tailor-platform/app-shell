@@ -12,6 +12,34 @@ import type { Offered } from "./offered.ts";
 import { visionFilter, type Vision } from "./vision.tsx";
 
 export type Device = "desktop" | "tablet" | "mobile";
+
+// The frame's own first document. Writing into the initial about:blank instead would make the browser
+// load the preview's address again on Back, which the host refuses.
+const EMPTY_DOCUMENT = "<!doctype html>";
+
+/** Resolves when EMPTY_DOCUMENT is loaded. If it arrived after the preview, it would replace it. */
+function frameReady(frame: HTMLIFrameElement): Promise<void> {
+  const doc = frame.contentDocument;
+  if (doc?.URL === "about:srcdoc" && doc.readyState === "complete") return Promise.resolve();
+  return new Promise((resolve) => {
+    frame.addEventListener("load", () => resolve(), { once: true });
+  });
+}
+
+/**
+ * Loads the preview's HTML into an iframe without navigating it to the preview's address. The static
+ * host sends `X-Frame-Options: DENY` with every page, so the browser refuses `<iframe src>` there.
+ * After `open()` the frame's document has the studio's origin and address, so `replaceState` can give
+ * it the preview's address, which AppShell's router and the preview's own query parsing read.
+ */
+function writePreview(frame: HTMLIFrameElement, html: string, url: string) {
+  const doc = frame.contentDocument!;
+  doc.open();
+  frame.contentWindow!.history.replaceState(null, "", url);
+  doc.write(html);
+  doc.close();
+}
+
 const WIDTH: Record<Device, number> = { desktop: 1280, tablet: 820, mobile: 390 };
 
 /**
@@ -43,9 +71,10 @@ function Frame({
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
-  // The iframe URL is fixed at mount and never names a deep path. Later changes travel as messages.
+  // The preview's address is fixed at mount and never names a deep path. Later changes travel as messages.
   // It carries what the studio offers, so the preview's own sidebar lists the same scenes as the studio.
   const src = useRef(previewUrl(PREVIEW_PATH, { scene, mode, layout, offer: offered }));
+  const [failed, setFailed] = useState(false);
   const latest = useRef({ css, mode, scene, layout });
   latest.current = { css, mode, scene, layout };
 
@@ -54,6 +83,24 @@ function Frame({
     const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    const el = frame.current!;
+    const ready = frameReady(el);
+    fetch(`${PREVIEW_PATH}index.html`, { signal: abort.signal })
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(`HTTP ${res.status}`))))
+      .then(async (html) => {
+        await ready;
+        if (!abort.signal.aborted) writePreview(el, html, src.current);
+      })
+      .catch((error) => {
+        if (abort.signal.aborted) return;
+        console.error("The preview could not be loaded.", error);
+        setFailed(true);
+      });
+    return () => abort.abort();
   }, []);
 
   const send = useCallback(() => {
@@ -109,7 +156,7 @@ function Frame({
         <iframe
           ref={frame}
           title={`Preview, ${mode}`}
-          src={src.current}
+          srcDoc={EMPTY_DOCUMENT}
           style={{
             position: "absolute",
             left: device === "desktop" ? 0 : Math.max(0, (size.w - virtual * scale) / 2),
@@ -122,6 +169,14 @@ function Frame({
             filter: visionFilter(vision),
           }}
         />
+        {failed && (
+          <p
+            role="alert"
+            className="absolute inset-0 flex items-center justify-center bg-card text-sm text-muted-foreground"
+          >
+            The preview could not be loaded. Reload the page to try again.
+          </p>
+        )}
       </div>
     </div>
   );

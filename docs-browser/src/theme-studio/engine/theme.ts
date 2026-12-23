@@ -133,7 +133,8 @@ function shiftUntilContrast(color: string, bg: string, dir: 1 | -1, target: numb
       .toGamut({ method: "clip" })
       .toString({ format: "hex", collapse: false });
   let out = hex(l);
-  while (contrast(out, bg) < target && l > 0.05 && l < 0.97) {
+  // Only the bound ahead counts, so black can get lighter and white can get darker.
+  while (contrast(out, bg) < target && (dir > 0 ? l < 0.97 : l > 0.05)) {
     l += dir * 0.005;
     out = hex(l);
   }

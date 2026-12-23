@@ -26,8 +26,19 @@ function applyOperator(fieldValue: unknown, op: string, opValue: unknown): boole
       return Array.isArray(opValue) && opValue.includes(fieldValue);
     case "nin":
       return Array.isArray(opValue) && !opValue.includes(fieldValue);
+    // Case-sensitive: `useCollectionVariables` sends a case-insensitive match as a `(?i)` regex.
     case "contains":
-      return String(fieldValue).toLowerCase().includes(String(opValue).toLowerCase());
+      return String(fieldValue).includes(String(opValue));
+    case "notContains":
+      return !String(fieldValue).includes(String(opValue));
+    case "hasPrefix":
+      return String(fieldValue).startsWith(String(opValue));
+    case "notHasPrefix":
+      return !String(fieldValue).startsWith(String(opValue));
+    case "hasSuffix":
+      return String(fieldValue).endsWith(String(opValue));
+    case "notHasSuffix":
+      return !String(fieldValue).endsWith(String(opValue));
     case "regex": {
       const pattern = String(opValue);
       const ci = pattern.startsWith("(?i)");

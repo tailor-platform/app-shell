@@ -142,13 +142,13 @@ function hoverOf(seed: string): string {
 function alphaOver(target: string, background: string): string {
   const t = new Color(target).to("srgb").coords.map((x) => Math.round((x ?? 0) * 255));
   const b = new Color(background).to("srgb").coords.map((x) => Math.round((x ?? 0) * 255));
-  // lighten the background when any channel of the target is lighter, darken it otherwise
-  const end = t.some((x, i) => x > b[i]) ? 255 : 0;
-  const a = Math.min(
-    1,
-    Math.ceil(Math.max(...t.map((x, i) => (b[i] === end ? 0 : (x - b[i]) / (end - b[i])))) * 255) /
-      255,
-  );
+  // Each channel needs its own share, towards 255 when the target is lighter there and towards 0
+  // when it is darker. The largest share is the lowest alpha that every channel can reach.
+  const needed = t.map((x, i) => {
+    if (x === b[i]) return 0;
+    return x > b[i] ? (x - b[i]) / (255 - b[i]) : (b[i] - x) / b[i];
+  });
+  const a = Math.min(1, Math.ceil(Math.max(...needed) * 255) / 255);
   if (a === 0) return `${hex(new Color(background))}00`;
   const rgb = t.map((x, i) => Math.min(255, Math.max(0, Math.round(b[i] + (x - b[i]) / a))));
   return `#${[...rgb, Math.round(a * 255)].map((x) => x.toString(16).padStart(2, "0")).join("")}`;

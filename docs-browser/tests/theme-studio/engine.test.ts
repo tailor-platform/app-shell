@@ -18,7 +18,7 @@ import {
   type ThemeInput,
   type TokenName,
 } from "../../src/theme-studio/engine/model.ts";
-import { contrast } from "../../src/theme-studio/engine/scales.ts";
+import { contrast, hueScale } from "../../src/theme-studio/engine/scales.ts";
 import {
   buildTheme,
   over,
@@ -50,6 +50,8 @@ const themes = inputs.map((input) => buildTheme(input));
 /** The colour a token shows when painted over `under` (alpha composited). */
 const shown = (t: BuiltTheme, mode: Mode, token: TokenName, under: string) =>
   over(resolveRef(t, mode, t.assign[mode][token]), under);
+
+const channels = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
 function check(name: string, min: number, pick: (t: BuiltTheme, mode: Mode) => [string, string]) {
   test(`${name} reaches ${min}:1 for every colour, tint and neutral family`, () => {
@@ -414,4 +416,37 @@ test("inside a coloured sidebar, an override of --primary is the brand colour us
     t.sidebarScope.light!.primary.toLowerCase(),
     t.primitives.light["brand-11"].toLowerCase(),
   );
+});
+
+test("a black or white brand colour is moved until its fill reaches 3:1 on the card", () => {
+  for (const brand of ["#000000", "#ffffff"]) {
+    const t = buildTheme({
+      ...DEFAULT_INPUT,
+      brand,
+      solid: { light: "contrast", dark: "contrast" },
+      overrides: { light: {}, dark: {} },
+    });
+    for (const mode of MODES) {
+      const surface = card(t, mode);
+      const c = contrast(shown(t, mode, "primary", surface), surface);
+      assert.ok(c >= 3, `${brand} ${mode}: ${c.toFixed(2)}`);
+    }
+  }
+});
+
+test("an alpha step drawn over its background gives the solid step", () => {
+  // #fb0000 over #fafafa is lighter in red and darker in green and blue.
+  for (const brand of ["#fb0000", "#00fb00", ...primaries.values()])
+    for (const [mode, background] of [
+      ["light", "#fafafa"],
+      ["dark", "#0a0a0a"],
+    ] as const) {
+      const scale = hueScale(brand, mode, background);
+      scale.alpha.forEach((alpha, i) => {
+        const got = channels(over(alpha, background));
+        const want = channels(scale.steps[i]);
+        const off = Math.max(...got.map((x, k) => Math.abs(x - want[k])));
+        assert.ok(off <= 1, `${brand} ${mode} step ${i + 1}: ${got} instead of ${want}`);
+      });
+    }
 });

@@ -76,28 +76,12 @@ jobs:
           HEAD_SHA: ${{ steps.pr.outputs.sha }}
         run: node .github/scripts/review-bot/cli.mjs start
 
-      # crag is not published to npm and its repository is internal, so it is
-      # built from a pinned commit with a token that can read it.
-      - name: Check out crag
+      # Its own lockfile keeps crag's Copilot runtime out of the workspace
+      # install while still pinning every transitive dependency.
+      - name: Install crag
         if: steps.pr.outputs.run == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: tailor-sandbox/copilot-review-agent
-          ref: 0fd489f47cb21d1846014f55852112efad38c49f
-          # Read-only deploy key on the crag repo, so no personal token is stored.
-          ssh-key: ${{ secrets.CRAG_DEPLOY_KEY }}
-          path: crag
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
-        if: steps.pr.outputs.run == 'true'
-        with:
-          package_json_file: crag/package.json
-
-      - name: Build crag
-        if: steps.pr.outputs.run == 'true'
-        working-directory: crag
-        run: pnpm install --frozen-lockfile
+        working-directory: .github/scripts/review-bot/crag
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Write the review instructions
         if: steps.pr.outputs.run == 'true'
@@ -119,7 +103,7 @@ jobs:
           set -euo pipefail
           args=(--instructions "$RUNNER_TEMP/instructions.md")
           if [ -n "$REVIEW_MODEL" ]; then args+=(--model "$REVIEW_MODEL"); fi
-          node crag/dist/cli.js "${args[@]}" \
+          .github/scripts/review-bot/crag/node_modules/.bin/crag "${args[@]}" \
             "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$PR_NUMBER" > "$RUNNER_TEMP/report.json"
 
       - name: Post the review

@@ -3,9 +3,14 @@ import { test } from "node:test";
 
 import Color from "colorjs.io";
 
-import { DEFAULT_INPUT, MODES, type ThemeInput } from "../../src/theme-studio/engine/model.ts";
+import {
+  DEFAULT_INPUT,
+  MODES,
+  type ThemeInput,
+  type TokenName,
+} from "../../src/theme-studio/engine/model.ts";
 import { randomize, type Locks } from "../../src/theme-studio/engine/random.ts";
-import { contrast } from "../../src/theme-studio/engine/scales.ts";
+import { contrast, mixSrgb } from "../../src/theme-studio/engine/scales.ts";
 import { normalizeInput } from "../../src/theme-studio/engine/share.ts";
 import { buildTheme, resolveRef } from "../../src/theme-studio/engine/theme.ts";
 
@@ -38,12 +43,16 @@ test("random themes keep the contrast rules", () => {
   for (const input of run(150)) {
     const theme = buildTheme(input);
     for (const mode of MODES) {
-      const color = (token: "primary" | "primary-foreground" | "card" | "foreground") =>
-        resolveRef(theme, mode, theme.assign[mode][token]);
+      const color = (token: TokenName) => resolveRef(theme, mode, theme.assign[mode][token]);
       const label = `${mode} ${input.brand}`;
       assert.ok(contrast(color("primary-foreground"), color("primary")) >= 4.5, label);
       assert.ok(contrast(color("primary"), color("card")) >= 3, label);
       assert.ok(contrast(color("foreground"), color("card")) >= 4.5, label);
+      // With the shell gradient the page is transparent, and muted text sits on the gradient's strongest stop.
+      const page = input.shell
+        ? mixSrgb(color("shell-gradient-base"), color("shell-gradient-tint"), 0.55)
+        : color("background");
+      assert.ok(contrast(color("muted-foreground"), page) >= 4.5, `muted text, ${label}`);
     }
   }
 });

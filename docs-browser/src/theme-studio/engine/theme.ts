@@ -339,10 +339,17 @@ export function buildTheme(input: ThemeInput): BuiltTheme {
 
     // muted text: the lightest (light mode) / darkest (dark mode) neutral step that keeps 4.5:1 on page, card and muted
     const mutedBg = resolve(A.muted);
+    // With the shell gradient the page is transparent, so the text sits on the gradient itself. Its strongest
+    // stop is 55% of the base (SHELL_STRUCTURE), its weakest the tint alone.
+    const shellBaseRef: Ref = light ? "brand-3" : "brand-1";
+    const shellTintRef: Ref = light ? "white" : "brand-2";
+    const pages = input.shell
+      ? [mixSrgb(resolve(shellBaseRef), resolve(shellTintRef), 0.55), resolve(shellTintRef)]
+      : [page];
     const candidates: NeutralStep[] = light ? ["500", "600", "700"] : ["400", "300", "200"];
     const mutedStep =
       candidates.find((st) =>
-        [page, card, mutedBg].every((bg) => contrast(neutral[st], bg) >= 4.5),
+        [...pages, card, mutedBg].every((bg) => contrast(neutral[st], bg) >= 4.5),
       ) ?? candidates[2];
     A["muted-foreground"] = `gray-${mutedStep}`;
     if (mutedStep !== candidates[0]) {
@@ -409,8 +416,8 @@ export function buildTheme(input: ThemeInput): BuiltTheme {
 
     // ── SHELL GRADIENT ──
     if (input.shell) {
-      A["shell-gradient-base"] = light ? "brand-3" : "brand-1";
-      A["shell-gradient-tint"] = light ? "white" : "brand-2";
+      A["shell-gradient-base"] = shellBaseRef;
+      A["shell-gradient-tint"] = shellTintRef;
     }
 
     defaults[mode] = A;

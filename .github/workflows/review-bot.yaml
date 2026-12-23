@@ -60,6 +60,7 @@ jobs:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
           sparse-checkout: |
+            /package.json
             /.github/scripts/review-bot/
             /.agents/skills/code-review/
           sparse-checkout-cone-mode: false
@@ -76,12 +77,13 @@ jobs:
           HEAD_SHA: ${{ steps.pr.outputs.sha }}
         run: node .github/scripts/review-bot/cli.mjs start
 
-      # Its own lockfile keeps crag's Copilot runtime out of the workspace
-      # install while still pinning every transitive dependency.
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        if: steps.pr.outputs.run == 'true'
+
       - name: Install crag
         if: steps.pr.outputs.run == 'true'
         working-directory: .github/scripts/review-bot/crag
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: pnpm install --frozen-lockfile
 
       - name: Write the review instructions
         if: steps.pr.outputs.run == 'true'

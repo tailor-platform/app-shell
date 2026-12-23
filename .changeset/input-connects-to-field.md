@@ -14,6 +14,6 @@
 
 Before, an `Input` inside a field silently got none of this. Outside a `Field.Root` nothing changes.
 
-`<Field.Control render={<Input />} />` is deprecated. It keeps working with a single control and the same values, and logs a console warning once per page; place `<Input />` directly under `Field.Root` instead. `Input` also gains `onValueChange`.
+`<Field.Control render={<Input />} />` is deprecated. It keeps working with a single control and the same values, and logs a console warning once per mounted `Input`; place `<Input />` directly under `Field.Root` instead. `Input` also gains `onValueChange`.
 
 Check apps that render `Input` inside a `Field.Root`: inside a `Form`, constraint attributes such as `required`, `type="email"`, `min` or `max` now block `onFormSubmit` while the value is invalid, even with `noValidate`. Several `Input`s in one `Field.Root` now share one id. See the migrations guide.

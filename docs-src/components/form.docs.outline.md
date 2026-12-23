@@ -115,7 +115,7 @@ Every AppShell control, `Input` included, goes **directly under `Field.Root`**, 
 | Native element (`<textarea>`, `<select>`) or your own input component                                                                                   | `<Field.Control render={<textarea />} />`         |
 | `Select`, `Combobox`, `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`, `DateRangePicker` (and their `.Async`), `Tree` (checkbox mode) | Directly under `Field.Root` — not `Field.Control` |
 
-`<Field.Control type="…" />` still renders a styled text input, so existing forms keep working, but prefer `Input`. `<Field.Control render={<Input />} />` is deprecated: it works, logs a console warning once per page, and the `no-field-control-input` lint rule in `@tailor-platform/eslint-plugin-app-shell` reports it.
+`<Field.Control type="…" />` still renders a styled text input, so existing forms keep working, but prefer `Input`. `<Field.Control render={<Input />} />` is deprecated: it works, logs a console warning once per mounted `Input`, and the `no-field-control-input` lint rule in `@tailor-platform/eslint-plugin-app-shell` reports it.
 
 Inside a `Form`, a field's constraint attributes (`required`, `type`, `min`, `max`, `step`, `pattern`) block `onFormSubmit` while the value is invalid, even with `noValidate`.
 

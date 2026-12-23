@@ -1,6 +1,6 @@
 # Decision: spacing roles
 
-> Status: **Proposed. The rule and the seven pillars are for discussion. Density is a separate axis that moves only the block inset of controls and rows (D1), 2px steps are allowed only inside a component (D2), sibling spacing uses two primitives, `Stack` and `Inline`, with one gap scale shared with `Layout` and `Grid` (D3), the shell's main region owns the page padding (D4), and each region of a box owns its own inset, so Dialog and Sheet follow Card (D5). Defaults, names and the variable groups are set in "Decided details". The gap values (names or numbers), the density values and the order of changes are open.**
+> Status: **Proposed. The rule and the seven pillars are for discussion. Density is a separate axis that moves only the block inset of controls and rows (D1), 2px steps are allowed only inside a component (D2), sibling spacing uses two primitives, `Stack` and `Inline`, and their `gap` takes a number or a name, like `Layout` and `Grid` (D3), the shell's main region owns the page padding (D4), and each region of a box owns its own inset, so Dialog and Sheet follow Card (D5). Defaults, names and the variable groups are set in "Decided details". The density values and the order of changes are open.**
 > Scope: spacing inside and between AppShell components in `packages/core`, and between the regions of the shell: inset, sibling gaps, margins, control heights and density. Page breakpoints and touch target sizes are covered only where they meet these rules.
 
 ## Context
@@ -71,7 +71,7 @@ Box insets (`Card` 24px, `Dialog` 24px, `ActivityCard` 20px, `MetricCard` 16px) 
 
 - **Stack: a new `Stack` primitive** for vertical siblings. Containers (`Card.Content`, `Form`, `Fieldset.Root`, `Tabs.Panel`, and the new `Dialog.Body` and `Sheet.Body` from D5) take no `gap` prop. A container's job is its inset, and for a body also its scrolling. The spacing is implemented in one place, and the consumer says where vertical spacing goes, at the cost of one more level of nesting.
 - **Inline: a new `Inline` primitive** for horizontal rows of siblings (buttons, badges, chips), with the same `gap` values, `align`, and `wrap`.
-- **One gap scale.** `Stack`, `Inline`, `Layout` and `Grid` take the same `gap` values, so the prop has one meaning. Which values is open: names or numbers (see Open questions).
+- **One `gap` prop that takes a number or a name.** `Stack`, `Inline`, `Layout` and `Grid` all take `gap: number | GapValue`. `GapValue` is `"none" | "tight" | "normal" | "loose"` (0 / 8 / 16 / 24px). A number keeps its meaning today on `Layout` and `Grid` (a multiple of 4px), so no existing usage breaks. Docs and templates use the names, because a name says how related the items are (pillar 3). A name describes the relation between the items, not the container, so `tight` is 8px in a `Dialog` and on a page. The same concept keeps one prop name; a separate `space` prop on `Stack` and `Inline` was considered and not chosen.
 
 ```tsx
 // Today: hand-written
@@ -118,6 +118,7 @@ Who owns each space of the shell. This step decides only the owner; the values s
 2. **Density variables.** Two groups: control and row. Box insets do not move with density.
 3. **`Inline`.** `Inline` is new. `Toolbar.Group` stays a toolbar part, with its own keyboard navigation, and its gap changes from 6px to 8px.
 4. **Label and control.** The space between a label and its control is inside a component. `Field` keeps 4px.
+5. **Gap values.** `Layout` and `Grid` add the `GapValue` names to their numeric `gap`; their numbers stay. Agreed in review on 2026-12-21.
 
 ## Consequences
 
@@ -164,7 +165,6 @@ Proposed, to be chosen when the first change lands:
 
 ## Open questions
 
-- **Gap values.** Whether `Stack`, `Inline`, `Layout` and `Grid` take names or numbers. Proposed: names, `gap="none" | "tight" | "normal" | "loose"` (0 / 8 / 16 / 24px), with the numbers on `Layout` and `Grid` deprecated until the next major. A name limits the choices to the agreed steps and says how related the items are (pillar 3); it describes the relation between the items, not the container, so `tight` is 8px in a `Dialog` and on a page. Today the docs and examples pass only `gap={2}`, `{4}` and `{6}` to `Layout` and `Grid`, and erp-kit passes none.
 - **Density values.** The values of the control and row variables at each density level and under `pointer: coarse`.
 - **Scrollbar gutter.** With classic scrollbars, the content scroll area's gutter still separates the header from the page content by its width (8 in Figure 5). Whether the header reserves the same gutter is open.
 - **Row inset.** `Tree` rows use 16px and `Table` cells use 24px, so they do not line up with a 24px title in the same way. `Sheet`'s header and footer use 16px. Decide the row inset together with the card family insets (D5).

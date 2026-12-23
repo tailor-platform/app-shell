@@ -5,6 +5,7 @@ import { BadgeList, toValueArray } from "@/components/badge-list";
 import type { SelectOption } from "@/types/collection";
 import { optionLabel, resolveBadgeOptions } from "./cell-values";
 import { normalizeTemporalFilterValue } from "@/lib/temporal-filter-values";
+import { formatMoneyValue } from "@/lib/format-money";
 import type {
   BadgeCellOptions,
   Column,
@@ -87,35 +88,8 @@ function renderMoney<TRow extends Record<string, unknown>>(
   row: TRow,
   options: MoneyCellOptions<TRow> | undefined,
 ): ReactNode {
-  if (isEmpty(value)) return PLACEHOLDER;
-  const num = Number(value);
-  if (Number.isNaN(num)) return PLACEHOLDER;
-  const currency =
-    (typeof options?.currency === "function" ? options.currency(row) : options?.currency) || "USD";
-
-  // `maxDecimals` raises the cap above the currency default while keeping the
-  // minimum at the currency default (e.g. 2 for USD). Lets a JPY column stay
-  // at 0 decimals while a USD price-detail column shows up to 4.
-  const formatOptions: Intl.NumberFormatOptions = {
-    style: "currency",
-    currency,
-    currencySign: options?.currencySign,
-  };
-  if (options?.maxDecimals != null) {
-    formatOptions.maximumFractionDigits = options.maxDecimals;
-  }
-  let formatted: string;
-  try {
-    formatted = new Intl.NumberFormat(options?.locale, formatOptions).format(num);
-  } catch {
-    // Fall back to USD if the currency code is invalid — Intl throws on bad ISO codes.
-    formatted = new Intl.NumberFormat(options?.locale, {
-      style: "currency",
-      currency: "USD",
-      currencySign: options?.currencySign,
-    }).format(num);
-  }
-  return <span className="astw:tabular-nums">{formatted}</span>;
+  const formatted = formatMoneyValue(value, row, options);
+  return formatted == null ? PLACEHOLDER : <span className="astw:tabular-nums">{formatted}</span>;
 }
 
 function createDateRenderer(

@@ -3,22 +3,28 @@ import {
   Button,
   DataCard,
   useDataCard,
-  type DataCardFieldConfig,
+  type DataCardFieldDefinition,
 } from "@tailor-platform/app-shell";
 
 type Order = {
   status: string;
   supplier: string;
+  supplierUrl: string;
   shipTo: string;
   quantity: number | null;
+  total: number;
+  currency: string;
   notes: string;
 };
 
 const ORDER: Order = {
   status: "CONFIRMED",
   supplier: "Kansai Textile Co.",
+  supplierUrl: "https://example.com/suppliers/kansai",
   shipTo: "osaka",
   quantity: 1200,
+  total: 240_000,
+  currency: "JPY",
   notes: "Deliver to dock 3.",
 };
 
@@ -28,33 +34,44 @@ const WAREHOUSES = [
   { value: "tokyo", label: "Tokyo Central" },
 ];
 
-const SUMMARY_FIELDS: DataCardFieldConfig<Order>[] = [
+const SUMMARY_FIELDS = [
   {
     key: "status",
     label: "Status",
+    tooltip: "Changes as the order moves through approval.",
     type: "badge",
-    meta: { tooltip: "Changes as the order moves through approval." },
+    typeOptions: { badgeLabelMap: { CONFIRMED: "Confirmed" } },
   },
-  { key: "supplier", label: "Supplier" },
+  {
+    key: "supplier",
+    label: "Supplier",
+    type: "link",
+    typeOptions: { href: (order) => order.supplierUrl, external: true },
+  },
   {
     key: "shipTo",
     label: "Ship to",
     render: (order) => WAREHOUSES.find((w) => w.value === order.shipTo)?.label,
   },
-  { key: "quantity", label: "Quantity" },
-];
+  {
+    key: "total",
+    label: "Total",
+    type: "money",
+    typeOptions: { currency: (order) => order.currency },
+  },
+] satisfies DataCardFieldDefinition<Order>[];
 
 export function BasicUsage() {
   const summary = useDataCard({ data: ORDER, fields: SUMMARY_FIELDS });
   return <DataCard value={summary} title="Order details" maxColumns={4} />;
 }
 
-const FIELDS: DataCardFieldConfig<Order>[] = [
+const FIELDS = [
   {
     key: "status",
     label: "Status",
     type: "badge",
-    meta: { tooltip: "Changes as the order moves through approval." },
+    tooltip: "Changes as the order moves through approval.",
   },
   { key: "supplier", label: "Supplier" },
   {
@@ -66,7 +83,7 @@ const FIELDS: DataCardFieldConfig<Order>[] = [
   { key: "quantity", label: "Quantity", edit: { editorType: "number", editorOptions: { min: 1 } } },
   { type: "divider" },
   { key: "notes", label: "Notes", colSpan: "full", edit: { editorType: "textarea" } },
-];
+] satisfies DataCardFieldDefinition<Order>[];
 
 async function saveOrder(changes: Partial<Order>) {
   console.info("save", changes);
@@ -122,7 +139,7 @@ export function DocumentSave() {
   );
 }
 
-const DETAIL_FIELDS: DataCardFieldConfig<Order>[] = [
+const DETAIL_FIELDS = [
   FIELDS[0],
   {
     key: "supplier",
@@ -130,13 +147,13 @@ const DETAIL_FIELDS: DataCardFieldConfig<Order>[] = [
     edit: { editorType: "text", editorOptions: { required: true } },
   },
   { key: "notes", label: "Notes", colSpan: "full", edit: { editorType: "textarea" } },
-];
+] satisfies DataCardFieldDefinition<Order>[];
 
-const SHIPPING_FIELDS: DataCardFieldConfig<Order>[] = [
+const SHIPPING_FIELDS = [
   {
     key: "shipTo",
     label: "Ship to",
-    meta: { tooltip: "The warehouse that receives the goods." },
+    tooltip: "The warehouse that receives the goods.",
     render: (order) => WAREHOUSES.find((w) => w.value === order.shipTo)?.label,
     edit: {
       editorType: "combobox",
@@ -145,7 +162,7 @@ const SHIPPING_FIELDS: DataCardFieldConfig<Order>[] = [
     },
   },
   { key: "quantity", label: "Quantity", edit: { editorType: "number", editorOptions: { min: 1 } } },
-];
+] satisfies DataCardFieldDefinition<Order>[];
 
 export function SeveralCards() {
   const details = useDataCard({ data: ORDER, fields: DETAIL_FIELDS, onSave: saveOrder });

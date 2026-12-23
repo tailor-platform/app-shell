@@ -7,7 +7,7 @@ description: One record's fields, shown and optionally edited in place — field
 
 # DataCard
 
-`DataCard` shows the fields of one record. Fields are described once, with the same display settings as [`DescriptionCard`](./description-card.md). Editing is opt-in: add an `edit` config to the fields that can change, and the card's buttons. Both modes use the same grid, so editing swaps values for editors without moving any field.
+`DataCard` shows the fields of one record. Pick a built-in `type` and its `typeOptions`, or pass a custom `render`. Editing is opt-in: add an `edit` config to the fields that can change, and the card's buttons. Both modes use the same grid, so editing swaps values for editors without moving any field.
 
 `DataTable` presents many records; `DataCard` presents one. Its state lives in `useDataCard`, passed in as `value` — the same split as `useDataTable`.
 
@@ -232,7 +232,7 @@ _Generated from the type surface — first-party props only._
 
 - `DataCard` — const
 - `DataCardActionsProps` — interface
-- `DataCardFieldConfig` — type
+- `DataCardFieldDefinition` — type
 - `DataCardProps` — interface
 - `UseDataCardOptions` — interface
 - `UseDataCardReturn` — interface
@@ -240,17 +240,32 @@ _Generated from the type surface — first-party props only._
 
 ## Fields
 
-A field takes `DescriptionCard`'s settings — `key`, `label`, `type`, `meta`, `render` — and `{ type: "divider" }` starts a new group. One `fields` array works for both cards. `emptyBehavior: "hide"` isn't supported, as hiding a field would move the others.
+Use `DataCardFieldDefinition<TData>` for a field or `{ type: "divider" }` to start a new group. Built-in displays show a dash when a value is empty. The card keeps empty fields in the grid so fields don't move when editing starts.
 
-| Setting   | Type                                                                           | Description                                                                                                                        |
-| --------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `key`     | `string`                                                                       | The property shown. Display-only fields may use a dot path; editable fields name a top-level property                              |
-| `label`   | `string`                                                                       | The label                                                                                                                          |
-| `type`    | `"text" \| "badge" \| "money" \| "date" \| "link" \| "address" \| "reference"` | How the value is shown, as in `DescriptionCard`. Default: `"text"`                                                                 |
-| `meta`    | `FieldMeta`                                                                    | Display settings, as in `DescriptionCard`: the options of the `type`, and `tooltip` for a hint from an info icon next to the label |
-| `render`  | `(data) => ReactNode`                                                          | Draws the value yourself in view mode                                                                                              |
-| `colSpan` | `number \| "full"`                                                             | Grid columns the field covers, as on `Grid.Item`                                                                                   |
-| `edit`    | see below                                                                      | Makes the field editable. Leave it out for a display-only field                                                                    |
+| Setting       | Type                                                                           | Description                                                                                           |
+| ------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `key`         | `string`                                                                       | The property shown. Display-only fields may use a dot path; editable fields name a top-level property |
+| `label`       | `string`                                                                       | The label                                                                                             |
+| `type`        | `"text" \| "badge" \| "money" \| "date" \| "link" \| "address" \| "reference"` | How the value is shown, as in `DescriptionCard`. Default: `"text"`                                    |
+| `typeOptions` | Depends on `type`                                                              | Options for the built-in display. Omit `type` to use text options                                     |
+| `tooltip`     | `string`                                                                       | Hint from an info icon next to the label, in both modes                                               |
+| `render`      | `(data) => ReactNode`                                                          | Draws the value when the field isn't showing its editor. Use instead of `type` and `typeOptions`      |
+| `colSpan`     | `number \| "full"`                                                             | Grid columns the field covers, as on `Grid.Item`                                                      |
+| `edit`        | see below                                                                      | Makes the field editable. Leave it out for a display-only field                                       |
+
+### `typeOptions`
+
+| `type`           | Options                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `text` (default) | `copyable`, `truncateLines`                                                                             |
+| `badge`          | `badgeVariantMap`, `badgeLabelMap`, `defaultBadgeVariant`, `sentenceCaseBadges`, `maxVisible`           |
+| `money`          | `currency` (ISO code or `(data) => code`, defaults to `"USD"`), `currencySign`, `maxDecimals`, `locale` |
+| `date`           | `dateFormat`: `"short"`, `"medium"`, `"long"`, or `"relative"`                                          |
+| `link`           | Required `href: (data) => string \| null \| undefined`; `external` opens the link in a new tab          |
+| `address`        | `copyable`                                                                                              |
+| `reference`      | `referenceIdKey`, `referenceUrlPattern` (use `{id}` as a placeholder)                                   |
+
+The `money` and `link` options follow [`DataTable`](./data-table.md). If `href` returns no destination, the field shows plain text.
 
 ### `edit`
 
@@ -277,6 +292,6 @@ The label row and the value slot have a fixed height in both modes, and the titl
 
 ## Related
 
-- [`DescriptionCard`](./description-card.md) — the same display settings, without a hook
+- [`DescriptionCard`](./description-card.md) — a read-only card with its own field definition API
 - [`Grid`](./grid.md) — `columns={{ max }}` and `colSpan`
 - The [`forms`](../patterns/forms.md) pattern — for a whole record or a form with its own URL

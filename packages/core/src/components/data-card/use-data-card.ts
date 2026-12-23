@@ -1,9 +1,8 @@
 import * as React from "react";
-import type { FieldDivider } from "../description-card/types";
 import { useDataCardT } from "./i18n";
 import type {
   DataCardErrors,
-  DataCardFieldConfig,
+  DataCardFieldDefinition,
   UseDataCardOptions,
   UseDataCardReturn,
 } from "./types";
@@ -19,11 +18,6 @@ type AnyEditor = {
 export interface EditableFieldView {
   key: string;
   edit: AnyEditor;
-}
-
-/** `{ type: "divider" }` between groups of fields. */
-export function isDivider(field: DataCardFieldConfig<never>): field is FieldDivider {
-  return field.type === "divider";
 }
 
 /**
@@ -42,14 +36,15 @@ const isEmptyValue = (value: unknown) => value === null || value === undefined |
  * record, so an unsaved edit can't make other fields appear or disappear.
  */
 export function getEditableFields<TData extends Record<string, unknown>>(
-  fields: readonly DataCardFieldConfig<TData>[],
+  fields: readonly DataCardFieldDefinition<TData>[],
   data: TData,
 ): EditableFieldView[] {
   const editable: EditableFieldView[] = [];
-  for (const field of fields as readonly (FieldDivider | Partial<EditableFieldView>)[]) {
-    if (!("edit" in field) || field.edit == null || field.key == null) continue;
-    const canEdit = field.edit.canEdit as ((data: TData) => boolean) | undefined;
-    if (canEdit?.(data) ?? true) editable.push(field as EditableFieldView);
+  for (const field of fields) {
+    if (field.type === "divider" || field.edit == null) continue;
+    const view = field as EditableFieldView;
+    const canEdit = view.edit.canEdit as ((data: TData) => boolean) | undefined;
+    if (canEdit?.(data) ?? true) editable.push(view);
   }
   return editable;
 }

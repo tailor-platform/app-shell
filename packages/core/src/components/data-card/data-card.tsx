@@ -5,11 +5,12 @@ import { Field } from "../field";
 import { Grid } from "../grid";
 import { Text } from "../text";
 import { Tooltip } from "../tooltip";
-import { getNestedValue, renderField } from "../description-card/field-renderers";
+import { formatMoneyValue } from "@/lib/format-money";
+import { getNestedValue, renderField, renderLinkField } from "../description-card/field-renderers";
 import { LabelTooltip } from "../description-card/label-tooltip";
 import { FieldEditor } from "./editors";
 import { DataCardActions, DataCardContext } from "./data-card-actions";
-import { getEditableFields, isDivider, type EditableFieldView } from "./use-data-card";
+import { getEditableFields, type EditableFieldView } from "./use-data-card";
 import type { DataCardField, DataCardProps } from "./types";
 
 // ============================================================================
@@ -30,8 +31,6 @@ import type { DataCardField, DataCardProps } from "./types";
 // ============================================================================
 
 const LABEL_ROW = "astw:flex astw:h-5 astw:min-w-0 astw:items-center astw:gap-1";
-
-type AnyField = DataCardField<Record<string, unknown>>;
 
 /**
  * Where focus goes after a mode switch the user made in this card: into the
@@ -76,9 +75,38 @@ function ValueSlot({ labelId, children }: { labelId: string; children: React.Rea
   );
 }
 
-interface FieldCellProps {
-  field: AnyField;
-  data: Record<string, unknown>;
+function renderDisplayField<TData extends Record<string, unknown>>(
+  field: DataCardField<TData>,
+  value: unknown,
+  data: TData,
+) {
+  if (field.type === "money") {
+    return (
+      <Text.span variant="body-md" className="astw:text-foreground astw:tabular-nums">
+        {formatMoneyValue(value, data, field.typeOptions) ?? "–"}
+      </Text.span>
+    );
+  }
+  if (field.type === "link") {
+    return renderLinkField(value, () => field.typeOptions.href(data), field.typeOptions.external);
+  }
+
+  const { render } = field;
+  return renderField({
+    id: field.key,
+    label: field.label,
+    type: field.type ?? "text",
+    value,
+    emptyBehavior: "dash",
+    meta: field.typeOptions,
+    data,
+    render: render ? () => render(data) : undefined,
+  });
+}
+
+interface FieldCellProps<TData extends Record<string, unknown>> {
+  field: DataCardField<TData>;
+  data: TData;
   editor?: EditableFieldView;
   editing: boolean;
   locked: boolean;
@@ -86,12 +114,18 @@ interface FieldCellProps {
   onChange: (value: unknown) => void;
 }
 
-function FieldCell({ field, data, editor, editing, locked, error, onChange }: FieldCellProps) {
-  const { label } = field;
+function FieldCell<TData extends Record<string, unknown>>({
+  field,
+  data,
+  editor,
+  editing,
+  locked,
+  error,
+  onChange,
+}: FieldCellProps<TData>) {
+  const { label, tooltip } = field;
   const showEditor = editing && editor != null;
-  const tooltip = field.meta?.tooltip;
   const value = getNestedValue(data, field.key);
-  const { render } = field;
   const labelId = React.useId();
 
   return (
@@ -127,18 +161,7 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
           {error != null && <Field.Error match>{error}</Field.Error>}
         </>
       ) : (
-        <ValueSlot labelId={labelId}>
-          {renderField({
-            id: field.key,
-            label,
-            type: field.type ?? "text",
-            value,
-            emptyBehavior: "dash",
-            meta: field.meta,
-            data,
-            render: render ? () => render(data) : undefined,
-          })}
-        </ValueSlot>
+        <ValueSlot labelId={labelId}>{renderDisplayField(field, value, data)}</ValueSlot>
       )}
     </Field.Root>
   );
@@ -151,8 +174,8 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
 /**
  * DataCard — One record's fields, shown and, when you opt in, edited in place.
  *
- * Fields are described once, with `DescriptionCard`'s display settings plus
- * an optional `edit` config, and the same grid serves both modes: editing
+ * Fields use `type` and `typeOptions` for display, or a custom `render`.
+ * Add `edit` to make a field editable. The same grid serves both modes: editing
  * swaps values for editors without moving any field. State lives in
  * {@link useDataCard}, passed in as `value`.
  *
@@ -170,13 +193,18 @@ function FieldCell({ field, data, editor, editing, locked, error, onChange }: Fi
  * const details = useDataCard({
  *   data: order,
  *   fields: [
- *     { key: "status", label: "Status", type: "badge" },
+ *     {
+ *       key: "status",
+ *       label: "Status",
+ *       type: "badge",
+ *       typeOptions: { badgeLabelMap: { CONFIRMED: "Confirmed" } },
+ *     },
  *     {
  *       key: "shipTo",
  *       label: "Ship to",
  *       edit: { editorType: "combobox", editorOptions: { options: warehouses, required: true } },
  *     },
- *   ],
+ *   ] satisfies DataCardFieldDefinition<typeof order>[],
  *   onSave: saveDetails,
  * });
  *
@@ -196,7 +224,6 @@ function DataCardRoot<TData extends Record<string, unknown>>({
   style,
 }: DataCardProps<TData>) {
   const { data, isEditing: editing, isSaveLocked: locked, errors, onSave } = card;
-  const record = data as Record<string, unknown>;
   const editable = getEditableFields(card.fields, card.savedData);
   const editorFor = new Map(editable.map((field) => [field.key, field]));
 
@@ -269,10 +296,10 @@ function DataCardRoot<TData extends Record<string, unknown>>({
     cancel();
   };
 
-  const sections: AnyField[][] = [[]];
-  for (const config of card.fields) {
-    if (isDivider(config as never)) sections.push([]);
-    else sections[sections.length - 1].push(config as AnyField);
+  const sections: DataCardField<TData>[][] = [[]];
+  for (const field of card.fields) {
+    if (field.type === "divider") sections.push([]);
+    else sections[sections.length - 1].push(field);
   }
 
   // One grid per section, the same in both modes
@@ -286,7 +313,7 @@ function DataCardRoot<TData extends Record<string, unknown>>({
               <Grid.Item key={`${field.key}-${fieldIndex}`} colSpan={field.colSpan}>
                 <FieldCell
                   field={field}
-                  data={record}
+                  data={data}
                   editor={editorFor.get(field.key)}
                   editing={editing}
                   locked={locked}

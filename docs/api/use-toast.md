@@ -90,7 +90,7 @@ Import `Button` and `useToast` from `@tailor-platform/app-shell`. The button onl
 function BasicToast() {
   const toast = useToast();
   return (
-    <Button onClick={() => toast("Saved", { description: "Your changes have been saved." })}>
+    <Button onClick={() => toast("Order saved", { description: "ORD-1024 · 3 line items" })}>
       Show saved notification
     </Button>
   );

@@ -25,7 +25,7 @@ The examples below also import `Button`, `Table`, and `Text` from `@tailor-platf
 function BasicUsage() {
   return (
     <Card.Root>
-      <Card.Header title="Order Details" description="Summary of order #1234" />
+      <Card.Header title="Order ORD-1234" description="3 items · Placed 2 Dec" />
       <Card.Content>
         <Text.p>Content goes here</Text.p>
       </Card.Content>
@@ -54,13 +54,13 @@ function BasicUsage() {
 
 ## Card.Header Props
 
-| Prop          | Type              | Default | Description                                                 |
-| ------------- | ----------------- | ------- | ----------------------------------------------------------- |
-| `title`       | `React.ReactNode` | -       | Card title rendered in a `<h3>`.                            |
-| `description` | `React.ReactNode` | -       | Supplementary text rendered full-width below the title row. |
-| `action`      | `React.ReactNode` | -       | Actions aligned to the right of the title.                  |
-| `children`    | `React.ReactNode` | -       | Full-width content rendered after the title/description.    |
-| `className`   | `string`          | -       | Additional CSS classes.                                     |
+| Prop          | Type              | Default | Description                                                                             |
+| ------------- | ----------------- | ------- | --------------------------------------------------------------------------------------- |
+| `title`       | `React.ReactNode` | -       | Card title rendered in a `<h3>`.                                                        |
+| `description` | `React.ReactNode` | -       | A value rendered full-width below the title row: a count, a period, an updated-at time. |
+| `action`      | `React.ReactNode` | -       | Actions aligned to the right of the title.                                              |
+| `children`    | `React.ReactNode` | -       | Full-width content rendered after the title/description.                                |
+| `className`   | `string`          | -       | Additional CSS classes.                                                                 |
 
 ## Card.Content Props
 
@@ -104,7 +104,6 @@ function HeaderAndFooterActions() {
     <Card.Root>
       <Card.Header
         title="Order details"
-        description="Preview a filter before saving it."
         action={
           <Select
             aria-label="Order filter"
@@ -296,7 +295,7 @@ function ScrollableList() {
 function HeaderOnly() {
   return (
     <Card.Root>
-      <Card.Header title="Summary" description="Key metrics for this period" />
+      <Card.Header title="Summary" description="1–14 Dec" />
     </Card.Root>
   );
 }

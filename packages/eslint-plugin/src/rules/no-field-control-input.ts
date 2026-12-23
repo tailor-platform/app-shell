@@ -38,7 +38,7 @@ export const noFieldControlInput = {
     schema: [],
     messages: {
       placeInputInField:
-        "`<Field.Control render={<Input />} />` is deprecated. `Input` connects to `Field.Root` by itself: place `<Input />` directly under `<Field.Root>` and move the `Field.Control` props onto it. `Input` connects to fields from AppShell 1.24.0.",
+        "`<Field.Control render={<Input />} />` is deprecated. `Input` connects to `Field.Root` by itself: place `<Input />` directly under `<Field.Root>` and move the `Field.Control` props onto it. `Input` connects to fields from AppShell 1.25.0.",
     },
   },
   create(context: RuleContext) {

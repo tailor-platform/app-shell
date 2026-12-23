@@ -4,7 +4,7 @@ import { Popover } from "@base-ui/react/popover";
 import { ArrowUpDown, GripVertical, Plus, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
-import { StandaloneInput } from "@/components/input/standalone-input";
+import { UnwiredInput } from "@/components/input/unwired-input";
 import { Select } from "@/components/select";
 import { useDataTableContext } from "./context";
 import { useDataTableT } from "./i18n";
@@ -381,7 +381,7 @@ function AddSortPopover({
                 <Search className="astw:pointer-events-none astw:absolute astw:top-1/2 astw:left-2.5 astw:size-3.5 astw:-translate-y-1/2 astw:text-muted-foreground" />
                 <BaseAutocomplete.Input
                   ref={inputRef}
-                  render={<StandaloneInput type="search" />}
+                  render={<UnwiredInput type="search" />}
                   placeholder={t("searchColumns")}
                   aria-label={t("searchColumns")}
                   className="astw:h-8 astw:pl-8 astw:text-body-md"

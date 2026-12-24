@@ -62,7 +62,10 @@ type SidebarLayoutDefaultProps = SidebarLayoutCommonProps & {
    * <SidebarLayout
    *   header={
    *     <SidebarLayout.DefaultHeader
-   *       actions={[<NotificationBell key="bell" />, <AppearanceSwitcher key="appearance" />]}
+   *       actions={[
+   *         <NotificationMenu key="notifications" inbox={inbox} />,
+   *         <AppearanceSwitcher key="appearance" />,
+   *       ]}
    *     />
    *   }
    * />

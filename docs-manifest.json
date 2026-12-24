@@ -151,9 +151,9 @@
       "symbols": ["AppearanceSwitcher"],
       "hashes": {
         "typeSurface": "d57359491532c037",
-        "outline": "82d697292fb73fda",
+        "outline": "4fee7976b6b15784",
         "snapshot": null,
-        "outputMd": "b55f1d538651d467",
+        "outputMd": "8b1315c90df403d3",
         "examples": "5628b20a03385bdf"
       },
       "skillReferences": {
@@ -694,9 +694,9 @@
       "symbols": ["DefaultHeader", "DefaultHeaderProps"],
       "hashes": {
         "typeSurface": "dfc505929b8ef505",
-        "outline": "2875bdc87feefe01",
+        "outline": "2ab4587ee2b56c7c",
         "snapshot": null,
-        "outputMd": "0b62919d777813e3",
+        "outputMd": "62eb50c4bfde9050",
         "examples": null
       },
       "skillReferences": {
@@ -1026,9 +1026,9 @@
       ],
       "hashes": {
         "typeSurface": "1e8c3a931efa81dd",
-        "outline": "6d3fd2d2c8d3be78",
+        "outline": "361c17759ba6aead",
         "snapshot": null,
-        "outputMd": "9880acd5fd743ed0",
+        "outputMd": "e64288e2aadc4c53",
         "examples": null
       },
       "skillReferences": {
@@ -1324,7 +1324,7 @@
       "hashes": {
         "typeSurface": "70443316dbb76f50",
         "outline": "36d38e6013e2a744",
-        "snapshot": "212e64b91be708c9",
+        "snapshot": "68350bcce2c76157",
         "outputMd": "05fdffa09d4c9289",
         "examples": "89ec4157ecbec118"
       },
@@ -1401,6 +1401,31 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["concepts/modules-and-resources.md"]
+      }
+    },
+    "notification-menu": {
+      "slug": "notification-menu",
+      "kind": "code-backed",
+      "outline": "docs-src/components/notification-menu.docs.outline.md",
+      "output": "docs/components/notification-menu.md",
+      "examples": "docs-src/components/notification-menu.docs.examples.tsx",
+      "sources": ["packages/core/src/components/notification-menu/**"],
+      "claims": [],
+      "symbols": [
+        "NotificationInbox",
+        "NotificationMenu",
+        "NotificationMenuItem",
+        "NotificationMenuProps"
+      ],
+      "hashes": {
+        "typeSurface": "240ff42c1bc3e997",
+        "outline": "1a4dc50e87ee341a",
+        "snapshot": "c9b01bbf8b345b5c",
+        "outputMd": "c33638fd00226fcb",
+        "examples": "a6ae6d7cb293c5b0"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/notification-menu.md"]
       }
     },
     "quickstart": {
@@ -1661,9 +1686,9 @@
       ],
       "hashes": {
         "typeSurface": "d0447013eda12f0a",
-        "outline": "f953baf6c67ceb3c",
+        "outline": "8a9c68d746ecd585",
         "snapshot": null,
-        "outputMd": "0f3796f385df884e",
+        "outputMd": "1571bd398476a8eb",
         "examples": null
       },
       "skillReferences": {

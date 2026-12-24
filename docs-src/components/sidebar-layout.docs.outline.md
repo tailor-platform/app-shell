@@ -142,16 +142,13 @@ This applies to the built-in sidebar primitives, including `SidebarLayout.Defaul
 The supported "small customization" path is to pass `SidebarLayout.DefaultHeader` into the `header` slot and fill its `actions` cluster.
 
 ```tsx
-import { AppearanceSwitcher, Button, SidebarLayout } from "@tailor-platform/app-shell";
-import { BellIcon } from "lucide-react";
+import { AppearanceSwitcher, NotificationMenu, SidebarLayout } from "@tailor-platform/app-shell";
 
 <SidebarLayout
   header={
     <SidebarLayout.DefaultHeader
       actions={[
-        <Button key="notifications" variant="outline" size="icon" aria-label="Notifications">
-          <BellIcon className="size-4" />
-        </Button>,
+        <NotificationMenu key="notifications" inbox={inbox} />,
         <AppearanceSwitcher key="appearance" />,
       ]}
     />
@@ -159,7 +156,7 @@ import { BellIcon } from "lucide-react";
 />;
 ```
 
-`actions` replaces the entire right-hand cluster. If you still want the built-in appearance switcher, include `<AppearanceSwitcher />` yourself.
+See [`NotificationMenu`](./notification-menu.md) for the data it takes. `actions` replaces the entire right-hand cluster. If you still want the built-in appearance switcher, include `<AppearanceSwitcher />` yourself.
 
 ## Replacing the sidebar
 

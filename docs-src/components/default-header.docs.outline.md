@@ -28,16 +28,13 @@ import { DefaultHeader } from "@tailor-platform/app-shell";
 `DefaultHeader` goes into `SidebarLayout`'s [`header`](./sidebar-layout.md#default-content-mode) slot:
 
 ```tsx
-import { SidebarLayout, AppearanceSwitcher, Button } from "@tailor-platform/app-shell";
-import { BellIcon } from "lucide-react";
+import { SidebarLayout, AppearanceSwitcher, NotificationMenu } from "@tailor-platform/app-shell";
 
 <SidebarLayout
   header={
     <SidebarLayout.DefaultHeader
       actions={[
-        <Button key="bell" variant="outline" size="icon" aria-label="Notifications">
-          <BellIcon />
-        </Button>,
+        <NotificationMenu key="notifications" inbox={inbox} />,
         <AppearanceSwitcher key="appearance" />,
       ]}
     />
@@ -74,4 +71,5 @@ This "the switcher is just another action" contract keeps the API a single slot 
 - [SidebarLayout](./sidebar-layout.md) - Hosts the header via the `header` slot
 - [DefaultSidebar](./default-sidebar.md) - The sibling built-in region (`SidebarLayout.DefaultSidebar`)
 - [AppearanceSwitcher](./appearance-switcher.md) - Default action; include it in `actions` to keep it
+- [NotificationMenu](./notification-menu.md) - Notification bell for `actions`
 - [Button](./button.md) - For building icon actions

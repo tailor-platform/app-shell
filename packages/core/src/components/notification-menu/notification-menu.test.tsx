@@ -127,6 +127,23 @@ describe("NotificationMenu", () => {
     });
   });
 
+  it("shows a relative time only for items with a valid arrival time", async () => {
+    vi.setSystemTime(new Date("2025-03-20T12:00:00Z"));
+    const { user } = setup({
+      items: [
+        { ...items[0], arrivedAt: "2025-03-20T11:55:00Z" },
+        items[1],
+        { ...items[2], arrivedAt: "not a date" },
+      ],
+    });
+    await user.click(bell());
+    const panel = await screen.findByRole("dialog");
+    expect(panel.querySelectorAll("time")).toHaveLength(1);
+    expect(screen.getByText("5 minutes ago").getAttribute("datetime")).toBe(
+      "2025-03-20T11:55:00.000Z",
+    );
+  });
+
   describe("choosing a notification", () => {
     it("keeps the title, unread label, and supplied JSX inside the native link", async () => {
       const { user } = setup();

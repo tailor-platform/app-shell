@@ -235,7 +235,7 @@ describe("renderField", () => {
         expect(container.textContent).toBe("Just now");
       });
 
-      it("renders '1 minutes ago' for exactly 1 minute ago", () => {
+      it("renders '1 minute ago' for exactly 1 minute ago", () => {
         const { container } = renderDate(
           makeField({
             type: "date",
@@ -243,7 +243,7 @@ describe("renderField", () => {
             meta: { dateFormat: "relative" },
           }),
         );
-        expect(container.textContent).toBe("1 minutes ago");
+        expect(container.textContent).toBe("1 minute ago");
       });
 
       it("renders '30 minutes ago' for 30 minutes ago", () => {
@@ -268,7 +268,7 @@ describe("renderField", () => {
         expect(container.textContent).toBe("59 minutes ago");
       });
 
-      it("renders '1 hours ago' for exactly 1 hour ago", () => {
+      it("renders '1 hour ago' for exactly 1 hour ago", () => {
         const { container } = renderDate(
           makeField({
             type: "date",
@@ -276,7 +276,7 @@ describe("renderField", () => {
             meta: { dateFormat: "relative" },
           }),
         );
-        expect(container.textContent).toBe("1 hours ago");
+        expect(container.textContent).toBe("1 hour ago");
       });
 
       it("renders '23 hours ago' for 23 hours ago", () => {
@@ -290,7 +290,7 @@ describe("renderField", () => {
         expect(container.textContent).toBe("23 hours ago");
       });
 
-      it("renders 'Yesterday' for exactly 1 day ago", () => {
+      it("renders 'yesterday' for exactly 1 day ago", () => {
         const { container } = renderDate(
           makeField({
             type: "date",
@@ -298,7 +298,7 @@ describe("renderField", () => {
             meta: { dateFormat: "relative" },
           }),
         );
-        expect(container.textContent).toBe("Yesterday");
+        expect(container.textContent).toBe("yesterday");
       });
 
       it("renders 'N days ago' for 2-6 days ago", () => {
@@ -323,7 +323,7 @@ describe("renderField", () => {
         expect(container.textContent).toBe("6 days ago");
       });
 
-      it("renders '1 weeks ago' for 7 days ago", () => {
+      it("renders '1 week ago' for 7 days ago", () => {
         const { container } = renderDate(
           makeField({
             type: "date",
@@ -331,7 +331,7 @@ describe("renderField", () => {
             meta: { dateFormat: "relative" },
           }),
         );
-        expect(container.textContent).toBe("1 weeks ago");
+        expect(container.textContent).toBe("1 week ago");
       });
 
       it("renders '4 weeks ago' for 29 days ago", () => {
@@ -345,7 +345,7 @@ describe("renderField", () => {
         expect(container.textContent).toBe("4 weeks ago");
       });
 
-      it("renders '1 months ago' for 30 days ago", () => {
+      it("renders '1 month ago' for 30 days ago", () => {
         const { container } = renderDate(
           makeField({
             type: "date",
@@ -353,7 +353,7 @@ describe("renderField", () => {
             meta: { dateFormat: "relative" },
           }),
         );
-        expect(container.textContent).toBe("1 months ago");
+        expect(container.textContent).toBe("1 month ago");
       });
 
       it("renders '12 months ago' for 364 days ago", () => {
@@ -367,7 +367,7 @@ describe("renderField", () => {
         expect(container.textContent).toBe("12 months ago");
       });
 
-      it("renders '1 years ago' for 365 days ago", () => {
+      it("renders '1 year ago' for 365 days ago", () => {
         const { container } = renderDate(
           makeField({
             type: "date",
@@ -375,7 +375,7 @@ describe("renderField", () => {
             meta: { dateFormat: "relative" },
           }),
         );
-        expect(container.textContent).toBe("1 years ago");
+        expect(container.textContent).toBe("1 year ago");
       });
 
       it("renders '2 years ago' for 730 days ago", () => {
@@ -390,171 +390,41 @@ describe("renderField", () => {
       });
     });
 
-    describe("relative format - future", () => {
-      it("renders 'Just now' for less than 1 minute in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-18T10:00:30.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("Just now");
-      });
+    it.each([
+      ["2026-05-18T10:00:30.000Z", "Just now"],
+      ["2026-05-18T10:01:00.000Z", "in 1 minute"],
+      ["2026-05-18T10:30:00.000Z", "in 30 minutes"],
+      ["2026-05-18T10:59:00.000Z", "in 59 minutes"],
+      ["2026-05-18T11:00:00.000Z", "in 1 hour"],
+      ["2026-05-19T09:00:00.000Z", "in 23 hours"],
+      ["2026-05-19T10:00:00.000Z", "tomorrow"],
+      ["2026-05-21T10:00:00.000Z", "in 3 days"],
+      ["2026-05-24T10:00:00.000Z", "in 6 days"],
+      ["2026-05-25T10:00:00.000Z", "in 1 week"],
+      ["2026-06-16T10:00:00.000Z", "in 4 weeks"],
+      ["2026-06-17T10:00:00.000Z", "in 1 month"],
+      ["2027-05-17T10:00:00.000Z", "in 12 months"],
+      ["2027-05-18T10:00:00.000Z", "in 1 year"],
+      ["2028-05-17T10:00:00.000Z", "in 2 years"],
+    ])("renders the future date %s as '%s'", (value, expected) => {
+      const { container } = renderDate(
+        makeField({ type: "date", value, meta: { dateFormat: "relative" } }),
+      );
+      expect(container.textContent).toBe(expected);
+    });
 
-      it("renders 'In 1 minutes' for exactly 1 minute in the future", () => {
-        const { container } = renderDate(
+    it("uses the AppShell locale for relative dates", () => {
+      render(
+        renderField(
           makeField({
             type: "date",
-            value: "2026-05-18T10:01:00.000Z",
+            value: "2026-05-18T09:55:00.000Z",
             meta: { dateFormat: "relative" },
           }),
-        );
-        expect(container.textContent).toBe("In 1 minutes");
-      });
-
-      it("renders 'In 30 minutes' for 30 minutes in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-18T10:30:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 30 minutes");
-      });
-
-      it("renders 'In 59 minutes' for 59 minutes in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-18T10:59:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 59 minutes");
-      });
-
-      it("renders 'In 1 hours' for exactly 1 hour in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-18T11:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 1 hours");
-      });
-
-      it("renders 'In 23 hours' for 23 hours in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-19T09:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 23 hours");
-      });
-
-      it("renders 'Tomorrow' for exactly 1 day in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-19T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("Tomorrow");
-      });
-
-      it("renders 'In 3 days' for 3 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-21T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 3 days");
-      });
-
-      it("renders 'In 6 days' for 6 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-24T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 6 days");
-      });
-
-      it("renders 'In 1 weeks' for 7 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-05-25T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 1 weeks");
-      });
-
-      it("renders 'In 4 weeks' for 29 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-06-16T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 4 weeks");
-      });
-
-      it("renders 'In 1 months' for 30 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2026-06-17T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 1 months");
-      });
-
-      it("renders 'In 12 months' for 364 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2027-05-17T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 12 months");
-      });
-
-      it("renders 'In 1 years' for 365 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2027-05-18T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 1 years");
-      });
-
-      it("renders 'In 2 years' for 730 days in the future", () => {
-        const { container } = renderDate(
-          makeField({
-            type: "date",
-            value: "2028-05-17T10:00:00.000Z",
-            meta: { dateFormat: "relative" },
-          }),
-        );
-        expect(container.textContent).toBe("In 2 years");
-      });
+        ),
+        { wrapper: createAppShellWrapper("ja", "UTC") },
+      );
+      expect(screen.getByText("5 分前")).toBeDefined();
     });
   });
 

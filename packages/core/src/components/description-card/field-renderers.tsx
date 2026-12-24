@@ -6,9 +6,10 @@ import { BadgeList, resolveBadgeLabel, toValueArray } from "../badge-list";
 import { Tooltip } from "../tooltip";
 import { Copy, Check, ExternalLink } from "lucide-react";
 import type { ResolvedField, DateFormat } from "./types";
-import { useDescriptionCardT } from "./i18n";
 import { Text } from "../text";
-import { useTimeZone } from "@/contexts/appshell-context";
+import { useResolvedLocale, useTimeZone } from "@/contexts/appshell-context";
+import { useT } from "@/i18n-labels";
+import { formatRelativeTime } from "@/lib/relative-time";
 
 // ============================================================================
 // UTILITIES
@@ -45,31 +46,12 @@ function toSentenceCase(str: string): string {
     .replace(/^\w/, (c) => c.toUpperCase());
 }
 
-/**
- * Format a date value
- *
- * Formats:
- * - "short": "5/18/26"
- * - "medium": "May 18, 2026"
- * - "long": "Monday, May 18, 2026"
- * - "relative": human-friendly relative time based on the diff from now
- *
- *   | Diff from now       | Past output        | Future output      |
- *   |---------------------|--------------------|--------------------|
- *   | < 1 minute          | Just now           | Just now           |
- *   | < 1 hour            | X minutes ago      | In X minutes       |
- *   | < 24 hours          | X hours ago        | In X hours         |
- *   | = 1 day             | Yesterday          | Tomorrow           |
- *   | < 7 days            | X days ago         | In X days          |
- *   | < 30 days           | X weeks ago        | In X weeks         |
- *   | < 365 days          | X months ago       | In X months        |
- *   | >= 365 days         | X years ago        | In X years         |
- */
 function formatDate(
   value: unknown,
-  format: DateFormat = "medium",
-  t: ReturnType<typeof useDescriptionCardT> | undefined,
+  format: DateFormat,
   timeZone: string,
+  locale: string,
+  justNow: string,
 ): string {
   if (isEmpty(value)) return "";
 
@@ -106,58 +88,8 @@ function formatDate(
         day: "numeric",
         year: "numeric",
       });
-    case "relative": {
-      const now = new Date();
-      const diffMs = now.getTime() - date.getTime();
-      const absDiffMs = Math.abs(diffMs);
-      const isFuture = diffMs < 0;
-
-      const diffMinutes = Math.floor(absDiffMs / (1000 * 60));
-      const diffHours = Math.floor(absDiffMs / (1000 * 60 * 60));
-      const diffDays = Math.floor(absDiffMs / (1000 * 60 * 60 * 24));
-
-      if (diffMinutes < 1) return t ? t("relativeJustNow") : "Just now";
-
-      if (isFuture) {
-        if (diffMinutes < 60)
-          return t ? t("relativeInMinutes", { count: diffMinutes }) : `In ${diffMinutes} minutes`;
-        if (diffHours < 24)
-          return t ? t("relativeInHours", { count: diffHours }) : `In ${diffHours} hours`;
-        if (diffDays === 1) return t ? t("relativeTomorrow") : "Tomorrow";
-        if (diffDays < 7)
-          return t ? t("relativeInDays", { count: diffDays }) : `In ${diffDays} days`;
-        if (diffDays < 30)
-          return t
-            ? t("relativeInWeeks", { count: Math.floor(diffDays / 7) })
-            : `In ${Math.floor(diffDays / 7)} weeks`;
-        if (diffDays < 365)
-          return t
-            ? t("relativeInMonths", { count: Math.floor(diffDays / 30) })
-            : `In ${Math.floor(diffDays / 30)} months`;
-        return t
-          ? t("relativeInYears", { count: Math.floor(diffDays / 365) })
-          : `In ${Math.floor(diffDays / 365)} years`;
-      }
-
-      if (diffMinutes < 60)
-        return t ? t("relativeMinutesAgo", { count: diffMinutes }) : `${diffMinutes} minutes ago`;
-      if (diffHours < 24)
-        return t ? t("relativeHoursAgo", { count: diffHours }) : `${diffHours} hours ago`;
-      if (diffDays === 1) return t ? t("relativeYesterday") : "Yesterday";
-      if (diffDays < 7)
-        return t ? t("relativeDaysAgo", { count: diffDays }) : `${diffDays} days ago`;
-      if (diffDays < 30)
-        return t
-          ? t("relativeWeeksAgo", { count: Math.floor(diffDays / 7) })
-          : `${Math.floor(diffDays / 7)} weeks ago`;
-      if (diffDays < 365)
-        return t
-          ? t("relativeMonthsAgo", { count: Math.floor(diffDays / 30) })
-          : `${Math.floor(diffDays / 30)} months ago`;
-      return t
-        ? t("relativeYearsAgo", { count: Math.floor(diffDays / 365) })
-        : `${Math.floor(diffDays / 365)} years ago`;
-    }
+    case "relative":
+      return formatRelativeTime(date.getTime() - Date.now(), locale, { dayNames: true }) ?? justNow;
     default:
       return date.toLocaleDateString(undefined, { timeZone });
   }
@@ -414,7 +346,8 @@ function MoneyFieldRenderer({ field }: { field: ResolvedField }) {
  * Render a date field
  */
 function DateFieldRenderer({ field }: { field: ResolvedField }) {
-  const t = useDescriptionCardT();
+  const t = useT();
+  const { locale } = useResolvedLocale();
   const { value: timeZone } = useTimeZone();
 
   if (isEmpty(field.value)) {
@@ -426,7 +359,7 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
   }
 
   const format = field.meta?.dateFormat || "medium";
-  const formatted = formatDate(field.value, format, t, timeZone);
+  const formatted = formatDate(field.value, format, timeZone, locale, t("relativeTimeJustNow"));
 
   return (
     <Text.span variant="body-md" className="astw:text-foreground">

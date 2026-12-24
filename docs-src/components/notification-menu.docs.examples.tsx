@@ -22,18 +22,21 @@ const createNotifications = (): DemoItem[] => [
         <Badge variant="subtle-warning">Approval required</Badge> Total $12,400.
       </>
     ),
+    arrivedAt: minutesAgo(4),
     destination: "/purchase-orders/1042",
   },
   {
     id: "stock-88",
     title: "SKU-88 is out of stock",
     content: "3 open orders are affected.",
+    arrivedAt: minutesAgo(95),
     destination: "/inventory/88",
   },
   {
     id: "import-7",
     title: "Supplier import finished",
     content: "214 rows added, 0 failed.",
+    arrivedAt: minutesAgo(60 * 26),
     readAt: minutesAgo(60 * 25),
     destination: "/imports/7",
   },
@@ -89,6 +92,7 @@ export function ArrivingNotifications() {
       const arrival: DemoItem = {
         id: `so-${number}`,
         title: `SO-${number} was confirmed`,
+        arrivedAt: new Date(),
         destination: `/sales-orders/${number}`,
       };
       return [arrival, ...current];

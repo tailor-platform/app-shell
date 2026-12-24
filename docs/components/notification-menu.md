@@ -67,7 +67,9 @@ function AppLayout() {
 
 ## Item content and actions
 
-Supply a `title` and optional `content` below it. Use plain text or inline React content such as a badge or a `<time>` element. The menu doesn't prescribe which details to show or truncate the content. Don't put links, buttons, or other controls inside it: the row is already a link or button.
+Supply a `title` and optional `content` below it. Use plain text or inline React content such as a badge. The menu doesn't prescribe which details to show or truncate the content. Don't put links, buttons, or other controls inside it: the row is already a link or button.
+
+Pass `arrivedAt` to show when the notification arrived. The menu shows relative time (such as “5 minutes ago”) for the first week, then the date, using the AppShell locale and time zone. Leave it out to hide the timestamp; it does not affect item order.
 
 Use `itemInteraction` to decide what choosing an item does. Use `type: "link"` for navigation so keyboard activation and browser link shortcuts work normally. Use `type: "click"` for a non-navigation action, such as opening a detail dialog:
 
@@ -106,6 +108,7 @@ function ArrivingNotifications() {
       const arrival: DemoItem = {
         id: `so-${number}`,
         title: `SO-${number} was confirmed`,
+        arrivedAt: new Date(),
         destination: `/sales-orders/${number}`,
       };
       return [arrival, ...current];
@@ -191,12 +194,13 @@ If `itemInteraction` needs extra fields from your app, keep them on the item and
 
 ### NotificationMenuItem
 
-| Field     | Type                     | Description                                                 |
-| --------- | ------------------------ | ----------------------------------------------------------- |
-| `id`      | `string`                 | Passed to `onMarkRead`                                      |
-| `title`   | `string`                 | Bold while unread                                           |
-| `content` | `ReactNode`              | Optional inline content below the title; no nested controls |
-| `readAt`  | `Date \| string \| null` | Empty while unread                                          |
+| Field       | Type                     | Description                                                 |
+| ----------- | ------------------------ | ----------------------------------------------------------- |
+| `id`        | `string`                 | Passed to `onMarkRead`                                      |
+| `title`     | `string`                 | Bold while unread                                           |
+| `content`   | `ReactNode`              | Optional inline content below the title; no nested controls |
+| `arrivedAt` | `Date \| string \| null` | Optional arrival timestamp as a `Date` or ISO 8601 string   |
+| `readAt`    | `Date \| string \| null` | Empty while unread                                          |
 
 ## Behavior
 
@@ -204,7 +208,7 @@ If `itemInteraction` needs extra fields from your app, keep them on the item and
 - **Actions don't wait for the write.** Navigation and click callbacks run while `onMarkRead` is pending. If it rejects, a toast says so and the notification stays unread. Actions also work on already-read notifications without starting another write.
 - **Link actions use native links.** A modified or middle click marks the notification read and leaves the menu open. `https://` URLs always open in a new tab, and a plain click on one closes the menu.
 - **Missing or invalid URLs fall back to marking read.** If `itemInteraction.href(item)` doesn't return an app path or an `https://` URL, the item is a button that marks the notification read and keeps the menu open.
-- **Menu labels** follow the AppShell `locale`. English and Japanese are built in. Localize any dates or other details you put in `content` in your app.
+- **Menu labels and arrival times** follow the AppShell `locale`. Arrival dates also follow its `timeZone`. Localize any additional details you put in `content` in your app.
 
 ## Connecting a backend
 
@@ -232,6 +236,7 @@ export function useAppInbox(): NotificationInbox {
       id: notification.id,
       title: notification.title,
       content: notification.summary,
+      arrivedAt: notification.arrivedAt,
       readAt: notification.readAt,
     })),
     unreadCount: inbox?.unreadCount ?? 0,

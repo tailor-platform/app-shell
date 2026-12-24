@@ -1,13 +1,33 @@
 import type { MouseEvent } from "react";
 import { Link } from "react-router";
 
+import { useResolvedLocale, useTimeZone } from "@/contexts/appshell-context";
+import { useT as useSharedT } from "@/i18n-labels";
 import { cn } from "@/lib/utils";
+import { formatArrival } from "./format-arrival";
 import { useT } from "./i18n";
 import { resolveHref } from "./resolve-href";
 import type { NotificationMenuItem } from "./types";
 
 const rowClasses =
   "astw:flex astw:w-full astw:gap-3 astw:px-4 astw:py-3 astw:text-left astw:text-body-md astw:text-inherit astw:no-underline astw:outline-none astw:hover:bg-accent astw:focus-visible:bg-accent astw:focus-visible:ring-[3px] astw:focus-visible:ring-inset astw:focus-visible:ring-ring/50";
+
+function ArrivalTime({ value }: { value: Date | string }) {
+  const t = useSharedT();
+  const { locale } = useResolvedLocale();
+  const { value: timeZone } = useTimeZone();
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return (
+    <time
+      dateTime={date.toISOString()}
+      title={date.toLocaleString(locale, { timeZone, dateStyle: "medium", timeStyle: "short" })}
+      className="astw:text-body-sm astw:text-muted-foreground"
+    >
+      {formatArrival(date, { locale, timeZone }) ?? t("relativeTimeJustNow")}
+    </time>
+  );
+}
 
 type NotificationRowProps = {
   item: NotificationMenuItem;
@@ -43,6 +63,7 @@ export function NotificationRow({ item, href, onRead, onFollow, onAction }: Noti
             {item.content}
           </span>
         )}
+        {item.arrivedAt != null && <ArrivalTime value={item.arrivedAt} />}
       </span>
     </>
   );

@@ -769,9 +769,9 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "b26b5f2aaae7e3a6",
+        "outline": "e1afc58c2720d97f",
         "snapshot": null,
-        "outputMd": "44adc5ae25a27246",
+        "outputMd": "9203407fff802947",
         "examples": "a5eb77c04d06ab08"
       },
       "skillReferences": {
@@ -1391,10 +1391,10 @@
       ],
       "hashes": {
         "typeSurface": "38bd13f18cc6253a",
-        "outline": "484d22ab82c2cebe",
+        "outline": "bf9796b89094be23",
         "snapshot": "4957a3fc3fb3874a",
-        "outputMd": "0bcdaf23dd296373",
-        "examples": "0754c056314fd1f1"
+        "outputMd": "ffbb24d911ee1f44",
+        "examples": "4aefc97041e00086"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/notification-menu.md"]

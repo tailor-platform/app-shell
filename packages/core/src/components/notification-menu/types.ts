@@ -6,6 +6,8 @@ export interface NotificationMenuItem {
   title: string;
   /** Optional inline content below the title. Do not nest controls such as links or buttons. */
   content?: ReactNode;
+  /** When the notification arrived. A Date or ISO 8601 string; omitted when unavailable. */
+  arrivedAt?: Date | string | null;
   /** When it was read. Empty while it is unread. */
   readAt?: Date | string | null;
 }

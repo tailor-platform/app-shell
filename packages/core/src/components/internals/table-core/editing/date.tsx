@@ -5,7 +5,7 @@ import type { CalendarDate } from "@internationalized/date";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/button";
 import { Calendar, type CalendarProps } from "@/components/calendar";
-import { Input } from "@/components/input";
+import { UnwiredInput } from "@/components/input/unwired-input";
 import { sameDate, toCalendarDate, toIsoDateTime, toTimeText } from "../input-values";
 import type { CellEditor, CellEditorNavigation, CellEditorProps } from "./props";
 import { useCellEditSession } from "./use-session";
@@ -268,7 +268,7 @@ function DateEditor({
                 isDateUnavailable={isDateUnavailable}
               />
               {withTime && (
-                <Input
+                <UnwiredInput
                   type="time"
                   disabled={session.locked}
                   aria-label={`${label} (${labels.chooseTime})`}

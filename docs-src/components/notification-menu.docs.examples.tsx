@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   AppearanceSwitcher,
+  Badge,
   NotificationMenu,
   Text,
   useLocation,
@@ -10,37 +11,41 @@ import {
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000);
 
-const createNotifications = (): NotificationMenuItem[] => [
+type DemoItem = NotificationMenuItem & { destination: string };
+
+const createNotifications = (): DemoItem[] => [
   {
     id: "po-1042",
     title: "PO-1042 needs your approval",
-    body: "Requested by Avery. Total $12,400.",
+    content: (
+      <>
+        <Badge variant="subtle-warning">Approval required</Badge> Total $12,400.
+      </>
+    ),
     arrivedAt: minutesAgo(4),
-    severity: "warning",
-    href: "/purchase-orders/1042",
+    destination: "/purchase-orders/1042",
   },
   {
     id: "stock-88",
     title: "SKU-88 is out of stock",
-    body: "3 open orders are affected.",
+    content: "3 open orders are affected.",
     arrivedAt: minutesAgo(95),
-    severity: "critical",
-    href: "/inventory/88",
+    destination: "/inventory/88",
   },
   {
     id: "import-7",
     title: "Supplier import finished",
-    body: "214 rows added, 0 failed.",
+    content: "214 rows added, 0 failed.",
     arrivedAt: minutesAgo(60 * 26),
     readAt: minutesAgo(60 * 25),
-    href: "/imports/7",
+    destination: "/imports/7",
   },
 ];
 
 // Stands in for your queries and mutations.
 function useDemoInbox() {
   const [items, setItems] = useState(createNotifications);
-  const inbox: NotificationInbox = {
+  const inbox: NotificationInbox<DemoItem> = {
     items,
     unreadCount: items.filter((item) => !item.readAt).length,
     onMarkRead: async (id: string) => {
@@ -65,7 +70,11 @@ export function BasicUsage() {
     <div className="flex items-center justify-between gap-4">
       <Text.p>Current page: {pathname}</Text.p>
       <div className="flex items-center gap-2">
-        <NotificationMenu inbox={inbox} viewAllHref="/notifications" />
+        <NotificationMenu
+          inbox={inbox}
+          itemInteraction={{ type: "link", href: (item) => item.destination }}
+          viewAllHref="/notifications"
+        />
         <AppearanceSwitcher />
       </div>
     </div>
@@ -87,7 +96,7 @@ export function ArrivingNotifications() {
             id: `so-${number}`,
             title: `SO-${number} was confirmed`,
             arrivedAt,
-            href: `/sales-orders/${number}`,
+            destination: `/sales-orders/${number}`,
           },
           ...current,
         ];
@@ -98,15 +107,31 @@ export function ArrivingNotifications() {
 
   return (
     <div className="flex justify-end">
-      <NotificationMenu inbox={inbox} />
+      <NotificationMenu
+        inbox={inbox}
+        itemInteraction={{ type: "link", href: (item) => item.destination }}
+      />
     </div>
+  );
+}
+
+function FailedMenu({ inbox, keepItems }: { inbox: NotificationInbox; keepItems: boolean }) {
+  const [failed, setFailed] = useState(true);
+  return (
+    <NotificationMenu
+      inbox={{
+        ...inbox,
+        ...(!keepItems && failed ? { items: [], unreadCount: 0 } : {}),
+        error: failed ? new Error("Network error") : null,
+        onRetry: () => setFailed(false),
+      }}
+    />
   );
 }
 
 export function PanelStates() {
   const { inbox } = useDemoInbox();
   const emptyInbox: NotificationInbox = { ...inbox, items: [], unreadCount: 0 };
-  const [failed, setFailed] = useState(true);
 
   return (
     <div className="flex flex-wrap gap-8">
@@ -119,14 +144,12 @@ export function PanelStates() {
         <NotificationMenu inbox={emptyInbox} />
       </div>
       <div className="flex items-center gap-2">
+        <Text.span>Failed load</Text.span>
+        <FailedMenu inbox={inbox} keepItems={false} />
+      </div>
+      <div className="flex items-center gap-2">
         <Text.span>Failed refresh</Text.span>
-        <NotificationMenu
-          inbox={{
-            ...inbox,
-            error: failed ? new Error("Network error") : null,
-            onRetry: () => setFailed(false),
-          }}
-        />
+        <FailedMenu inbox={inbox} keepItems />
       </div>
     </div>
   );

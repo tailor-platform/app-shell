@@ -1,6 +1,4 @@
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
+import { DAY_MS, formatRelativeTime } from "@/lib/relative-time";
 
 /** Relative within a week, then a date. `null` under a minute: the caller says "just now". */
 export function formatArrival(
@@ -8,9 +6,8 @@ export function formatArrival(
   { locale, timeZone, now = Date.now() }: { locale: string; timeZone: string; now?: number },
 ): string | null {
   // A server clock slightly ahead of the browser must not read as "in 1 minute".
-  const elapsed = Math.max(0, now - date.getTime());
-  if (elapsed < MINUTE) return null;
-  if (elapsed >= 7 * DAY) {
+  const offset = Math.min(0, date.getTime() - now);
+  if (offset <= -7 * DAY_MS) {
     return date.toLocaleDateString(locale, {
       timeZone,
       day: "numeric",
@@ -18,8 +15,5 @@ export function formatArrival(
       year: "numeric",
     });
   }
-  const relative = new Intl.RelativeTimeFormat(locale, { numeric: "always" });
-  if (elapsed < HOUR) return relative.format(-Math.floor(elapsed / MINUTE), "minute");
-  if (elapsed < DAY) return relative.format(-Math.floor(elapsed / HOUR), "hour");
-  return relative.format(-Math.floor(elapsed / DAY), "day");
+  return formatRelativeTime(offset, locale);
 }

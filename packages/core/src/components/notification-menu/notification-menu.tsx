@@ -51,7 +51,12 @@ type NotificationMenuProps<T extends NotificationMenuItem = NotificationMenuItem
  *
  * <GlobalHeaderLayout.DefaultHeader
  *   actions={[
- *     <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,
+ *     <NotificationMenu
+ *       key="notifications"
+ *       inbox={inbox}
+ *       itemInteraction={{ type: "link", href: (item) => item.destination }}
+ *       viewAllHref="/notifications"
+ *     />,
  *     <AppearanceSwitcher key="appearance" />,
  *   ]}
  * />

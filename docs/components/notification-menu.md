@@ -55,7 +55,12 @@ function AppLayout() {
       header={
         <GlobalHeaderLayout.DefaultHeader
           actions={[
-            <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,
+            <NotificationMenu
+              key="notifications"
+              inbox={inbox}
+              itemInteraction={{ type: "link", href: (item) => item.destination }}
+              viewAllHref="/notifications"
+            />,
             <AppearanceSwitcher key="appearance" />,
           ]}
         />
@@ -64,6 +69,8 @@ function AppLayout() {
   );
 }
 ```
+
+`destination` is a field this app adds to each item. AppShell only reads it through `itemInteraction`.
 
 ## Item content and actions
 
@@ -85,6 +92,8 @@ The menu closes when running the callback. If it opens an overlay, move focus in
 ## Showing new notifications
 
 To show new notifications without a page reload, have your app poll or subscribe to updates and pass the latest `items` and `unreadCount`. The bell updates even while the menu is closed. New arrivals don't show a toast.
+
+If you poll, pause while the tab is hidden and refetch when the user returns to it. The hook in [Connecting a backend](#connecting-a-backend) does both.
 
 This example uses an app-owned timer to simulate a new notification every five seconds.
 
@@ -211,16 +220,32 @@ If `itemInteraction` needs extra fields from your app, keep them on the item and
 Your app decides where notifications come from and how to fetch and update them. This example uses `useQuery` and `useMutation` with operations defined by your app. Adapt the operation and field names to your schema; `NotificationMenu` doesn't depend on GraphQL or any specific client.
 
 ```tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "urql";
-import type { NotificationInbox } from "@tailor-platform/app-shell";
+import type { NotificationInbox, NotificationMenuItem } from "@tailor-platform/app-shell";
 import { InboxQuery, MarkAllReadMutation, MarkReadMutation } from "./notification-operations";
 
-export function useAppInbox(): NotificationInbox {
+// Where choosing a notification leads: an app path or an `https://` URL.
+type AppNotification = NotificationMenuItem & { destination?: string | null };
+
+export function useAppInbox(): NotificationInbox<AppNotification> {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);
   const refetchInbox = () => refetch({ requestPolicy: "network-only" });
+
+  // Poll every minute while the tab is visible, and refetch when the user returns to it.
+  useEffect(() => {
+    const refetchIfVisible = () => {
+      if (document.visibilityState === "visible") refetch({ requestPolicy: "network-only" });
+    };
+    const timer = window.setInterval(refetchIfVisible, 60_000);
+    document.addEventListener("visibilitychange", refetchIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refetchIfVisible);
+    };
+  }, [refetch]);
 
   // Keep the last successful list and count if a refresh clears the query data.
   const latest = data?.notificationInbox;
@@ -235,6 +260,7 @@ export function useAppInbox(): NotificationInbox {
       content: notification.summary,
       arrivedAt: notification.arrivedAt,
       readAt: notification.readAt,
+      destination: notification.destination,
     })),
     unreadCount: inbox?.unreadCount ?? 0,
     loading: fetching,
@@ -254,7 +280,7 @@ export function useAppInbox(): NotificationInbox {
 }
 ```
 
-The query fetches both the list and the total unread count. The mutation callbacks reject on failure so the menu can show an error. After a successful write, refetch the list and unread count or update them in your cache, as the menu doesn't do it for you. If your backend doesn't support marking all notifications read, omit `onMarkAllRead`.
+The query fetches both the list and the total unread count. If your data layer already polls or subscribes to updates, leave out the effect. The mutation callbacks reject on failure so the menu can show an error. After a successful write, refetch the list and unread count or update them in your cache, as the menu doesn't do it for you. If your backend doesn't support marking all notifications read, omit `onMarkAllRead`.
 
 ## Related
 

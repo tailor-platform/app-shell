@@ -1,36 +1,31 @@
+import type { ReactNode } from "react";
+
 /** One notification, as shown to its recipient. */
 export interface NotificationMenuItem {
   id: string;
   title: string;
-  /** Plain text. Markdown and HTML are shown as typed, so strip them first. */
-  body?: string | null;
-  /** When it reached this recipient: a `Date` or an ISO 8601 string. */
-  arrivedAt: Date | string;
+  /** Optional inline content below the title. Do not nest controls such as links or buttons. */
+  content?: ReactNode;
+  /** When the notification arrived. A Date or ISO 8601 string; omitted when unavailable. */
+  arrivedAt?: Date | string | null;
   /** When it was read. Empty while it is unread. */
   readAt?: Date | string | null;
-  severity?: "info" | "warning" | "critical";
-  /**
-   * Where a click leads: an app path (`/orders/1`) or an `https://` URL, which
-   * opens in a new tab. Any other value is ignored, because it can come from
-   * stored data.
-   */
-  href?: string | null;
 }
 
 /**
  * What `NotificationMenu` shows and does. Use it to type the hook that connects your
  * backend, so a mismatch is reported where the hook is declared.
  */
-export interface NotificationInbox {
+export interface NotificationInbox<T extends NotificationMenuItem = NotificationMenuItem> {
   /** The latest notifications, in the order to show them. */
-  items: readonly NotificationMenuItem[];
+  items: readonly T[];
   /** Unread notifications in the whole inbox, not only in `items`. Shown on the bell. */
   unreadCount: number;
-  /** The list is being fetched. The spinner shows only while `items` is empty. */
+  /** The list is being fetched. The spinner shows only when the list is empty and there is no error. */
   loading?: boolean;
   /**
-   * The last fetch failed. Shown above `items`. Keep passing the last loaded `items` and
-   * `unreadCount` with it: some clients, such as urql, clear their data on an error.
+   * The last fetch failed. Keep passing the last loaded `items` and `unreadCount` so the menu
+   * can show them under a refresh error instead of showing a load error on its own.
    */
   error?: Error | null;
   /**

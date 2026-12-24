@@ -769,9 +769,9 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "b26b5f2aaae7e3a6",
+        "outline": "e1afc58c2720d97f",
         "snapshot": null,
-        "outputMd": "44adc5ae25a27246",
+        "outputMd": "9203407fff802947",
         "examples": "a5eb77c04d06ab08"
       },
       "skillReferences": {
@@ -1296,7 +1296,7 @@
       "hashes": {
         "typeSurface": "70443316dbb76f50",
         "outline": "36d38e6013e2a744",
-        "snapshot": "68350bcce2c76157",
+        "snapshot": "36f18ff7655c9f5e",
         "outputMd": "05fdffa09d4c9289",
         "examples": "89ec4157ecbec118"
       },
@@ -1390,11 +1390,11 @@
         "NotificationMenuProps"
       ],
       "hashes": {
-        "typeSurface": "240ff42c1bc3e997",
-        "outline": "1a4dc50e87ee341a",
-        "snapshot": "c9b01bbf8b345b5c",
-        "outputMd": "c33638fd00226fcb",
-        "examples": "a6ae6d7cb293c5b0"
+        "typeSurface": "38bd13f18cc6253a",
+        "outline": "f0529b7afc664ae7",
+        "snapshot": "2eb7447ce80700c1",
+        "outputMd": "37861c4dd87ac045",
+        "examples": "4aefc97041e00086"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/notification-menu.md"]

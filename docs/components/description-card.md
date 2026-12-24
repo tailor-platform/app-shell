@@ -185,9 +185,9 @@ Format examples:
 - `short`: 3/6/2026
 - `medium`: Mar 6, 2026
 - `long`: March 6, 2026 at 2:30 PM
-- `relative`: 2 hours ago / In 3 days
+- `relative`: 2 hours ago / in 3 days
 
-Relative dates support both past and future values and are automatically localized based on the AppShell locale (English and Japanese are built in).
+Relative dates support past and future values and follow the AppShell locale. Offsets under one minute are shown as “Just now” in English or “たった今” in Japanese.
 
 ### link
 

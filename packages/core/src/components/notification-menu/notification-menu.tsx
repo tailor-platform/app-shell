@@ -8,6 +8,7 @@ import { AsyncErrorState } from "@/components/internals/async-error-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import { useT } from "./i18n";
 import { NotificationRow } from "./notification-row";
 import { resolveHref } from "./resolve-href";
@@ -17,9 +18,25 @@ import { useRefresh } from "./use-refresh";
 const DEFAULT_REFRESH_INTERVAL_MS = 60_000;
 const MAX_BADGE_COUNT = 99;
 
-type NotificationMenuProps = {
+type ItemInteraction<T> =
+  | {
+      type: "link";
+      /** Return an app path or HTTPS URL. Missing or invalid destinations fall back to marking read. */
+      href: (item: T) => string | null | undefined;
+      onClick?: never;
+    }
+  | {
+      type: "click";
+      /** Runs after closing the menu, without waiting for the read write. */
+      onClick: (item: T) => void;
+      href?: never;
+    };
+
+type NotificationMenuProps<T extends NotificationMenuItem = NotificationMenuItem> = {
   /** The notifications and their operations, usually the return value of your app's hook. */
-  inbox: NotificationInbox;
+  inbox: NotificationInbox<T>;
+  /** The primary item action. Omit it to only mark notifications read. */
+  itemInteraction?: ItemInteraction<NoInfer<T>>;
   /** The page that lists every notification. The footer link is hidden without it. */
   viewAllHref?: string;
   /** Called when the menu opens or closes, for example to fetch the list only while open. */
@@ -28,7 +45,7 @@ type NotificationMenuProps = {
 
 /**
  * NotificationMenu — a bell with the unread count, for the header `actions`. It opens a
- * panel of the latest notifications; choosing one marks it read and goes to its `href`.
+ * panel of the latest notifications; choosing one marks it read and runs its configured action.
  *
  * @example
  * ```tsx
@@ -42,7 +59,12 @@ type NotificationMenuProps = {
  * />
  * ```
  */
-function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenuProps) {
+function NotificationMenu<T extends NotificationMenuItem>({
+  inbox,
+  itemInteraction,
+  viewAllHref,
+  onOpenChange,
+}: NotificationMenuProps<T>) {
   const {
     items,
     unreadCount,
@@ -59,6 +81,7 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
   const [markingAll, setMarkingAll] = useState(false);
   const readsInFlight = useRef(new Set<string>());
   const popupRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useRefresh(onRefresh, refreshInterval);
 
@@ -104,12 +127,15 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
     onRefresh?.();
   };
 
+  const hasItems = items.length > 0;
+  const errorMessage = error ? t(hasItems ? "refreshFailed" : "loadFailed") : null;
   const label = unreadCount > 0 ? t("notificationsUnread", { count: unreadCount }) : undefined;
   const viewAll = resolveHref(viewAllHref);
 
   return (
     <Popover.Root open={open} onOpenChange={changeOpen}>
       <Popover.Trigger
+        ref={triggerRef}
         data-slot="notification-menu-trigger"
         render={
           <Button
@@ -160,38 +186,61 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
               )}
             </div>
             <div className="astw:min-h-0 astw:flex-1 astw:overflow-y-auto">
-              {error && (
-                <div className="astw:px-4 astw:py-3 astw:text-center astw:text-body-md astw:text-muted-foreground">
+              {errorMessage && (
+                <div
+                  className={cn(
+                    "astw:px-4 astw:text-muted-foreground",
+                    hasItems
+                      ? "astw:border-b astw:border-border astw:py-2 astw:text-body-sm"
+                      : "astw:py-3 astw:text-center astw:text-body-md",
+                  )}
+                >
                   {onRefresh ? (
                     <AsyncErrorState
-                      message={t("loadFailed")}
+                      message={errorMessage}
                       retryText={t("retry")}
                       onRetry={retry}
+                      className={
+                        hasItems
+                          ? "astw:grid astw:grid-cols-[minmax(0,1fr)_max-content]"
+                          : undefined
+                      }
                     />
                   ) : (
-                    <span role="alert">{t("loadFailed")}</span>
+                    <span role="alert">{errorMessage}</span>
                   )}
                 </div>
               )}
-              {items.length > 0 && (
+              {hasItems && (
                 <ul className="astw:m-0 astw:list-none astw:divide-y astw:divide-border astw:p-0">
                   {items.map((item) => (
                     <li key={item.id}>
                       <NotificationRow
                         item={item}
+                        href={itemInteraction?.type === "link" ? itemInteraction.href(item) : null}
                         onRead={() => void markRead(item)}
                         onFollow={() => changeOpen(false)}
+                        onAction={
+                          itemInteraction?.type === "click"
+                            ? () => {
+                                changeOpen(false);
+                                // An overlay opened by the callback needs a return target outside the menu.
+                                triggerRef.current?.focus();
+                                itemInteraction.onClick(item);
+                              }
+                            : undefined
+                        }
                       />
                     </li>
                   ))}
                 </ul>
               )}
-              {items.length === 0 && loading && (
+              {!hasItems && !error && loading && (
                 <div className="astw:flex astw:justify-center astw:py-10 astw:text-muted-foreground">
                   <Spinner aria-label={t("loading")} />
                 </div>
               )}
-              {items.length === 0 && !loading && !error && (
+              {!hasItems && !loading && !error && (
                 <Text.p className="astw:py-10 astw:text-center astw:text-muted-foreground">
                   {t("empty")}
                 </Text.p>

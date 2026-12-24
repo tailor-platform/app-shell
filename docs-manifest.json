@@ -151,9 +151,9 @@
       "symbols": ["AppearanceSwitcher"],
       "hashes": {
         "typeSurface": "d57359491532c037",
-        "outline": "6135825a3753ec61",
+        "outline": "4fee7976b6b15784",
         "snapshot": null,
-        "outputMd": "882310095b9bddf9",
+        "outputMd": "8b1315c90df403d3",
         "examples": "5628b20a03385bdf"
       },
       "skillReferences": {
@@ -666,9 +666,9 @@
       "symbols": ["DefaultHeader", "DefaultHeaderProps"],
       "hashes": {
         "typeSurface": "dfc505929b8ef505",
-        "outline": "3f25d98af930e25f",
+        "outline": "2ab4587ee2b56c7c",
         "snapshot": null,
-        "outputMd": "1f960f365191e3ec",
+        "outputMd": "62eb50c4bfde9050",
         "examples": null
       },
       "skillReferences": {
@@ -1383,13 +1383,18 @@
       "examples": "docs-src/components/notification-menu.docs.examples.tsx",
       "sources": ["packages/core/src/components/notification-menu/**"],
       "claims": [],
-      "symbols": ["NotificationMenu", "NotificationMenuItem", "NotificationMenuProps"],
+      "symbols": [
+        "NotificationInbox",
+        "NotificationMenu",
+        "NotificationMenuItem",
+        "NotificationMenuProps"
+      ],
       "hashes": {
-        "typeSurface": "2b39d2f55ed94898",
-        "outline": "6ad502dbe7bba403",
+        "typeSurface": "240ff42c1bc3e997",
+        "outline": "9276403d5e18d8bd",
         "snapshot": "c9b01bbf8b345b5c",
-        "outputMd": "fa08ea005023e0e7",
-        "examples": "25466f745aba59bf"
+        "outputMd": "d8004fdf0090a92f",
+        "examples": "a6ae6d7cb293c5b0"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/notification-menu.md"]
@@ -1653,9 +1658,9 @@
       ],
       "hashes": {
         "typeSurface": "d0447013eda12f0a",
-        "outline": "65647b18c01dc6ff",
+        "outline": "8a9c68d746ecd585",
         "snapshot": null,
-        "outputMd": "08ad53315df50357",
+        "outputMd": "1571bd398476a8eb",
         "examples": null
       },
       "skillReferences": {

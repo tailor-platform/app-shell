@@ -2,7 +2,7 @@
 "@tailor-platform/app-shell": minor
 ---
 
-Add `NotificationMenu`, a header bell with an unread count that opens a panel of the latest notifications. Choosing one marks it read and goes to its `href`. Your app supplies the data from any backend, and `onRefresh` is called every minute, on return to the tab and when the menu opens, so new notifications appear without a reload.
+Add `NotificationMenu`, a header bell with an unread count that opens a panel of the latest notifications. Choosing one marks it read and goes to its `href`. Your app supplies the data and operations from any backend as one `inbox`, which the exported `NotificationInbox` type describes. `inbox.onRefresh` is called every minute, on return to the tab and when the menu opens, so new notifications appear without a reload.
 
 ```tsx
 import {
@@ -13,14 +13,7 @@ import {
 
 <GlobalHeaderLayout.DefaultHeader
   actions={[
-    <NotificationMenu
-      key="notifications"
-      items={items}
-      unreadCount={unreadCount}
-      onRefresh={refetch}
-      onMarkRead={markRead}
-      viewAllHref="/notifications"
-    />,
+    <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,
     <AppearanceSwitcher key="appearance" />,
   ]}
 />;

@@ -148,7 +148,7 @@ import { AppearanceSwitcher, NotificationMenu, SidebarLayout } from "@tailor-pla
   header={
     <SidebarLayout.DefaultHeader
       actions={[
-        <NotificationMenu key="notifications" {...inbox} />,
+        <NotificationMenu key="notifications" inbox={inbox} />,
         <AppearanceSwitcher key="appearance" />,
       ]}
     />

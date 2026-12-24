@@ -30,7 +30,7 @@ It is also the default action in [`SidebarLayout.DefaultHeader`](./default-heade
   header={
     <SidebarLayout.DefaultHeader
       actions={[
-        <NotificationMenu key="notifications" {...inbox} />,
+        <NotificationMenu key="notifications" inbox={inbox} />,
         <AppearanceSwitcher key="appearance" />,
       ]}
     />

@@ -4,6 +4,7 @@ import {
   NotificationMenu,
   Text,
   useLocation,
+  type NotificationInbox,
   type NotificationMenuItem,
 } from "@tailor-platform/app-shell";
 
@@ -39,9 +40,8 @@ const createNotifications = (): NotificationMenuItem[] => [
 // Stands in for your queries and mutations.
 function useDemoInbox() {
   const [items, setItems] = useState(createNotifications);
-  return {
+  const inbox: NotificationInbox = {
     items,
-    setItems,
     unreadCount: items.filter((item) => !item.readAt).length,
     onMarkRead: async (id: string) => {
       setItems((current) =>
@@ -54,23 +54,18 @@ function useDemoInbox() {
       );
     },
   };
+  return { inbox, setItems };
 }
 
 export function BasicUsage() {
-  const { items, unreadCount, onMarkRead, onMarkAllRead } = useDemoInbox();
+  const { inbox } = useDemoInbox();
   const { pathname } = useLocation();
 
   return (
     <div className="flex items-center justify-between gap-4">
       <Text.p>Current page: {pathname}</Text.p>
       <div className="flex items-center gap-2">
-        <NotificationMenu
-          items={items}
-          unreadCount={unreadCount}
-          onMarkRead={onMarkRead}
-          onMarkAllRead={onMarkAllRead}
-          viewAllHref="/notifications"
-        />
+        <NotificationMenu inbox={inbox} viewAllHref="/notifications" />
         <AppearanceSwitcher />
       </div>
     </div>
@@ -78,7 +73,7 @@ export function BasicUsage() {
 }
 
 export function ArrivingNotifications() {
-  const { items, setItems, unreadCount, onMarkRead } = useDemoInbox();
+  const { inbox, setItems } = useDemoInbox();
 
   // Your app would refetch here. This demo adds one notification, up to 10.
   const refresh = () =>
@@ -96,19 +91,14 @@ export function ArrivingNotifications() {
 
   return (
     <div className="flex justify-end">
-      <NotificationMenu
-        items={items}
-        unreadCount={unreadCount}
-        onRefresh={refresh}
-        refreshInterval={5_000}
-        onMarkRead={onMarkRead}
-      />
+      <NotificationMenu inbox={{ ...inbox, onRefresh: refresh, refreshInterval: 5_000 }} />
     </div>
   );
 }
 
 export function PanelStates() {
-  const { items, unreadCount, onMarkRead } = useDemoInbox();
+  const { inbox } = useDemoInbox();
+  const emptyInbox: NotificationInbox = { ...inbox, items: [], unreadCount: 0 };
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -116,23 +106,23 @@ export function PanelStates() {
     <div className="flex flex-wrap gap-8">
       <div className="flex items-center gap-2">
         <Text.span>Loading</Text.span>
-        <NotificationMenu items={[]} unreadCount={0} loading onMarkRead={onMarkRead} />
+        <NotificationMenu inbox={{ ...emptyInbox, loading: true }} />
       </div>
       <div className="flex items-center gap-2">
         <Text.span>Empty</Text.span>
-        <NotificationMenu items={[]} unreadCount={0} onMarkRead={onMarkRead} />
+        <NotificationMenu inbox={emptyInbox} />
       </div>
       <div className="flex items-center gap-2">
         <Text.span>Failed refresh</Text.span>
         <NotificationMenu
-          items={items}
-          unreadCount={unreadCount}
-          error={failed ? new Error("Network error") : null}
+          inbox={{
+            ...inbox,
+            error: failed ? new Error("Network error") : null,
+            refreshInterval: false,
+            // The refresh on opening fails, and Retry succeeds.
+            onRefresh: () => setFailed(!open),
+          }}
           onOpenChange={setOpen}
-          refreshInterval={false}
-          // The refresh on opening fails, and Retry succeeds.
-          onRefresh={() => setFailed(!open)}
-          onMarkRead={onMarkRead}
         />
       </div>
     </div>

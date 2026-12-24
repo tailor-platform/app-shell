@@ -16,3 +16,40 @@ export interface NotificationMenuItem {
    */
   href?: string | null;
 }
+
+/**
+ * What `NotificationMenu` shows and does. Use it to type the hook that connects your
+ * backend, so a mismatch is reported where the hook is declared.
+ */
+export interface NotificationInbox {
+  /** The latest notifications, in the order to show them. */
+  items: readonly NotificationMenuItem[];
+  /** Unread notifications in the whole inbox, not only in `items`. Shown on the bell. */
+  unreadCount: number;
+  /** The list is being fetched. The spinner shows only while `items` is empty. */
+  loading?: boolean;
+  /**
+   * The last fetch failed. Shown above `items`. Keep passing the last loaded `items` and
+   * `unreadCount` with it: some clients, such as urql, clear their data on an error.
+   */
+  error?: Error | null;
+  /**
+   * Refetches the notifications and the unread count. Called every `refreshInterval`
+   * while the page is visible, when the user returns to the page, when the menu opens,
+   * on Retry, and after a notification is marked read. Leave it out when your data
+   * layer already polls.
+   */
+  onRefresh?: () => void;
+  /**
+   * Milliseconds between refreshes, or `false` for no timer.
+   * @default 60000
+   */
+  refreshInterval?: number | false;
+  /**
+   * Marks one notification read. Must reject when the write fails: the menu then shows
+   * an error toast. Navigation does not wait for it.
+   */
+  onMarkRead: (id: string) => Promise<void>;
+  /** Marks the whole inbox read. The button is hidden without it. Must reject on failure. */
+  onMarkAllRead?: () => Promise<void>;
+}

@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createAppShellWrapper } from "../../../tests/test-utils";
-import { NotificationMenu, type NotificationMenuItem, type NotificationMenuProps } from ".";
+import {
+  NotificationMenu,
+  type NotificationInbox,
+  type NotificationMenuItem,
+  type NotificationMenuProps,
+} from ".";
 
 const items: NotificationMenuItem[] = [
   {
@@ -30,28 +35,31 @@ function Location() {
   return <output data-testid="location">{useLocation().pathname}</output>;
 }
 
-function setup(props: Partial<NotificationMenuProps> = {}, locale = "en") {
-  const onMarkRead = vi.fn<NotificationMenuProps["onMarkRead"]>(async () => {});
+type SetupOptions = Partial<NotificationInbox> & Omit<NotificationMenuProps, "inbox">;
+
+function setup(options: SetupOptions = {}, locale = "en") {
+  const onMarkRead = vi.fn<NotificationInbox["onMarkRead"]>(async () => {});
   const Wrapper = createAppShellWrapper(locale, "UTC");
-  const ui = (next: Partial<NotificationMenuProps> = {}) => (
-    <Wrapper>
-      <MemoryRouter>
-        <NotificationMenu
-          items={items}
-          unreadCount={2}
-          onMarkRead={onMarkRead}
-          {...props}
-          {...next}
-        />
-        <Location />
-      </MemoryRouter>
-    </Wrapper>
-  );
+  const ui = (next: SetupOptions = {}) => {
+    const { viewAllHref, onOpenChange, ...inbox } = { ...options, ...next };
+    return (
+      <Wrapper>
+        <MemoryRouter>
+          <NotificationMenu
+            inbox={{ items, unreadCount: 2, onMarkRead, ...inbox }}
+            viewAllHref={viewAllHref}
+            onOpenChange={onOpenChange}
+          />
+          <Location />
+        </MemoryRouter>
+      </Wrapper>
+    );
+  };
   const view = render(ui());
   return {
     onMarkRead,
     user: userEvent.setup(),
-    rerender: (next: Partial<NotificationMenuProps>) => view.rerender(ui(next)),
+    rerender: (next: SetupOptions) => view.rerender(ui(next)),
   };
 }
 

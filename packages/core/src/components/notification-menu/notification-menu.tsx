@@ -11,43 +11,15 @@ import { useToast } from "@/hooks/use-toast";
 import { useT } from "./i18n";
 import { NotificationRow } from "./notification-row";
 import { resolveHref } from "./resolve-href";
-import type { NotificationMenuItem } from "./types";
+import type { NotificationInbox, NotificationMenuItem } from "./types";
 import { useRefresh } from "./use-refresh";
 
 const DEFAULT_REFRESH_INTERVAL_MS = 60_000;
 const MAX_BADGE_COUNT = 99;
 
 type NotificationMenuProps = {
-  /** The latest notifications, in the order to show them. */
-  items: readonly NotificationMenuItem[];
-  /** Unread notifications in the whole inbox, not only in `items`. Shown on the bell. */
-  unreadCount: number;
-  /** The list is being fetched. The spinner shows only while `items` is empty. */
-  loading?: boolean;
-  /**
-   * The last fetch failed. Shown above `items`. Keep passing the last loaded `items` and
-   * `unreadCount` with it: some clients, such as urql, clear their data on an error.
-   */
-  error?: Error | null;
-  /**
-   * Refetches the notifications and the unread count. Called every `refreshInterval`
-   * while the page is visible, when the user returns to the page, when the menu opens,
-   * on Retry, and after a notification is marked read. Leave it out when your data
-   * layer already polls.
-   */
-  onRefresh?: () => void;
-  /**
-   * Milliseconds between refreshes, or `false` for no timer.
-   * @default 60000
-   */
-  refreshInterval?: number | false;
-  /**
-   * Marks one notification read. Must reject when the write fails: the menu then shows
-   * an error toast. Navigation does not wait for it.
-   */
-  onMarkRead: (id: string) => Promise<void>;
-  /** Marks the whole inbox read. The button is hidden without it. Must reject on failure. */
-  onMarkAllRead?: () => Promise<void>;
+  /** The notifications and their operations, usually the return value of your app's hook. */
+  inbox: NotificationInbox;
   /** The page that lists every notification. The footer link is hidden without it. */
   viewAllHref?: string;
   /** Called when the menu opens or closes, for example to fetch the list only while open. */
@@ -62,31 +34,23 @@ type NotificationMenuProps = {
  * ```tsx
  * <GlobalHeaderLayout.DefaultHeader
  *   actions={[
- *     <NotificationMenu
- *       key="notifications"
- *       items={items}
- *       unreadCount={unreadCount}
- *       onRefresh={refetch}
- *       onMarkRead={markRead}
- *       viewAllHref="/notifications"
- *     />,
+ *     <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,
  *     <AppearanceSwitcher key="appearance" />,
  *   ]}
  * />
  * ```
  */
-function NotificationMenu({
-  items,
-  unreadCount,
-  loading = false,
-  error,
-  onRefresh,
-  refreshInterval = DEFAULT_REFRESH_INTERVAL_MS,
-  onMarkRead,
-  onMarkAllRead,
-  viewAllHref,
-  onOpenChange,
-}: NotificationMenuProps) {
+function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenuProps) {
+  const {
+    items,
+    unreadCount,
+    loading = false,
+    error,
+    onRefresh,
+    refreshInterval = DEFAULT_REFRESH_INTERVAL_MS,
+    onMarkRead,
+    onMarkAllRead,
+  } = inbox;
   const t = useT();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -258,4 +222,9 @@ function NotificationMenu({
   );
 }
 
-export { NotificationMenu, type NotificationMenuProps, type NotificationMenuItem };
+export {
+  NotificationMenu,
+  type NotificationMenuProps,
+  type NotificationInbox,
+  type NotificationMenuItem,
+};

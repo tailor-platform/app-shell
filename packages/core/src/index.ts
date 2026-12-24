@@ -62,6 +62,7 @@ export { AppearanceSwitcher } from "./components/appearance-switcher";
 export {
   NotificationMenu,
   type NotificationMenuProps,
+  type NotificationInbox,
   type NotificationMenuItem,
 } from "./components/notification-menu";
 export { type I18nLabels, defineI18nLabels } from "./hooks/i18n";

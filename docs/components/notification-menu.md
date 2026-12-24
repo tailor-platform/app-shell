@@ -25,20 +25,14 @@ Pass it to the `actions` of [`GlobalHeaderLayout.DefaultHeader`](./global-header
 
 ```tsx
 function BasicUsage() {
-  const { items, unreadCount, onMarkRead, onMarkAllRead } = useDemoInbox();
+  const { inbox } = useDemoInbox();
   const { pathname } = useLocation();
 
   return (
     <div className="flex items-center justify-between gap-4">
       <Text.p>Current page: {pathname}</Text.p>
       <div className="flex items-center gap-2">
-        <NotificationMenu
-          items={items}
-          unreadCount={unreadCount}
-          onMarkRead={onMarkRead}
-          onMarkAllRead={onMarkAllRead}
-          viewAllHref="/notifications"
-        />
+        <NotificationMenu inbox={inbox} viewAllHref="/notifications" />
         <AppearanceSwitcher />
       </div>
     </div>
@@ -46,7 +40,7 @@ function BasicUsage() {
 }
 ```
 
-In an app, one hook usually holds the queries, and the layout spreads its result:
+In an app, one hook usually holds the queries and mutations. Pass what it returns as `inbox`:
 
 ```tsx
 function AppLayout() {
@@ -57,7 +51,7 @@ function AppLayout() {
       header={
         <GlobalHeaderLayout.DefaultHeader
           actions={[
-            <NotificationMenu key="notifications" {...inbox} viewAllHref="/notifications" />,
+            <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,
             <AppearanceSwitcher key="appearance" />,
           ]}
         />
@@ -69,7 +63,7 @@ function AppLayout() {
 
 ## Showing new notifications
 
-Pass `onRefresh`, and notifications that arrive after the page loads appear without a reload. It should refetch both the list and the unread count. `NotificationMenu` calls it:
+Include `onRefresh` in the inbox, and notifications that arrive after the page loads appear without a reload. It should refetch both the list and the unread count. `NotificationMenu` calls it:
 
 - every 60 seconds while the browser tab is visible (change this with `refreshInterval`)
 - when the user returns to the tab
@@ -83,7 +77,7 @@ In this example a notification arrives on every refresh, and `refreshInterval` i
 
 ```tsx
 function ArrivingNotifications() {
-  const { items, setItems, unreadCount, onMarkRead } = useDemoInbox();
+  const { inbox, setItems } = useDemoInbox();
 
   // Your app would refetch here. This demo adds one notification, up to 10.
   const refresh = () =>
@@ -101,19 +95,13 @@ function ArrivingNotifications() {
 
   return (
     <div className="flex justify-end">
-      <NotificationMenu
-        items={items}
-        unreadCount={unreadCount}
-        onRefresh={refresh}
-        refreshInterval={5_000}
-        onMarkRead={onMarkRead}
-      />
+      <NotificationMenu inbox={{ ...inbox, onRefresh: refresh, refreshInterval: 5_000 }} />
     </div>
   );
 }
 ```
 
-Leave `onRefresh` out if your data layer already polls or receives pushed updates. The menu shows whatever `items` and `unreadCount` you pass. `refreshInterval={false}` turns off only the timer.
+Leave `onRefresh` out if your data layer already polls or receives pushed updates. The menu shows whatever `items` and `unreadCount` you pass. `refreshInterval: false` turns off only the timer.
 
 New arrivals change the count and the list. They don't show a toast.
 
@@ -127,7 +115,8 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ```tsx
 function PanelStates() {
-  const { items, unreadCount, onMarkRead } = useDemoInbox();
+  const { inbox } = useDemoInbox();
+  const emptyInbox: NotificationInbox = { ...inbox, items: [], unreadCount: 0 };
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -135,23 +124,23 @@ function PanelStates() {
     <div className="flex flex-wrap gap-8">
       <div className="flex items-center gap-2">
         <Text.span>Loading</Text.span>
-        <NotificationMenu items={[]} unreadCount={0} loading onMarkRead={onMarkRead} />
+        <NotificationMenu inbox={{ ...emptyInbox, loading: true }} />
       </div>
       <div className="flex items-center gap-2">
         <Text.span>Empty</Text.span>
-        <NotificationMenu items={[]} unreadCount={0} onMarkRead={onMarkRead} />
+        <NotificationMenu inbox={emptyInbox} />
       </div>
       <div className="flex items-center gap-2">
         <Text.span>Failed refresh</Text.span>
         <NotificationMenu
-          items={items}
-          unreadCount={unreadCount}
-          error={failed ? new Error("Network error") : null}
+          inbox={{
+            ...inbox,
+            error: failed ? new Error("Network error") : null,
+            refreshInterval: false,
+            // The refresh on opening fails, and Retry succeeds.
+            onRefresh: () => setFailed(!open),
+          }}
           onOpenChange={setOpen}
-          refreshInterval={false}
-          // The refresh on opening fails, and Retry succeeds.
-          onRefresh={() => setFailed(!open)}
-          onMarkRead={onMarkRead}
         />
       </div>
     </div>
@@ -161,7 +150,15 @@ function PanelStates() {
 
 ## Props
 
-| Prop              | Type                              | Default  | Description                                                                          |
+| Prop           | Type                                      | Default  | Description                                                            |
+| -------------- | ----------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `inbox`        | [`NotificationInbox`](#notificationinbox) | Required | The notifications and their operations, usually from your hook         |
+| `viewAllHref`  | `string`                                  | -        | Your page that lists every notification. The link is hidden without it |
+| `onOpenChange` | `(open: boolean) => void`                 | -        | Called when the menu opens or closes                                   |
+
+### NotificationInbox
+
+| Field             | Type                              | Default  | Description                                                                          |
 | ----------------- | --------------------------------- | -------- | ------------------------------------------------------------------------------------ |
 | `items`           | `readonly NotificationMenuItem[]` | Required | The latest notifications, in the order to show them                                  |
 | `unreadCount`     | `number`                          | Required | Unread notifications in the whole inbox, not only in `items`. Shown as `99+` over 99 |
@@ -171,8 +168,6 @@ function PanelStates() {
 | `refreshInterval` | `number \| false`                 | `60000`  | Milliseconds between refreshes, or `false` for no timer                              |
 | `loading`         | `boolean`                         | `false`  | The list is being fetched                                                            |
 | `error`           | `Error \| null`                   | -        | The last fetch failed. Keep passing the loaded items. The message itself isn't shown |
-| `viewAllHref`     | `string`                          | -        | Your page that lists every notification. The link is hidden without it               |
-| `onOpenChange`    | `(open: boolean) => void`         | -        | Called when the menu opens or closes                                                 |
 
 ### NotificationMenuItem
 
@@ -196,7 +191,7 @@ function PanelStates() {
 
 ## Connecting a backend
 
-Map your records to `NotificationMenuItem` in one hook. The field names follow the Tailor Platform notification service where the two overlap.
+Map your records to `NotificationMenuItem` in one hook that returns a `NotificationInbox`. AppShell exports the type, so TypeScript checks the hook where you declare it. The hook's name, arguments and data fetching are up to you. The field names follow the Tailor Platform notification service where the two overlap.
 
 | `NotificationMenu` | erp-kit notification module              | Tailor Platform notification service    |
 | ------------------ | ---------------------------------------- | --------------------------------------- |
@@ -217,9 +212,9 @@ Use the erp-kit notification module for events in your own app, such as an appro
 ```tsx
 import { useState } from "react";
 import { useMutation, useQuery } from "urql";
-import type { NotificationMenuProps } from "@tailor-platform/app-shell";
+import type { NotificationInbox } from "@tailor-platform/app-shell";
 
-export function useInbox(): NotificationMenuProps {
+export function useInbox(): NotificationInbox {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);

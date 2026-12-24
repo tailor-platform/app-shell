@@ -22,7 +22,7 @@ function ArrivalTime({ value }: { value: Date | string }) {
     <time
       dateTime={date.toISOString()}
       title={date.toLocaleString(locale, { timeZone, dateStyle: "medium", timeStyle: "short" })}
-      className="astw:text-body-sm astw:text-muted-foreground"
+      className="astw:shrink-0 astw:text-body-sm astw:whitespace-nowrap astw:text-muted-foreground"
     >
       {formatArrival(date, { locale, timeZone }) ?? t("relativeTimeJustNow")}
     </time>
@@ -54,16 +54,23 @@ export function NotificationRow({ item, href, onRead, onFollow, onAction }: Noti
         )}
       />
       <span className="astw:flex astw:min-w-0 astw:flex-1 astw:flex-col astw:gap-1">
-        <span className={cn("astw:break-words", unread && "astw:font-semibold")}>
-          {unread && <span className="astw:sr-only">{t("unread")}: </span>}
-          {item.title}
+        <span className="astw:flex astw:items-baseline astw:gap-2">
+          <span
+            className={cn(
+              "astw:min-w-0 astw:flex-1 astw:wrap-anywhere",
+              unread && "astw:font-semibold",
+            )}
+          >
+            {unread && <span className="astw:sr-only">{t("unread")}: </span>}
+            {item.title}
+          </span>
+          {item.arrivedAt != null && <ArrivalTime value={item.arrivedAt} />}
         </span>
         {item.content != null && typeof item.content !== "boolean" && (
           <span className="astw:break-words astw:text-body-sm astw:text-muted-foreground">
             {item.content}
           </span>
         )}
-        {item.arrivedAt != null && <ArrivalTime value={item.arrivedAt} />}
       </span>
     </>
   );

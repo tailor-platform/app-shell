@@ -69,7 +69,7 @@ function AppLayout() {
 
 Supply a `title` and optional `content` below it. Use plain text or inline React content such as a badge. The menu doesn't prescribe which details to show or truncate the content. Don't put links, buttons, or other controls inside it: the row is already a link or button.
 
-Pass `arrivedAt` to show when the notification arrived. The menu shows relative time (such as “5 minutes ago”) for the first week, then the date, using the AppShell locale and time zone. Leave it out to hide the timestamp; it does not affect item order.
+Pass `arrivedAt` to show when the notification arrived, at the end of the title row. The menu shows relative time (such as “5 minutes ago”) for the first week, then the date, using the AppShell locale and time zone. Leave it out to hide the timestamp; it does not affect item order.
 
 Use `itemInteraction` to decide what choosing an item does. Use `type: "link"` for navigation so keyboard activation and browser link shortcuts work normally. Use `type: "click"` for a non-navigation action, such as opening a detail dialog:
 

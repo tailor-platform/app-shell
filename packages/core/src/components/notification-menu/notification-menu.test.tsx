@@ -97,7 +97,12 @@ afterEach(() => {
 
 describe("NotificationMenu", () => {
   it("matches the open panel snapshot", async () => {
-    const { user } = setup({ onMarkAllRead: async () => {}, viewAllHref: "/notifications" });
+    vi.setSystemTime(new Date("2025-03-20T12:00:00Z"));
+    const { user } = setup({
+      items: [{ ...items[0], arrivedAt: "2025-03-20T11:55:00Z" }, ...items.slice(1)],
+      onMarkAllRead: async () => {},
+      viewAllHref: "/notifications",
+    });
     await user.click(bell());
     expect((await screen.findByRole("dialog")).innerHTML).toMatchSnapshot();
   });

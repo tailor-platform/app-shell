@@ -13,10 +13,6 @@ export const useT = defineI18nLabels({
     retry: "Retry",
     markReadFailed: "Couldn't mark the notification as read.",
     markAllReadFailed: "Couldn't mark all notifications as read.",
-    justNow: "Just now",
-    info: "Info",
-    warning: "Warning",
-    critical: "Critical",
   },
   ja: {
     notifications: "通知",
@@ -30,9 +26,5 @@ export const useT = defineI18nLabels({
     retry: "再試行",
     markReadFailed: "通知を既読にできませんでした。",
     markAllReadFailed: "すべての通知を既読にできませんでした。",
-    justNow: "たった今",
-    info: "情報",
-    warning: "警告",
-    critical: "重大",
   },
 }).useT;

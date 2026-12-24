@@ -1,10 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { MemoryRouter, useLocation } from "react-router";
 import { toast } from "sonner";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { createAppShellWrapper } from "../../../tests/test-utils";
+import { Dialog } from "../dialog";
 import {
   NotificationMenu,
   type NotificationInbox,
@@ -12,41 +14,50 @@ import {
   type NotificationMenuProps,
 } from ".";
 
-const items: NotificationMenuItem[] = [
+type Item = NotificationMenuItem & { destination?: string };
+
+const items: Item[] = [
   {
     id: "1",
     title: "PO-1042 needs approval",
-    body: "Requested by Avery",
-    arrivedAt: "2025-03-20T10:00:00Z",
-    severity: "warning",
-    href: "/orders/1042",
+    content: <strong>Requested by Avery</strong>,
+    destination: "/orders/1042",
   },
-  { id: "2", title: "Maintenance finished", arrivedAt: "2025-03-19T10:00:00Z" },
+  { id: "2", title: "Maintenance finished" },
   {
     id: "3",
     title: "Weekly report",
-    arrivedAt: "2025-03-18T10:00:00Z",
     readAt: "2025-03-18T11:00:00Z",
-    href: "https://reports.example.com/1",
+    destination: "https://reports.example.com/1",
   },
 ];
+
+const linkInteraction: NotificationMenuProps<Item>["itemInteraction"] = {
+  type: "link",
+  href: (item) => item.destination,
+};
 
 function Location() {
   return <output data-testid="location">{useLocation().pathname}</output>;
 }
 
-type SetupOptions = Partial<NotificationInbox> & Omit<NotificationMenuProps, "inbox">;
+type SetupOptions = Partial<NotificationInbox<Item>> & Omit<NotificationMenuProps<Item>, "inbox">;
 
 function setup(options: SetupOptions = {}, locale = "en") {
   const onMarkRead = vi.fn<NotificationInbox["onMarkRead"]>(async () => {});
   const Wrapper = createAppShellWrapper(locale, "UTC");
   const ui = (next: SetupOptions = {}) => {
-    const { viewAllHref, onOpenChange, ...inbox } = { ...options, ...next };
+    const { viewAllHref, onOpenChange, itemInteraction, ...inbox } = {
+      itemInteraction: linkInteraction,
+      ...options,
+      ...next,
+    };
     return (
       <Wrapper>
         <MemoryRouter>
           <NotificationMenu
             inbox={{ items, unreadCount: 2, onMarkRead, ...inbox }}
+            itemInteraction={itemInteraction}
             viewAllHref={viewAllHref}
             onOpenChange={onOpenChange}
           />
@@ -117,6 +128,78 @@ describe("NotificationMenu", () => {
   });
 
   describe("choosing a notification", () => {
+    it("keeps the title, unread label, and supplied JSX inside the native link", async () => {
+      const { user } = setup();
+      await user.click(bell());
+      const link = await screen.findByRole("link", { name: /^Unread: PO-1042/ });
+      expect(link.querySelector("strong")?.textContent).toBe("Requested by Avery");
+    });
+
+    it("only marks read when no interaction is configured", async () => {
+      const { user, onMarkRead } = setup({ itemInteraction: undefined });
+      await user.click(bell());
+      await user.click(await screen.findByRole("button", { name: /PO-1042/ }));
+      expect(onMarkRead).toHaveBeenCalledExactlyOnceWith("1");
+      expect(screen.queryByRole("link")).toBeNull();
+      expect(screen.getByRole("dialog")).toBeDefined();
+    });
+
+    it("does not accept an interaction with both a link and a click callback", () => {
+      expectTypeOf<{
+        type: "link";
+        href: (item: Item) => string;
+        onClick: (item: Item) => void;
+      }>().not.toMatchTypeOf<NonNullable<NotificationMenuProps<Item>["itemInteraction"]>>();
+    });
+
+    it("hands keyboard focus to a click action's dialog and back to the bell", async () => {
+      const onMarkRead = vi.fn(() => new Promise<void>(() => {}));
+      const Wrapper = createAppShellWrapper("en", "UTC");
+      function Harness() {
+        const [title, setTitle] = useState<string>();
+        return (
+          <>
+            <NotificationMenu
+              inbox={{ items, unreadCount: 2, onMarkRead }}
+              itemInteraction={{ type: "click", onClick: (item) => setTitle(item.destination) }}
+            />
+            <Dialog.Root
+              open={title !== undefined}
+              onOpenChange={(open) => !open && setTitle(undefined)}
+            >
+              <Dialog.Content>
+                <Dialog.Title>{title}</Dialog.Title>
+              </Dialog.Content>
+            </Dialog.Root>
+          </>
+        );
+      }
+
+      const user = userEvent.setup();
+      render(
+        <Wrapper>
+          <MemoryRouter>
+            <Harness />
+          </MemoryRouter>
+        </Wrapper>,
+      );
+      await user.click(bell());
+      (await screen.findByRole("button", { name: /PO-1042/ })).focus();
+      await user.keyboard(" ");
+      const details = await screen.findByRole("dialog", { name: "/orders/1042" });
+      await waitFor(() => expect(details.contains(document.activeElement)).toBe(true));
+      expect(screen.queryByRole("dialog", { name: "Notifications" })).toBeNull();
+      expect(onMarkRead).toHaveBeenCalledExactlyOnceWith("1");
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(document.activeElement).toBe(bell()));
+
+      await user.click(bell());
+      (await screen.findByRole("button", { name: "Weekly report" })).focus();
+      await user.keyboard("{Enter}");
+      await screen.findByRole("dialog", { name: "https://reports.example.com/1" });
+      expect(onMarkRead).toHaveBeenCalledExactlyOnceWith("1");
+    });
+
     it("navigates and closes without waiting for the write", async () => {
       const onMarkRead = vi.fn(() => new Promise<void>(() => {}));
       const { user } = setup({ onMarkRead });
@@ -215,7 +298,7 @@ describe("NotificationMenu", () => {
     it.each(["javascript:alert(1)", "//evil.example/x", "/\\evil.example", "http://a.example"])(
       "renders no link for %s",
       async (href) => {
-        const { user } = setup({ items: [{ ...items[0], href }] });
+        const { user } = setup({ items: [{ ...items[0], destination: href }] });
         await user.click(bell());
         await screen.findByRole("button", { name: /PO-1042/ });
         expect(screen.queryByRole("link")).toBeNull();

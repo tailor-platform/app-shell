@@ -17,9 +17,25 @@ import { useRefresh } from "./use-refresh";
 const DEFAULT_REFRESH_INTERVAL_MS = 60_000;
 const MAX_BADGE_COUNT = 99;
 
-type NotificationMenuProps = {
+type ItemInteraction<T> =
+  | {
+      type: "link";
+      /** Return an app path or HTTPS URL. Missing or invalid destinations fall back to marking read. */
+      href: (item: T) => string | null | undefined;
+      onClick?: never;
+    }
+  | {
+      type: "click";
+      /** Runs after closing the menu, without waiting for the read write. */
+      onClick: (item: T) => void;
+      href?: never;
+    };
+
+type NotificationMenuProps<T extends NotificationMenuItem = NotificationMenuItem> = {
   /** The notifications and their operations, usually the return value of your app's hook. */
-  inbox: NotificationInbox;
+  inbox: NotificationInbox<T>;
+  /** The primary item action. Omit it to only mark notifications read. */
+  itemInteraction?: ItemInteraction<NoInfer<T>>;
   /** The page that lists every notification. The footer link is hidden without it. */
   viewAllHref?: string;
   /** Called when the menu opens or closes, for example to fetch the list only while open. */
@@ -28,7 +44,7 @@ type NotificationMenuProps = {
 
 /**
  * NotificationMenu — a bell with the unread count, for the header `actions`. It opens a
- * panel of the latest notifications; choosing one marks it read and goes to its `href`.
+ * panel of the latest notifications; choosing one marks it read and runs its configured action.
  *
  * @example
  * ```tsx
@@ -42,7 +58,12 @@ type NotificationMenuProps = {
  * />
  * ```
  */
-function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenuProps) {
+function NotificationMenu<T extends NotificationMenuItem>({
+  inbox,
+  itemInteraction,
+  viewAllHref,
+  onOpenChange,
+}: NotificationMenuProps<T>) {
   const {
     items,
     unreadCount,
@@ -59,6 +80,7 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
   const [markingAll, setMarkingAll] = useState(false);
   const readsInFlight = useRef(new Set<string>());
   const popupRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   useRefresh(onRefresh, refreshInterval);
 
@@ -110,6 +132,7 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
   return (
     <Popover.Root open={open} onOpenChange={changeOpen}>
       <Popover.Trigger
+        ref={triggerRef}
         data-slot="notification-menu-trigger"
         render={
           <Button
@@ -179,8 +202,19 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
                     <li key={item.id}>
                       <NotificationRow
                         item={item}
+                        href={itemInteraction?.type === "link" ? itemInteraction.href(item) : null}
                         onRead={() => void markRead(item)}
                         onFollow={() => changeOpen(false)}
+                        onAction={
+                          itemInteraction?.type === "click"
+                            ? () => {
+                                changeOpen(false);
+                                // An overlay opened by the callback needs a return target outside the menu.
+                                triggerRef.current?.focus();
+                                itemInteraction.onClick(item);
+                              }
+                            : undefined
+                        }
                       />
                     </li>
                   ))}

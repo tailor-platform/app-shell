@@ -1296,7 +1296,7 @@
       "hashes": {
         "typeSurface": "70443316dbb76f50",
         "outline": "36d38e6013e2a744",
-        "snapshot": "68350bcce2c76157",
+        "snapshot": "4d8ea3fb91ec5612",
         "outputMd": "05fdffa09d4c9289",
         "examples": "89ec4157ecbec118"
       },
@@ -1390,11 +1390,11 @@
         "NotificationMenuProps"
       ],
       "hashes": {
-        "typeSurface": "240ff42c1bc3e997",
-        "outline": "1a4dc50e87ee341a",
-        "snapshot": "c9b01bbf8b345b5c",
-        "outputMd": "c33638fd00226fcb",
-        "examples": "a6ae6d7cb293c5b0"
+        "typeSurface": "38bd13f18cc6253a",
+        "outline": "f2c675c9933f989c",
+        "snapshot": "4957a3fc3fb3874a",
+        "outputMd": "d135b079d35374f6",
+        "examples": "dcb6a0a2ca3200c5"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/notification-menu.md"]

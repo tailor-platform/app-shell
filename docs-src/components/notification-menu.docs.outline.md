@@ -9,7 +9,7 @@ sources:
 
 # NotificationMenu
 
-`NotificationMenu` is a bell button for the header `actions`. It shows how many notifications are unread and opens a panel of the latest ones. Choosing a notification marks it read and goes to the page it is about.
+`NotificationMenu` is a bell button for the header `actions`. It shows how many notifications are unread and opens a panel of the latest ones. Choosing a notification marks it read and optionally follows a link or runs an action.
 
 The component doesn't fetch anything. Your app supplies the notifications from any backend, and `NotificationMenu` decides when to ask for them again. For brief feedback on something the user just did, use a [toast](../patterns/interaction/toast.md) instead.
 
@@ -46,6 +46,21 @@ function AppLayout() {
 }
 ```
 
+## Item content and actions
+
+Supply a `title` and optional `content` below it. Use plain text or inline React content such as a badge or a `<time>` element. The menu doesn't prescribe which details to show or truncate the content. Don't put links, buttons, or other controls inside it: the row is already a link or button.
+
+Use `itemInteraction` to decide what choosing an item does. Use `type: "link"` for navigation so keyboard activation and browser link shortcuts work normally. Use `type: "click"` for a non-navigation action, such as opening a detail dialog:
+
+```tsx
+<NotificationMenu
+  inbox={inbox}
+  itemInteraction={{ type: "click", onClick: (item) => openDetails(item.id) }}
+/>
+```
+
+The menu closes when running the callback. If it opens an overlay, move focus into that overlay and return it to the bell when the overlay closes. If you omit `itemInteraction`, choosing an unread notification just marks it read and leaves the menu open.
+
 ## Showing new notifications
 
 Include `onRefresh` in the inbox, and notifications that arrive after the page loads appear without a reload. It should refetch both the list and the unread count. `NotificationMenu` calls it:
@@ -74,11 +89,12 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ## Props
 
-| Prop           | Type                                      | Default  | Description                                                            |
-| -------------- | ----------------------------------------- | -------- | ---------------------------------------------------------------------- |
-| `inbox`        | [`NotificationInbox`](#notificationinbox) | Required | The notifications and their operations, usually from your hook         |
-| `viewAllHref`  | `string`                                  | -        | Your page that lists every notification. The link is hidden without it |
-| `onOpenChange` | `(open: boolean) => void`                 | -        | Called when the menu opens or closes                                   |
+| Prop              | Type                                                                                                                  | Default  | Description                                                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
+| `inbox`           | [`NotificationInbox`](#notificationinbox)                                                                             | Required | The notifications and their operations, usually from your hook         |
+| `viewAllHref`     | `string`                                                                                                              | -        | Your page that lists every notification. The link is hidden without it |
+| `onOpenChange`    | `(open: boolean) => void`                                                                                             | -        | Called when the menu opens or closes                                   |
+| `itemInteraction` | `{ type: "link"; href: (item: T) => string \| null \| undefined }` or `{ type: "click"; onClick: (item: T) => void }` | -        | Optional primary action; `T` is inferred from `inbox.items`.           |
 
 ### NotificationInbox
 
@@ -95,39 +111,34 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ### NotificationMenuItem
 
-| Field       | Type                                | Description                                                                 |
-| ----------- | ----------------------------------- | --------------------------------------------------------------------------- |
-| `id`        | `string`                            | Passed to `onMarkRead`                                                      |
-| `title`     | `string`                            | Bold while unread                                                           |
-| `body`      | `string \| null`                    | Optional plain text, cut after two lines. Markdown and HTML aren't rendered |
-| `arrivedAt` | `Date \| string`                    | A `Date` or an ISO 8601 string. Shown as relative time for a week           |
-| `readAt`    | `Date \| string \| null`            | Empty while unread                                                          |
-| `severity`  | `"info" \| "warning" \| "critical"` | Optional badge                                                              |
-| `href`      | `string \| null`                    | Where a click leads: an app path or an `https://` URL                       |
+| Field     | Type                     | Description                                                 |
+| --------- | ------------------------ | ----------------------------------------------------------- |
+| `id`      | `string`                 | Passed to `onMarkRead`                                      |
+| `title`   | `string`                 | Bold while unread                                           |
+| `content` | `ReactNode`              | Optional inline content below the title; no nested controls |
+| `readAt`  | `Date \| string \| null` | Empty while unread                                          |
 
 ## Behavior
 
 - **Opening the menu marks nothing read.** Only choosing a notification or pressing "Mark all as read" does.
-- **Navigation doesn't wait for the write.** The menu closes and the page changes at once, while `onMarkRead` runs. If it rejects, a toast says so and the notification stays unread.
-- **Items with an `href` are links.** A modified or middle click opens one in a new tab, marks it read and leaves the menu open. `https://` URLs always open in a new tab, and a plain click on one closes the menu.
-- **An `href` that isn't an app path or an `https://` URL is ignored**, because it often comes from stored data. The item is then a button that marks the notification read and keeps the menu open, the same as an item with no `href`.
-- **Labels and times** follow the AppShell `locale` and `timeZone`. English and Japanese are built in.
+- **Actions don't wait for the write.** Navigation and click callbacks run while `onMarkRead` is pending. If it rejects, a toast says so and the notification stays unread. Actions also work on already-read notifications without starting another write.
+- **Link actions use native links.** A modified or middle click marks the notification read and leaves the menu open. `https://` URLs always open in a new tab, and a plain click on one closes the menu.
+- **Missing or invalid URLs fall back to marking read.** If `itemInteraction.href(item)` doesn't return an app path or an `https://` URL, the item is a button that marks the notification read and keeps the menu open.
+- **Menu labels** follow the AppShell `locale`. English and Japanese are built in. Localize any dates or other details you put in `content` in your app.
 
 ## Connecting a backend
 
-Map your records to `NotificationMenuItem` in one hook that returns a `NotificationInbox`. AppShell exports the type, so TypeScript checks the hook where you declare it. The hook's name, arguments and data fetching are up to you. The field names follow the Tailor Platform notification service where the two overlap.
+Map your records to `NotificationMenuItem` in one hook that returns a `NotificationInbox`. If `itemInteraction` needs fields from your backend, keep them on the item and use `NotificationInbox<YourItem>` so the callback can access them. The hook's name, arguments and data fetching are up to you.
 
-| `NotificationMenu` | erp-kit notification module              | Tailor Platform notification service    |
-| ------------------ | ---------------------------------------- | --------------------------------------- |
-| `title`            | `subject`                                | `title`                                 |
-| `body`             | `body`                                   | `bodyMarkdown`, converted to plain text |
-| `arrivedAt`        | `createdAt`                              | `arrivedAt`                             |
-| `readAt`           | `readAt`                                 | `readAt`                                |
-| `severity`         | -                                        | `severity`                              |
-| `href`             | No standard field; your resolver adds it | `actions[0].url`, or your detail page   |
-| `unreadCount`      | Returned by `listInboxNotifications`     | `CountMyUnreadNotifications`            |
-| `onMarkRead`       | `markNotificationAsRead`                 | `MarkMyNotificationsRead`               |
-| `onMarkAllRead`    | `markAllNotificationsAsRead`             | Not available; leave it out             |
+| `NotificationMenu`     | erp-kit notification module              | Tailor Platform notification service                                             |
+| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
+| `title`                | `subject`                                | `title`                                                                          |
+| `content`              | `body`                                   | `bodyMarkdown`, converted to plain text or rendered as safe inline React content |
+| `readAt`               | `readAt`                                 | `readAt`                                                                         |
+| `itemInteraction.href` | No standard field; your resolver adds it | `actions[0].url`, or your detail page                                            |
+| `unreadCount`          | Returned by `listInboxNotifications`     | `CountMyUnreadNotifications`                                                     |
+| `onMarkRead`           | `markNotificationAsRead`                 | `MarkMyNotificationsRead`                                                        |
+| `onMarkAllRead`        | `markAllNotificationsAsRead`             | Not available; leave it out                                                      |
 
 ### Notifications from your application (erp-kit)
 
@@ -136,9 +147,11 @@ Use the erp-kit notification module for events in your own app, such as an appro
 ```tsx
 import { useState } from "react";
 import { useMutation, useQuery } from "urql";
-import type { NotificationInbox } from "@tailor-platform/app-shell";
+import type { NotificationInbox, NotificationMenuItem } from "@tailor-platform/app-shell";
 
-export function useAppInbox(): NotificationInbox {
+type InboxItem = NotificationMenuItem & { destination?: string | null };
+
+export function useAppInbox(): NotificationInbox<InboxItem> {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);
@@ -152,10 +165,9 @@ export function useAppInbox(): NotificationInbox {
     items: (inbox?.items ?? []).map((notification) => ({
       id: notification.id,
       title: notification.subject,
-      body: notification.body,
-      arrivedAt: notification.createdAt,
+      content: notification.body,
       readAt: notification.readAt,
-      href: notification.deepLinkUrl, // a field your resolver adds
+      destination: notification.deepLinkUrl, // a field your resolver adds
     })),
     unreadCount: inbox?.unreadCount ?? 0,
     loading: fetching,
@@ -174,6 +186,8 @@ export function useAppInbox(): NotificationInbox {
 }
 ```
 
+Pass `itemInteraction={{ type: "link", href: (item) => item.destination }}` to use the destination.
+
 ### Notifications from Tailor Platform
 
 The platform notification service carries messages from Tailor Platform to platform users, such as maintenance notices. It doesn't carry your application's own events. Its timestamps are protobuf `Timestamp` messages, and its unread count is a separate call.
@@ -182,25 +196,17 @@ The platform notification service carries messages from Tailor Platform to platf
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import type { NotificationMenuItem } from "@tailor-platform/app-shell";
 // Types generated from the platform API.
-import { NotificationSeverity, type Notification } from "./gen/notification_resource_pb";
+import type { Notification } from "./gen/notification_resource_pb";
 
-const SEVERITY: Partial<Record<NotificationSeverity, NotificationMenuItem["severity"]>> = {
-  [NotificationSeverity.INFO]: "info",
-  [NotificationSeverity.WARNING]: "warning",
-  [NotificationSeverity.CRITICAL]: "critical",
-};
+type InboxItem = NotificationMenuItem & { destination?: string };
 
-export function toMenuItem(notification: Notification): NotificationMenuItem | null {
-  const arrivedAt = notification.arrivedAt ?? notification.createdAt;
-  if (!arrivedAt) return null;
+export function toMenuItem(notification: Notification): InboxItem {
   return {
     id: notification.id,
     title: notification.title,
-    body: markdownToPlainText(notification.bodyMarkdown), // your helper
-    arrivedAt: timestampDate(arrivedAt),
+    content: markdownToPlainText(notification.bodyMarkdown), // your helper
     readAt: notification.readAt && timestampDate(notification.readAt),
-    severity: SEVERITY[notification.severity],
-    href: notification.actions[0]?.url,
+    destination: notification.actions[0]?.url,
   };
 }
 ```

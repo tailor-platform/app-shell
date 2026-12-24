@@ -543,6 +543,9 @@
       "examples": "docs-src/components/data-table.docs.examples.tsx",
       "sources": [
         "packages/core/src/components/data-table/**",
+        "packages/core/src/components/internals/table-core/column-types.ts",
+        "packages/core/src/components/internals/table-core/cell-edit-error.ts",
+        "packages/core/src/components/internals/table-core/editing/date.tsx",
         "packages/core/src/hooks/use-collection-variables.ts",
         "packages/core/src/lib/collection-url-state.ts",
         "packages/core/src/contexts/collection-control-context.tsx",
@@ -617,9 +620,9 @@
       ],
       "hashes": {
         "typeSurface": "eed34a680e899bd1",
-        "outline": "4a2dfbbaf3d5182c",
+        "outline": "6173971b9aca1531",
         "snapshot": "086508560262377e",
-        "outputMd": "e04e6782e5757e38",
+        "outputMd": "b6beb7f45b635eb2",
         "examples": "c5e2092d86e26017"
       },
       "skillReferences": {
@@ -874,9 +877,9 @@
       "symbols": [],
       "hashes": {
         "typeSurface": null,
-        "outline": "2ba20bce43b41aa8",
+        "outline": "39ebe332b10c0623",
         "snapshot": null,
-        "outputMd": "f6a50d412348f513",
+        "outputMd": "0d0609250d641cf2",
         "examples": null
       },
       "skillReferences": {
@@ -1310,6 +1313,36 @@
       },
       "skillReferences": {
         "app-shell-patterns": ["components/layout.md"]
+      }
+    },
+    "line-items": {
+      "slug": "line-items",
+      "kind": "code-backed",
+      "outline": "docs-src/components/line-items.docs.outline.md",
+      "output": "docs/components/line-items.md",
+      "examples": "docs-src/components/line-items.docs.examples.tsx",
+      "sources": ["packages/core/src/components/line-items/**"],
+      "claims": [],
+      "symbols": [
+        "LineItems",
+        "LineItemsChangeset",
+        "LineItemsColumn",
+        "LineItemsReordering",
+        "LineItemsRootProps",
+        "LineItemsTableProps",
+        "UseLineItemsOptions",
+        "UseLineItemsReturn",
+        "useLineItems"
+      ],
+      "hashes": {
+        "typeSurface": "1372c3b83dcaf78e",
+        "outline": "539a1b29b6e6fe9d",
+        "snapshot": null,
+        "outputMd": "32edd1e643381e92",
+        "examples": "bcdd644a8708f9dd"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/line-items.md"]
       }
     },
     "menu": {

@@ -57,7 +57,7 @@ export function NotificationRow({ item, onRead, onFollow }: NotificationRowProps
         aria-hidden
         className={cn(
           "astw:mt-1.5 astw:size-2 astw:shrink-0 astw:rounded-full",
-          unread && "astw:bg-primary",
+          unread && "astw:bg-sky-500",
         )}
       />
       <span className="astw:flex astw:min-w-0 astw:flex-1 astw:flex-col astw:gap-1">

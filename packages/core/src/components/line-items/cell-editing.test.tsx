@@ -15,6 +15,9 @@ import { MemoryRouter } from "react-router";
 import { parseDate, type DateValue } from "@internationalized/date";
 import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-context";
 import { CellEditError } from "@/components/internals/table-core/cell-edit-error";
+import { Field } from "@/components/field";
+import { Form } from "@/components/form";
+import { Input } from "@/components/input";
 import { LineItems } from "./line-items";
 import { useLineItemsCellRenderersByColumn } from "./line-items-cell";
 import type { lineItemsEditors } from "./editor-factory";
@@ -139,6 +142,64 @@ async function resolveRequest(request: ReturnType<typeof deferred>) {
 }
 
 describe("LineItems cell editing integration", () => {
+  it.each(["text", "datetime"] as const)(
+    "keeps a %s editor independent of a surrounding Field.Root",
+    async (editorType) => {
+      const onFormSubmit = vi.fn();
+      const user = userEvent.setup();
+      const datetimeColumn: LineItemsColumn<Row> = {
+        ...dateColumn,
+        edit: { editorType: "date" as const, editorOptions: { withTime: true } },
+      };
+      const initialRows: Row[] = [{ ...rows[0], date: "2026-10-02T01:30:00Z" }];
+      let value!: UseLineItemsReturn<Row>;
+      function Harness() {
+        value = useLineItems({
+          columns: [editorType === "text" ? nameColumn : datetimeColumn],
+          defaultLines: initialRows,
+        });
+        return (
+          <MemoryRouter>
+            <AppShellConfigContext.Provider value={{ configurations }}>
+              <Form onFormSubmit={onFormSubmit}>
+                <Field.Root name="reference">
+                  <Field.Label>Reference</Field.Label>
+                  <Input defaultValue="PO-123" />
+                  <LineItems.Root value={value}>
+                    <LineItems.Table aria-label="Order lines" />
+                  </LineItems.Root>
+                </Field.Root>
+                <button type="submit">Submit</button>
+              </Form>
+            </AppShellConfigContext.Provider>
+          </MemoryRouter>
+        );
+      }
+      render(<Harness />);
+      const reference = screen.getByLabelText("Reference") as HTMLInputElement;
+
+      if (editorType === "text") {
+        const input = textbox();
+        expect(input.name).toBe("");
+        draft(input, "Updated");
+        fireEvent.keyDown(input, { key: "Enter" });
+        expect(value.lines[0].name).toBe("Updated");
+      } else {
+        await user.click(dateTrigger());
+        const input = screen.getByLabelText("Date, Row 1 (Time)") as HTMLInputElement;
+        expect(input.name).toBe("");
+        fireEvent.change(input, { target: { value: "14:30" } });
+        await user.click(screen.getByRole("button", { name: "Done" }));
+        expect(value.lines[0].date).toBe("2026-10-02T05:30:00.000Z");
+      }
+
+      expect(screen.getByLabelText("Reference")).toBe(reference);
+      expect(reference.value).toBe("PO-123");
+      await user.click(screen.getByRole("button", { name: "Submit" }));
+      expect(onFormSubmit.mock.calls[0][0]).toEqual({ reference: "PO-123" });
+    },
+  );
+
   it("keeps column keys on editable cells and their headers", () => {
     setup([nameColumn]);
     expect(screen.getByRole("columnheader").getAttribute("data-col-key")).toBe("name");

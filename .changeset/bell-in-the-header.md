@@ -12,7 +12,7 @@ import {
   GlobalHeaderLayout,
   NotificationMenu,
 } from "@tailor-platform/app-shell";
-// Your own hook, not part of AppShell: `() => NotificationInbox`
+// Your own hook, not part of AppShell. Its items include a `destination` field.
 import { useAppInbox } from "./use-app-inbox";
 
 function AppHeader() {
@@ -20,7 +20,12 @@ function AppHeader() {
   return (
     <GlobalHeaderLayout.DefaultHeader
       actions={[
-        <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,
+        <NotificationMenu
+          key="notifications"
+          inbox={inbox}
+          itemInteraction={{ type: "link", href: (item) => item.destination }}
+          viewAllHref="/notifications"
+        />,
         <AppearanceSwitcher key="appearance" />,
       ]}
     />
@@ -28,4 +33,4 @@ function AppHeader() {
 }
 ```
 
-`NotificationInbox` is exported as a type. It holds the notifications, the unread count and the operations, such as `onMarkRead`. Your app controls polling and updates the inbox after read mutations. Include `onRetry` to show a Retry button after a failed fetch. The `NotificationMenu` docs describe the inbox contract and show how to render the menu.
+`NotificationInbox` is exported as a type. It holds the notifications, the unread count and the operations, such as `onMarkRead`. Your app controls polling and updates the inbox after read mutations. Include `onRetry` to show a Retry button after a failed fetch. The `NotificationMenu` docs describe the inbox contract and have a complete example hook, including polling.

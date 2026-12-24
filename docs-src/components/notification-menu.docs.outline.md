@@ -11,7 +11,7 @@ sources:
 
 `NotificationMenu` is a bell button for the header `actions`. It shows how many notifications are unread and opens a panel of the latest ones. Choosing a notification marks it read and goes to the page it is about.
 
-The component doesn't fetch anything. Your app supplies the notifications from any backend, and `NotificationMenu` decides when to ask for them again. For brief feedback on something the user just did, use a [toast](../patterns/interaction/toast.md) instead.
+Your app fetches notifications and passes them to `NotificationMenu`. The menu displays that data and calls your handlers when the user marks a notification read or retries a failed fetch. For brief feedback on something the user just did, use a [toast](../patterns/interaction/toast.md) instead.
 
 ## Import
 
@@ -48,25 +48,15 @@ function AppLayout() {
 
 ## Showing new notifications
 
-Include `onRefresh` in the inbox, and notifications that arrive after the page loads appear without a reload. It should refetch both the list and the unread count. `NotificationMenu` calls it:
+To show new notifications without a page reload, have your app poll or subscribe to updates and pass the latest `items` and `unreadCount`. The bell updates even while the menu is closed. New arrivals don't show a toast.
 
-- every 60 seconds while the browser tab is visible (change this with `refreshInterval`)
-- when the user returns to the tab
-- when the menu opens
-- when the user presses Retry
-- after a notification, or all of them, is marked read
-
-In this example a notification arrives on every refresh, and `refreshInterval` is 5 seconds so you can watch the count change.
+This example uses an app-owned timer to simulate a new notification every five seconds.
 
 <!-- example: arriving-notifications -->
 
-Leave `onRefresh` out if your data layer already polls or receives pushed updates. The menu shows whatever `items` and `unreadCount` you pass. `refreshInterval: false` turns off only the timer.
-
-New arrivals change the count and the list. They don't show a toast.
-
 ## Loading, empty and error states
 
-The spinner and the empty message appear only when there are no items. If a refresh fails, the error appears above the items you pass.
+The spinner and the empty message appear only when there are no items. If a fetch fails, the error appears above the items you pass. Include `onRetry` to show a Retry button that calls it only when pressed.
 
 Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Otherwise the list empties and the bell looks as if nothing is unread. Some clients, such as urql, clear their data on an error; the [erp-kit hook](#notifications-from-your-application-erp-kit) shows how to keep it.
 
@@ -82,16 +72,15 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ### NotificationInbox
 
-| Field             | Type                              | Default  | Description                                                                          |
-| ----------------- | --------------------------------- | -------- | ------------------------------------------------------------------------------------ |
-| `items`           | `readonly NotificationMenuItem[]` | Required | The latest notifications, in the order to show them                                  |
-| `unreadCount`     | `number`                          | Required | Unread notifications in the whole inbox, not only in `items`. Shown as `99+` over 99 |
-| `onMarkRead`      | `(id: string) => Promise<void>`   | Required | Marks one notification read. Must reject on failure                                  |
-| `onMarkAllRead`   | `() => Promise<void>`             | -        | Marks the whole inbox read. The button is hidden without it. Must reject on failure  |
-| `onRefresh`       | `() => void`                      | -        | Refetches the list and the count                                                     |
-| `refreshInterval` | `number \| false`                 | `60000`  | Milliseconds between refreshes, or `false` for no timer                              |
-| `loading`         | `boolean`                         | `false`  | The list is being fetched                                                            |
-| `error`           | `Error \| null`                   | -        | The last fetch failed. Keep passing the loaded items. The message itself isn't shown |
+| Field           | Type                              | Default  | Description                                                                          |
+| --------------- | --------------------------------- | -------- | ------------------------------------------------------------------------------------ |
+| `items`         | `readonly NotificationMenuItem[]` | Required | The latest notifications, in the order to show them                                  |
+| `unreadCount`   | `number`                          | Required | Unread notifications in the whole inbox, not only in `items`. Shown as `99+` over 99 |
+| `onMarkRead`    | `(id: string) => Promise<void>`   | Required | Marks one notification read. Must reject on failure                                  |
+| `onMarkAllRead` | `() => Promise<void>`             | -        | Marks the whole inbox read. The button is hidden without it. Must reject on failure  |
+| `onRetry`       | `() => void`                      | -        | Retries the failed fetch. The Retry button is hidden without it                      |
+| `loading`       | `boolean`                         | `false`  | The list is being fetched                                                            |
+| `error`         | `Error \| null`                   | -        | The last fetch failed. Keep passing the loaded items. The message itself isn't shown |
 
 ### NotificationMenuItem
 
@@ -107,7 +96,7 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ## Behavior
 
-- **Opening the menu marks nothing read.** Only choosing a notification or pressing "Mark all as read" does.
+- **Opening the menu doesn't fetch notifications or mark them read.** To fetch on open, use `onOpenChange`. Only choosing a notification or pressing "Mark all as read" marks notifications read.
 - **Navigation doesn't wait for the write.** The menu closes and the page changes at once, while `onMarkRead` runs. If it rejects, a toast says so and the notification stays unread.
 - **Items with an `href` are links.** A modified or middle click opens one in a new tab, marks it read and leaves the menu open. `https://` URLs always open in a new tab, and a plain click on one closes the menu.
 - **An `href` that isn't an app path or an `https://` URL is ignored**, because it often comes from stored data. The item is then a button that marks the notification read and keeps the menu open, the same as an item with no `href`.
@@ -115,7 +104,7 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ## Connecting a backend
 
-Map your records to `NotificationMenuItem` in one hook that returns a `NotificationInbox`. AppShell exports the type, so TypeScript checks the hook where you declare it. The hook's name, arguments and data fetching are up to you. The field names follow the Tailor Platform notification service where the two overlap.
+Map your records to `NotificationMenuItem` in one hook that returns a `NotificationInbox`. AppShell exports the type, so TypeScript checks the hook where you declare it. The hook's name, arguments and data fetching are up to you. After a successful read mutation, update the cached list and unread count or refetch them from your app. The field names follow the Tailor Platform notification service where the two overlap.
 
 | `NotificationMenu` | erp-kit notification module              | Tailor Platform notification service    |
 | ------------------ | ---------------------------------------- | --------------------------------------- |
@@ -142,6 +131,7 @@ export function useAppInbox(): NotificationInbox {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);
+  const refetchInbox = () => refetch({ requestPolicy: "network-only" });
 
   // urql clears `data` when a refresh fails, so keep the last inbox that loaded.
   const latest = data?.listInboxNotifications;
@@ -160,15 +150,17 @@ export function useAppInbox(): NotificationInbox {
     unreadCount: inbox?.unreadCount ?? 0,
     loading: fetching,
     error,
-    onRefresh: () => refetch({ requestPolicy: "network-only" }),
+    onRetry: refetchInbox,
     onMarkRead: async (id) => {
       const result = await markRead({ notificationId: id });
       // urql resolves with the error instead of rejecting.
       if (result.error) throw result.error;
+      refetchInbox();
     },
     onMarkAllRead: async () => {
       const result = await markAllRead({});
       if (result.error) throw result.error;
+      refetchInbox();
     },
   };
 }

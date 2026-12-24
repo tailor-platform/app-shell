@@ -12,9 +12,7 @@ import { useT } from "./i18n";
 import { NotificationRow } from "./notification-row";
 import { resolveHref } from "./resolve-href";
 import type { NotificationInbox, NotificationMenuItem } from "./types";
-import { useRefresh } from "./use-refresh";
 
-const DEFAULT_REFRESH_INTERVAL_MS = 60_000;
 const MAX_BADGE_COUNT = 99;
 
 type NotificationMenuProps = {
@@ -43,16 +41,7 @@ type NotificationMenuProps = {
  * ```
  */
 function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenuProps) {
-  const {
-    items,
-    unreadCount,
-    loading = false,
-    error,
-    onRefresh,
-    refreshInterval = DEFAULT_REFRESH_INTERVAL_MS,
-    onMarkRead,
-    onMarkAllRead,
-  } = inbox;
+  const { items, unreadCount, loading = false, error, onRetry, onMarkRead, onMarkAllRead } = inbox;
   const t = useT();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -60,12 +49,9 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
   const readsInFlight = useRef(new Set<string>());
   const popupRef = useRef<HTMLDivElement>(null);
 
-  useRefresh(onRefresh, refreshInterval);
-
   const changeOpen = (next: boolean) => {
     setOpen(next);
     onOpenChange?.(next);
-    if (next) onRefresh?.();
   };
 
   const markRead = async (item: NotificationMenuItem) => {
@@ -75,11 +61,9 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
       await onMarkRead(item.id);
     } catch {
       toast.error(t("markReadFailed"));
-      return;
     } finally {
       readsInFlight.current.delete(item.id);
     }
-    onRefresh?.();
   };
 
   const markAllRead = async () => {
@@ -90,18 +74,16 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
       await onMarkAllRead?.();
     } catch {
       toast.error(t("markAllReadFailed"));
-      return;
     } finally {
       setMarkingAll(false);
     }
-    onRefresh?.();
   };
 
   // Takes no argument, so an app's `refetch` never receives the click event.
   const retry = () => {
     // Retry unmounts once the error clears, which would drop keyboard focus out of the panel.
     popupRef.current?.focus();
-    onRefresh?.();
+    onRetry?.();
   };
 
   const label = unreadCount > 0 ? t("notificationsUnread", { count: unreadCount }) : undefined;
@@ -162,7 +144,7 @@ function NotificationMenu({ inbox, viewAllHref, onOpenChange }: NotificationMenu
             <div className="astw:min-h-0 astw:flex-1 astw:overflow-y-auto">
               {error && (
                 <div className="astw:px-4 astw:py-3 astw:text-center astw:text-body-md astw:text-muted-foreground">
-                  {onRefresh ? (
+                  {onRetry ? (
                     <AsyncErrorState
                       message={t("loadFailed")}
                       retryText={t("retry")}

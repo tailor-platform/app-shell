@@ -28,4 +28,4 @@ function AppHeader() {
 }
 ```
 
-`NotificationInbox` is exported as a type. It holds the notifications, the unread count and the operations, such as `onMarkRead`. If you include `onRefresh`, it is called every minute, on return to the tab and when the menu opens, so new notifications appear without a reload. The `NotificationMenu` docs have a complete example hook.
+`NotificationInbox` is exported as a type. It holds the notifications, the unread count and the operations, such as `onMarkRead`. Your app controls polling and updates the inbox after read mutations. Include `onRetry` to show a Retry button after a failed fetch. The `NotificationMenu` docs have a complete example hook.

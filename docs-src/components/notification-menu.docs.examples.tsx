@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AppearanceSwitcher,
   NotificationMenu,
@@ -76,22 +76,29 @@ export function ArrivingNotifications() {
   const { inbox, setItems } = useDemoInbox();
 
   // Your app would refetch here. This demo adds one notification, up to 10.
-  const refresh = () =>
-    setItems((current) => {
-      if (current.length >= 10) return current;
-      const number = 1040 + current.length;
-      const arrival: NotificationMenuItem = {
-        id: `so-${number}`,
-        title: `SO-${number} was confirmed`,
-        arrivedAt: new Date(),
-        href: `/sales-orders/${number}`,
-      };
-      return [arrival, ...current];
-    });
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const arrivedAt = new Date();
+      setItems((current) => {
+        if (current.length >= 10) return current;
+        const number = 1040 + current.length;
+        return [
+          {
+            id: `so-${number}`,
+            title: `SO-${number} was confirmed`,
+            arrivedAt,
+            href: `/sales-orders/${number}`,
+          },
+          ...current,
+        ];
+      });
+    }, 5_000);
+    return () => window.clearInterval(timer);
+  }, [setItems]);
 
   return (
     <div className="flex justify-end">
-      <NotificationMenu inbox={{ ...inbox, onRefresh: refresh, refreshInterval: 5_000 }} />
+      <NotificationMenu inbox={inbox} />
     </div>
   );
 }
@@ -99,8 +106,7 @@ export function ArrivingNotifications() {
 export function PanelStates() {
   const { inbox } = useDemoInbox();
   const emptyInbox: NotificationInbox = { ...inbox, items: [], unreadCount: 0 };
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(true);
 
   return (
     <div className="flex flex-wrap gap-8">
@@ -118,11 +124,8 @@ export function PanelStates() {
           inbox={{
             ...inbox,
             error: failed ? new Error("Network error") : null,
-            refreshInterval: false,
-            // The refresh on opening fails, and Retry succeeds.
-            onRefresh: () => setFailed(!open),
+            onRetry: () => setFailed(false),
           }}
-          onOpenChange={setOpen}
         />
       </div>
     </div>

@@ -1,11 +1,39 @@
 import type { MouseEventHandler, ReactNode } from "react";
-import {
-  createValueRenderer,
-  type ValueRenderer,
-  type ValueRendererContext,
-} from "@/components/internals/table-core";
+import { parseDate } from "@internationalized/date";
+import { Link } from "react-router";
+import { BadgeList, toValueArray } from "@/components/badge-list";
+import type { SelectOption } from "@/types/collection";
 import { optionLabel, resolveBadgeOptions } from "./cell-values";
-import type { Column } from "./types";
+import { normalizeTemporalFilterValue } from "@/lib/temporal-filter-values";
+import { formatMoneyValue } from "@/lib/format-money";
+import type {
+  BadgeCellOptions,
+  Column,
+  DateCellOptions,
+  LinkCellOptions,
+  MoneyCellOptions,
+  NumberCellOptions,
+} from "./types";
+
+function resolveDateFormatOptions(format: string): Intl.DateTimeFormatOptions {
+  if (format === "long") return { month: "long", day: "numeric", year: "numeric" };
+  if (format === "datetime") {
+    return {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    };
+  }
+  return { month: "short", day: "numeric", year: "numeric" };
+}
+
+const PLACEHOLDER = (
+  <span className="astw:text-muted-foreground" aria-hidden="true">
+    —
+  </span>
+);
 
 /**
  * Read the raw cell value for a column. Used by the built-in `type`
@@ -24,39 +52,127 @@ export function getCellValue<TRow extends Record<string, unknown>>(
   return undefined;
 }
 
-/** Bind DataTable's choice-label and editable-link policies before rendering rows. */
-export function createTypedValueRenderer<TRow extends Record<string, unknown>>(
-  col: Column<TRow>,
-  context: ValueRendererContext,
-  options?: { linkAsText?: boolean; onControlClick?: MouseEventHandler<HTMLElement> },
-): ValueRenderer<TRow> {
-  const rendererContext = options?.onControlClick
-    ? { ...context, onControlClick: options.onControlClick }
-    : context;
-  switch (col.type) {
-    case "badge": {
-      const choices = col.edit
-        ? resolveBadgeOptions(col.edit.options, col.typeOptions, col.filter)
-        : undefined;
-      return createValueRenderer(col, {
-        ...rendererContext,
-        resolveBadgeLabel: choices ? (item) => String(optionLabel(choices, item)) : undefined,
-      });
-    }
-    case "link":
-    case "text": {
-      const descriptor =
-        col.type === "link" && options?.linkAsText ? ({ type: "text" } as const) : col;
-      const renderValue = createValueRenderer(descriptor, rendererContext);
-      return (value, row) => renderValue(optionLabel(col.edit?.options, value), row);
-    }
+function isEmpty(value: unknown): boolean {
+  return value == null || value === "";
+}
+
+function renderText(value: unknown, timeZone: string): ReactNode {
+  switch (true) {
+    case isEmpty(value):
+      return PLACEHOLDER;
+    case typeof value === "boolean":
+      return value ? "✓" : "✗";
+    case value instanceof Date:
+      return value.toLocaleDateString(undefined, { timeZone });
+    case typeof value === "object":
+      return JSON.stringify(value);
     default:
-      return createValueRenderer(col, rendererContext);
+      return String(value);
   }
 }
 
+function renderNumber(value: unknown, options: NumberCellOptions | undefined): ReactNode {
+  if (isEmpty(value)) return PLACEHOLDER;
+  const num = Number(value);
+  if (Number.isNaN(num)) return PLACEHOLDER;
+  const min = options?.minDecimals ?? 0;
+  const formatted = new Intl.NumberFormat(options?.locale, {
+    minimumFractionDigits: min,
+    maximumFractionDigits: options?.maxDecimals ?? min,
+  }).format(num);
+  return <span className="astw:tabular-nums">{formatted}</span>;
+}
+
+function renderMoney<TRow extends Record<string, unknown>>(
+  value: unknown,
+  row: TRow,
+  options: MoneyCellOptions<TRow> | undefined,
+): ReactNode {
+  const formatted = formatMoneyValue(value, row, options);
+  return formatted == null ? PLACEHOLDER : <span className="astw:tabular-nums">{formatted}</span>;
+}
+
+function createDateRenderer(
+  options: DateCellOptions | undefined,
+  timeZone: string,
+): (value: unknown) => ReactNode {
+  const formatOptions = resolveDateFormatOptions(options?.dateFormat ?? "short");
+  let dateOnlyFormatter: Intl.DateTimeFormat | undefined;
+  let datetimeFormatter: Intl.DateTimeFormat | undefined;
+
+  return (value) => {
+    if (isEmpty(value)) return PLACEHOLDER;
+    const dateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim());
+    let date: Date;
+    if (dateOnly) {
+      // Calendar dates have no instant, even when a timezone skips an entire day.
+      try {
+        date = parseDate(value.trim()).toDate("UTC");
+      } catch {
+        return PLACEHOLDER;
+      }
+    } else {
+      const normalized = normalizeTemporalFilterValue("datetime", value, timeZone);
+      if (!normalized) return PLACEHOLDER;
+      date = new Date(normalized);
+    }
+    const formatter = dateOnly
+      ? (dateOnlyFormatter ??= new Intl.DateTimeFormat(options?.locale, {
+          ...formatOptions,
+          timeZone: "UTC",
+        }))
+      : (datetimeFormatter ??= new Intl.DateTimeFormat(options?.locale, {
+          ...formatOptions,
+          timeZone,
+        }));
+    return formatter.format(date);
+  };
+}
+
+function renderBadge(
+  value: unknown,
+  options: BadgeCellOptions | undefined,
+  choices: readonly SelectOption[] | undefined,
+  onControlClick?: MouseEventHandler<HTMLElement>,
+): ReactNode {
+  const items = toValueArray(value);
+  const nonEmpty = items.filter((v) => v != null && v !== "");
+  if (nonEmpty.length === 0) return PLACEHOLDER;
+  return (
+    <BadgeList
+      value={value}
+      options={options}
+      maxVisible={options?.maxVisible}
+      onOverflowClick={onControlClick}
+      // An editable column's choices label its badges, like its dropdown does.
+      resolveLabel={choices ? (v) => String(optionLabel(choices, v)) : undefined}
+    />
+  );
+}
+
+function renderLink<TRow extends Record<string, unknown>>(
+  value: unknown,
+  row: TRow,
+  options: LinkCellOptions<TRow>,
+  onControlClick?: MouseEventHandler<HTMLElement>,
+): ReactNode {
+  if (isEmpty(value)) return PLACEHOLDER;
+  const label = String(value);
+  const href = options.href(row);
+  if (!href) return label;
+  return (
+    <Link
+      to={href}
+      className="astw:text-primary astw:underline-offset-4 astw:hover:underline"
+      onClick={onControlClick}
+    >
+      {label}
+    </Link>
+  );
+}
+
 /**
- * Prepare a column's built-in renderer once and reuse it across rows.
+ * Create a column renderer that reuses date formatters across rows.
  * Callers should prefer `col.render` when it is defined.
  *
  * @internal
@@ -64,10 +180,13 @@ export function createTypedValueRenderer<TRow extends Record<string, unknown>>(
 export function createTypedCellRenderer<TRow extends Record<string, unknown>>(
   col: Column<TRow>,
   timeZone: string,
-  options?: { linkAsText?: boolean; onControlClick?: MouseEventHandler<HTMLElement> },
+  onControlClick?: MouseEventHandler<HTMLElement>,
 ): (row: TRow) => ReactNode {
-  const renderValue = createTypedValueRenderer(col, { timeZone }, options);
-  return (row) => renderValue(getCellValue(row, col), row);
+  if (col.type === "date") {
+    const renderDate = createDateRenderer(col.typeOptions, timeZone);
+    return (row) => renderDate(getCellValue(row, col));
+  }
+  return (row) => renderTypedValue(row, col, getCellValue(row, col), { timeZone, onControlClick });
 }
 
 /**
@@ -81,15 +200,36 @@ export function renderTypedValue<TRow extends Record<string, unknown>>(
   row: TRow,
   col: Column<TRow>,
   value: unknown,
-  options?: {
+  options: {
     linkAsText?: boolean;
-    timeZone?: string;
+    timeZone: string;
     onControlClick?: MouseEventHandler<HTMLElement>;
   },
 ): ReactNode {
-  return createTypedValueRenderer(
-    col,
-    { timeZone: options?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone },
-    options,
-  )(value, row);
+  switch (col.type) {
+    case "number":
+      return renderNumber(value, col.typeOptions);
+    case "money":
+      return renderMoney(value, row, col.typeOptions);
+    case "date":
+      return createDateRenderer(col.typeOptions, options.timeZone)(value);
+    case "badge":
+      return renderBadge(
+        value,
+        col.typeOptions,
+        col.edit ? resolveBadgeOptions(col.edit.options, col.typeOptions, col.filter) : undefined,
+        options.onControlClick,
+      );
+    case "link": {
+      // A column with dropdown choices stores an option's value and shows its label.
+      const label = optionLabel(col.edit?.options, value);
+      return options.linkAsText
+        ? renderText(label, options.timeZone)
+        : renderLink(label, row, col.typeOptions, options.onControlClick);
+    }
+    case "text":
+      return renderText(optionLabel(col.edit?.options, value), options.timeZone);
+    default:
+      return renderText(value, options.timeZone);
+  }
 }

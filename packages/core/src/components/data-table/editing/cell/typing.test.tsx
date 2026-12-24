@@ -18,11 +18,7 @@ afterEach(() => {
 });
 
 const errorText = (input: HTMLElement) =>
-  input
-    .getAttribute("aria-describedby")
-    ?.split(/\s+/)
-    .map((id) => document.getElementById(id)?.textContent)
-    .join(" ");
+  document.getElementById(input.getAttribute("aria-describedby") ?? "")?.textContent;
 
 describe("DataTable inline editing", () => {
   describe("keyboard", () => {
@@ -208,7 +204,7 @@ describe("DataTable inline editing", () => {
       expect(input.getAttribute("aria-invalid")).toBeNull();
       await user.keyboard("{Enter}");
       expect(input.getAttribute("aria-invalid")).toBe("true");
-      expect(errorText(input)).toBe("Enter a number Press Esc to undo");
+      expect(errorText(input)).toBe("Enter a number. Press Esc to undo");
       expect(document.activeElement).toBe(input);
       await user.tab();
       expect(document.activeElement).toBe(input);
@@ -232,7 +228,7 @@ describe("DataTable inline editing", () => {
       expect(onValueCommitted).toHaveBeenCalledWith("1", -3);
     });
 
-    it("retains an unparseable draft on blur without changing data", async () => {
+    it("discards an unparseable draft on blur without changing data", async () => {
       const onValueCommitted = vi.fn();
       const user = renderTable(
         <Harness columns={(update) => [receivedColumn(onValueCommitted, update)]} />,
@@ -241,8 +237,9 @@ describe("DataTable inline editing", () => {
       await retype(user, input, "1,5{Enter}");
       await user.click(document.body);
       expect(onValueCommitted).not.toHaveBeenCalled();
-      expect((input as HTMLInputElement).value).toBe("1,5");
-      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect((input as HTMLInputElement).value).toBe("12");
+      expect(input.getAttribute("aria-invalid")).toBeNull();
+      expect(input.className).not.toContain("astw:ring-status-attention");
     });
 
     it("localizes the parsing message", async () => {
@@ -252,7 +249,7 @@ describe("DataTable inline editing", () => {
       );
       const [input] = screen.getAllByRole("textbox", { name: "Received" });
       await retype(user, input, "abc{Enter}");
-      expect(errorText(input)).toBe("数値を入力してください Escキーで元に戻せます");
+      expect(errorText(input)).toBe("数値を入力してください. Escキーで元に戻せます");
     });
   });
 

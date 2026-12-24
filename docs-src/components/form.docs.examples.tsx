@@ -7,6 +7,7 @@ import {
   Field,
   Fieldset,
   Form,
+  Input,
   Select,
   Text,
   useAttachment,
@@ -26,7 +27,7 @@ export function BasicUsage() {
     >
       <Field.Root name="email">
         <Field.Label>Email</Field.Label>
-        <Field.Control type="email" required />
+        <Input type="email" required />
         <Field.Description>Must end in @example.com.</Field.Description>
         <Field.Error match="valueMissing">Email is required.</Field.Error>
         <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>

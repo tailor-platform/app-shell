@@ -7,6 +7,7 @@ import {
   render,
   renderHook,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -676,6 +677,23 @@ describe("LineItems cell editing integration", () => {
     await editor.user.click(done);
     expect(editor.value.lines[0].date).toBe("2026-10-20T05:30:00.000Z");
   });
+
+  it.each([false, true])(
+    "restores the formatted value when a picker closes untouched (withTime: %s)",
+    async (withTime) => {
+      const editor = setup([
+        { ...dateColumn, edit: { editorType: "date" as const, editorOptions: { withTime } } },
+      ]);
+      const formatted = screen.getByRole("cell").textContent;
+      await editor.user.click(dateTrigger());
+      expect(calendar()).not.toBeNull();
+      await editor.user.click(screen.getByRole("button", { name: "Outside" }));
+      await waitFor(() => expect(calendar()).toBeNull());
+      expect(screen.getByRole("cell").textContent).toBe(formatted);
+      expect(document.querySelector('[data-slot="line-items-cell-unconfirmed"]')).toBeNull();
+      expect(await editor.value.commitChanges()).toMatchObject({ status: "ready" });
+    },
+  );
 
   it.each(["returned", "async returned", "thrown CellEditError", "generic", "custom"] as const)(
     "retains and retries a %s validation failure without adopting it",

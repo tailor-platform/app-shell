@@ -70,12 +70,12 @@ Pass ordinary Tailwind utilities in `className`. The `astw:` prefix only exists 
 
 Choose `edit.editorType` to match the property:
 
-| `editorType` | Property type                 | `editorOptions`                                                  | Confirmed value                                                    |
-| ------------ | ----------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `text`       | `string`                      | None                                                             | The entered string; clearing confirms `null` (see `clearValue`).   |
-| `number`     | `number`                      | None                                                             | A JavaScript `number`. See [Limitations](#limitations).            |
-| `date`       | `string`                      | Optional `withTime`, `minValue`, `maxValue`, `isDateUnavailable` | `"YYYY-MM-DD"`, or a UTC ISO 8601 timestamp with `withTime: true`. |
-| `combobox`   | A string, or union of strings | Required `options: readonly { value, label }[]`                  | One of the option values.                                          |
+| `editorType` | Property type                 | `editorOptions`                                                  | Confirmed value                                                                                                |
+| ------------ | ----------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `text`       | `string`                      | None                                                             | The entered string, on one line; clearing confirms `null` (see `clearValue`). See [Limitations](#limitations). |
+| `number`     | `number`                      | None                                                             | A JavaScript `number`. See [Limitations](#limitations).                                                        |
+| `date`       | `string`                      | Optional `withTime`, `minValue`, `maxValue`, `isDateUnavailable` | `"YYYY-MM-DD"`, or a UTC ISO 8601 timestamp with `withTime: true`.                                             |
+| `combobox`   | A string, or union of strings | Required `options: readonly { value, label }[]`                  | One of the option values.                                                                                      |
 
 A combobox shows the option labels, including in read-only cells. When its column is displayed as a badge, those options supply the labels rather than `badgeLabelMap`.
 
@@ -99,6 +99,7 @@ Cells confirm and cancel edits the same way as DataTable's editable cells; see [
 - In a combobox, Tab confirms a searched or highlighted choice. Blur, an outside click, or Esc discards an unconfirmed search.
 - A malformed number blocks Enter and Tab and survives blur, so the user can correct it. `commitChanges()` returns `invalid` until it is corrected or cancelled.
 - A failed or pending check keeps its draft in the cell, even after focus moves on.
+- Unlike DataTable, a date-time picker that closes on an outside click or when focus moves away keeps a changed day or time as an unconfirmed draft in the cell. `commitChanges()` confirms that draft, or returns `invalid` while its day or time is missing. Press Esc on the cell to discard it. Closing a picker without changing anything leaves no draft.
 - If two columns edit the same property, confirming one cancels the other's draft. `commitChanges()` rejects while both have drafts.
 
 ## Inspecting changes
@@ -112,22 +113,22 @@ Cells confirm and cancel edits the same way as DataTable's editable cells; see [
 | `removed`                  | Full original saved rows, even if they were edited before removal.                                                 |
 | `order`                    | The full final sequence of line keys when membership or order changed; otherwise `null`.                           |
 
-Field comparison defaults to `Object.is`. Supply a pure `equals(baseline, current)` on an `accessorKey` column to ignore equivalent values without changing what is stored. Editing back to the baseline or adding then removing the same new row leaves no net change. An own property with value `undefined` in `updated[].changes` represents an explicit clear. JSON omits that property, so encode it explicitly for your API.
+Field comparison defaults to `Object.is`. A column with a date-time editor (`withTime: true`) instead compares ISO timestamps that carry `Z` or an offset by instant, so `2026-10-02T01:30:00Z` and `2026-10-02T01:30:00.000Z` are the same value. Supply a pure `equals(baseline, current)` on an `accessorKey` column to replace either default and ignore equivalent values without changing what is stored. Editing back to the baseline or adding then removing the same new row leaves no net change. An own property with value `undefined` in `updated[].changes` represents an explicit clear. JSON omits that property, so encode it explicitly for your API.
 
 ## Saving and discarding
 
 Call `commitChanges()` from Save. It confirms pending cell drafts and prepares a net changeset; your app performs the backend write. While `isSaveLocked` is true, new edits and mutation commands are blocked. Disable your Save, Add, Remove, and Discard controls during that time.
 
-| Stage or result        | Save lock                                | What happens and what to do                                                                                                                                                  |
-| ---------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Call `commitChanges()` | Acquired immediately                     | `LineItems` confirms pending drafts and waits for their validation. Do not start a backend write yet.                                                                        |
-| `invalid`              | Released                                 | A draft contains malformed input or a validator returned an error message. Correct the input and retry.                                                                      |
-| `interrupted`          | Released                                 | Confirmation stopped, for example because an edited cell lost permission. Check whether editing is still allowed before retrying.                                            |
-| Promise rejects        | The failed attempt releases its own lock | Handle the error without persisting, for example when a validator throws or rejects. A concurrent call rejects without releasing the first attempt's lock.                   |
-| `ready`                | Held                                     | Persist the returned `changes` through your backend. Only `ready` returns `changes` and `finish()`.                                                                          |
-| Backend write succeeds | Still held                               | Call `reset(confirmedLines)` with the full confirmed collection in saved order and a persisted ID on every row. This advances the baseline but does not unlock the document. |
-| Backend write fails    | Still held                               | Show the error and leave local changes intact for retry. Do not call `reset`.                                                                                                |
-| `finish()`             | Released                                 | Call in `finally` for every `ready` result, whether saving succeeds or fails.                                                                                                |
+| Stage or result        | Save lock                                | What happens and what to do                                                                                                                                                                                                                                                             |
+| ---------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Call `commitChanges()` | Acquired immediately                     | `LineItems` confirms pending drafts and waits for their validation. Do not start a backend write yet.                                                                                                                                                                                   |
+| `invalid`              | Released                                 | A draft contains malformed input or a validator returned an error message. Correct the input and retry.                                                                                                                                                                                 |
+| `interrupted`          | Released                                 | Confirmation stopped, for example because an edited cell lost permission. Check whether editing is still allowed before retrying.                                                                                                                                                       |
+| Promise rejects        | The failed attempt releases its own lock | Handle the error without persisting, for example when a validator throws or rejects. A concurrent call rejects without releasing the first attempt's lock.                                                                                                                              |
+| `ready`                | Held                                     | Persist the returned `changes` through your backend. Only `ready` returns `changes` and `finish()`.                                                                                                                                                                                     |
+| Backend write succeeds | Still held                               | Call `reset(confirmedLines)` with the full confirmed collection in saved order and a persisted ID on every row. This advances the baseline but does not unlock the document. Skip it if the owner has unmounted; see [Leaving the page during a save](#leaving-the-page-during-a-save). |
+| Backend write fails    | Still held                               | Show the error and leave local changes intact for retry. Do not call `reset`.                                                                                                                                                                                                           |
+| `finish()`             | Released                                 | Call in `finally` for every `ready` result, whether saving succeeds or fails.                                                                                                                                                                                                           |
 
 Preparation is not an all-or-nothing edit: drafts that confirmed successfully may already be committed locally even if another draft fails. The saved baseline only advances when you call `reset(confirmedLines)`.
 
@@ -137,13 +138,15 @@ import type { LineItemsChangeset, UseLineItemsReturn } from "@tailor-platform/ap
 async function saveDocument<TRow extends Record<string, unknown>>(
   items: UseLineItemsReturn<TRow>,
   persist: (changes: LineItemsChangeset<TRow>) => Promise<readonly TRow[]>,
+  isMounted: () => boolean,
 ) {
   const prepared = await items.commitChanges();
   if (prepared.status !== "ready") return prepared.status;
 
   try {
     const confirmedLines = await persist(prepared.changes);
-    items.reset(confirmedLines);
+    // The write succeeded; `reset` throws once the owner has unmounted.
+    if (isMounted()) items.reset(confirmedLines);
     return "saved";
   } finally {
     prepared.finish();
@@ -152,6 +155,23 @@ async function saveDocument<TRow extends Record<string, unknown>>(
 ```
 
 Before serializing `added` rows, use `items.getLineKey(row)` to correlate each creation with its temporary key in `order`. Translate those keys to persisted IDs when applying the order. To discard local drafts and restore the saved baseline, call `reset()` without arguments while unlocked.
+
+### Leaving the page during a save
+
+If the component that calls `useLineItems` unmounts while your backend write is in flight, its document is gone. `reset()` then throws and `commitChanges()` rejects with `The LineItems document is no longer active`, and `finish()` does nothing. The write itself may have succeeded, so do not report that error as a failed save. Track whether the owner is still mounted and skip `reset` when it is not:
+
+```tsx
+const mounted = useRef(true);
+useEffect(() => {
+  mounted.current = true;
+  return () => {
+    mounted.current = false;
+  };
+}, []);
+
+// In your save handler:
+saveDocument(items, persist, () => mounted.current);
+```
 
 ### Saving the header and lines together
 
@@ -169,6 +189,7 @@ async function handleSave() {
 
   try {
     const saved = await saveOrder({ header, lines: prepared.changes });
+    if (!mounted.current) return; // The page was left; the save still succeeded.
     setSavedHeader(saved.header);
     items.reset(saved.lines);
   } finally {
@@ -183,6 +204,7 @@ async function handleSave() {
 
 - **No pagination or virtualization.** Every line is rendered, and the document is loaded in full before editing. For a collection that needs sorting, filtering, or paging, use [DataTable](./data-table.md).
 - **Numbers are JavaScript numbers, not Decimal.** Currency and unit-of-measure precision is not enforced on input, and high-precision values can lose digits. Do not rely on `LineItems` for precision-sensitive money or quantity input yet; display formatting and `equals` do not change what is stored.
+- **Text cells are single-line.** The `text` editor is a single-line input, so editing a value that contains line breaks removes them. Keep multi-line text, such as long notes, out of editable `text` columns: leave `edit` off the column and show it read-only, or `render` your own control and write through `updateField`.
 - **Drag reordering needs a mouse or keyboard.** Touch dragging is not supported yet; call `reorderLine` from your own controls if touch users need to reorder.
 - **Hiding the owner with `<Activity>` is not supported.** If the component that calls `useLineItems` is hidden while a check is pending, the value may not be adopted, and commands run while hidden may not discard cell drafts. Hiding or remounting `LineItems.Table` alone is safe.
 - **Changing a column's `editorType` while it has a draft** does not keep the draft or focus.

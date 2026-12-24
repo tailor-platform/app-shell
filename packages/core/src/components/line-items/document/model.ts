@@ -5,12 +5,28 @@ import type { DocumentOptions, LineItemsChangeset, LineItemsColumn } from "./typ
 
 type FieldEquality = (baseline: unknown, current: unknown) => boolean;
 
+const ZONED_DATE_TIME = /T.*(?:Z|[+-]\d{2}:\d{2})$/;
+
+/**
+ * The date-time editor always writes `toISOString()`, so a restored value can be spelled
+ * differently from its baseline (`…:00Z` vs `…:00.000Z`). Zone-less strings depend on the
+ * display time zone, which the document does not know, so they keep exact comparison.
+ */
+function sameInstant(baseline: unknown, current: unknown): boolean {
+  if (Object.is(baseline, current)) return true;
+  if (typeof baseline !== "string" || typeof current !== "string") return false;
+  if (!ZONED_DATE_TIME.test(baseline) || !ZONED_DATE_TIME.test(current)) return false;
+  const instant = Date.parse(baseline);
+  return !Number.isNaN(instant) && instant === Date.parse(current);
+}
+
 /** Resolve document property ownership and equality independently of display column identities. */
 function compileLineItemsColumns<T extends Record<string, unknown>>(
   columns: readonly LineItemsColumn<T>[],
 ): ReadonlyMap<keyof T & string, FieldEquality | undefined> {
   const ids = new Set<string>();
   const properties = new Map<keyof T & string, FieldEquality | undefined>();
+  const dateTimeProperties = new Set<keyof T & string>();
   for (const column of columns) {
     const id = column.id ?? column.accessorKey;
     if (typeof id !== "string" || id === "" || ids.has(id))
@@ -38,7 +54,12 @@ function compileLineItemsColumns<T extends Record<string, unknown>>(
       throw new Error(`Conflicting equality functions for property "${column.accessorKey}"`);
     // Property/value correlation is established by LineItemsColumn before this heterogeneous map.
     properties.set(column.accessorKey, (column.equals as FieldEquality | undefined) ?? previous);
+    if (column.edit?.editorType === "date" && column.edit.editorOptions?.withTime)
+      dateTimeProperties.add(column.accessorKey);
   }
+  // A consumer's equals on any column of the property wins over the editor's default.
+  for (const property of dateTimeProperties)
+    if (!properties.get(property)) properties.set(property, sameInstant);
   return properties;
 }
 

@@ -108,7 +108,7 @@ type PropertyColumn<TRow extends Record<string, unknown>> = {
       accessorKey: K;
       accessor?: never;
       id?: string;
-      /** Pure comparison of saved and committed values; defaults to Object.is and never changes stored values. */
+      /** Pure comparison of saved and committed values; never changes stored values. Defaults to Object.is, or to the same instant for a date-time editor's zoned ISO strings. */
       equals?: (baseline: TRow[K], current: TRow[K]) => boolean;
     };
 }[keyof TRow & string];

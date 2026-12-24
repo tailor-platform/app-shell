@@ -26,6 +26,49 @@ const equivalentNumbers = (baseline: number, current: number) =>
 const document = (config = columns) => createLineItemsDocument({ columns: config, lines: rows });
 
 describe("LineItems net changesets", () => {
+  it("compares a date-time editor's zoned values by instant unless equals is supplied", () => {
+    type Dated = { id?: string; at: string | null; day: string | null; plain: string | null };
+    const edit = { editorType: "date", editorOptions: { withTime: true } } as const;
+    const lines: Dated[] = [
+      { id: "A", at: "2026-10-02T01:30:00Z", day: "2026-10-02", plain: "2026-10-02T01:30:00Z" },
+    ];
+    const value = createLineItemsDocument<Dated>({
+      lines,
+      columns: [
+        { accessorKey: "at", type: "date", edit },
+        { accessorKey: "day", type: "date", edit },
+        { accessorKey: "plain" },
+      ],
+    });
+    value.updateField("A", "at", "2026-10-02T10:30:00.000+09:00");
+    expect(value.getChanges()).toEqual(empty);
+    value.updateField("A", "at", "2026-10-02T01:31:00.000Z");
+    expect(value.getChanges().updated).toEqual([
+      { lineKey: "A", changes: { at: "2026-10-02T01:31:00.000Z" } },
+    ]);
+    value.updateField("A", "at", "2026-10-02T01:30:00.000Z");
+    // Date-only data is not implicit midnight, and other columns keep exact comparison.
+    value.updateField("A", "day", "2026-10-02T00:00:00.000Z");
+    value.updateField("A", "plain", "2026-10-02T01:30:00.000Z");
+    expect(value.getChanges().updated).toEqual([
+      {
+        lineKey: "A",
+        changes: { day: "2026-10-02T00:00:00.000Z", plain: "2026-10-02T01:30:00.000Z" },
+      },
+    ]);
+
+    const exact = createLineItemsDocument<Dated>({
+      lines,
+      columns: [
+        { accessorKey: "at", type: "date", edit, equals: Object.is },
+        { accessorKey: "day" },
+        { accessorKey: "plain" },
+      ],
+    });
+    exact.updateField("A", "at", "2026-10-02T01:30:00.000Z");
+    expect(exact.isDirty()).toBe(true);
+  });
+
   it("reports only final changed fields and cancels updates restored to the baseline", () => {
     const value = document();
     expect(value.getChanges()).toEqual(empty);

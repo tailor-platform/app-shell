@@ -186,8 +186,12 @@ function DateEditor({
       session.begin(baseline);
     } else {
       const active = session.getState();
+      // A retained session keeps an unfinished edit, but opening alone is not an edit.
+      const untouched =
+        active.status === "editing" && !active.draft.clear && !differs(active.draft, baseline);
       if (
         details?.reason === "escape-key" ||
+        untouched ||
         (!external && active.status !== "failed" && active.status !== "confirming")
       ) {
         cancelEditing();

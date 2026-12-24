@@ -1,6 +1,7 @@
 import type { OxlintConfig } from "oxlint";
 import { noAstwPrefix } from "./rules/no-astw-prefix";
 import { noDeprecatedTokens } from "./rules/no-deprecated-tokens";
+import { noFieldControlInput } from "./rules/no-field-control-input";
 import { noReactRouterImports } from "./rules/no-react-router-imports";
 import { preferTextComponents } from "./rules/prefer-text-components";
 
@@ -9,6 +10,7 @@ export const plugin = {
   rules: {
     "no-astw-prefix": noAstwPrefix,
     "no-deprecated-tokens": noDeprecatedTokens,
+    "no-field-control-input": noFieldControlInput,
     "no-react-router-imports": noReactRouterImports,
     "prefer-text-components": preferTextComponents,
   },
@@ -25,6 +27,7 @@ export const recommended = {
 
 export { noAstwPrefix } from "./rules/no-astw-prefix";
 export { noDeprecatedTokens } from "./rules/no-deprecated-tokens";
+export { noFieldControlInput } from "./rules/no-field-control-input";
 export { noReactRouterImports } from "./rules/no-react-router-imports";
 export { preferTextComponents } from "./rules/prefer-text-components";
 export default plugin;

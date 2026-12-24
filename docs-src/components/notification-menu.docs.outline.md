@@ -25,11 +25,11 @@ Pass it to the `actions` of [`GlobalHeaderLayout.DefaultHeader`](./global-header
 
 <!-- example: basic-usage -->
 
-In an app, one hook usually holds the queries and mutations. You write this hook in your app; AppShell doesn't provide one. Pass what it returns as `inbox`:
+Your app loads notifications and implements the inbox operations. For example, you can put that logic in a hook and pass its result as `inbox`:
 
 ```tsx
 function AppLayout() {
-  const inbox = useAppInbox(); // your hook, see "Connecting a backend"
+  const inbox = useAppInbox(); // see "Connecting a backend"
 
   return (
     <GlobalHeaderLayout
@@ -83,7 +83,7 @@ New arrivals change the count and the list. They don't show a toast.
 
 The spinner and the empty message appear only when there are no items. If a refresh fails, the error appears above the items you pass.
 
-Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Otherwise the list empties and the bell looks as if nothing is unread. Some clients, such as urql, clear their data on an error; the [erp-kit hook](#notifications-from-your-application-erp-kit) shows how to keep it.
+When a refresh fails, pass `error` alongside the last loaded `items` and `unreadCount`. Otherwise the list empties and the bell looks as if nothing is unread.
 
 <!-- example: panel-states -->
 
@@ -97,6 +97,8 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 | `itemInteraction` | `{ type: "link"; href: (item: T) => string \| null \| undefined }` or `{ type: "click"; onClick: (item: T) => void }` | -        | Optional primary action; `T` is inferred from `inbox.items`.           |
 
 ### NotificationInbox
+
+If `itemInteraction` needs extra fields from your app, keep them on the item and use `NotificationInbox<YourItem>` so the callback can access them.
 
 | Field             | Type                              | Default  | Description                                                                          |
 | ----------------- | --------------------------------- | -------- | ------------------------------------------------------------------------------------ |
@@ -128,54 +130,38 @@ Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Oth
 
 ## Connecting a backend
 
-Map your records to `NotificationMenuItem` in one hook that returns a `NotificationInbox`. If `itemInteraction` needs fields from your backend, keep them on the item and use `NotificationInbox<YourItem>` so the callback can access them. The hook's name, arguments and data fetching are up to you.
-
-| `NotificationMenu`     | erp-kit notification module              | Tailor Platform notification service                                             |
-| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------------- |
-| `title`                | `subject`                                | `title`                                                                          |
-| `content`              | `body`                                   | `bodyMarkdown`, converted to plain text or rendered as safe inline React content |
-| `readAt`               | `readAt`                                 | `readAt`                                                                         |
-| `itemInteraction.href` | No standard field; your resolver adds it | `actions[0].url`, or your detail page                                            |
-| `unreadCount`          | Returned by `listInboxNotifications`     | `CountMyUnreadNotifications`                                                     |
-| `onMarkRead`           | `markNotificationAsRead`                 | `MarkMyNotificationsRead`                                                        |
-| `onMarkAllRead`        | `markAllNotificationsAsRead`             | Not available; leave it out                                                      |
-
-### Notifications from your application (erp-kit)
-
-Use the erp-kit notification module for events in your own app, such as an approval request. This hook assumes your backend exposes the module through resolvers with these names; adjust them to yours.
+Your app decides where notifications come from and how to fetch and update them. This example uses `useQuery` and `useMutation` with operations defined by your app. Adapt the operation and field names to your schema; `NotificationMenu` doesn't depend on GraphQL or any specific client.
 
 ```tsx
 import { useState } from "react";
 import { useMutation, useQuery } from "urql";
-import type { NotificationInbox, NotificationMenuItem } from "@tailor-platform/app-shell";
+import type { NotificationInbox } from "@tailor-platform/app-shell";
+import { InboxQuery, MarkAllReadMutation, MarkReadMutation } from "./notification-operations";
 
-type InboxItem = NotificationMenuItem & { destination?: string | null };
-
-export function useAppInbox(): NotificationInbox<InboxItem> {
+export function useAppInbox(): NotificationInbox {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);
 
-  // urql clears `data` when a refresh fails, so keep the last inbox that loaded.
-  const latest = data?.listInboxNotifications;
-  const [inbox, setInbox] = useState(latest);
-  if (latest && latest !== inbox) setInbox(latest);
+  // Keep the last successful list and count if a refresh clears the query data.
+  const latest = data?.notificationInbox;
+  const [lastInbox, setLastInbox] = useState(latest);
+  if (!error && latest && latest !== lastInbox) setLastInbox(latest);
+  const inbox = error ? lastInbox : (latest ?? lastInbox);
 
   return {
     items: (inbox?.items ?? []).map((notification) => ({
       id: notification.id,
-      title: notification.subject,
-      content: notification.body,
+      title: notification.title,
+      content: notification.summary,
       readAt: notification.readAt,
-      destination: notification.deepLinkUrl, // a field your resolver adds
     })),
     unreadCount: inbox?.unreadCount ?? 0,
     loading: fetching,
     error,
     onRefresh: () => refetch({ requestPolicy: "network-only" }),
     onMarkRead: async (id) => {
-      const result = await markRead({ notificationId: id });
-      // urql resolves with the error instead of rejecting.
+      const result = await markRead({ id });
       if (result.error) throw result.error;
     },
     onMarkAllRead: async () => {
@@ -186,32 +172,7 @@ export function useAppInbox(): NotificationInbox<InboxItem> {
 }
 ```
 
-Pass `itemInteraction={{ type: "link", href: (item) => item.destination }}` to use the destination.
-
-### Notifications from Tailor Platform
-
-The platform notification service carries messages from Tailor Platform to platform users, such as maintenance notices. It doesn't carry your application's own events. Its timestamps are protobuf `Timestamp` messages, and its unread count is a separate call.
-
-```tsx
-import { timestampDate } from "@bufbuild/protobuf/wkt";
-import type { NotificationMenuItem } from "@tailor-platform/app-shell";
-// Types generated from the platform API.
-import type { Notification } from "./gen/notification_resource_pb";
-
-type InboxItem = NotificationMenuItem & { destination?: string };
-
-export function toMenuItem(notification: Notification): InboxItem {
-  return {
-    id: notification.id,
-    title: notification.title,
-    content: markdownToPlainText(notification.bodyMarkdown), // your helper
-    readAt: notification.readAt && timestampDate(notification.readAt),
-    destination: notification.actions[0]?.url,
-  };
-}
-```
-
-`MarkMyNotificationsRead` takes a list, so call it with `{ notificationIds: [id] }`.
+The query fetches both the list and the total unread count. The mutation callbacks reject on failure so the menu can show an error. If your data layer already handles refreshes, omit `onRefresh`. If your backend doesn't support marking all notifications read, omit `onMarkAllRead`.
 
 ## Related
 

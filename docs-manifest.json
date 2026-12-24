@@ -228,7 +228,7 @@
       "hashes": {
         "typeSurface": "81040ce8342602bc",
         "outline": "cb9e48a78836cb71",
-        "snapshot": "dbd3c11b7dab615d",
+        "snapshot": "6a995eb3dd4e80af",
         "outputMd": "6bd82df8b1b02b1c",
         "examples": "52422b260cfc4c49"
       },
@@ -311,7 +311,7 @@
       "hashes": {
         "typeSurface": "d454951a1c8028c5",
         "outline": "ee2905f694e686f5",
-        "snapshot": "a7cc8c2bbd00f1a8",
+        "snapshot": "05c5fe202cb29b54",
         "outputMd": "7fe871fcb5f97065",
         "examples": "23119926e9b11c10"
       },
@@ -368,7 +368,7 @@
       "hashes": {
         "typeSurface": "74ec02220321c626",
         "outline": "f262988b07334828",
-        "snapshot": "6fe89974e3712977",
+        "snapshot": "62ebe9ae4fcfb78c",
         "outputMd": "9193c63dc7f1be33",
         "examples": "96a37be04cc75e06"
       },
@@ -507,6 +507,34 @@
         "app-shell-patterns": ["concepts/custom-components.md"]
       }
     },
+    "data-card": {
+      "slug": "data-card",
+      "kind": "code-backed",
+      "outline": "docs-src/components/data-card.docs.outline.md",
+      "output": "docs/components/data-card.md",
+      "examples": "docs-src/components/data-card.docs.examples.tsx",
+      "sources": ["packages/core/src/components/data-card/**"],
+      "claims": [],
+      "symbols": [
+        "DataCard",
+        "DataCardActionsProps",
+        "DataCardFieldDefinition",
+        "DataCardProps",
+        "UseDataCardOptions",
+        "UseDataCardReturn",
+        "useDataCard"
+      ],
+      "hashes": {
+        "typeSurface": "f7ad29663ff30298",
+        "outline": "82a9191d68f33500",
+        "snapshot": "6947cf8b88e1e737",
+        "outputMd": "7f05c03686e6594e",
+        "examples": "775f2c0e66b200db"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/data-card.md"]
+      }
+    },
     "data-table": {
       "slug": "data-table",
       "kind": "code-backed",
@@ -588,7 +616,7 @@
         "withURLCollectionState"
       ],
       "hashes": {
-        "typeSurface": "bf53f7d8f09586cb",
+        "typeSurface": "eed34a680e899bd1",
         "outline": "4a2dfbbaf3d5182c",
         "snapshot": "086508560262377e",
         "outputMd": "e04e6782e5757e38",
@@ -769,9 +797,9 @@
       "symbols": ["DescriptionCard", "DescriptionCardProps"],
       "hashes": {
         "typeSurface": "04d576b0cf725dfe",
-        "outline": "b26b5f2aaae7e3a6",
+        "outline": "c25d496ea9fd32e5",
         "snapshot": null,
-        "outputMd": "44adc5ae25a27246",
+        "outputMd": "671906a8a2826841",
         "examples": "a5eb77c04d06ab08"
       },
       "skillReferences": {
@@ -2289,7 +2317,7 @@
       "output": "packages/core/skills/app-shell-patterns/SKILL.md",
       "template": {
         "path": "docs-src/skill/app-shell-patterns/SKILL.template.md",
-        "hash": "f0a7fa729cdc35e8"
+        "hash": "937b4bffb8909dc7"
       }
     },
     "app-shell-upgrade": {

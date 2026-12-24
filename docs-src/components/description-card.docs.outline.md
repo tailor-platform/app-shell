@@ -187,6 +187,18 @@ Links to related documents with auto-generated URLs using react-router `<Link>` 
 }
 ```
 
+## Label Tooltips
+
+Set `meta.tooltip` on any field to explain it. An info icon appears next to the label and shows the text on hover or focus. It works with every `type` and with `render`.
+
+```tsx
+{
+  key: "reference",
+  label: "Supplier ref",
+  meta: { tooltip: "The supplier's own order number." },
+}
+```
+
 ## Custom Rendering
 
 When no built-in `type` fits, pass `render` to draw the field yourself. It receives the whole `data` object — reach into it for whatever the field needs:
@@ -224,7 +236,7 @@ This is the same convention as [DataTable's](./data-table.md) column `render`, w
 ### Rules
 
 - **`render` always wins over `type`.** Both may be set, but the built-in renderer is skipped entirely.
-- **`meta` is not applied.** A custom renderer owns its own presentation — the copy button, truncation, badge maps, and the `–` empty placeholder are all built-in behaviour that `render` replaces. Render them yourself if you want them.
+- **`meta` is not applied, except `meta.tooltip`,** which belongs to the label. A custom renderer owns its own presentation — the copy button, truncation, badge maps, and the `–` empty placeholder are all built-in behaviour that `render` replaces. Render them yourself if you want them.
 - **`key` is still required.** It identifies the field and is what `emptyBehavior` tests. It does _not_ pre-resolve a value for `render` — dot-notation paths are only used by the built-in `type` renderers.
 - **`render` still runs when the value at `key` is empty,** so you decide how to display that. `emptyBehavior: "hide"` is checked first and removes the field before `render` is called.
 

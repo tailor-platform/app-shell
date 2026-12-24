@@ -28,23 +28,14 @@ export interface NotificationInbox<T extends NotificationMenuItem = Notification
    * can show them under a refresh error instead of showing a load error on its own.
    */
   error?: Error | null;
-  /**
-   * Refetches the notifications and the unread count. Called every `refreshInterval`
-   * while the page is visible, when the user returns to the page, when the menu opens,
-   * on Retry, and after a notification is marked read. Leave it out when your data
-   * layer already polls.
-   */
-  onRefresh?: () => void;
-  /**
-   * Milliseconds between refreshes, or `false` for no timer.
-   * @default 60000
-   */
-  refreshInterval?: number | false;
+  /** Retries the failed fetch when the user presses Retry. The button is hidden without it. */
+  onRetry?: () => void;
   /**
    * Marks one notification read. Must reject when the write fails: the menu then shows
-   * an error toast. Navigation does not wait for it.
+   * an error toast. Navigation does not wait for it. Update or refetch the list and
+   * unread count in your app after the write succeeds.
    */
   onMarkRead: (id: string) => Promise<void>;
-  /** Marks the whole inbox read. The button is hidden without it. Must reject on failure. */
+  /** Like `onMarkRead`, but for the whole inbox. The button is hidden without it. */
   onMarkAllRead?: () => Promise<void>;
 }

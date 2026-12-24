@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AppearanceSwitcher,
   Badge,
@@ -85,23 +85,30 @@ export function ArrivingNotifications() {
   const { inbox, setItems } = useDemoInbox();
 
   // Your app would refetch here. This demo adds one notification, up to 10.
-  const refresh = () =>
-    setItems((current) => {
-      if (current.length >= 10) return current;
-      const number = 1040 + current.length;
-      const arrival: DemoItem = {
-        id: `so-${number}`,
-        title: `SO-${number} was confirmed`,
-        arrivedAt: new Date(),
-        destination: `/sales-orders/${number}`,
-      };
-      return [arrival, ...current];
-    });
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const arrivedAt = new Date();
+      setItems((current) => {
+        if (current.length >= 10) return current;
+        const number = 1040 + current.length;
+        return [
+          {
+            id: `so-${number}`,
+            title: `SO-${number} was confirmed`,
+            arrivedAt,
+            destination: `/sales-orders/${number}`,
+          },
+          ...current,
+        ];
+      });
+    }, 5_000);
+    return () => window.clearInterval(timer);
+  }, [setItems]);
 
   return (
     <div className="flex justify-end">
       <NotificationMenu
-        inbox={{ ...inbox, onRefresh: refresh, refreshInterval: 5_000 }}
+        inbox={inbox}
         itemInteraction={{ type: "link", href: (item) => item.destination }}
       />
     </div>
@@ -109,7 +116,6 @@ export function ArrivingNotifications() {
 }
 
 function FailedMenu({ inbox, keepItems }: { inbox: NotificationInbox; keepItems: boolean }) {
-  const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(true);
   return (
     <NotificationMenu
@@ -117,11 +123,8 @@ function FailedMenu({ inbox, keepItems }: { inbox: NotificationInbox; keepItems:
         ...inbox,
         ...(!keepItems && failed ? { items: [], unreadCount: 0 } : {}),
         error: failed ? new Error("Network error") : null,
-        refreshInterval: false,
-        // The fetch on opening fails, and Retry succeeds.
-        onRefresh: () => setFailed(!open),
+        onRetry: () => setFailed(false),
       }}
-      onOpenChange={setOpen}
     />
   );
 }

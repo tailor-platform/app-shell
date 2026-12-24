@@ -84,11 +84,6 @@ function deferred() {
   return { promise, resolve };
 }
 
-function setVisibility(state: DocumentVisibilityState) {
-  vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
-  fireEvent(document, new Event("visibilitychange"));
-}
-
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -124,6 +119,12 @@ describe("NotificationMenu", () => {
       setup({ unreadCount: 0 });
       expect(bell().textContent).toBe("");
       expect(bell().getAttribute("aria-label")).toBe("Notifications");
+    });
+
+    it("shows updated unread counts while the panel is closed", () => {
+      const { rerender } = setup();
+      rerender({ unreadCount: 3 });
+      expect(bell().getAttribute("aria-label")).toBe("Notifications, 3 unread");
     });
 
     it("uses the AppShell locale", () => {
@@ -278,19 +279,6 @@ describe("NotificationMenu", () => {
       expect(screen.getByRole("dialog")).toBeDefined();
     });
 
-    it("refreshes after the write succeeds, not before", async () => {
-      const onRefresh = vi.fn();
-      const write = deferred();
-      const onMarkRead = () => write.promise;
-      const { user } = setup({ onMarkRead, onRefresh });
-      await user.click(bell());
-      onRefresh.mockClear();
-      await user.click(await screen.findByRole("button", { name: /Maintenance finished/ }));
-      expect(onRefresh).not.toHaveBeenCalled();
-      await act(async () => write.resolve());
-      expect(onRefresh).toHaveBeenCalledTimes(1);
-    });
-
     it("sends one write while the first is pending", async () => {
       const onMarkRead = vi.fn(() => new Promise<void>(() => {}));
       const { user } = setup({ onMarkRead });
@@ -303,16 +291,13 @@ describe("NotificationMenu", () => {
 
     it("shows a toast when the write fails, and allows a retry", async () => {
       const error = vi.spyOn(toast, "error").mockReturnValue("id");
-      const onRefresh = vi.fn();
       const onMarkRead = vi.fn().mockRejectedValue(new Error("nope"));
-      const { user } = setup({ onMarkRead, onRefresh });
+      const { user } = setup({ onMarkRead });
       await user.click(bell());
-      onRefresh.mockClear();
       const row = await screen.findByRole("button", { name: /Maintenance finished/ });
       await user.click(row);
       await waitFor(() => expect(error).toHaveBeenCalledTimes(1));
       expect(error.mock.calls[0][0]).toBe("Couldn't mark the notification as read.");
-      expect(onRefresh).not.toHaveBeenCalled();
       await user.click(row);
       expect(onMarkRead).toHaveBeenCalledTimes(2);
     });
@@ -355,20 +340,13 @@ describe("NotificationMenu", () => {
       expect(button.disabled).toBe(false);
     });
 
-    it("refreshes after success and shows a toast after failure", async () => {
+    it("shows a toast when the write fails", async () => {
       const error = vi.spyOn(toast, "error").mockReturnValue("id");
-      const onRefresh = vi.fn();
-      const onMarkAllRead = vi.fn<() => Promise<void>>().mockResolvedValueOnce();
-      const { user } = setup({ onMarkAllRead, onRefresh });
+      const onMarkAllRead = vi.fn<() => Promise<void>>().mockRejectedValue(new Error("nope"));
+      const { user } = setup({ onMarkAllRead });
       await user.click(bell());
-      onRefresh.mockClear();
       await user.click(await screen.findByRole("button", { name: "Mark all as read" }));
-      await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
-
-      onMarkAllRead.mockRejectedValueOnce(new Error("nope"));
-      await user.click(screen.getByRole("button", { name: "Mark all as read" }));
       await waitFor(() => expect(error).toHaveBeenCalledTimes(1));
-      expect(onRefresh).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -389,28 +367,48 @@ describe("NotificationMenu", () => {
     ])(
       "shows the right error message and retries: $message",
       async ({ items: loaded, message }) => {
-        const onRefresh = vi.fn();
+        const onRetry = vi.fn();
         const { user } = setup({
           items: loaded,
           loading: true,
           error: new Error("internal detail"),
-          onRefresh,
+          onRetry,
         });
         await user.click(bell());
         expect((await screen.findByRole("alert")).textContent).toBe(message);
         expect(screen.queryAllByRole("listitem")).toHaveLength(loaded.length);
         expect(screen.queryByRole("status", { name: "Loading notifications" })).toBeNull();
         expect(screen.queryByText("No notifications")).toBeNull();
-        onRefresh.mockClear();
         await user.click(screen.getByRole("button", { name: "Retry" }));
         // No click event: `refetch` functions passed directly would read it as variables.
-        expect(onRefresh.mock.calls).toEqual([[]]);
+        expect(onRetry.mock.calls).toEqual([[]]);
       },
     );
 
+    it("calls onRetry only from Retry", async () => {
+      const onRetry = vi.fn();
+      const onMarkAllRead = vi.fn(async () => {});
+      const { user, onMarkRead } = setup({ error: new Error("offline"), onRetry, onMarkAllRead });
+      await user.click(bell());
+      await user.click(await screen.findByRole("button", { name: /Maintenance finished/ }));
+      await user.click(screen.getByRole("button", { name: "Mark all as read" }));
+      expect(onMarkRead).toHaveBeenCalledExactlyOnceWith("2");
+      expect(onMarkAllRead).toHaveBeenCalledTimes(1);
+      expect(onRetry).not.toHaveBeenCalled();
+      await user.click(screen.getByRole("button", { name: "Retry" }));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows an error without a Retry button when onRetry is omitted", async () => {
+      const { user } = setup({ error: new Error("offline") });
+      await user.click(bell());
+      expect(await screen.findByRole("alert")).toBeDefined();
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+    });
+
     it("keeps focus in the panel when Retry disappears", async () => {
       const error = new Error("offline");
-      const { user, rerender } = setup({ onRefresh: vi.fn() });
+      const { user, rerender } = setup({ onRetry: vi.fn() });
       rerender({ error });
       await user.click(bell());
       const retry = await screen.findByRole("button", { name: "Retry" });
@@ -440,75 +438,5 @@ describe("NotificationMenu", () => {
     await user.keyboard("{Escape}");
     await waitFor(() => expect(document.activeElement).toBe(bell()));
     expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
-  });
-
-  describe("refreshing", () => {
-    const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
-
-    it("polls every minute by default, with the latest callback", () => {
-      vi.useFakeTimers();
-      const first = vi.fn();
-      const second = vi.fn();
-      const { rerender } = setup({ onRefresh: first });
-      advance(59_999);
-      expect(first).not.toHaveBeenCalled();
-      // A new callback on every render must not restart the timer.
-      rerender({ onRefresh: second });
-      advance(1);
-      expect(first).not.toHaveBeenCalled();
-      expect(second).toHaveBeenCalledTimes(1);
-      advance(60_000);
-      expect(second).toHaveBeenCalledTimes(2);
-    });
-
-    it("stops while the page is hidden and refreshes once on return", () => {
-      vi.useFakeTimers();
-      const onRefresh = vi.fn();
-      setup({ onRefresh });
-      setVisibility("hidden");
-      advance(300_000);
-      expect(onRefresh).not.toHaveBeenCalled();
-      setVisibility("visible");
-      expect(onRefresh).toHaveBeenCalledTimes(1);
-      advance(60_000);
-      expect(onRefresh).toHaveBeenCalledTimes(2);
-    });
-
-    it("has no timer when refreshInterval is false, but still refreshes on return and open", () => {
-      vi.useFakeTimers();
-      const onRefresh = vi.fn();
-      setup({ onRefresh, refreshInterval: false });
-      advance(300_000);
-      expect(onRefresh).not.toHaveBeenCalled();
-      setVisibility("visible");
-      expect(onRefresh).toHaveBeenCalledTimes(1);
-      fireEvent.click(bell());
-      expect(onRefresh).toHaveBeenCalledTimes(2);
-    });
-
-    it("does not poll when the page starts hidden", () => {
-      vi.useFakeTimers();
-      const onRefresh = vi.fn();
-      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-      setup({ onRefresh });
-      advance(300_000);
-      expect(onRefresh).not.toHaveBeenCalled();
-    });
-
-    it.each([Infinity, 2 ** 31])("has no timer for an interval of %s", (refreshInterval) => {
-      const setInterval = vi.spyOn(window, "setInterval");
-      setup({ onRefresh: vi.fn(), refreshInterval });
-      expect(setInterval.mock.calls.filter(([, delay]) => delay === refreshInterval)).toEqual([]);
-    });
-
-    it("stops after unmount", () => {
-      vi.useFakeTimers();
-      const onRefresh = vi.fn();
-      setup({ onRefresh });
-      cleanup();
-      advance(120_000);
-      setVisibility("visible");
-      expect(onRefresh).not.toHaveBeenCalled();
-    });
   });
 });

@@ -66,7 +66,9 @@ New arrivals change the count and the list. They don't show a toast.
 
 ## Loading, empty and error states
 
-The spinner and the empty message appear only when there are no items. If a refresh fails, the items already loaded stay visible under the error.
+The spinner and the empty message appear only when there are no items. If a refresh fails, the error appears above the items you pass.
+
+Keep passing the last loaded `items` and `unreadCount` when a refresh fails. Otherwise the list empties and the bell looks as if nothing is unread. Some clients, such as urql, clear their data on an error; the [erp-kit hook](#notifications-from-your-application-erp-kit) shows how to keep it.
 
 <!-- example: panel-states -->
 
@@ -81,7 +83,7 @@ The spinner and the empty message appear only when there are no items. If a refr
 | `onRefresh`       | `() => void`                      | -        | Refetches the list and the count                                                     |
 | `refreshInterval` | `number \| false`                 | `60000`  | Milliseconds between refreshes, or `false` for no timer                              |
 | `loading`         | `boolean`                         | `false`  | The list is being fetched                                                            |
-| `error`           | `Error \| null`                   | -        | The last fetch failed. The message itself isn't shown                                |
+| `error`           | `Error \| null`                   | -        | The last fetch failed. Keep passing the loaded items. The message itself isn't shown |
 | `viewAllHref`     | `string`                          | -        | Your page that lists every notification. The link is hidden without it               |
 | `onOpenChange`    | `(open: boolean) => void`         | -        | Called when the menu opens or closes                                                 |
 
@@ -126,6 +128,7 @@ Map your records to `NotificationMenuItem` in one hook. The field names follow t
 Use the erp-kit notification module for events in your own app, such as an approval request. This hook assumes your backend exposes the module through resolvers with these names; adjust them to yours.
 
 ```tsx
+import { useState } from "react";
 import { useMutation, useQuery } from "urql";
 import type { NotificationMenuProps } from "@tailor-platform/app-shell";
 
@@ -133,7 +136,11 @@ export function useInbox(): NotificationMenuProps {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);
-  const inbox = data?.listInboxNotifications;
+
+  // urql clears `data` when a refresh fails, so keep the last inbox that loaded.
+  const latest = data?.listInboxNotifications;
+  const [inbox, setInbox] = useState(latest);
+  if (latest && latest !== inbox) setInbox(latest);
 
   return {
     items: (inbox?.items ?? []).map((notification) => ({

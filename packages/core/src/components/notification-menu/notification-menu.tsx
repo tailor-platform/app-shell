@@ -24,7 +24,10 @@ type NotificationMenuProps = {
   unreadCount: number;
   /** The list is being fetched. The spinner shows only while `items` is empty. */
   loading?: boolean;
-  /** The last fetch failed. Items that are already loaded stay visible. */
+  /**
+   * The last fetch failed. Shown above `items`. Keep passing the last loaded `items` and
+   * `unreadCount` with it: some clients, such as urql, clear their data on an error.
+   */
   error?: Error | null;
   /**
    * Refetches the notifications and the unread count. Called every `refreshInterval`
@@ -128,6 +131,13 @@ function NotificationMenu({
     onRefresh?.();
   };
 
+  // Takes no argument, so an app's `refetch` never receives the click event.
+  const retry = () => {
+    // Retry unmounts once the error clears, which would drop keyboard focus out of the panel.
+    popupRef.current?.focus();
+    onRefresh?.();
+  };
+
   const label = unreadCount > 0 ? t("notificationsUnread", { count: unreadCount }) : undefined;
   const viewAll = resolveHref(viewAllHref);
 
@@ -190,8 +200,7 @@ function NotificationMenu({
                     <AsyncErrorState
                       message={t("loadFailed")}
                       retryText={t("retry")}
-                      // Not passed directly: an app's `refetch` would take the click event as its argument.
-                      onRetry={() => onRefresh()}
+                      onRetry={retry}
                     />
                   ) : (
                     <span role="alert">{t("loadFailed")}</span>

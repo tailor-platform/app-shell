@@ -151,9 +151,9 @@
       "symbols": ["AppearanceSwitcher"],
       "hashes": {
         "typeSurface": "d57359491532c037",
-        "outline": "82d697292fb73fda",
+        "outline": "6135825a3753ec61",
         "snapshot": null,
-        "outputMd": "b55f1d538651d467",
+        "outputMd": "882310095b9bddf9",
         "examples": "5628b20a03385bdf"
       },
       "skillReferences": {
@@ -1386,9 +1386,9 @@
       "symbols": ["NotificationMenu", "NotificationMenuItem", "NotificationMenuProps"],
       "hashes": {
         "typeSurface": "2b39d2f55ed94898",
-        "outline": "7a6360e8157c01d4",
+        "outline": "6ad502dbe7bba403",
         "snapshot": "030cb1aac56b0f2d",
-        "outputMd": "d6873d855731c217",
+        "outputMd": "fa08ea005023e0e7",
         "examples": "25466f745aba59bf"
       },
       "skillReferences": {

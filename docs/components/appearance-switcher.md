@@ -33,7 +33,10 @@ It is also the default action in [`SidebarLayout.DefaultHeader`](./default-heade
 <SidebarLayout
   header={
     <SidebarLayout.DefaultHeader
-      actions={[<NotificationBell key="bell" />, <AppearanceSwitcher key="appearance" />]}
+      actions={[
+        <NotificationMenu key="notifications" {...inbox} />,
+        <AppearanceSwitcher key="appearance" />,
+      ]}
     />
   }
 />

@@ -32,7 +32,10 @@ export type DefaultHeaderProps = {
    * ```tsx
    * // Add a notification bell, keeping the appearance switcher:
    * <SidebarLayout.DefaultHeader
-   *   actions={[<NotificationBell key="bell" />, <AppearanceSwitcher key="appearance" />]}
+   *   actions={[
+   *     <NotificationMenu key="notifications" {...inbox} />,
+   *     <AppearanceSwitcher key="appearance" />,
+   *   ]}
    * />
    * ```
    */
@@ -53,7 +56,10 @@ export type DefaultHeaderProps = {
  * <SidebarLayout
  *   header={
  *     <SidebarLayout.DefaultHeader
- *       actions={[<NotificationBell key="bell" />, <AppearanceSwitcher key="appearance" />]}
+ *       actions={[
+ *         <NotificationMenu key="notifications" {...inbox} />,
+ *         <AppearanceSwitcher key="appearance" />,
+ *       ]}
  *     />
  *   }
  * />

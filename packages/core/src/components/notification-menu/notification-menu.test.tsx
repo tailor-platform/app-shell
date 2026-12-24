@@ -281,6 +281,19 @@ describe("NotificationMenu", () => {
       // No click event: `refetch` functions passed directly would read it as variables.
       expect(onRefresh.mock.calls).toEqual([[]]);
     });
+
+    it("keeps focus in the panel when Retry disappears", async () => {
+      const error = new Error("offline");
+      const { user, rerender } = setup({ onRefresh: vi.fn() });
+      rerender({ error });
+      await user.click(bell());
+      const retry = await screen.findByRole("button", { name: "Retry" });
+      retry.focus();
+      await user.keyboard("{Enter}");
+      rerender({ error: null });
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole("dialog"));
+    });
   });
 
   it("closes and navigates from the view-all link", async () => {

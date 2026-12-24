@@ -19,11 +19,11 @@ export interface NotificationInbox<T extends NotificationMenuItem = Notification
   items: readonly T[];
   /** Unread notifications in the whole inbox, not only in `items`. Shown on the bell. */
   unreadCount: number;
-  /** The list is being fetched. The spinner shows only while `items` is empty. */
+  /** The list is being fetched. The spinner shows only when the list is empty and there is no error. */
   loading?: boolean;
   /**
-   * The last fetch failed. Shown above `items`. Keep passing the last loaded `items` and
-   * `unreadCount` with it: some clients, such as urql, clear their data on an error.
+   * The last fetch failed. Keep passing the last loaded `items` and `unreadCount` so the menu
+   * can show them under a refresh error instead of showing a load error on its own.
    */
   error?: Error | null;
   /**

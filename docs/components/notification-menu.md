@@ -128,9 +128,12 @@ New arrivals change the count and the list. They don't show a toast.
 
 ## Loading, empty and error states
 
-The spinner and the empty message appear only when there are no items. If a refresh fails, the error appears above the items you pass.
+The spinner and the empty message appear only when there are no items and no error. The preview shows both kinds of fetch failure:
 
-When a refresh fails, pass `error` alongside the last loaded `items` and `unreadCount`. Otherwise the list empties and the bell looks as if nothing is unread.
+- **Failed load**: With no items to show, the panel displays a centered error.
+- **Failed refresh**: With items to show, a compact notice explains that the panel is showing previously loaded notifications. Pass `error` alongside the last loaded `items` and `unreadCount` so they stay visible.
+
+Select **Retry** in either example to try the fetch again. The button appears when you provide `onRefresh`.
 
 <example-preview name="panel-states"></example-preview>
 
@@ -138,8 +141,6 @@ When a refresh fails, pass `error` alongside the last loaded `items` and `unread
 function PanelStates() {
   const { inbox } = useDemoInbox();
   const emptyInbox: NotificationInbox = { ...inbox, items: [], unreadCount: 0 };
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   return (
     <div className="flex flex-wrap gap-8">
@@ -152,17 +153,12 @@ function PanelStates() {
         <NotificationMenu inbox={emptyInbox} />
       </div>
       <div className="flex items-center gap-2">
+        <Text.span>Failed load</Text.span>
+        <FailedMenu inbox={inbox} keepItems={false} />
+      </div>
+      <div className="flex items-center gap-2">
         <Text.span>Failed refresh</Text.span>
-        <NotificationMenu
-          inbox={{
-            ...inbox,
-            error: failed ? new Error("Network error") : null,
-            refreshInterval: false,
-            // The refresh on opening fails, and Retry succeeds.
-            onRefresh: () => setFailed(!open),
-          }}
-          onOpenChange={setOpen}
-        />
+        <FailedMenu inbox={inbox} keepItems />
       </div>
     </div>
   );

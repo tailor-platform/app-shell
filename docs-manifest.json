@@ -1391,10 +1391,10 @@
       ],
       "hashes": {
         "typeSurface": "38bd13f18cc6253a",
-        "outline": "fa3d07bf08bcbc24",
+        "outline": "484d22ab82c2cebe",
         "snapshot": "4957a3fc3fb3874a",
-        "outputMd": "7287edeb95009144",
-        "examples": "dcb6a0a2ca3200c5"
+        "outputMd": "0bcdaf23dd296373",
+        "examples": "0754c056314fd1f1"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/notification-menu.md"]

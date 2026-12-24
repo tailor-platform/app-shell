@@ -361,17 +361,30 @@ describe("NotificationMenu", () => {
       expect(screen.getByText("No notifications")).toBeDefined();
     });
 
-    it("keeps loaded items beside an error, and retries", async () => {
-      const onRefresh = vi.fn();
-      const { user } = setup({ error: new Error("internal detail"), onRefresh });
-      await user.click(bell());
-      expect((await screen.findByRole("alert")).textContent).toBe("Couldn't load notifications.");
-      expect(screen.getByText("Weekly report")).toBeDefined();
-      onRefresh.mockClear();
-      await user.click(screen.getByRole("button", { name: "Retry" }));
-      // No click event: `refetch` functions passed directly would read it as variables.
-      expect(onRefresh.mock.calls).toEqual([[]]);
-    });
+    it.each([
+      { items: [], message: "Couldn't load notifications." },
+      { items, message: "Couldn't refresh notifications. Showing previously loaded items." },
+    ])(
+      "shows the right error message and retries: $message",
+      async ({ items: loaded, message }) => {
+        const onRefresh = vi.fn();
+        const { user } = setup({
+          items: loaded,
+          loading: true,
+          error: new Error("internal detail"),
+          onRefresh,
+        });
+        await user.click(bell());
+        expect((await screen.findByRole("alert")).textContent).toBe(message);
+        expect(screen.queryAllByRole("listitem")).toHaveLength(loaded.length);
+        expect(screen.queryByRole("status", { name: "Loading notifications" })).toBeNull();
+        expect(screen.queryByText("No notifications")).toBeNull();
+        onRefresh.mockClear();
+        await user.click(screen.getByRole("button", { name: "Retry" }));
+        // No click event: `refetch` functions passed directly would read it as variables.
+        expect(onRefresh.mock.calls).toEqual([[]]);
+      },
+    );
 
     it("keeps focus in the panel when Retry disappears", async () => {
       const error = new Error("offline");

@@ -8,6 +8,7 @@ import { AsyncErrorState } from "@/components/internals/async-error-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 import { useT } from "./i18n";
 import { NotificationRow } from "./notification-row";
 import { resolveHref } from "./resolve-href";
@@ -126,6 +127,8 @@ function NotificationMenu<T extends NotificationMenuItem>({
     onRefresh?.();
   };
 
+  const hasItems = items.length > 0;
+  const errorMessage = error ? t(hasItems ? "refreshFailed" : "loadFailed") : null;
   const label = unreadCount > 0 ? t("notificationsUnread", { count: unreadCount }) : undefined;
   const viewAll = resolveHref(viewAllHref);
 
@@ -183,20 +186,32 @@ function NotificationMenu<T extends NotificationMenuItem>({
               )}
             </div>
             <div className="astw:min-h-0 astw:flex-1 astw:overflow-y-auto">
-              {error && (
-                <div className="astw:px-4 astw:py-3 astw:text-center astw:text-body-md astw:text-muted-foreground">
+              {errorMessage && (
+                <div
+                  className={cn(
+                    "astw:px-4 astw:text-muted-foreground",
+                    hasItems
+                      ? "astw:border-b astw:border-border astw:py-2 astw:text-body-sm"
+                      : "astw:py-3 astw:text-center astw:text-body-md",
+                  )}
+                >
                   {onRefresh ? (
                     <AsyncErrorState
-                      message={t("loadFailed")}
+                      message={errorMessage}
                       retryText={t("retry")}
                       onRetry={retry}
+                      className={
+                        hasItems
+                          ? "astw:grid astw:grid-cols-[minmax(0,1fr)_max-content]"
+                          : undefined
+                      }
                     />
                   ) : (
-                    <span role="alert">{t("loadFailed")}</span>
+                    <span role="alert">{errorMessage}</span>
                   )}
                 </div>
               )}
-              {items.length > 0 && (
+              {hasItems && (
                 <ul className="astw:m-0 astw:list-none astw:divide-y astw:divide-border astw:p-0">
                   {items.map((item) => (
                     <li key={item.id}>
@@ -220,12 +235,12 @@ function NotificationMenu<T extends NotificationMenuItem>({
                   ))}
                 </ul>
               )}
-              {items.length === 0 && loading && (
+              {!hasItems && !error && loading && (
                 <div className="astw:flex astw:justify-center astw:py-10 astw:text-muted-foreground">
                   <Spinner aria-label={t("loading")} />
                 </div>
               )}
-              {items.length === 0 && !loading && !error && (
+              {!hasItems && !loading && !error && (
                 <Text.p className="astw:py-10 astw:text-center astw:text-muted-foreground">
                   {t("empty")}
                 </Text.p>

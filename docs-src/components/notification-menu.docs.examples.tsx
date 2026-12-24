@@ -104,11 +104,27 @@ export function ArrivingNotifications() {
   );
 }
 
+function FailedMenu({ inbox, keepItems }: { inbox: NotificationInbox; keepItems: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(true);
+  return (
+    <NotificationMenu
+      inbox={{
+        ...inbox,
+        ...(!keepItems && failed ? { items: [], unreadCount: 0 } : {}),
+        error: failed ? new Error("Network error") : null,
+        refreshInterval: false,
+        // The fetch on opening fails, and Retry succeeds.
+        onRefresh: () => setFailed(!open),
+      }}
+      onOpenChange={setOpen}
+    />
+  );
+}
+
 export function PanelStates() {
   const { inbox } = useDemoInbox();
   const emptyInbox: NotificationInbox = { ...inbox, items: [], unreadCount: 0 };
-  const [open, setOpen] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   return (
     <div className="flex flex-wrap gap-8">
@@ -121,17 +137,12 @@ export function PanelStates() {
         <NotificationMenu inbox={emptyInbox} />
       </div>
       <div className="flex items-center gap-2">
+        <Text.span>Failed load</Text.span>
+        <FailedMenu inbox={inbox} keepItems={false} />
+      </div>
+      <div className="flex items-center gap-2">
         <Text.span>Failed refresh</Text.span>
-        <NotificationMenu
-          inbox={{
-            ...inbox,
-            error: failed ? new Error("Network error") : null,
-            refreshInterval: false,
-            // The refresh on opening fails, and Retry succeeds.
-            onRefresh: () => setFailed(!open),
-          }}
-          onOpenChange={setOpen}
-        />
+        <FailedMenu inbox={inbox} keepItems />
       </div>
     </div>
   );

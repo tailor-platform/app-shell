@@ -2,7 +2,7 @@
 "@tailor-platform/app-shell": minor
 ---
 
-Add `NotificationMenu`, a header bell with an unread count that opens a panel of the latest notifications. Items have a title and optional inline React content. Choosing one marks it read and can follow a link or run a callback when you supply `itemInteraction`.
+Add `NotificationMenu`, a header bell with an unread count that opens a panel of the latest notifications. Items have a title and optional inline React content. Choosing one marks it read and can follow a link or run a callback when you supply `itemInteraction`. A failed refresh keeps previously loaded notifications visible and explains that they may be out of date.
 
 AppShell doesn't fetch notifications. Write a hook in your app that loads them from your backend and returns a `NotificationInbox`, then pass its result as `inbox`:
 

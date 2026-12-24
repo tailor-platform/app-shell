@@ -25,11 +25,11 @@ Pass it to the `actions` of [`GlobalHeaderLayout.DefaultHeader`](./global-header
 
 <!-- example: basic-usage -->
 
-In an app, one hook usually holds the queries and mutations. Pass what it returns as `inbox`:
+In an app, one hook usually holds the queries and mutations. You write this hook in your app; AppShell doesn't provide one. Pass what it returns as `inbox`:
 
 ```tsx
 function AppLayout() {
-  const inbox = useInbox(); // your hook, see "Connecting a backend"
+  const inbox = useAppInbox(); // your hook, see "Connecting a backend"
 
   return (
     <GlobalHeaderLayout
@@ -138,7 +138,7 @@ import { useState } from "react";
 import { useMutation, useQuery } from "urql";
 import type { NotificationInbox } from "@tailor-platform/app-shell";
 
-export function useInbox(): NotificationInbox {
+export function useAppInbox(): NotificationInbox {
   const [{ data, fetching, error }, refetch] = useQuery({ query: InboxQuery });
   const [, markRead] = useMutation(MarkReadMutation);
   const [, markAllRead] = useMutation(MarkAllReadMutation);

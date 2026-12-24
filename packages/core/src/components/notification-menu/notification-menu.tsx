@@ -32,6 +32,8 @@ type NotificationMenuProps = {
  *
  * @example
  * ```tsx
+ * const inbox = useAppInbox(); // your app's own hook, returning a `NotificationInbox`
+ *
  * <GlobalHeaderLayout.DefaultHeader
  *   actions={[
  *     <NotificationMenu key="notifications" inbox={inbox} viewAllHref="/notifications" />,

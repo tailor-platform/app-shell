@@ -1345,6 +1345,26 @@
         "app-shell-patterns": ["components/line-items.md"]
       }
     },
+    "markdown": {
+      "slug": "markdown",
+      "kind": "code-backed",
+      "outline": "docs-src/components/markdown.docs.outline.md",
+      "output": "docs/components/markdown.md",
+      "examples": "docs-src/components/markdown.docs.examples.tsx",
+      "sources": ["packages/core/src/components/markdown/**"],
+      "claims": [],
+      "symbols": ["Markdown", "MarkdownProps"],
+      "hashes": {
+        "typeSurface": "e8442666ff1071b4",
+        "outline": "d1cbbf69f0eb1e51",
+        "snapshot": null,
+        "outputMd": "85445f92ac227740",
+        "examples": "50eee7410127b928"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/markdown.md"]
+      }
+    },
     "menu": {
       "slug": "menu",
       "kind": "code-backed",

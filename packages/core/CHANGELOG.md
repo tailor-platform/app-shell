@@ -1,5 +1,129 @@
 # @tailor-platform/app-shell
 
+## 1.25.0
+
+### Minor Changes
+
+- 6a25ca3: Add `LineItems` and `useLineItems` for editing a document's rows in place, adding or removing rows, and reordering with drag handles or the keyboard.
+  Use `edit.validate(value, row)` to return a validation message or `null` before LineItems adopts a cell value. A validator that throws or rejects fails save preparation rather than reporting invalid input.
+  Inspect net changes with `getChanges()` or use `commitChanges()` to confirm cell drafts before saving through your own backend.
+  
+  ```tsx
+  import { LineItems, useLineItems } from "@tailor-platform/app-shell";
+  
+  type OrderLine = {
+    id?: string;
+    item: string;
+    quantity: number | null;
+    status: "open" | "fulfilled";
+  };
+  
+  function OrderLines({ rows }: { rows: OrderLine[] }) {
+    const items = useLineItems<OrderLine>({
+      defaultLines: rows,
+      columns: [
+        {
+          accessorKey: "item",
+          label: "Item",
+          edit: { editorType: "text", clearValue: false },
+        },
+        {
+          accessorKey: "quantity",
+          label: "Quantity",
+          type: "number",
+          typeOptions: { maxDecimals: 2 },
+          edit: {
+            editorType: "number",
+            validate: (value) => (value !== null && value < 0 ? "Quantity cannot be negative" : null),
+          },
+        },
+        {
+          accessorKey: "status",
+          label: "Status",
+          type: "badge",
+          typeOptions: { badgeVariantMap: { open: "info", fulfilled: "success" } },
+          edit: {
+            editorType: "combobox",
+            clearValue: false,
+            editorOptions: {
+              options: [
+                { value: "open", label: "Open" },
+                { value: "fulfilled", label: "Fulfilled" },
+              ],
+            },
+          },
+        },
+      ],
+    });
+  
+    return (
+      <LineItems.Root value={items}>
+        <LineItems.Table aria-label="Order lines" />
+      </LineItems.Root>
+    );
+  }
+  ```
+- dda4ad0: Add `DataCard` and `useDataCard` for showing one record's fields and, when you opt in, editing them in place. Describe fields with `DataCardFieldDefinition`: choose a built-in `type` and its `typeOptions`, or supply a custom `render`. Fields take an optional `edit: { editorType, editorOptions, canEdit, validate }` (`text`, `textarea`, `number`, `date`, `combobox`), and both modes share one grid, so nothing moves when editing starts. Fields are laid out with `Grid`: the card's `maxColumns` sets `columns={{ max }}`, and fields take `colSpan`.
+  
+  As in `DataTable`, a `money` field accepts `typeOptions.currency` as a currency code or a record callback. A `link` field requires `typeOptions.href`, a callback that can return `null` or `undefined` to show plain text.
+  
+  `DescriptionCard` now shows `meta.tooltip`, from an info icon next to the label. The setting was already accepted but never shown, so fields that set it gain the icon. Set `tooltip` directly on a `DataCard` field to show the same hint in both view and edit mode.
+  
+  The hook takes the record as `data` and follows it like `DescriptionCard`, so a refetch shows up; while editing it keeps the record that editing started from. It owns the unsaved changes: `isDirty`, `getChanges()`, `commitChanges()`, `isSaveLocked`, `savedData`, `replaceData()`, `finishSave()` and `revert()`. A card shows its record without buttons; `actions` adds your own to the header. For a card that saves itself, give the hook `onSave` and pass `actions={<DataCard.Actions />}` for the standard Edit / Save / Cancel, whose `editable` and `savable` enable Edit and Save; a Save button of your own calls the hook's `save()`. Or leave `onSave` out and let the page commit several cards and line items in one Save.
+  
+  ```tsx
+  import { DataCard, useDataCard, type DataCardFieldDefinition } from "@tailor-platform/app-shell";
+  
+  const details = useDataCard({
+    data: order,
+    fields: [
+      {
+        key: "status",
+        label: "Status",
+        tooltip: "Changes during workflow approval.",
+        type: "badge",
+        typeOptions: { badgeLabelMap: { CONFIRMED: "Confirmed" } },
+      },
+      {
+        key: "shipTo",
+        label: "Ship to",
+        edit: { editorType: "combobox", editorOptions: { options: warehouses, required: true } },
+      },
+    ] satisfies DataCardFieldDefinition<typeof order>[],
+    onSave: saveOrder,
+  });
+  
+  <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />;
+  ```
+- 919b11a: `Input` now connects to `Field.Root` like every other AppShell control. Inside a field it links the label, description and error, takes the field's `disabled` state, and registers its value with `Form` under the field's `name`. An `Input` with its own `name`, such as one from React Hook Form's `register()`, keeps it on the element:
+  
+  ```tsx
+  <Field.Root name="email">
+    <Field.Label>Email</Field.Label>
+    <Input type="email" required />
+    <Field.Error match="valueMissing">Email is required.</Field.Error>
+  </Field.Root>
+  ```
+  
+  Before, an `Input` inside a field silently got none of this. Outside a `Field.Root` nothing changes.
+  
+  `<Field.Control render={<Input />} />` is deprecated. It keeps working with a single control and the same values, and logs a console warning once per mounted `Input`; place `<Input />` directly under `Field.Root` instead. `Input` also gains `onValueChange`.
+  
+  Check apps that render `Input` inside a `Field.Root`: inside a `Form`, constraint attributes such as `required`, `type="email"`, `min` or `max` now block `onFormSubmit` while the value is invalid, even with `noValidate`. Several `Input`s in one `Field.Root` now share one id. See the migrations guide.
+
+### Patch Changes
+
+- dda4ad0: `Combobox` and `Autocomplete` no longer draw long text under their clear and dropdown icons. The input keeps room for the icons it shows, and text that doesn't fit ends in an ellipsis.
+- 983e6c9: Replace the four form patterns in the shipped docs and the `app-shell-patterns` skill with one `forms` pattern (`patterns/forms.md`). It covers choosing a dialog, sheet or page, laying fields out with `Grid columns={{ max }}`, sections, dialog sizes and multi-step flows with `Stepper`. `form/composer` is unchanged. If you link to or cite an old pattern, update it:
+  
+  | Old                                       | New                                                      |
+  | ----------------------------------------- | -------------------------------------------------------- |
+  | `form/modal` (`patterns/form/modal.md`)   | `forms`, "Modal forms" (`patterns/forms.md#modal-forms`) |
+  | `form/single-page`, `form/sectioned`      | `forms`, "Page forms" (`patterns/forms.md#page-forms`)   |
+  | `form/wizard` (`patterns/form/wizard.md`) | `forms`, "Steps" (`patterns/forms.md#steps`)             |
+- 5c1d85c: Docs: added a `concepts/ux-writing` guide on what on-screen text should hold (labels, values, states and actions), with before/after examples. The agent guide (`dist/docs/AGENTS.md`) and the `app-shell-patterns` skill now point to it. Examples whose `description` or placeholder only restated or explained its title now use a value or leave it out.
+- 6a25ca3: Keep malformed numeric drafts visible in DataTable when focus leaves the cell, so users can correct them or press Escape to see the latest data.
+
 ## 1.24.0
 
 ### Minor Changes

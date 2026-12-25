@@ -463,6 +463,9 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.8.0(react@19.2.8)
+      markdown-to-jsx:
+        specifier: 9.12.0
+        version: 9.12.0(react@19.2.8)
       openai:
         specifier: 6.45.0
         version: 6.45.0(ws@8.23.1)(zod@4.6.7)
@@ -4363,6 +4366,24 @@ packages:
 
   markdown-table@3.0.4:
     resolution: {integrity: sha512-wiYz4+JrLyb/DqW2hkFJxP7Vd7JuTDm77fvbM8VfEQdmSMqcImWeeRbHwZjBjIFki/VaMK2BhFi7oUUZeM5bqw==}
+
+  markdown-to-jsx@9.12.0:
+    resolution: {integrity: sha512-upUECuzdP44guR5v3Nbz8/i8Tbi5yWISIE+5QPJ2g5MM/Fa2xVUr3dAHLIOEhm/wQOlrUmRoelJbS10K0nLnyQ==}
+    engines: {node: '>= 18'}
+    peerDependencies:
+      react: '>= 16.0.0'
+      react-native: '*'
+      solid-js: '>=1.0.0'
+      vue: '>=3.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-native:
+        optional: true
+      solid-js:
+        optional: true
+      vue:
+        optional: true
 
   mdast-util-find-and-replace@3.0.2:
     resolution: {integrity: sha512-Tmd1Vg/m3Xz43afeNxDIhWRtFZgM2VLyaf4vSTYwudTyeuTneoL3qtWMA5jeLyz/O1vDJmmV4QuScFCA2tBPwg==}
@@ -8731,6 +8752,10 @@ snapshots:
       semver: 7.8.6
 
   markdown-table@3.0.4: {}
+
+  markdown-to-jsx@9.12.0(react@19.2.8):
+    optionalDependencies:
+      react: 19.2.8
 
   mdast-util-find-and-replace@3.0.2:
     dependencies:

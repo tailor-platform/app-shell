@@ -1345,6 +1345,31 @@
         "app-shell-patterns": ["components/line-items.md"]
       }
     },
+    "markdown": {
+      "slug": "markdown",
+      "kind": "code-backed",
+      "outline": "docs-src/components/markdown-renderer.docs.outline.md",
+      "output": "docs/components/markdown.md",
+      "examples": "docs-src/components/markdown-renderer.docs.examples.tsx",
+      "sources": ["packages/core/src/components/markdown-renderer/**"],
+      "claims": [],
+      "symbols": [
+        "MarkdownRenderer",
+        "MarkdownRendererProps",
+        "UseMarkdownRendererOptions",
+        "useMarkdownRenderer"
+      ],
+      "hashes": {
+        "typeSurface": "f118a1e4a360b811",
+        "outline": "1caf8d75a3323b02",
+        "snapshot": null,
+        "outputMd": "c9d6c42ce45add57",
+        "examples": "d572ea0cdb73f6eb"
+      },
+      "skillReferences": {
+        "app-shell-patterns": ["components/markdown.md"]
+      }
+    },
     "menu": {
       "slug": "menu",
       "kind": "code-backed",

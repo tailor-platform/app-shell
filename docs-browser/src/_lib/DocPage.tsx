@@ -384,7 +384,14 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
 
     pre: ({ node }: ExtraProps) => {
       const { code, lang } = codeFence(node);
-      return <CodeBlock code={code} lang={lang} className="my-4" />;
+      return (
+        <div className="relative my-4">
+          <CodeBlock code={code} lang={lang} className="pr-14" />
+          <div className="absolute top-2 right-2 rounded-md bg-muted">
+            <CopyButton label="Copy code" text={code} />
+          </div>
+        </div>
+      );
     },
     code: ({ node, className, ...props }: ComponentProps<"code"> & ExtraProps) => (
       <code

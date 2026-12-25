@@ -241,9 +241,10 @@ render to gate its submit.
   of its own and no `useState`. Mirroring field values into React state is the most common
   mistake. The exception is a value the component reads _during render_ (a submit gate, a
   dependent placeholder, a live count).
-- **`Field.Control` is already a styled input.** Every other control (`Select`, `Combobox`,
-  `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`) goes directly under
-  `Field.Root`, not in `Field.Control`'s `render`.
+- **Every control goes directly under `Field.Root`**: `Input`, `Select`, `Combobox`,
+  `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`. Never pass one to
+  `Field.Control`'s `render`: `render={<Input />}` is deprecated, and a select or picker gets a
+  second frame around it.
 - **Object items need `itemToStringValue`.** Items shaped `{ value, label }` submit `value`; any
   other object submits as JSON unless you supply it.
 - **Server errors go through `Form`'s `errors` prop**, keyed by field `name`, not a toast or a
@@ -264,6 +265,7 @@ render to gate its submit.
 - Errors in a banner or toast instead of under the field
 - Holding a `Select` or `Combobox` value in `useState` just to submit it
 - Wrapping a `Select` or `Combobox` in `Field.Control` (`render={<Select />}`) — a double frame
+- Wrapping `Input` in `Field.Control` (`render={<Input />}`) — deprecated; `Input` goes directly under `Field.Root`
 - A third level of modal, or a form inside the form modal
 - Steps inside a dialog
 - One `<Form>` around every step with the inactive steps hidden — hidden required fields block submit

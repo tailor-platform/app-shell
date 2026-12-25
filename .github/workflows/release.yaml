@@ -71,7 +71,7 @@ jobs:
     permissions:
       contents: read
     environment:
-      name: preview
+      name: prod
       url: ${{ steps.host.outputs.docs_url }}
     steps:
       - name: Check out the deployment action

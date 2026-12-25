@@ -41,6 +41,10 @@ Be skeptical when a composite field control invents a parallel API unless the un
 
 Every control that draws its own frame and connects to `Field.Root` by itself — composite or a thin Base UI wrapper — gets an entry in `selfWiredControls` in `components/field/field.tsx`, including compound members such as `.Async`. `Field.Control` uses that list to warn when the control is passed to its `render` prop, which draws a double frame. A control missing from the list fails silently: no warning, the same double frame.
 
+### Use `UnwiredInput` for a component's own inputs
+
+`Input` connects to the nearest `Field.Root`. A component that renders an input as part of itself — a search box, a filter or cell editor, the input inside a Base UI `Autocomplete` or `Combobox` part — uses `UnwiredInput` from `components/input/unwired-input.tsx` instead, so it never takes over a field the component is placed in. An `Input` here passes type-check and only fails when a consumer puts the component inside a `Field.Root`.
+
 ### One semantic value across all input paths
 
 Check whether these paths still converge on the same meaning when they exist:

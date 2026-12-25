@@ -7,6 +7,7 @@ import {
   selectionInTreeColumn,
 } from "./context";
 import { buildColumnKeys, computePinLayout } from "./column-layout";
+import { StatusContent } from "@/components/internals/status-content";
 import { DataTableLoaderRows, DataTableStatusRow } from "./status-rows";
 import { DataTableRows } from "./rows";
 import { useDataTableT } from "./i18n";
@@ -97,31 +98,24 @@ function DataTableBody({
   }
 
   if (error) {
-    const content =
-      errorContent === undefined ? `${t("errorPrefix")} ${error.message}` : errorContent;
     return (
       <Table.Body {...tableBodyProps}>
         <DataTableStatusRow totalColSpan={totalColSpan} state="error">
-          {typeof content === "string" ? (
-            <span className="astw:text-danger-text">{content}</span>
-          ) : (
-            content
-          )}
+          <StatusContent
+            content={errorContent}
+            fallback={`${t("errorPrefix")} ${error.message}`}
+            tone="danger"
+          />
         </DataTableStatusRow>
       </Table.Body>
     );
   }
 
   if (!rows || rows.length === 0) {
-    const content = emptyContent === undefined ? t("noData") : emptyContent;
     return (
       <Table.Body {...tableBodyProps}>
         <DataTableStatusRow totalColSpan={totalColSpan} state="empty">
-          {typeof content === "string" ? (
-            <span className="astw:text-muted-foreground">{content}</span>
-          ) : (
-            content
-          )}
+          <StatusContent content={emptyContent} fallback={t("noData")} />
         </DataTableStatusRow>
       </Table.Body>
     );

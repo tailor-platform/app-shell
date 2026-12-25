@@ -72,7 +72,7 @@ function Frame({
       {label && <div className="px-1 pb-1 text-xs font-medium text-foreground">{label}</div>}
       <div
         ref={box}
-        className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-(--primitive-gray-400) bg-card shadow-sm"
+        className="relative min-h-0 flex-1 overflow-hidden rounded-lg border border-(--primitive-gray-300) bg-card shadow-sm"
       >
         <iframe
           ref={frame}
@@ -116,7 +116,7 @@ export function PreviewHost({
   const [srcDoc] = useState(() => previewDocument(entryUrl));
   const both = view === "both";
   return (
-    <div className="flex min-h-0 flex-1 gap-4 bg-(--primitive-gray-200) p-4">
+    <div className="flex min-h-0 flex-1 gap-4 bg-(--primitive-gray-100) p-4">
       <Frame
         key="first"
         {...props}

@@ -231,7 +231,7 @@ function renderCss(faces) {
 
   return `/*
  * Japanese font faces for @tailor-platform/app-shell, included in
- * \`@tailor-platform/app-shell/styles\` via globals.css.
+ * \`@tailor-platform/app-shell/styles\` via the public app-shell.css entrypoint.
  *
  * System Japanese fonts do not ship a 500 weight (Yu Gothic UI on Windows has
  * Light/Semilight/Regular/Semibold/Bold), so CSS weight matching resolves

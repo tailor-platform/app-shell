@@ -372,7 +372,7 @@ function MarkdownRenderer({ value: { content, headings }, className }: MarkdownR
             <Text.h2
               id={tocTitleId}
               variant="label-md"
-              className="astw:mb-2 astw:px-2 astw:font-semibold astw:text-muted-foreground"
+              className="astw:mb-2 astw:font-semibold astw:text-muted-foreground"
             >
               {t("tableOfContents")}
             </Text.h2>

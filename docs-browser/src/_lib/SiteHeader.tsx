@@ -7,6 +7,7 @@ import { repository, version } from "@tailor-platform/app-shell/package.json";
 import logo from "../assets/logo.svg";
 import type { deploymentBadge } from "../deployment";
 import { sections } from "../sections";
+import { STUDIO_PATH } from "../theme-studio/paths";
 
 type Section = (typeof sections)[number];
 type Badge = ReturnType<typeof deploymentBadge>;
@@ -62,6 +63,10 @@ function MobileMenu({ active }: { active: Section | null }) {
               {section.label}
             </Link>
           ))}
+          {/* The studio is a separate HTML document, so it takes a plain link. */}
+          <a href={STUDIO_PATH} className={`${row} text-foreground/80`}>
+            Theme Studio
+          </a>
           <a
             href="https://docs.tailor.tech"
             target="_blank"
@@ -191,6 +196,9 @@ export function SiteHeader({
               </Link>
             );
           })}
+          <a href={STUDIO_PATH} className={`${ITEM} text-foreground/80`}>
+            Theme Studio
+          </a>
           <a
             href="https://docs.tailor.tech"
             target="_blank"

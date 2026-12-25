@@ -1,0 +1,4 @@
+/* One stylesheet for both HTML entries. AppShell's stylesheet embeds its fonts
+   (about 7 MB), so each entry importing it separately would download it twice. */
+@import "tailwindcss";
+@import "@tailor-platform/app-shell/styles";

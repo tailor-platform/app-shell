@@ -11,16 +11,21 @@ export type Locks = Record<LockKey, boolean>;
 type Rng = () => number;
 type Range = readonly [min: number, max: number];
 
+type BrandKind = { lightness: Range; chroma: Range };
+
+/** Yellow, mint, sky. */
+const BRIGHT: BrandKind = { lightness: [0.74, 0.88], chroma: [0.09, 0.18] };
+
 /**
  * Kinds of brand colour, as OKLCH lightness and chroma. One wide range would mostly give colours from
  * its middle, so a kind is picked first and the colour comes from inside it.
  */
-const BRAND_KINDS: readonly { lightness: Range; chroma: Range }[] = [
+const BRAND_KINDS: readonly BrandKind[] = [
   { lightness: [0.5, 0.68], chroma: [0.17, 0.27] }, // vivid
   { lightness: [0.45, 0.72], chroma: [0.1, 0.17] }, // medium
   { lightness: [0.42, 0.62], chroma: [0.035, 0.08] }, // muted
   { lightness: [0.3, 0.44], chroma: [0.08, 0.18] }, // deep: navy, forest, burgundy
-  { lightness: [0.74, 0.88], chroma: [0.09, 0.18] }, // bright: yellow, mint, sky
+  BRIGHT,
   { lightness: [0.2, 0.32], chroma: [0, 0.03] }, // ink: close to black
 ];
 
@@ -65,6 +70,9 @@ export function randomize(input: ThemeInput, locks: Locks, random: Rng = Math.ra
     next.brand = hex(between(kind.lightness), between(kind.chroma), hue);
     // A bright colour is too light for a fill on a white card, and an ink one too dark on a dark card.
     next.solid = { light: "contrast", dark: "contrast" };
+    // Black on a mid-tone fill passes 4.5:1 but is hard to read, so the fill is darkened for white text.
+    // A bright colour would lose its character that way, and dark text reads better on it.
+    next.onSolid = kind === BRIGHT ? "auto" : "white";
   }
 
   if (!locks.neutral) {

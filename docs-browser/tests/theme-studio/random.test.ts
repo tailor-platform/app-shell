@@ -57,6 +57,22 @@ test("random themes keep the contrast rules", () => {
   }
 });
 
+test("the primary Button has white text unless the brand colour is bright", () => {
+  for (const input of run(150)) {
+    const lightness = new Color(input.brand).to("oklch").coords[0];
+    if (lightness > 0.73) continue;
+    const theme = buildTheme(input);
+    for (const mode of MODES) {
+      const color = (token: TokenName) => resolveRef(theme, mode, theme.assign[mode][token]);
+      const label = `${mode} ${input.brand}`;
+      assert.equal(color("primary-foreground").toLowerCase(), "#ffffff", label);
+      // WCAG rates black on a mid tone higher than it reads. APCA does not: 60 is its floor for a label.
+      const lc = new Color(color("primary")).contrast(new Color("#ffffff"), "APCA");
+      assert.ok(Math.abs(lc) >= 60, label);
+    }
+  }
+});
+
 test("random brand colours reach from near black to bright, and from gray to vivid", () => {
   const colours = run(300).map((input) => new Color(input.brand).to("oklch").coords);
   const lightness = colours.map(([l]) => l);
@@ -68,7 +84,7 @@ test("random brand colours reach from near black to bright, and from gray to viv
 test("a lock keeps its group", () => {
   const before = DEFAULT_INPUT;
   const kept = {
-    brand: ["brand", "solid"],
+    brand: ["brand", "solid", "onSolid"],
     neutral: ["neutral", "neutralTint"],
     surfaces: ["surfaces", "borderStrength", "sidebarStyle"],
     style: ["tint", "shell", "radius", "chart", "chartSeeds"],

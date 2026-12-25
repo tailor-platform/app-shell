@@ -10,7 +10,7 @@ function Suggestions({ className, children, ...props }: SuggestionsProps) {
   return (
     <div
       data-slot="ai-chat-suggestions"
-      className={cn("astw:flex astw:flex-wrap astw:items-start astw:gap-1.5", className)}
+      className={cn("astw:flex astw:flex-wrap astw:items-start astw:gap-2", className)}
       {...props}
     >
       {children}

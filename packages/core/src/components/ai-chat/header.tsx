@@ -40,7 +40,7 @@ function Header({ title, icon, actions, className }: AIChatHeaderProps) {
         {title == null ? null : <span className="astw:truncate">{title}</span>}
       </Text.div>
       {actions == null ? null : (
-        <div className="astw:flex astw:shrink-0 astw:items-center astw:gap-0.5">{actions}</div>
+        <div className="astw:flex astw:shrink-0 astw:items-center astw:gap-1">{actions}</div>
       )}
     </div>
   );

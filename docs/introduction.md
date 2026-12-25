@@ -44,5 +44,5 @@ For a deeper look at the tradeoffs and principles behind these choices, see [Des
 
 ## Hosted References
 
-- **[UI Catalogue](https://ui.tailor.tech)** — Every component rendered live, plus full-page samples, composite UI patterns, and routing recipes with copyable source
+- **[AppShell docs](https://ui.tailor.tech)** — Guides and API reference with every component, UI pattern and page template rendered live, with copyable source
 - **[Theme Generator](https://theme.tailor.tech/playground)** — Pick a primary color and export a matching AppShell palette CSS file

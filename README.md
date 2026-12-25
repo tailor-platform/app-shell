@@ -34,10 +34,10 @@ For users building applications with AppShell, see the detailed guides in `docs/
 
 Hosted references, no checkout required:
 
-| Site                                                    | Description                                                                            |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [UI Catalogue](https://ui.tailor.tech)                  | Live component previews, full-page samples, composite UI patterns, and routing recipes |
-| [Theme Generator](https://theme.tailor.tech/playground) | Generate an AppShell palette CSS file from a primary color                             |
+| Site                                                    | Description                                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [AppShell docs](https://ui.tailor.tech)                 | Guides and API reference with every component, UI pattern and page template rendered live |
+| [Theme Generator](https://theme.tailor.tech/playground) | Generate an AppShell palette CSS file from a primary color                                |
 
 ## Development
 

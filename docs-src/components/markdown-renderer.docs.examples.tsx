@@ -12,15 +12,33 @@ export function BasicUsage() {
 
 The **new export** includes all visible columns.
 
+### What changed
+
+Hidden columns are omitted from the exported file.
+
 > [!NOTE]
 > Existing exports are not changed.
 
-## Available formats
+### Available formats
 
 | Format | Available |
 | --- | ---: |
 | CSV | Yes |
-| JSON | No |`,
+| JSON | No |
+
+#### CSV encoding
+
+CSV files use UTF-8.
+
+## Getting started
+
+### Run an export
+
+Open the report and select **Export**.
+
+### Verify the file
+
+Check that the exported headers match the visible columns.`,
   });
   return <MarkdownRenderer value={value} />;
 }

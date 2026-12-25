@@ -11,7 +11,7 @@ sources:
 
 Use `useMarkdownRenderer` to prepare a Markdown document, then pass its result to `MarkdownRenderer`. The hook owns the source, heading IDs, and rendering rules. The component owns the layout and accepts `className` on its outer container. Neither requires a router or AppShell provider.
 
-The table of contents sits above the document in narrow containers and on the right in wide containers. It links to top-level headings and is omitted when there are none. Headings preserve their level and use [`Text`](./text.md); tables use [`Table`](./table.md). The renderer displays block content, so do not place it inside a paragraph.
+The table of contents sits above the document in narrow containers and on the right in wide containers. It links to top-level headings and is omitted when there are none. Its title follows the AppShell locale and falls back to English outside AppShell. Headings preserve their level and use [`Text`](./text.md); tables use [`Table`](./table.md). The renderer displays block content, so do not place it inside a paragraph.
 
 ## Basic usage
 

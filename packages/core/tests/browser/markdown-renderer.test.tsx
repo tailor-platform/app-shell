@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MarkdownRenderer, useMarkdownRenderer } from "@tailor-platform/app-shell";
 import { expect, it } from "vitest";
 
@@ -19,8 +19,25 @@ it.each([360, 880])("places the table of contents in the default layout at %ipx"
     expect(nav.bottom).toBeLessThan(content.top);
   } else {
     expect(nav.left).toBeGreaterThan(content.right);
-    expect(nav.top).toBeCloseTo(content.top);
+    expect(getComputedStyle(screen.getByRole("navigation")).position).toBe("sticky");
   }
+});
+
+it("indents heading links and wraps long labels in the table of contents", () => {
+  render(
+    <Document
+      source={`## Overview\n\n### ${"Long heading ".repeat(8)}\n\n#### Detail`}
+      width={360}
+    />,
+  );
+  const nav = within(screen.getByRole("navigation", { name: "Table of Contents" }));
+  const [overview, nested, detail] = nav.getAllByRole("link");
+  expect(
+    [overview, nested, detail].map((link) => getComputedStyle(link).paddingInlineStart),
+  ).toEqual(["8px", "20px", "32px"]);
+  expect(nested.getBoundingClientRect().height).toBeGreaterThan(
+    overview.getBoundingClientRect().height,
+  );
 });
 
 it("scrolls wide tables and code locally, including inside callouts", () => {

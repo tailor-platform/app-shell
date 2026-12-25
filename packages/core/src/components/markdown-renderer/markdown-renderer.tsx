@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useId,
   useMemo,
   type ComponentPropsWithoutRef,
   type ComponentType,
@@ -7,8 +8,10 @@ import {
 } from "react";
 import { astToJSX, parser, RuleType, slugify, type MarkdownToJSX } from "markdown-to-jsx/react";
 
+import { defineI18nLabels } from "@/hooks/i18n";
 import { cn } from "@/lib/utils";
 import { Alert, type AlertProps } from "../alert";
+import { ItemList } from "../item-list";
 import { Table } from "../table";
 import { Text } from "../text";
 
@@ -325,8 +328,15 @@ function useMarkdownRenderer({
   return { content, headings };
 }
 
+const { useT: useMarkdownRendererT } = defineI18nLabels({
+  en: { tableOfContents: "Table of Contents" },
+  ja: { tableOfContents: "目次" },
+});
+
 /** Render the prepared Markdown with a right-hand table of contents on wider containers. */
 function MarkdownRenderer({ value: { content, headings }, className }: MarkdownRendererProps) {
+  const t = useMarkdownRendererT();
+  const tocTitleId = useId();
   const shallowest = headings.reduce((level, heading) => Math.min(level, heading.level), 6);
 
   return (
@@ -334,27 +344,34 @@ function MarkdownRenderer({ value: { content, headings }, className }: MarkdownR
       <div
         className={cn(
           headings.length > 0 &&
-            "astw:grid astw:min-w-0 astw:gap-6 astw:@min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(12rem,19rem)]",
+            "astw:grid astw:min-w-0 astw:gap-6 astw:@min-[48rem]:grid-cols-[minmax(0,1fr)_19rem] astw:@min-[48rem]:gap-x-12",
         )}
       >
         {headings.length > 0 && (
           <nav
-            aria-label="Table of contents"
+            aria-labelledby={tocTitleId}
             data-slot="markdown-toc"
-            className="astw:min-w-0 astw:max-h-48 astw:self-start astw:overflow-y-auto astw:@min-[48rem]:sticky astw:@min-[48rem]:top-0 astw:@min-[48rem]:order-last astw:@min-[48rem]:max-h-dvh"
+            className="astw:min-w-0 astw:self-start astw:@min-[48rem]:sticky astw:@min-[48rem]:top-9 astw:@min-[48rem]:order-last"
           >
-            <ol className="astw:space-y-1 astw:text-body-sm">
+            <Text.h2
+              id={tocTitleId}
+              variant="label-md"
+              className="astw:mb-2 astw:px-2 astw:font-semibold astw:text-muted-foreground"
+            >
+              {t("tableOfContents")}
+            </Text.h2>
+            <ItemList.Root className="astw:max-h-48 astw:overflow-y-auto astw:p-1 astw:@min-[48rem]:max-h-[calc(100svh-var(--appshell-topbar-h,0px)-5rem)]">
               {headings.map(({ id, label, level }) => (
-                <li key={id} style={{ paddingInlineStart: `${(level - shallowest) * 0.75}rem` }}>
-                  <a
-                    className="astw:wrap-anywhere astw:underline astw:underline-offset-2"
-                    href={`#${encodeURIComponent(id)}`}
-                  >
-                    {label}
-                  </a>
-                </li>
+                <ItemList.Item
+                  key={id}
+                  render={<a aria-label={label} href={`#${encodeURIComponent(id)}`} />}
+                  className="astw:min-h-8 astw:h-auto! astw:py-1.5! astw:[&_[data-slot=item-list-label]]:whitespace-normal! astw:[&_[data-slot=item-list-label]]:wrap-anywhere"
+                  style={{ paddingInlineStart: `${0.5 + (level - shallowest) * 0.75}rem` }}
+                >
+                  {label}
+                </ItemList.Item>
               ))}
-            </ol>
+            </ItemList.Root>
           </nav>
         )}
         <div

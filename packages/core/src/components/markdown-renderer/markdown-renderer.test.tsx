@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import { AppShellConfigContext, buildConfigurations } from "@/contexts/appshell-context";
 import { MarkdownRenderer, useMarkdownRenderer, type UseMarkdownRendererOptions } from ".";
 
 // The component deliberately does not require a router or AppShell provider.
@@ -26,7 +27,9 @@ describe("MarkdownRenderer", () => {
     );
     expect(container.firstElementChild?.getAttribute("data-slot")).toBe("markdown-renderer");
     expect(container.firstElementChild?.classList.contains("release-notes")).toBe(true);
-    expect(screen.getByRole("heading", { level: 2 }).getAttribute("data-slot")).toBe("text");
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Updates" }).getAttribute("data-slot"),
+    ).toBe("text");
     expect(screen.getByText("both").tagName).toBe("STRONG");
     expect(container.querySelectorAll("[data-slot=markdown-content] ul")).toHaveLength(2);
     const table = screen.getByRole("table");
@@ -44,7 +47,7 @@ describe("MarkdownRenderer", () => {
       </Document>,
     );
     const links = within(
-      screen.getByRole("navigation", { name: "Table of contents" }),
+      screen.getByRole("navigation", { name: "Table of Contents" }),
     ).getAllByRole("link");
     expect(links.map((link) => link.textContent)).toEqual(["使い方", "使い方", "使い方-1"]);
     expect(links.map((link) => decodeURIComponent(link.getAttribute("href")!.slice(1)))).toEqual([
@@ -56,6 +59,19 @@ describe("MarkdownRenderer", () => {
       const id = decodeURIComponent(link.getAttribute("href")!.slice(1));
       expect(document.getElementById(id)?.textContent).toBe(link.textContent);
     }
+  });
+
+  it("uses the translated title to label the table of contents", () => {
+    render(
+      <AppShellConfigContext.Provider
+        value={{ configurations: buildConfigurations({ modules: [], locale: "ja-JP" }) }}
+      >
+        <Document>{"## 概要"}</Document>
+      </AppShellConfigContext.Provider>,
+    );
+    const nav = within(screen.getByRole("navigation", { name: "目次" }));
+    expect(nav.getByRole("heading", { name: "目次" })).toBeDefined();
+    expect(nav.getByRole("link", { name: "概要" })).toBeDefined();
   });
 
   it("keeps a heading's anchor distinct from a footnote's anchor", () => {

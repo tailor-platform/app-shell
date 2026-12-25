@@ -1361,10 +1361,10 @@
       ],
       "hashes": {
         "typeSurface": "f118a1e4a360b811",
-        "outline": "e3ff623b6cf052a7",
+        "outline": "809aace0cdaf8656",
         "snapshot": null,
-        "outputMd": "3d846bb97b9874d2",
-        "examples": "1c3eacf94306721f"
+        "outputMd": "4296985a2595347f",
+        "examples": "edb8deae8a6515a4"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/markdown.md"]

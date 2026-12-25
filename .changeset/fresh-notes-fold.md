@@ -2,10 +2,13 @@
 "@tailor-platform/app-shell": minor
 ---
 
-Add `Markdown` to display Markdown with AppShell typography and tables. Use `components` to replace supported elements and `directives` to render named blocks such as `[!NOTE]`.
+Add `MarkdownRenderer` and `useMarkdownRenderer` for themed Markdown display with a responsive table of contents. Customize rendering and named blocks through the hook while keeping layout styling on the component.
 
 ```tsx
-import { Markdown } from "@tailor-platform/app-shell";
+import { MarkdownRenderer, useMarkdownRenderer } from "@tailor-platform/app-shell";
 
-<Markdown>{"## Release notes\n\n> [!NOTE]\n> Review the changes before upgrading."}</Markdown>;
+function ReleaseNotes({ source }: { source: string }) {
+  const value = useMarkdownRenderer({ source });
+  return <MarkdownRenderer value={value} />;
+}
 ```

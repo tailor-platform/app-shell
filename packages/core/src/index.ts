@@ -188,7 +188,12 @@ export {
 } from "./components/tree";
 export { TreePicker, type TreePickerProps } from "./components/tree-picker";
 export { DescriptionCard, type DescriptionCardProps } from "./components/description-card";
-export { Markdown, type MarkdownProps } from "./components/markdown";
+export {
+  MarkdownRenderer,
+  useMarkdownRenderer,
+  type MarkdownRendererProps,
+  type UseMarkdownRendererOptions,
+} from "./components/markdown-renderer";
 export {
   DataCard,
   useDataCard,

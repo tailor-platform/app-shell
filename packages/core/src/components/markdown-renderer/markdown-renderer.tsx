@@ -1,0 +1,376 @@
+import {
+  Fragment,
+  useMemo,
+  type ComponentPropsWithoutRef,
+  type ComponentType,
+  type ReactNode,
+} from "react";
+import { astToJSX, parser, RuleType, slugify, type MarkdownToJSX } from "markdown-to-jsx/react";
+
+import { cn } from "@/lib/utils";
+import { Alert, type AlertProps } from "../alert";
+import { Table } from "../table";
+import { Text } from "../text";
+
+type MarkdownTag =
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "p"
+  | "blockquote"
+  | "ul"
+  | "ol"
+  | "li"
+  | "pre"
+  | "code"
+  | "table";
+
+type Overrides = NonNullable<MarkdownToJSX.Options["overrides"]>;
+
+const defaultComponents = {
+  h1: Text.h1,
+  h2: Text.h2,
+  h3: Text.h3,
+  h4: Text.h4,
+  h5: Text.h5,
+  h6: Text.h6,
+  p: { component: Text.p, props: { variant: "body-md-relaxed" } },
+  blockquote: { props: { className: "astw:border-s-2 astw:border-border astw:ps-4" } },
+  ul: { props: { className: "astw:list-disc astw:ps-6" } },
+  ol: { props: { className: "astw:list-decimal astw:ps-6" } },
+  li: "li",
+  pre: MarkdownPre,
+  code: MarkdownCode,
+  table: Table.Root,
+} satisfies Record<MarkdownTag, Overrides[string]>;
+
+type LinkProps = { href: string; title?: string; children: ReactNode };
+type CodeBlockProps = { code: string; lang?: string };
+type Directive =
+  | ComponentType<{ children: ReactNode }>
+  | { mode: "text"; component: ComponentType<{ text: string }> };
+
+type UseMarkdownRendererOptions = {
+  /** The complete Markdown source. */
+  source: string;
+  /** Generates the base ID from the visible heading label. Duplicate IDs get numeric suffixes. */
+  getHeadingSlug?: (label: string) => string;
+  /** Rendering replacements. Links receive an allowed destination and code blocks receive no metadata attributes. */
+  components?: { [Tag in MarkdownTag]?: ComponentType<ComponentPropsWithoutRef<Tag>> } & {
+    a?: ComponentType<LinkProps>;
+    codeBlock?: ComponentType<CodeBlockProps>;
+  };
+  /** Components for `[!NAME]` blocks, keyed by lowercase name. Use text mode for a plain one-line value. */
+  directives?: Readonly<Record<string, Directive>>;
+};
+
+type Heading = { id: string; label: string; level: number };
+type MarkdownRendererValue = { content: ReactNode; headings: readonly Heading[] };
+
+type MarkdownRendererProps = {
+  /** Parsed and rendered content returned by useMarkdownRenderer. */
+  value: MarkdownRendererValue;
+  /** Additional classes on the renderer's outer container. */
+  className?: string;
+};
+
+const parseOptions = {
+  forceBlock: true,
+  disableParsingRawHTML: true,
+  ignoreHTMLBlocks: true,
+  disableFrontmatter: true,
+};
+
+function defaultHeadingSlug(label: string) {
+  return label
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, "")
+    .replace(/ /g, "-");
+}
+
+function inlineText(node: MarkdownToJSX.ASTNode): string {
+  if (node.type === RuleType.image) return node.alt ?? "";
+  if (node.type === RuleType.breakLine) return " ";
+  if ("text" in node && typeof node.text === "string") return node.text;
+  return "children" in node && node.children ? node.children.map(inlineText).join("") : "";
+}
+
+function prepareDocument(source: string, getHeadingSlug: (label: string) => string) {
+  const ast = parser(source, parseOptions);
+  const headings: Heading[] = [];
+  const ids = new Set<string>();
+  const nextSuffix = new Map<string, number>();
+  const [references] = ast;
+  // The parser renders footnotes using its default slugger, independent of our heading IDs.
+  if (references?.type === RuleType.refCollection) {
+    for (const key of Object.keys(references.refs)) {
+      if (key.startsWith("^")) ids.add(slugify(key.slice(1)));
+    }
+  }
+
+  function visit(nodes: MarkdownToJSX.ASTNode[], topLevel: boolean) {
+    for (const node of nodes) {
+      switch (node.type) {
+        case RuleType.heading: {
+          const label = node.children.map(inlineText).join("").replace(/\s+/g, " ").trim();
+          if (!label) break;
+          const base = getHeadingSlug(label) || "section";
+          let id = base;
+          let suffix = nextSuffix.get(base) ?? 1;
+          while (ids.has(id)) id = `${base}-${suffix++}`;
+          ids.add(id);
+          nextSuffix.set(base, suffix);
+          node.id = id;
+          if (topLevel) headings.push({ id, label, level: node.level });
+          break;
+        }
+        case RuleType.blockQuote:
+          visit(node.children, false);
+          break;
+        case RuleType.orderedList:
+        case RuleType.unorderedList:
+          for (const item of node.items) visit(item, false);
+          break;
+      }
+    }
+  }
+
+  visit(ast, true);
+  return { ast, headings };
+}
+
+const alertVariants = new Map<string, NonNullable<AlertProps["variant"]>>([
+  ["note", "info"],
+  ["tip", "success"],
+  ["important", "info"],
+  ["warning", "warning"],
+  ["caution", "error"],
+]);
+
+// Restrict destinations after markdown-to-jsx's built-in URL sanitizer has run.
+function allowedHref(value: string | undefined): string | null {
+  const href = value?.trim();
+  // Browsers can strip control characters and treat backslashes as path separators.
+  if (!href || /[\\\p{Cc}]/u.test(href) || href.startsWith("//")) return null;
+  if (/^(https?:\/\/|mailto:)/i.test(href)) return URL.canParse(href) ? href : null;
+  return /^[a-z][a-z\d+.-]*:/i.test(href) ? null : href;
+}
+
+function DefaultLink({ href, children, title }: LinkProps) {
+  return (
+    <a href={href} title={title} className="astw:underline astw:underline-offset-2">
+      {children}
+    </a>
+  );
+}
+
+function directiveText(nodes: MarkdownToJSX.ASTNode[]): string | undefined {
+  const [paragraph] = nodes;
+  if (nodes.length !== 1 || paragraph?.type !== RuleType.paragraph) return;
+  const textNodes = paragraph.children.filter((node) => node.type === RuleType.text);
+  if (textNodes.length !== paragraph.children.length) return;
+  const text = textNodes
+    .map((node) => node.text)
+    .join("")
+    .trim();
+  return text && !/[\r\n]/.test(text) ? text : undefined;
+}
+
+function MarkdownImageAlt({ alt }: ComponentPropsWithoutRef<"img">) {
+  return alt ?? null;
+}
+
+function MarkdownTask({ checked }: ComponentPropsWithoutRef<"input">) {
+  return <input type="checkbox" checked={checked ?? false} disabled />;
+}
+
+function MarkdownPre({ children }: ComponentPropsWithoutRef<"pre">) {
+  return (
+    <pre className="astw:max-w-full astw:overflow-x-auto astw:rounded-md astw:bg-muted astw:p-3">
+      {children}
+    </pre>
+  );
+}
+
+function MarkdownCode({ className, children }: ComponentPropsWithoutRef<"code">) {
+  return (
+    <code
+      className={cn(
+        "astw:font-mono astw:text-code-sm astw:[:not(pre)>&]:rounded astw:[:not(pre)>&]:bg-muted astw:[:not(pre)>&]:px-1 astw:[:not(pre)>&]:py-0.5",
+        className,
+      )}
+    >
+      {children}
+    </code>
+  );
+}
+
+type StrategyOptions = Pick<UseMarkdownRendererOptions, "components" | "directives">;
+type RuleNode<Type extends RuleType> = MarkdownToJSX.ASTNode & { type: Type };
+type RenderStrategy<Type extends RuleType> = (
+  node: RuleNode<Type>,
+  renderChildren: MarkdownToJSX.ASTRender,
+  state: MarkdownToJSX.State,
+  options: StrategyOptions,
+) => ReactNode;
+
+const renderStrategies: { [Type in RuleType]?: RenderStrategy<Type> } = {
+  [RuleType.link](node, renderChildren, state, { components }) {
+    const href = allowedHref(node.target ?? undefined);
+    const children = renderChildren(node.children, state);
+    if (!href) return <Fragment key={state.key}>{children}</Fragment>;
+    const Link = components?.a ?? DefaultLink;
+    return (
+      <Link key={state.key} href={href} title={node.title}>
+        {children}
+      </Link>
+    );
+  },
+  [RuleType.codeBlock](node, _renderChildren, { key }, { components }) {
+    // Fence info can contain HTML attributes even when raw HTML is disabled.
+    const lang = node.lang && /^[\w+#.-]+$/.test(node.lang) ? node.lang : undefined;
+    const CodeBlock = components?.codeBlock;
+    if (CodeBlock) return <CodeBlock key={key} code={node.text} lang={lang} />;
+    const Pre = components?.pre ?? MarkdownPre;
+    const Code = components?.code ?? MarkdownCode;
+    return (
+      <Pre key={key}>
+        <Code className={lang ? `language-${lang}` : undefined}>{node.text}</Code>
+      </Pre>
+    );
+  },
+  [RuleType.blockQuote](node, renderChildren, state, { directives }) {
+    if (!node.alert) return;
+    const name = node.alert.toLowerCase();
+    const directive = directives && Object.hasOwn(directives, name) ? directives[name] : null;
+    if (directive) {
+      if (typeof directive === "object" && "mode" in directive) {
+        const text = directiveText(node.children);
+        if (text === undefined) return;
+        const Component = directive.component;
+        return <Component key={state.key} text={text} />;
+      }
+      const Component = directive;
+      return <Component key={state.key}>{renderChildren(node.children, state)}</Component>;
+    }
+    const variant = alertVariants.get(name);
+    if (!variant) return;
+    return (
+      <Alert.Root key={state.key} variant={variant} role="note">
+        <Alert.Title>{node.alert}</Alert.Title>
+        <Alert.Description className="astw:min-w-0 astw:grid-cols-[minmax(0,1fr)]">
+          {renderChildren(node.children, state)}
+        </Alert.Description>
+      </Alert.Root>
+    );
+  },
+};
+
+function createRenderRule(
+  options: StrategyOptions,
+): NonNullable<MarkdownToJSX.Options["renderRule"]> {
+  return function renderRule<Type extends RuleType>(
+    next: () => ReactNode,
+    node: RuleNode<Type>,
+    renderChildren: MarkdownToJSX.ASTRender,
+    state: MarkdownToJSX.State,
+  ) {
+    const rendered = renderStrategies[node.type]?.(node, renderChildren, state, options);
+    return rendered === undefined ? next() : rendered;
+  };
+}
+
+function renderContent(ast: MarkdownToJSX.ASTNode[], { components, directives }: StrategyOptions) {
+  const overrides: Overrides = {
+    ...defaultComponents,
+    img: MarkdownImageAlt,
+    input: MarkdownTask,
+    thead: Table.Header,
+    tbody: Table.Body,
+    tr: Table.Row,
+    th: { component: Table.Head, props: { scope: "col" } },
+    td: Table.Cell,
+  };
+  for (const tag of Object.keys(defaultComponents) as MarkdownTag[]) {
+    const Component = components?.[tag];
+    if (Component) overrides[tag] = Component;
+  }
+
+  return astToJSX(ast, {
+    ...parseOptions,
+    wrapper: null,
+    overrides,
+    renderRule: createRenderRule({ components, directives }),
+  });
+}
+
+/** Prepare a Markdown document and its top-level headings from the same parse. */
+function useMarkdownRenderer({
+  source,
+  getHeadingSlug = defaultHeadingSlug,
+  components,
+  directives,
+}: UseMarkdownRendererOptions): MarkdownRendererValue {
+  const { ast, headings } = useMemo(
+    () => prepareDocument(source, getHeadingSlug),
+    [source, getHeadingSlug],
+  );
+  const content = useMemo(
+    () => renderContent(ast, { components, directives }),
+    [ast, components, directives],
+  );
+  return { content, headings };
+}
+
+/** Render the prepared Markdown with a right-hand table of contents on wider containers. */
+function MarkdownRenderer({ value: { content, headings }, className }: MarkdownRendererProps) {
+  const shallowest = headings.reduce((level, heading) => Math.min(level, heading.level), 6);
+
+  return (
+    <div data-slot="markdown-renderer" className={cn("astw:@container astw:min-w-0", className)}>
+      <div
+        className={cn(
+          headings.length > 0 &&
+            "astw:grid astw:min-w-0 astw:gap-6 astw:@min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(12rem,19rem)]",
+        )}
+      >
+        {headings.length > 0 && (
+          <nav
+            aria-label="Table of contents"
+            data-slot="markdown-toc"
+            className="astw:min-w-0 astw:max-h-48 astw:self-start astw:overflow-y-auto astw:@min-[48rem]:sticky astw:@min-[48rem]:top-0 astw:@min-[48rem]:order-last astw:@min-[48rem]:max-h-dvh"
+          >
+            <ol className="astw:space-y-1 astw:text-body-sm">
+              {headings.map(({ id, label, level }) => (
+                <li key={id} style={{ paddingInlineStart: `${(level - shallowest) * 0.75}rem` }}>
+                  <a
+                    className="astw:wrap-anywhere astw:underline astw:underline-offset-2"
+                    href={`#${encodeURIComponent(id)}`}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        <div
+          data-slot="markdown-content"
+          className="astw:min-w-0 astw:space-y-3 astw:text-body-md-relaxed astw:wrap-anywhere"
+        >
+          {content}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export {
+  MarkdownRenderer,
+  useMarkdownRenderer,
+  type MarkdownRendererProps,
+  type UseMarkdownRendererOptions,
+};

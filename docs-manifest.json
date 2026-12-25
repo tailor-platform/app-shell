@@ -1348,18 +1348,23 @@
     "markdown": {
       "slug": "markdown",
       "kind": "code-backed",
-      "outline": "docs-src/components/markdown.docs.outline.md",
+      "outline": "docs-src/components/markdown-renderer.docs.outline.md",
       "output": "docs/components/markdown.md",
-      "examples": "docs-src/components/markdown.docs.examples.tsx",
-      "sources": ["packages/core/src/components/markdown/**"],
+      "examples": "docs-src/components/markdown-renderer.docs.examples.tsx",
+      "sources": ["packages/core/src/components/markdown-renderer/**"],
       "claims": [],
-      "symbols": ["Markdown", "MarkdownProps"],
+      "symbols": [
+        "MarkdownRenderer",
+        "MarkdownRendererProps",
+        "UseMarkdownRendererOptions",
+        "useMarkdownRenderer"
+      ],
       "hashes": {
-        "typeSurface": "e8442666ff1071b4",
-        "outline": "d1cbbf69f0eb1e51",
+        "typeSurface": "f118a1e4a360b811",
+        "outline": "e3ff623b6cf052a7",
         "snapshot": null,
-        "outputMd": "85445f92ac227740",
-        "examples": "50eee7410127b928"
+        "outputMd": "3d846bb97b9874d2",
+        "examples": "1c3eacf94306721f"
       },
       "skillReferences": {
         "app-shell-patterns": ["components/markdown.md"]

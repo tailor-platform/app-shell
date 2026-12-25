@@ -286,7 +286,13 @@ function DocsLayout() {
 
 const App = () => {
   return (
-    <AppShell title="AppShell Docs" modules={modules} rootComponent={HomePage} timeZone="UTC">
+    <AppShell
+      title="AppShell Docs"
+      modules={modules}
+      rootComponent={HomePage}
+      locale="en"
+      timeZone="UTC"
+    >
       <DocsLayout />
     </AppShell>
   );

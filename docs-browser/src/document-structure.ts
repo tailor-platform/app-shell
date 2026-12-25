@@ -16,6 +16,23 @@ function headingText(node: Element["children"][number]): string {
   return node.children.map(headingText).join("");
 }
 
+function textContent(node: Element["children"][number]): string {
+  if (node.type === "text") return node.value;
+  return node.type === "element" ? node.children.map(textContent).join("") : "";
+}
+
+export function codeFence(pre: Element | undefined): { code: string; lang: string } {
+  const code = pre?.children.find((child) => child.type === "element");
+  const classes = code?.properties.className;
+  const language = Array.isArray(classes)
+    ? classes.map(String).find((name) => name.startsWith("language-"))
+    : undefined;
+  return {
+    code: (pre?.children.map(textContent).join("") ?? "").replace(/\n$/, ""),
+    lang: language?.slice("language-".length) ?? "text",
+  };
+}
+
 // Use the rendered headings for both the links and their destinations; code fences
 // and inline Markdown formatting do not become part of the ToC.
 export function rehypeDocumentStructure() {

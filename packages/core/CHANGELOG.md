@@ -1,5 +1,12 @@
 # @tailor-platform/app-shell
 
+## 1.25.1
+
+### Patch Changes
+
+- 2199fbe: Update the CSV parser to fix a denial-of-service vulnerability when importing CSV files with quoted fields (GHSA-2m3w-6mh6-8j3w).
+- aecfd3e: Keep Inter and Noto Sans JP as separate WOFF2 assets instead of embedding them in the precompiled stylesheet. The existing `@tailor-platform/app-shell/styles` import still loads both fonts, but browsers can fetch only the subsets needed by the page.
+
 ## 1.25.0
 
 ### Minor Changes

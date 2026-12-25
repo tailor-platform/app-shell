@@ -29,9 +29,14 @@ For purely visual changes, set `className` on `MarkdownRenderer` and style desce
 
 ## Add a named block
 
-A quote that starts with `> [!NAME]` on its own line is a named block. `NOTE`, `TIP`, `IMPORTANT`, `WARNING`, and `CAUTION` render as static callouts by default. Register a lowercase name in `directives` to add a block or replace a built-in callout. An unregistered name displays as a quote with its name and body intact.
+Register a lowercase name in `directives` and use the standalone directive syntax inspired by [`remark-directive`](https://github.com/remarkjs/remark-directive):
 
-A directive registered as a component receives `{ children }`, the rendered body of that block. Register `{ mode: "text", component }` to receive `{ text }` instead. This mode accepts only a non-empty, unformatted single line with surrounding whitespace trimmed; other bodies fall back to a quote. It is useful for checking a value against an application-defined set without reading React element internals. It is not the original Markdown source.
+- `:::name` opens a container, closed by `:::` on its own line. A registered component receives `{ children }`, the rendered Markdown body.
+- `::name[text]` is a single-line text directive. Register `{ mode: "text", component }` to receive `{ text }`, with surrounding whitespace trimmed. The label is literal text, not rendered Markdown.
+
+Start directives at the beginning of a line and separate them from ordinary surrounding Markdown with blank lines. Unregistered directives and mismatched modes display as text. Inline, nested and attribute-bearing directives are not supported; text labels do not support escaped or nested brackets.
+
+GitHub-style `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]`, and `> [!CAUTION]` remain static callouts and are separate from the custom directive registry.
 
 <!-- example: customization -->
 

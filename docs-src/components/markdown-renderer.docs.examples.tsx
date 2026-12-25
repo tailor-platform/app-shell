@@ -47,14 +47,14 @@ export function Customization() {
   const value = useMarkdownRenderer({
     source: `## Export changes
 
-> [!SUMMARY]
-> The export includes **all visible columns**.
->
-> - Hidden columns are skipped.
-> - The output stays in CSV format.
+:::summary
+The export includes **all visible columns**.
 
-> [!STATUS]
-> ready`,
+- Hidden columns are skipped.
+- The output stays in CSV format.
+:::
+
+::status[ready]`,
     components: {
       h2: ({ children, id }) => (
         <Text.h2 id={id} className="border-s-primary border-s-4 ps-3">

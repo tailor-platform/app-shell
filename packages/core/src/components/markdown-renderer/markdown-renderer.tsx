@@ -14,6 +14,7 @@ import { Alert, type AlertProps } from "../alert";
 import { ItemList } from "../item-list";
 import { Table } from "../table";
 import { Text } from "../text";
+import { prepareDirectives, type DirectiveSource } from "./directives";
 
 type MarkdownTag =
   | "h1"
@@ -52,9 +53,16 @@ const defaultComponents = {
 
 type LinkProps = { href: string; title?: string; children: ReactNode };
 type CodeBlockProps = { code: string; lang?: string };
-type Directive =
-  | ComponentType<{ children: ReactNode }>
-  | { mode: "text"; component: ComponentType<{ text: string }> };
+type TextDirective = { mode: "text"; component: ComponentType<{ text: string }> };
+type Directive = ComponentType<{ children: ReactNode }> | TextDirective;
+
+function isTextDirective(directive: Directive): directive is TextDirective {
+  return typeof directive === "object" && "mode" in directive;
+}
+
+function findDirective(directives: UseMarkdownRendererOptions["directives"], name: string) {
+  return directives && Object.hasOwn(directives, name) ? directives[name] : undefined;
+}
 
 type UseMarkdownRendererOptions = {
   /** The complete Markdown source. */
@@ -66,7 +74,7 @@ type UseMarkdownRendererOptions = {
     a?: ComponentType<LinkProps>;
     codeBlock?: ComponentType<CodeBlockProps>;
   };
-  /** Components for `[!NAME]` blocks, keyed by lowercase name. Use text mode for a plain one-line value. */
+  /** Components for `:::name` containers or `::name[text]` text directives, keyed by lowercase name. */
   directives?: Readonly<Record<string, Directive>>;
 };
 
@@ -101,8 +109,16 @@ function inlineText(node: MarkdownToJSX.ASTNode): string {
   return "children" in node && node.children ? node.children.map(inlineText).join("") : "";
 }
 
-function prepareDocument(source: string, getHeadingSlug: (label: string) => string) {
-  const ast = parser(source, parseOptions);
+function prepareDocument({
+  source,
+  getHeadingSlug = defaultHeadingSlug,
+  directives,
+}: Omit<UseMarkdownRendererOptions, "components">) {
+  const prepared = prepareDirectives(source, (name) => {
+    const directive = findDirective(directives, name);
+    return !!directive && !isTextDirective(directive);
+  });
+  const ast = parser(prepared.source, parseOptions);
   const headings: Heading[] = [];
   const ids = new Set<string>();
   const nextSuffix = new Map<string, number>();
@@ -142,7 +158,7 @@ function prepareDocument(source: string, getHeadingSlug: (label: string) => stri
   }
 
   visit(ast, true);
-  return { ast, headings };
+  return { ast, headings, markers: prepared.markers };
 }
 
 const alertVariants = new Map<string, NonNullable<AlertProps["variant"]>>([
@@ -168,18 +184,6 @@ function DefaultLink({ href, children, title }: LinkProps) {
       {children}
     </a>
   );
-}
-
-function directiveText(nodes: MarkdownToJSX.ASTNode[]): string | undefined {
-  const [paragraph] = nodes;
-  if (nodes.length !== 1 || paragraph?.type !== RuleType.paragraph) return;
-  const textNodes = paragraph.children.filter((node) => node.type === RuleType.text);
-  if (textNodes.length !== paragraph.children.length) return;
-  const text = textNodes
-    .map((node) => node.text)
-    .join("")
-    .trim();
-  return text && !/[\r\n]/.test(text) ? text : undefined;
 }
 
 function MarkdownImageAlt({ alt }: ComponentPropsWithoutRef<"img">) {
@@ -211,7 +215,9 @@ function MarkdownCode({ className, children }: ComponentPropsWithoutRef<"code">)
   );
 }
 
-type StrategyOptions = Pick<UseMarkdownRendererOptions, "components" | "directives">;
+type StrategyOptions = Pick<UseMarkdownRendererOptions, "components" | "directives"> & {
+  markers: ReadonlyMap<string, DirectiveSource>;
+};
 type RuleNode<Type extends RuleType> = MarkdownToJSX.ASTNode & { type: Type };
 type RenderStrategy<Type extends RuleType> = (
   node: RuleNode<Type>,
@@ -245,19 +251,28 @@ const renderStrategies: { [Type in RuleType]?: RenderStrategy<Type> } = {
       </Pre>
     );
   },
-  [RuleType.blockQuote](node, renderChildren, state, { directives }) {
+  [RuleType.blockQuote](node, renderChildren, state, { directives, markers }) {
     if (!node.alert) return;
     const name = node.alert.toLowerCase();
-    const directive = directives && Object.hasOwn(directives, name) ? directives[name] : null;
-    if (directive) {
-      if (typeof directive === "object" && "mode" in directive) {
-        const text = directiveText(node.children);
-        if (text === undefined) return;
-        const Component = directive.component;
-        return <Component key={state.key} text={text} />;
+    const marker = markers.get(name);
+    if (marker) {
+      const directive = findDirective(directives, marker.name);
+      if (directive) {
+        if (isTextDirective(directive)) {
+          if (marker.kind === "text") {
+            const Component = directive.component;
+            return <Component key={state.key} text={marker.text} />;
+          }
+        } else if (marker.kind === "container") {
+          const Component = directive;
+          return <Component key={state.key}>{renderChildren(node.children, state)}</Component>;
+        }
       }
-      const Component = directive;
-      return <Component key={state.key}>{renderChildren(node.children, state)}</Component>;
+      return (
+        <Text.p key={state.key} className="astw:whitespace-pre-wrap" variant="body-md-relaxed">
+          {marker.original}
+        </Text.p>
+      );
     }
     const variant = alertVariants.get(name);
     if (!variant) return;
@@ -286,7 +301,8 @@ function createRenderRule(
   };
 }
 
-function renderContent(ast: MarkdownToJSX.ASTNode[], { components, directives }: StrategyOptions) {
+function renderContent(ast: MarkdownToJSX.ASTNode[], options: StrategyOptions) {
+  const { components } = options;
   const overrides: Overrides = {
     ...defaultComponents,
     img: MarkdownImageAlt,
@@ -306,24 +322,24 @@ function renderContent(ast: MarkdownToJSX.ASTNode[], { components, directives }:
     ...parseOptions,
     wrapper: null,
     overrides,
-    renderRule: createRenderRule({ components, directives }),
+    renderRule: createRenderRule(options),
   });
 }
 
 /** Prepare a Markdown document and its top-level headings from the same parse. */
 function useMarkdownRenderer({
   source,
-  getHeadingSlug = defaultHeadingSlug,
+  getHeadingSlug,
   components,
   directives,
 }: UseMarkdownRendererOptions): MarkdownRendererValue {
-  const { ast, headings } = useMemo(
-    () => prepareDocument(source, getHeadingSlug),
-    [source, getHeadingSlug],
+  const { ast, headings, markers } = useMemo(
+    () => prepareDocument({ source, getHeadingSlug, directives }),
+    [source, getHeadingSlug, directives],
   );
   const content = useMemo(
-    () => renderContent(ast, { components, directives }),
-    [ast, components, directives],
+    () => renderContent(ast, { components, directives, markers }),
+    [ast, components, directives, markers],
   );
   return { content, headings };
 }

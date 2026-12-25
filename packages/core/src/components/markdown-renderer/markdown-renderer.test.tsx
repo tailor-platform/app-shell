@@ -123,7 +123,9 @@ describe("MarkdownRenderer", () => {
           details: ({ children }) => <section aria-label="Runbook">{children}</section>,
         }}
       >
-        {"# Outside heading\n\n> [!DETAILS]\n> ## Steps\n>\n> 1. **Run** the task\n\nOutside body."}
+        {
+          "# Outside heading\n\n:::details\n\n## Steps\n\n1. **Run** the [task][run]\n\n:::\n\nOutside body.\n\n[run]: /tasks"
+        }
       </Document>,
     );
     const runbook = within(screen.getByRole("region", { name: "Runbook" }));
@@ -133,49 +135,91 @@ describe("MarkdownRenderer", () => {
     );
     expect(runbook.getByRole("list")).toBeDefined();
     expect(runbook.getByText("Run").tagName).toBe("STRONG");
+    expect(runbook.getByRole("link", { name: "task" }).getAttribute("href")).toBe("/tasks");
+    expect(
+      within(screen.getByRole("navigation")).queryByRole("link", { name: "Steps" }),
+    ).toBeNull();
     expect(runbook.queryByText("Outside body.")).toBeNull();
     expect(screen.getByRole("heading", { level: 1 }).getAttribute("data-slot")).toBe("text");
   });
 
-  it("uses a fixed text directive name for multiple IDs and falls back for non-plain bodies", () => {
+  it("uses a single leaf directive for distinct plain-text IDs", () => {
     const Example = vi.fn(({ text }: { text: string }) => <div data-example={text}>{text}</div>);
-    const { container } = render(
+    render(
       <Document directives={{ docexamples: { mode: "text", component: Example } }}>
-        {[
-          "> [!DOCEXAMPLES]\n> basic-usage",
-          "> [!DOCEXAMPLES]\n> customization",
-          "> [!DOCEXAMPLES]\n> **Formatted**",
-          "> [!DOCEXAMPLES]\n> Multiple\n> lines",
-          "> [!DOCEXAMPLES]",
-        ].join("\n\n")}
+        {"::docexamples[basic-usage]\n::docexamples[ customization ]\n\n::docexamples[**literal**]"}
       </Document>,
     );
     expect(Example.mock.calls.map(([props]) => props.text)).toEqual([
       "basic-usage",
       "customization",
+      "**literal**",
     ]);
-    expect(container.querySelectorAll("blockquote")).toHaveLength(3);
-    expect(screen.getByText("Formatted").tagName).toBe("STRONG");
   });
 
-  it("renders known alerts without a live region, supports overrides, and keeps unknown blocks", () => {
+  it("keeps alerts separate and leaves unregistered or mismatched directives visible", () => {
     const inherited = vi.fn(() => null);
     const directives = Object.assign(Object.create({ constructor: inherited }), {
       warning: () => <strong>Custom warning</strong>,
     });
-    const { container } = render(
+    render(
       <Document directives={directives}>
-        {
-          "> [!NOTE]\n> Read this.\n\n> [!WARNING]\n> Replaced.\n\n> [!CONSTRUCTOR]\n> Still visible."
-        }
+        {[
+          "> [!WARNING]\n> Read this.",
+          ":::warning\nA custom warning.\n:::",
+          "::warning[wrong mode]",
+          "::constructor[unknown]",
+          ":::other\nStill visible.\n:::",
+          "> [!APPSHELLDIRECTIVEA]\n> An ordinary quote.",
+        ].join("\n\n")}
       </Document>,
     );
     expect(within(screen.getByRole("note")).getByText("Read this.")).toBeDefined();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByText("Custom warning")).toBeDefined();
-    expect(container.querySelector("blockquote")?.textContent).toContain("CONSTRUCTOR");
-    expect(container.querySelector("blockquote")?.textContent).toContain("Still visible.");
+    expect(screen.getByText("::warning[wrong mode]")).toBeDefined();
+    expect(screen.getByText("::constructor[unknown]")).toBeDefined();
+    expect(screen.getByText(/Still visible\./)).toBeDefined();
+    expect(screen.getByText("An ordinary quote.").closest("blockquote")).not.toBeNull();
     expect(inherited).not.toHaveBeenCalled();
+  });
+
+  it("does not let an unregistered container define anchors or references", () => {
+    render(
+      <Document>
+        {
+          ":::unknown\n\n## Overview\n\n[hidden]: /unseen\n\n:::\n\n## Overview\n\n[reference][hidden]"
+        }
+      </Document>,
+    );
+    expect(screen.getByRole("heading", { name: "Overview" }).id).toBe("overview");
+    expect(screen.getByText("[reference][hidden]")).toBeDefined();
+    expect(screen.queryByRole("link", { name: "reference" })).toBeNull();
+  });
+
+  it("resumes recognizing directives after a list item's code fence", () => {
+    const Example = vi.fn(({ text }: { text: string }) => <div>{text}</div>);
+    render(
+      <Document directives={{ example: { mode: "text", component: Example } }}>
+        {"- ```md\n  ::example[in code]\n  ```\n\n::example[after list]"}
+      </Document>,
+    );
+    expect(screen.getByText("::example[in code]").tagName).toBe("CODE");
+    expect(Example.mock.calls.map(([props]) => props.text)).toEqual(["after list"]);
+  });
+
+  it("does not interpret fenced or incomplete directives", () => {
+    const Example = vi.fn(() => <div />);
+    render(
+      <Document directives={{ example: { mode: "text", component: Example }, summary: Example }}>
+        {
+          "~~~md\n::example[in code]\n\n:::summary\nIn code too.\n:::\n~~~\n\n:::summary\nNo closing fence."
+        }
+      </Document>,
+    );
+    expect(screen.getByText(/::example\[in code\]/).tagName).toBe("CODE");
+    expect(screen.getByText(/No closing fence\./)).toBeDefined();
+    expect(Example).not.toHaveBeenCalled();
   });
 
   it("leaves raw HTML and JSX inert and never loads images", () => {

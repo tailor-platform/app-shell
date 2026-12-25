@@ -2,7 +2,7 @@
 "@tailor-platform/app-shell": minor
 ---
 
-Add `MarkdownRenderer` and `useMarkdownRenderer` for themed Markdown display with a responsive table of contents. Customize rendering and named blocks through the hook while keeping layout styling on the component.
+Add `MarkdownRenderer` and `useMarkdownRenderer` for themed Markdown display with a responsive table of contents. Customize rendering and named blocks (`:::name` or `::name[text]`) through the hook while keeping layout styling on the component.
 
 ```tsx
 import { MarkdownRenderer, useMarkdownRenderer } from "@tailor-platform/app-shell";

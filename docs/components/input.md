@@ -7,7 +7,7 @@ description: Styled text input with consistent theming
 
 # Input
 
-The `Input` component is a styled text input that provides consistent theming across your application.
+The `Input` component is a styled text input. Inside a `Field.Root` it connects to the field like every other AppShell control; outside one it is a plain standalone input.
 
 ## Import
 
@@ -29,12 +29,48 @@ function BasicUsage() {
 
 Accepts all standard HTML `<input>` props.
 
-| Prop          | Type      | Default  | Description            |
-| ------------- | --------- | -------- | ---------------------- |
-| `type`        | `string`  | `"text"` | HTML input type        |
-| `placeholder` | `string`  | -        | Placeholder text       |
-| `disabled`    | `boolean` | `false`  | Disables the input     |
-| `className`   | `string`  | -        | Additional CSS classes |
+| Prop            | Type                      | Default  | Description                                                     |
+| --------------- | ------------------------- | -------- | --------------------------------------------------------------- |
+| `type`          | `string`                  | `"text"` | HTML input type                                                 |
+| `placeholder`   | `string`                  | -        | Placeholder text                                                |
+| `disabled`      | `boolean`                 | `false`  | Disables the input                                              |
+| `className`     | `string`                  | -        | Additional CSS classes                                          |
+| `onValueChange` | `(value: string) => void` | -        | Called with the new value on every change, alongside `onChange` |
+
+## In a form
+
+Place `Input` directly under `Field.Root`. The field's label, description and error are linked to it, it takes the field's `disabled` state, and `Form`'s `onFormSubmit` receives its value under the field's `name`. The element itself takes the field's `name` unless the `Input` has its own, such as one from React Hook Form's `register()`.
+
+<example-preview name="in-a-field"></example-preview>
+
+```tsx
+function InAField() {
+  const [submitted, setSubmitted] = useState<{ email: string } | null>(null);
+
+  return (
+    <Form<{ email: string }>
+      className="max-w-sm space-y-4"
+      onFormSubmit={(values) => setSubmitted(values)}
+    >
+      <Field.Root name="email">
+        <Field.Label>Email</Field.Label>
+        <Input type="email" required placeholder="you@example.com" />
+        <Field.Description>We send the receipt here.</Field.Description>
+        <Field.Error match="valueMissing">Email is required.</Field.Error>
+        <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
+      </Field.Root>
+      <Button type="submit">Save</Button>
+      <Text.p role="status">
+        {submitted ? `Submitted email: ${submitted.email}` : "No email submitted yet."}
+      </Text.p>
+    </Form>
+  );
+}
+```
+
+Inside a `Form`, constraint attributes such as `required`, `type="email"`, `min` and `max` block `onFormSubmit` while the value is invalid, even with `noValidate`. Show the reason with `Field.Error`.
+
+Don't wrap `Input` in `Field.Control` (`<Field.Control render={<Input />} />`). That still works but is deprecated: it logs a console warning, and the `no-field-control-input` lint rule reports it.
 
 ## Examples
 

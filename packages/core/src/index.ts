@@ -189,6 +189,15 @@ export {
 export { TreePicker, type TreePickerProps } from "./components/tree-picker";
 export { DescriptionCard, type DescriptionCardProps } from "./components/description-card";
 export {
+  DataCard,
+  useDataCard,
+  type DataCardProps,
+  type DataCardActionsProps,
+  type DataCardFieldDefinition,
+  type UseDataCardOptions,
+  type UseDataCardReturn,
+} from "./components/data-card";
+export {
   Stepper,
   useStepper,
   type StepperProgress,
@@ -234,6 +243,17 @@ export { Input, type InputProps } from "./components/input";
 export { Textarea, type TextareaProps } from "./components/textarea";
 export { Checkbox, type CheckboxProps } from "./components/checkbox";
 export { Table } from "./components/table";
+export {
+  LineItems,
+  useLineItems,
+  type LineItemsRootProps,
+  type LineItemsTableProps,
+  type UseLineItemsOptions,
+  type UseLineItemsReturn,
+  type LineItemsChangeset,
+  type LineItemsReordering,
+} from "./components/line-items";
+export type { LineItemsColumn } from "./components/line-items/document";
 export { Card } from "./components/card";
 export { Dialog } from "./components/dialog";
 export { Field } from "./components/field";
@@ -368,8 +388,8 @@ export {
   type NumberCellEditOptions,
   type BadgeCellEditOptions,
   type DateCellEditOptions,
-  type CellEditState,
   type DateTimeDraft,
+  type CellEditState,
 } from "./components/data-table";
 export { useCollectionVariables } from "./hooks/use-collection-variables";
 export { useURLCollectionVariables, withURLCollectionState } from "./lib/collection-url-state";

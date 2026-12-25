@@ -31,13 +31,12 @@ import {
 
 import { type DocExample, type DocUnit, units } from "../docs";
 import { resolveDocumentLink } from "../document-links";
-import { rehypeDocumentStructure, type TocEntry } from "../document-structure";
+import { codeFence, rehypeDocumentStructure, type TocEntry } from "../document-structure";
+import { CodeBlock } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
 import { ExamplePreview } from "./ExamplePreview";
 
 const routeByOutput = new Map(units.map((u) => [u.output, u.route]));
-
-const codeBlockClass = "bg-muted text-foreground overflow-x-auto rounded-lg p-4 font-mono text-sm";
 
 const MIN_PREVIEW_WIDTH = 25;
 const MAX_PREVIEW_WIDTH = 75;
@@ -130,9 +129,7 @@ function ExpandedExamplePanes({
             <ExampleCodeActions example={example} />
           </div>
         </div>
-        <pre className={`${codeBlockClass} lg:grow lg:shrink-0`}>
-          <code>{example.code}</code>
-        </pre>
+        <CodeBlock code={example.code} className="lg:grow lg:shrink-0" />
       </section>
     </Dialog.Body>
   );
@@ -200,9 +197,7 @@ function ExampleTabs({ example }: { example: DocExample }) {
               <div ref={inlineSlot} style={{ minHeight: expanded ? previewHeight : undefined }} />
             </Tabs.Panel>
             <Tabs.Panel value="code" className="mt-0!">
-              <pre className={`${codeBlockClass} rounded-t-none`}>
-                <code>{example.code}</code>
-              </pre>
+              <CodeBlock code={example.code} className="rounded-t-none" />
             </Tabs.Panel>
           </Tabs.Root>
         </div>
@@ -387,12 +382,10 @@ const DocArticle = memo(function DocArticle({ unit }: { unit: DocUnit }) {
       <h4 className="text-foreground mt-2 font-semibold" {...props} />
     ),
 
-    pre: ({ node, ...props }: ComponentProps<"pre"> & ExtraProps) => (
-      <pre
-        className={`${codeBlockClass} my-4 [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-sm`}
-        {...props}
-      />
-    ),
+    pre: ({ node }: ExtraProps) => {
+      const { code, lang } = codeFence(node);
+      return <CodeBlock code={code} lang={lang} className="my-4" />;
+    },
     code: ({ node, className, ...props }: ComponentProps<"code"> & ExtraProps) => (
       <code
         className={`bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-[0.85em] ${className ?? ""}`}

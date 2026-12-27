@@ -20,7 +20,7 @@ import {
 } from "@tailor-platform/app-shell";
 ```
 
-The examples below also import `Text` from `@tailor-platform/app-shell` and `CheckCircle` from `lucide-react`.
+The compound example also uses `Badge`, `Button`, and `Text` from `@tailor-platform/app-shell`, plus `CircleAlert` from `lucide-react`.
 
 Use `ActivityCardItem` for each item in the standalone API. Use `ActivityCardBaseItem` as the minimum constraint when extending items for the compound API.
 
@@ -36,7 +36,7 @@ function BasicUsage() {
 
 ## Overflow and dialog
 
-By default the card shows the 6 most recent activities. If there are more, a button appears at the bottom (e.g. **"2 more activities"**). Clicking it opens a modal dialog titled "All activities" with the full list in a scrollable area. The overflow label can be switched to a count style (**"+2"**) via the `overflowLabel` prop.
+By default the card shows the 6 most recent activities. If there are more, a button appears at the bottom (e.g. **"2 more activities"**). Clicking it opens a modal dialog titled "All activities" with the full list in a scrollable area. When `groupBy="day"` is set, both the preview and the dialog group items by day. The overflow label can be switched to a count style (**"+2"**) via the `overflowLabel` prop.
 
 <example-preview name="overflow-and-dialog"></example-preview>
 
@@ -56,10 +56,10 @@ function OverflowAndDialog() {
     id: String(index),
     actor: { name: index % 2 === 0 ? "Avery" : "Morgan" },
     description,
-    timestamp: new Date(2026, 2, 21, 17 - index),
+    timestamp: new Date(2026, 2, 21 - Math.floor(index / 3), 17 - (index % 3)),
   }));
 
-  return <ActivityCard items={items} title="Order updates" maxVisible={6} overflowLabel="more" />;
+  return <ActivityCard items={items} title="Order updates" maxVisible={6} groupBy="day" />;
 }
 ```
 
@@ -159,42 +159,70 @@ import { ActivityCard, type ActivityCardBaseItem } from "@tailor-platform/app-sh
 
 ### Example
 
+Group custom rows by day and open the overflow dialog to see the full history. In the example, the rejected row includes a reason, a timestamp, a badge, and an action; the delivery row can expand to show its note, even inside the overflow dialog.
+
 <example-preview name="compound-items"></example-preview>
 
 ```tsx
 function CompoundItems() {
-  interface MyItem extends ActivityCardBaseItem {
-    kind: "approval" | "update";
-    label?: string;
-    message?: string;
-  }
-
-  const items: MyItem[] = [
-    { id: "1", timestamp: "2026-03-21T09:00:00", kind: "approval", label: "PO approved" },
-    {
-      id: "2",
-      timestamp: "2026-03-20T15:00:00",
-      kind: "update",
-      message: "Status changed to CONFIRMED",
-    },
+  const [submitted, setSubmitted] = useState(false);
+  const items = [
+    { id: "rejected", timestamp: new Date(2026, 2, 21, 9), label: "Order rejected" },
+    { id: "delivery", timestamp: new Date(2026, 2, 20, 15), label: "Delivery date changed" },
+    { id: "created", timestamp: new Date(2026, 2, 20, 10), label: "Order created" },
   ];
+  const formatTime = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 
   return (
-    <ActivityCard.Root items={items} title="Updates" groupBy="day">
-      <ActivityCard.Items<MyItem>>
-        {(item) =>
-          item.kind === "approval" ? (
-            <ActivityCard.Item indicator={<CheckCircle aria-hidden className="size-4" />}>
-              <Text.p>{item.label}</Text.p>
+    <div className="max-w-md space-y-3">
+      <ActivityCard.Root items={items} title="Updates" groupBy="day" maxVisible={2}>
+        <ActivityCard.Items<(typeof items)[number]>>
+          {(item) => (
+            <ActivityCard.Item
+              indicator={
+                item.id === "rejected" ? <CircleAlert aria-hidden className="size-4" /> : undefined
+              }
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Text.span>{item.label}</Text.span>
+                {item.id === "rejected" && (
+                  <Badge variant={submitted ? "outline-info" : "error"}>
+                    {submitted ? "Awaiting review" : "Action required"}
+                  </Badge>
+                )}
+              </div>
+              <Text.p variant="body-sm" className="text-muted-foreground">
+                <time dateTime={item.timestamp.toISOString()}>
+                  {formatTime.format(item.timestamp)}
+                </time>
+              </Text.p>
+              {item.id === "rejected" && (
+                <div className="mt-1 space-y-1">
+                  <Text.p variant="body-sm">The revised schedule needs a second review.</Text.p>
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={submitted}
+                    onClick={() => setSubmitted(true)}
+                  >
+                    Resubmit for review
+                  </Button>
+                  <Text.p role="status" variant="body-sm">
+                    {submitted ? "Resubmitted for review." : ""}
+                  </Text.p>
+                </div>
+              )}
+              {item.id === "delivery" && (
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-primary">View delivery note</summary>
+                  <Text.p variant="body-sm">Moved from March 23 to March 25.</Text.p>
+                </details>
+              )}
             </ActivityCard.Item>
-          ) : (
-            <ActivityCard.Item>
-              <Text.p>{item.message}</Text.p>
-            </ActivityCard.Item>
-          )
-        }
-      </ActivityCard.Items>
-    </ActivityCard.Root>
+          )}
+        </ActivityCard.Items>
+      </ActivityCard.Root>
+    </div>
   );
 }
 ```

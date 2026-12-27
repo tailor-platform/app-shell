@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: use-toast
+slug: use-toast
 title: useToast
 description: Hook for displaying toast notifications
 sources:
@@ -147,5 +147,5 @@ function ArchiveButton({ item }: { item: Item }) {
 
 ## Related
 
-- [Toast pattern](../patterns/interaction-toast.md) - When to use a toast and how to word it
+- [Toast pattern](../patterns/interaction/toast.md) - When to use a toast and how to word it
 - [SidebarLayout](../components/sidebar-layout.md) - Renders the toaster

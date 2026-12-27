@@ -22,6 +22,11 @@ export function BasicUsage() {
           <ItemList.Group title="Products" icon={<Package />}>
             <ItemList.Item onClick={() => setView("All products")}>All products</ItemList.Item>
             <ItemList.Item onClick={() => setView("Categories")}>Categories</ItemList.Item>
+            <ItemList.Group title="Archives" defaultOpen={false}>
+              <ItemList.Item onClick={() => setView("Archived products")}>
+                Archived products
+              </ItemList.Item>
+            </ItemList.Group>
           </ItemList.Group>
         </ItemList.Section>
       </ItemList.Root>
@@ -56,6 +61,9 @@ export function AppShellRouting() {
       <ItemList.Item render={<Link to="/components/button" />}>Button documentation</ItemList.Item>
       <ItemList.Item render={<NavLink to="/components/item-list" end />}>
         ItemList documentation
+      </ItemList.Item>
+      <ItemList.Item disabled render={<Link to="/components/table" />}>
+        Table documentation (disabled)
       </ItemList.Item>
     </ItemList.Root>
   );

@@ -1,5 +1,17 @@
 # @tailor-platform/eslint-plugin-app-shell
 
+## 0.4.0
+
+### Minor Changes
+
+- 919b11a: Add the `no-field-control-input` rule. It reports `<Field.Control render={<Input />} />`, which AppShell 1.25.0 deprecates now that `Input` connects to `Field.Root` by itself. It is not in `recommended`: enable it after upgrading AppShell.
+
+## 0.3.1
+
+### Patch Changes
+
+- 3376a40: Fix the `recommended` preset's types so it can be used in `defineConfig({ extends: [recommended] })` without an `as OxlintConfig` cast. The enabled rules and their severities are unchanged.
+
 ## 0.3.0
 
 ### Minor Changes

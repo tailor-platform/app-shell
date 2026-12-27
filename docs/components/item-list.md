@@ -42,6 +42,11 @@ function BasicUsage() {
           <ItemList.Group title="Products" icon={<Package />}>
             <ItemList.Item onClick={() => setView("All products")}>All products</ItemList.Item>
             <ItemList.Item onClick={() => setView("Categories")}>Categories</ItemList.Item>
+            <ItemList.Group title="Archives" defaultOpen={false}>
+              <ItemList.Item onClick={() => setView("Archived products")}>
+                Archived products
+              </ItemList.Item>
+            </ItemList.Group>
           </ItemList.Group>
         </ItemList.Section>
       </ItemList.Root>
@@ -91,7 +96,7 @@ function LinksAndActions() {
 }
 ```
 
-For application navigation, use `Link` or `NavLink` from `@tailor-platform/app-shell` inside an AppShell-managed page. Do not import routing APIs directly from `react-router` or create a separate router around the list. The routes in this example belong to the documentation app; use your application's route paths in your own pages.
+For application navigation, use `Link` or `NavLink` from `@tailor-platform/app-shell` inside an AppShell-managed page. Do not import routing APIs directly from `react-router` or create a separate router around the list. Try tabbing past the disabled Table link: it is skipped, and clicking it does not navigate. The routes in this example belong to the documentation app; use your application's routes in your own pages.
 
 <example-preview name="app-shell-routing"></example-preview>
 
@@ -102,6 +107,9 @@ function AppShellRouting() {
       <ItemList.Item render={<Link to="/components/button" />}>Button documentation</ItemList.Item>
       <ItemList.Item render={<NavLink to="/components/item-list" end />}>
         ItemList documentation
+      </ItemList.Item>
+      <ItemList.Item disabled render={<Link to="/components/table" />}>
+        Table documentation (disabled)
       </ItemList.Item>
     </ItemList.Root>
   );
@@ -130,7 +138,7 @@ Rows without an `icon` do not reserve icon space. To align a mixed list, explici
 
 ## Groups and Heading Hierarchies
 
-`expandOnClick` defaults to `true`: clicking a group's heading toggles its child list, whether or not `render` is supplied. `render` only replaces the heading's main operation; it does not determine the expansion behavior. `defaultOpen` defaults to `true`; set it to `false` to start collapsed. Groups can be nested.
+`expandOnClick` defaults to `true`: clicking a group's heading toggles its child list, whether or not `render` is supplied. `render` only replaces the heading's main operation; it does not determine the expansion behavior. `defaultOpen` defaults to `true`; set it to `false` to start collapsed. Groups can be nested, like the initially collapsed Archives group in the basic example.
 
 Set `expandOnClick={false}` to separate the heading's main operation from expansion. This requires `onClick` or `render` so the heading does not become an inert button. A separate button, named by the group title, expands and collapses the group. Use this for linked headings so navigation does not toggle the list.
 

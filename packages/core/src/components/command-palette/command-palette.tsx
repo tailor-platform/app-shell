@@ -3,7 +3,7 @@ import { useNavigate, Await } from "react-router";
 import { useAppInfoPageRoute } from "@/components/internals/app-info";
 import { SearchIcon } from "lucide-react";
 import { Dialog } from "@/components/dialog";
-import { Input } from "@/components/input";
+import { UnwiredInput } from "@/components/input/unwired-input";
 import { Spinner } from "@/components/spinner";
 import { useT } from "@/i18n-labels";
 import { cn } from "@/lib/utils";
@@ -575,7 +575,7 @@ export function CommandPaletteContent({ navItems, extraRoutes = [] }: CommandPal
   return (
     <Dialog.Root open={paletteOpen} onOpenChange={handleOpenChange}>
       <Dialog.Content
-        className="astw:p-0 astw:gap-0 astw:sm:max-w-2xl astw:lg:max-w-4xl astw:overflow-hidden astw:top-[30%] astw:translate-y-[-30%]"
+        className="astw:p-0 astw:gap-0 astw:max-w-[calc(100%-2rem)] astw:sm:max-w-2xl astw:lg:max-w-4xl astw:overflow-hidden astw:top-[30%] astw:translate-y-[-30%]"
         onKeyDown={handleKeyDown}
         aria-describedby={undefined}
       >
@@ -587,7 +587,7 @@ export function CommandPaletteContent({ navItems, extraRoutes = [] }: CommandPal
               {activeSearchSource.prefix}
             </span>
           )}
-          <Input
+          <UnwiredInput
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("commandPaletteSearch")}

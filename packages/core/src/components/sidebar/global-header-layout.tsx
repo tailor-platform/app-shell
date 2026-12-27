@@ -1,7 +1,7 @@
 import { AppShellOutlet } from "@/routing/content";
 import { DynamicBreadcrumb } from "@/components/sidebar/dynamic-breadcrumb";
 import { SidebarLayout } from "./sidebar-layout";
-import { DefaultSidebar, type DefaultSidebarProps } from "./default-sidebar";
+import { DefaultSidebarBase, type DefaultSidebarProps } from "./default-sidebar";
 import { ContentContainer } from "./content-container";
 import { Trigger } from "./sidebar-trigger";
 import { GlobalHeader } from "./global-header";
@@ -9,16 +9,15 @@ import type { SidebarBehaviourProps } from "./sidebar-behaviour";
 
 /**
  * The default sidebar for {@link GlobalHeaderLayout}: `DefaultSidebar` with the
- * global-header mode baked in — its own header is dropped (the top bar owns the
- * title) and it collapses to a persistent icon rail, with the collapse toggle
- * pinned at the bottom-left. `hideHeader` and `iconRail` are forced so the mode
- * stays cohesive; everything else (`children`, `footer`, `hideSearch`) passes
- * through.
+ * global-header mode baked in — its stock header is dropped (the top bar owns
+ * the title) and it collapses to a persistent icon rail, with the collapse toggle
+ * pinned at the bottom-left. Explicit `header` content stays above navigation
+ * and appears only in the drawer at tablet widths.
  */
 export const GlobalHeaderDefaultSidebar = ({ footer, ...rest }: DefaultSidebarProps) => (
-  <DefaultSidebar
+  <DefaultSidebarBase
     {...rest}
-    hideHeader
+    showStockHeader={false}
     iconRail
     footer={
       footer ?? (
@@ -74,7 +73,7 @@ export type GlobalHeaderLayoutProps = GlobalHeaderLayoutDefaultProps | GlobalHea
  * whole shell and a sidebar that collapses to a persistent icon rail.
  *
  * It is a thin, opinionated wrapper over {@link SidebarLayout}: it wires the
- * global top bar, drops the sidebar's own header, and turns on the icon rail so
+ * global top bar, drops the sidebar's stock header, and turns on the icon rail so
  * consumers get the intended experience without reconstructing it from
  * individual props. Reach for `SidebarLayout` directly when you need the
  * flexible primitive instead.

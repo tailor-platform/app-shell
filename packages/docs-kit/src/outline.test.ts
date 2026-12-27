@@ -4,7 +4,7 @@ import { validateFrontmatter } from "./outline";
 
 const valid = {
   kind: "code-backed",
-  group: "badge",
+  slug: "badge",
   title: "Badge",
   description: "Status labels",
   sources: ["packages/core/src/components/badge/**"],
@@ -21,7 +21,7 @@ describe("validateFrontmatter", () => {
   it("accepts a prose unit that claims re-exports", () => {
     const fm = {
       kind: "prose",
-      group: "react-router",
+      slug: "react-router",
       title: "React Router",
       description: "Re-exported routing primitives",
       upstream: "https://reactrouter.com/",
@@ -70,13 +70,10 @@ describe("validateFrontmatter", () => {
   it("admits the pattern/page presentation metadata", () => {
     const fm = {
       kind: "prose",
-      group: "form-composer",
+      slug: "form/composer",
       title: "Composer",
       description: "Free-text composer",
-      slug: "pattern/form/composer",
       name: "Composer",
-      category: "pattern",
-      subcategory: "form",
       requiredImports: ["Card"],
       tags: ["composer"],
       do: ["a"],
@@ -85,7 +82,22 @@ describe("validateFrontmatter", () => {
     expect(validateFrontmatter(fm, "x")).toEqual([]);
   });
 
-  it.each(["group", "title", "description"])("blocks when %s is missing", (key) => {
+  it.each(["group", "category", "subcategory"])("blocks the removed `%s` key", (key) => {
+    expect(messages({ ...valid, [key]: "forms" })).toContain(
+      `unknown frontmatter key \`${key}\` — not part of the outline schema.`,
+    );
+  });
+
+  it.each([undefined, "", "../badge", "form//wizard", "form/wizard/extra", "badge\n"])(
+    "blocks an invalid slug: %j",
+    (slug) => {
+      expect(messages({ ...valid, slug })).toContain(
+        "`slug` is required and must be `kebab-case` or `group/kebab-case`.",
+      );
+    },
+  );
+
+  it.each(["title", "description"])("blocks when %s is missing", (key) => {
     const fm: Record<string, unknown> = { ...valid };
     delete fm[key];
     expect(messages(fm)).toContain(`\`${key}\` is required and must be a non-empty string.`);

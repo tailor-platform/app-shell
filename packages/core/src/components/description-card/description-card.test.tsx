@@ -10,6 +10,27 @@ afterEach(() => {
 });
 
 describe("DescriptionCard", () => {
+  it("shows meta.tooltip beside the label, for built-in types and render", () => {
+    render(
+      <DescriptionCard
+        title="Order"
+        data={{ ref: "KT-1", total: 5 }}
+        fields={[
+          { key: "ref", label: "Supplier ref", meta: { tooltip: "The supplier's number." } },
+          { key: "total", label: "Total", meta: { tooltip: "From the lines." }, render: () => "5" },
+          { key: "ref", label: "Plain" },
+        ]}
+      />,
+      { wrapper },
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Supplier ref: The supplier's number." }),
+    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Total: From the lines." })).toBeDefined();
+    expect(document.querySelectorAll('[data-slot="label-tooltip"]')).toHaveLength(2);
+  });
+
   it("renders badge values in sentence case by default", () => {
     render(
       <DescriptionCard

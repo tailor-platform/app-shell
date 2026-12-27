@@ -147,6 +147,94 @@ function CreatableItems() {
 }
 ```
 
+To confirm before creating, have `onCreateItem` return a promise. Resolve it with the new item if the user confirms, or `false` on every dismissal path. Type a tag that is not listed and choose the create option.
+
+<example-preview name="confirm-creation"></example-preview>
+
+```tsx
+function ConfirmCreation() {
+  type Tag = { name: string };
+  const [tags, setTags] = useState<Tag[]>([{ name: "Bug" }, { name: "Feature" }]);
+  const [request, setRequest] = useState<{
+    tag: Tag;
+    resolve: (value: Tag | false) => void;
+  } | null>(null);
+
+  const complete = (confirmed: boolean) => {
+    if (!request) return;
+    if (confirmed) setTags((previous) => [...previous, request.tag]);
+    request.resolve(confirmed ? request.tag : false);
+    setRequest(null);
+  };
+
+  return (
+    <>
+      <Combobox
+        items={tags}
+        mapItem={(tag) => ({ key: tag.name, label: tag.name })}
+        aria-label="Tag with confirmation"
+        placeholder="Search or create a tag"
+        onCreateItem={(name) => new Promise((resolve) => setRequest({ tag: { name }, resolve }))}
+      />
+      <Dialog.Root
+        open={request !== null}
+        onOpenChange={(open) => {
+          if (!open) complete(false);
+        }}
+      >
+        <Dialog.Content>
+          <Dialog.Header>
+            <Dialog.Title>Create tag</Dialog.Title>
+            <Dialog.Description>
+              Add “{request?.tag.name}” to the available tags?
+            </Dialog.Description>
+          </Dialog.Header>
+          <Dialog.Footer>
+            <Dialog.Close render={<Button variant="outline" />}>Cancel</Dialog.Close>
+            <Button onClick={() => complete(true)}>Create tag</Button>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+    </>
+  );
+}
+```
+
+With `multiple`, a created item is added to the current selection. The example simulates waiting for a save before returning the new tag.
+
+<example-preview name="async-multiple-creation"></example-preview>
+
+```tsx
+function AsyncMultipleCreation() {
+  type Tag = { name: string };
+  const [tags, setTags] = useState<Tag[]>([{ name: "Bug" }, { name: "Feature" }]);
+  const [selected, setSelected] = useState<Tag[]>([]);
+
+  return (
+    <div className="space-y-3">
+      <Combobox
+        items={tags}
+        mapItem={(tag) => ({ key: tag.name, label: tag.name })}
+        multiple
+        value={selected}
+        onValueChange={setSelected}
+        aria-label="Create multiple tags"
+        placeholder="Search or create tags"
+        onCreateItem={async (name: string) => {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          const tag = { name };
+          setTags((previous) => [...previous, tag]);
+          return tag;
+        }}
+      />
+      <Text.p role="status">
+        Selected: {selected.map((tag) => tag.name).join(", ") || "None"}
+      </Text.p>
+    </div>
+  );
+}
+```
+
 `onCreateItem` may return:
 
 - `T` — accept the item and add it to the selection
@@ -189,6 +277,43 @@ function AsyncLoading() {
         emptyText="No users found."
       />
       <Text.p>Selected user: {selected?.name ?? "None"}</Text.p>
+    </div>
+  );
+}
+```
+
+`Combobox.Async` supports multiple selection and a built-in error and retry action. Open the picker or start a search, wait for the simulated first failure, and choose **Retry search**.
+
+<example-preview name="async-multiple-with-retry"></example-preview>
+
+```tsx
+function AsyncMultipleWithRetry() {
+  const failFirst = useRef(true);
+  const [selected, setSelected] = useState<string[]>([]);
+
+  return (
+    <div className="space-y-3">
+      <Combobox.Async<string>
+        multiple
+        fetcher={async (query, { signal }) => {
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          signal.throwIfAborted();
+          if (failFirst.current) {
+            failFirst.current = false;
+            throw new Error("Simulated connection failure");
+          }
+          return ["Alex Rivera", "Morgan Lee", "Sam Taylor"].filter((name) =>
+            name.toLowerCase().includes((query ?? "").toLowerCase()),
+          );
+        }}
+        value={selected}
+        onValueChange={setSelected}
+        aria-label="Reviewers"
+        placeholder="Search for reviewers"
+        errorText="Couldn't load reviewers."
+        retryText="Retry search"
+      />
+      <Text.p role="status">Selected: {selected.join(", ") || "None"}</Text.p>
     </div>
   );
 }

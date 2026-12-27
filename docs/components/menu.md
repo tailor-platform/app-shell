@@ -213,6 +213,8 @@ function RadioItems() {
 
 ## Nested Sub-menus
 
+Pass `position` to the nested `Menu.Content` to set the submenu's preferred direction and alignment.
+
 <example-preview name="nested-submenus"></example-preview>
 
 ```tsx
@@ -225,13 +227,42 @@ function NestedSubmenus() {
         <Menu.Item>Copy</Menu.Item>
         <Menu.SubmenuRoot>
           <Menu.SubmenuTrigger>Paste Special ›</Menu.SubmenuTrigger>
-          <Menu.Content>
+          <Menu.Content position={{ side: "right", align: "start" }}>
             <Menu.Item>Paste as Plain Text</Menu.Item>
             <Menu.Item>Paste and Match Style</Menu.Item>
           </Menu.Content>
         </Menu.SubmenuRoot>
       </Menu.Content>
     </Menu.Root>
+  );
+}
+```
+
+### Popup placement
+
+Set `position.side` for the preferred side of the trigger. The popup can flip when it would otherwise run offscreen. Try each trigger, then select an item or try the disabled action.
+
+<example-preview name="placement"></example-preview>
+
+```tsx
+function Placement() {
+  const [picked, setPicked] = useState("None");
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {(["bottom", "top", "right", "left"] as const).map((side) => (
+          <Menu.Root key={side}>
+            <Menu.Trigger render={<Button variant="outline" />}>{side}</Menu.Trigger>
+            <Menu.Content position={{ side }}>
+              <Menu.Item onClick={() => setPicked(side)}>Select {side}</Menu.Item>
+              <Menu.Item disabled>Unavailable action</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        ))}
+      </div>
+      <Text.p role="status">Selected menu: {picked}</Text.p>
+    </div>
   );
 }
 ```

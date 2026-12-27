@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: quickstart
+slug: quickstart
 title: Quick Start
 description: Install and set up your first AppShell application
 ---

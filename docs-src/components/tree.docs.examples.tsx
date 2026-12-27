@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Button,
+  Card,
   Field,
   Select,
   Text,
@@ -74,36 +75,48 @@ export function Keys() {
 }
 
 export function SingleSelection() {
-  type Account = { code: string; name: string; children?: Account[] };
+  const assets = [
+    {
+      code: "1110",
+      name: "Cash at bank",
+      description: "Current cash balance across bank accounts.",
+    },
+    { code: "1120", name: "Accounts receivable", description: "Unpaid customer invoices." },
+  ];
+  type Account = { code: string; name: string; description: string; children?: Account[] };
   const accounts: Account[] = [
     {
       code: "1000",
       name: "Assets",
-      children: [
-        { code: "1110", name: "Cash at bank" },
-        { code: "1120", name: "Accounts receivable" },
-      ],
+      description: "Resources owned by the business.",
+      children: assets,
     },
-    { code: "2000", name: "Liabilities" },
+    { code: "2000", name: "Liabilities", description: "Amounts owed by the business." },
   ];
   const [selected, setSelected] = useState<string | null>("1110");
+  const account = [...accounts, ...assets].find(({ code }) => code === selected);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
       <Tree
         aria-label="Choose an account"
-        className="h-48"
+        className="h-44"
         items={accounts}
-        mapItem={(account) => ({
-          key: account.code,
-          label: `${account.code} ${account.name}`,
-          children: account.children,
+        mapItem={(item) => ({
+          key: item.code,
+          label: `${item.code} ${item.name}`,
+          children: item.children,
         })}
         selectionMode="single"
         selectedKey={selected}
         onSelectedKeyChange={setSelected}
       />
-      <Text.p role="status">Selected account: {selected ?? "None"}</Text.p>
+      <div role="status">
+        <Card.Root>
+          <Card.Header title={account?.name ?? "No account selected"} description={account?.code} />
+          {account && <Card.Content>{account.description}</Card.Content>}
+        </Card.Root>
+      </div>
     </div>
   );
 }
@@ -134,6 +147,35 @@ export function CheckboxSelection() {
         onValueChange={setSkus}
       />
       <Text.p role="status">Selected SKUs: {JSON.stringify(skus)}</Text.p>
+    </div>
+  );
+}
+
+export function SharedSelectionKeys() {
+  type Product = { sku: string; name: string; children?: Product[] };
+  const cap = { sku: "CAP", name: "Embroidered cap" };
+  const categories: Product[] = [
+    {
+      sku: "accessories",
+      name: "Accessories",
+      children: [cap, { sku: "TOTE", name: "Canvas tote" }],
+    },
+    { sku: "new", name: "New arrivals", children: [cap, { sku: "TEE", name: "Cotton tee" }] },
+  ];
+  const [skus, setSkus] = useState<string[]>([]);
+
+  return (
+    <div className="space-y-3">
+      <Tree
+        aria-label="Catalogue with shared products"
+        className="h-52"
+        items={categories}
+        mapItem={(item) => ({ key: item.sku, label: item.name, children: item.children })}
+        selectionMode="checkbox"
+        value={skus}
+        onValueChange={setSkus}
+      />
+      <Text.p role="status">Selected SKUs: {skus.join(", ") || "None"}</Text.p>
     </div>
   );
 }
@@ -358,7 +400,7 @@ export function DisabledItems() {
 }
 
 export function Picker() {
-  type Product = { sku: string; name: string };
+  type Product = { sku: string; name: string; price: number };
   type Category = { id: string; name: string; products: Product[] };
   type CatalogNode = Category | Product;
   const isProduct = (item: CatalogNode): item is Product => "sku" in item;
@@ -367,14 +409,14 @@ export function Picker() {
       id: "accessories",
       name: "Accessories",
       products: [
-        { sku: "CAP", name: "Embroidered cap" },
-        { sku: "TOTE", name: "Canvas tote" },
+        { sku: "CAP", name: "Embroidered cap", price: 14.25 },
+        { sku: "TOTE", name: "Canvas tote", price: 22 },
       ],
     },
     {
       id: "clothing",
       name: "Clothing",
-      products: [{ sku: "TEE", name: "Cotton tee" }],
+      products: [{ sku: "TEE", name: "Cotton tee", price: 19 }],
     },
   ];
   const [open, setOpen] = useState(false);
@@ -396,7 +438,21 @@ export function Picker() {
             ? { key: item.sku, label: item.name }
             : { key: item.id, label: item.name, children: item.products }
         }
-        matchesSearch={(item, query) => item.name.toLowerCase().includes(query.toLowerCase())}
+        matchesSearch={(item, query) =>
+          `${isProduct(item) ? item.sku : item.id} ${item.name}`
+            .toLowerCase()
+            .includes(query.toLowerCase())
+        }
+        renderItem={({ item }) =>
+          isProduct(item) ? (
+            <span className="flex w-full justify-between gap-3">
+              <span>{item.name}</span>
+              <span className="text-muted-foreground tabular-nums">${item.price.toFixed(2)}</span>
+            </span>
+          ) : (
+            <strong>{item.name}</strong>
+          )
+        }
         onCommit={(selected) =>
           setPicked(selected.flatMap(({ item }) => (isProduct(item) ? [item] : [])))
         }

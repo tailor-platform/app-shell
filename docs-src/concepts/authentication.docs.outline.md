@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: authentication
+slug: authentication
 title: Authentication
 description: Set up OAuth2/OIDC authentication with Tailor Platform's Auth service using the AuthProvider component
 sources:

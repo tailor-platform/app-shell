@@ -44,16 +44,17 @@ function BasicUsage() {
 
 ### Layout Props
 
-| Prop        | Type                | Default      | Description                                                                             |
-| ----------- | ------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| `className` | `string`            | -            | Additional CSS classes for container                                                    |
-| `style`     | `CSSProperties`     | -            | Inline styles for the layout container                                                  |
-| `children`  | `Layout.Column[]`   | **Required** | `Layout.Header` and/or `Layout.Column` components                                       |
-| `fill`      | `boolean`           | `false`      | Fill the available height instead of growing with content (see [Fill Mode](#fill-mode)) |
-| `columns`   | `1 \| 2 \| 3`       | -            | **(Deprecated)** Auto-detected from `Layout.Column` children count when omitted         |
-| `title`     | `string`            | -            | **(Deprecated)** Use `<Layout.Header title="...">` instead                              |
-| `actions`   | `React.ReactNode[]` | -            | **(Deprecated)** Use `<Layout.Header actions={[...]}>` instead                          |
-| `gap`       | `number`            | `4`          | **(Deprecated)** Use `className` (e.g. `className="gap-6"`) instead                     |
+| Prop        | Type                   | Default      | Description                                                                             |
+| ----------- | ---------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| `className` | `string`               | -            | Additional CSS classes for container                                                    |
+| `style`     | `CSSProperties`        | -            | Inline styles for the layout container                                                  |
+| `children`  | `Layout.Column[]`      | **Required** | `Layout.Header` and/or `Layout.Column` components                                       |
+| `fill`      | `boolean`              | `false`      | Fill the available height instead of growing with content (see [Fill Mode](#fill-mode)) |
+| `maxWidth`  | `"md" \| "lg" \| "xl"` | -            | Centre the page and cap its width (see [Max Width](#max-width))                         |
+| `columns`   | `1 \| 2 \| 3`          | -            | **(Deprecated)** Auto-detected from `Layout.Column` children count when omitted         |
+| `title`     | `string`               | -            | **(Deprecated)** Use `<Layout.Header title="...">` instead                              |
+| `actions`   | `React.ReactNode[]`    | -            | **(Deprecated)** Use `<Layout.Header actions={[...]}>` instead                          |
+| `gap`       | `number`               | `4`          | **(Deprecated)** Use `className` (e.g. `className="gap-6"`) instead                     |
 
 ### Layout.Header Props
 
@@ -310,6 +311,38 @@ Use `fill` for pages whose main content manages its own scrolling (typically a `
 
 > Because the shell is viewport-bounded, page content scrolls inside the content area rather than on the document. If you have code that read `window`/document scroll, reach for the content scroll container instead — see [Accessing the content scroll container](./sidebar-layout.md#accessing-the-content-scroll-container).
 
+## Max Width
+
+By default a layout spans the whole content area. On wide screens a form stretched that far leaves long empty rows and puts Save far from the fields. Set `maxWidth` to centre the page and cap its width — the header and the columns together, so the title and actions line up with the content:
+
+| Value  | Width          | Use for                                                                                       |
+| ------ | -------------- | --------------------------------------------------------------------------------------------- |
+| `"md"` | 48rem (768px)  | Single-column forms, settings pages                                                           |
+| `"lg"` | 64rem (1024px) | Two-column forms                                                                              |
+| `"xl"` | 80rem (1280px) | Document forms with line items (PO, invoice), and forms with a section nav column beside them |
+
+```tsx
+<Layout maxWidth="lg">
+  <Layout.Header
+    title="New purchase order"
+    actions={[
+      <Button key="save" type="submit" form="po-form">
+        Create
+      </Button>,
+    ]}
+  />
+  <Layout.Column>
+    <Form id="po-form" onFormSubmit={save}>
+      {/* fields */}
+    </Form>
+  </Layout.Column>
+</Layout>
+```
+
+> These names are page widths, not the `size` steps of `Sheet`: `Layout maxWidth="md"` is 48rem, while `Sheet.Content size="md"` is 32rem.
+
+Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
+
 ## Gap Spacing
 
 Use the `gap` prop to control the space between columns. Supported steps are `4`, `6` and `8`:
@@ -335,47 +368,100 @@ function GapSpacing() {
 
 ### Order Detail Page
 
+Put the order fields in the main column and actions and activity in the side column. This example stacks the columns based on the preview width. Try **Delete demo order** to scroll through the confirmation and see a toast after the simulated request. No data is deleted.
+
+<example-preview name="order-detail-page"></example-preview>
+
 ```tsx
 function OrderDetailPage() {
-  const { id } = useParams();
-  const order = useOrder(id);
+  const toast = useToast();
+  const updates = useRef<HTMLDivElement>(null);
+  const order = {
+    number: "PO-1042",
+    supplier: { name: "Northwind Supplies" },
+    delivery: new Date(2026, 2, 25),
+    note: "Deliver to the Main Warehouse.",
+  };
 
   return (
-    <Layout>
-      <Layout.Header
-        title={`Order #${order.orderNumber}`}
-        actions={[
-          <Button key="print" variant="outline">
-            Print
-          </Button>,
-          <Button key="edit">Edit Order</Button>,
-        ]}
-      />
-      <Layout.Column>
-        <DescriptionCard
-          data={order}
-          fields={[
-            { key: "customer.name", label: "Customer" },
-            { key: "orderDate", label: "Order Date", type: "date" },
-            { key: "status", label: "Status", type: "badge" },
-            { type: "divider" },
-            { key: "total", label: "Total", type: "money" },
-            { key: "shippingAddress", label: "Shipping", type: "address" },
+    <div className="@container">
+      <Layout className="grid-cols-1! @min-[38rem]:grid-cols-[minmax(0,1fr)_280px]!">
+        <Layout.Header
+          title={`Order ${order.number}`}
+          actions={[
+            <Button
+              key="updates"
+              size="sm"
+              variant="outline"
+              onClick={() => updates.current?.focus()}
+            >
+              Jump to updates
+            </Button>,
           ]}
         />
-      </Layout.Column>
-      <Layout.Column>
-        <Card>
-          <Text.h3>Quick Actions</Text.h3>
-          <Button fullWidth>Mark as Shipped</Button>
-          <Button fullWidth>Send Invoice</Button>
-        </Card>
-        <Card>
-          <Text.h3>Order History</Text.h3>
-          <Timeline events={order.history} />
-        </Card>
-      </Layout.Column>
-    </Layout>
+        <Layout.Column>
+          <DescriptionCard
+            title="Order overview"
+            data={order}
+            fields={[
+              { key: "number", label: "Order number", meta: { copyable: true } },
+              { key: "supplier.name", label: "Supplier" },
+              { key: "delivery", label: "Expected delivery", type: "date" },
+              { key: "note", label: "Notes" },
+            ]}
+          />
+        </Layout.Column>
+        <Layout.Column>
+          <ActionPanel
+            title="Order actions"
+            actions={[
+              {
+                key: "delete",
+                label: "Delete demo order",
+                icon: <Trash2 />,
+                variant: "destructive",
+                confirmation: {
+                  title: `Delete order ${order.number}?`,
+                  description: (
+                    <>
+                      This is a demo. Review the line items below; no data will be changed.
+                      {Array.from({ length: 30 }, (_, index) => (
+                        <span className="mt-1 block" key={index}>
+                          Line {index + 1} — Warehouse supplies
+                        </span>
+                      ))}
+                    </>
+                  ),
+                  cancelLabel: "Keep order",
+                },
+                onClick: async () => {
+                  await new Promise((resolve) => setTimeout(resolve, 750));
+                  toast.success("Demo deletion completed. No order was deleted.");
+                },
+              },
+            ]}
+          />
+          <div ref={updates} role="region" aria-label="Order updates" tabIndex={-1}>
+            <ActivityCard
+              title="Updates"
+              groupBy="day"
+              items={[
+                {
+                  id: "confirmed",
+                  description: "Order confirmed",
+                  timestamp: new Date(2026, 2, 21, 15),
+                },
+                {
+                  id: "created",
+                  description: "Order created",
+                  timestamp: new Date(2026, 2, 20, 9),
+                },
+              ]}
+            />
+          </div>
+        </Layout.Column>
+      </Layout>
+    </div>
   );
 }
 ```

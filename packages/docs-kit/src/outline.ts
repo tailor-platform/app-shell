@@ -15,24 +15,23 @@ const KINDS: UnitKind[] = ["code-backed", "prose"];
  * `sourcs:` or `clams:` can never read as an absent one. */
 export const OUTLINE_KEYS = new Set([
   "kind",
-  "group",
+  "slug",
   "title",
   "description",
   "sources",
   "claims",
   "upstream",
-  // Presentation metadata for pattern/page units, consumed by skill.ts.
-  "slug",
+  // Presentation metadata for pattern/page units.
   "name",
-  "category",
-  "subcategory",
   "requiredImports",
   "tags",
   "do",
   "dont",
 ]);
 
-const REQUIRED_STRINGS = ["group", "title", "description"] as const;
+const REQUIRED_STRINGS = ["title", "description"] as const;
+// docs-browser supports a flat slug or a single level of nested pages.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
 
 function toPosix(p: string): string {
   return p.split("\\").join("/");
@@ -78,6 +77,11 @@ export function validateFrontmatter(data: unknown, outlineRel: string): Finding[
     if (typeof value !== "string" || value.trim() === "") {
       findings.push(at(`\`${key}\` is required and must be a non-empty string.`));
     }
+  }
+
+  const slug = fm.slug;
+  if (typeof slug !== "string" || slug.trim() !== slug || !SLUG.test(slug)) {
+    findings.push(at("`slug` is required and must be `kebab-case` or `group/kebab-case`."));
   }
 
   const sources = fm.sources;
@@ -143,13 +147,13 @@ export function discoverOutlines(repoRoot: string, config: DocsConfig): Discover
 
       outlines.push({
         kind: fm.kind,
-        slug: fm.group,
+        slug: fm.slug,
         outlinePath,
         outlineRel,
         frontmatter: fm,
         body: parsed.content,
         outDir,
-        mdPath: `${outDir}/${fm.group}.md`,
+        mdPath: `${outDir}/${fm.slug}.md`,
         // Examples are authored SOURCE, a sibling of the outline, NOT in the
         // generated output dir. sync only ever writes to `${outDir}`.
         examplesPath: outlineRel.replace(/\.docs\.outline\.md$/, ".docs.examples.tsx"),
@@ -157,8 +161,7 @@ export function discoverOutlines(repoRoot: string, config: DocsConfig): Discover
     }
   }
 
-  // `group` is now the declared slug, so two outlines can collide on it and
-  // silently overwrite one output.
+  // Slugs are global identifiers in the manifest and docs-browser.
   const seen = new Map<string, string>();
   for (const o of outlines) {
     const previous = seen.get(o.slug);
@@ -166,7 +169,7 @@ export function discoverOutlines(repoRoot: string, config: DocsConfig): Discover
       findings.push({
         level: "block",
         slug: o.slug,
-        message: `duplicate \`group\` — both ${previous} and ${o.outlineRel} claim this slug.`,
+        message: `duplicate \`slug\` — both ${previous} and ${o.outlineRel} claim this slug.`,
       });
     }
     seen.set(o.slug, o.outlineRel);

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: timeline
+slug: timeline
 title: Timeline
 description: Composable primitives for building time-based layouts with axis guides, row backgrounds, intervals, and dependency links
 sources:
@@ -223,6 +223,12 @@ Pin the axis to the top during vertical scrolling with `stickyAxis`. Give the vi
 Use `id` on `Timeline.Interval` and `Timeline.Link` to draw dependency connectors:
 
 <!-- example: dependency-links -->
+
+### Branching dependencies
+
+Connect one interval to multiple successors, then link each branch to the final milestone. Use the same row height and axis offset for the timeline and its external task labels.
+
+<!-- example: branching-dependencies -->
 
 ### Background Bands and Markers
 

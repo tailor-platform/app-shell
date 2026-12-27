@@ -35,11 +35,11 @@
   --popover-foreground: var(--primitive-gray-950);
   --muted: var(--primitive-gray-100);
   --muted-foreground: var(--primitive-gray-500);
-  --border: var(--primitive-gray-200);
-  --input: var(--primitive-gray-200);
+  --border: var(--primitive-black-a2);
+  --input: var(--primitive-black-a2);
   --sidebar: var(--primitive-gray-50);
   --sidebar-foreground: var(--primitive-gray-950);
-  --sidebar-border: var(--primitive-gray-200);
+  --sidebar-border: var(--primitive-black-a2);
 
   /* ── 5. PALETTE ───────────────────────────────────────────────────────── */
   --destructive: var(--danger-solid);
@@ -148,7 +148,7 @@
   --primitive-white-a11: rgba(255, 255, 255, 0.9);
   --primitive-white-a12: rgba(255, 255, 255, 0.95);
   --primitive-black-a1: rgba(0, 0, 0, 0.05);
-  --primitive-black-a2: rgba(0, 0, 0, 0.1);
+  --primitive-black-a2: #0000001a; /* Composites to gray-200 over white. */
   --primitive-black-a3: rgba(0, 0, 0, 0.15);
   --primitive-black-a4: rgba(0, 0, 0, 0.2);
   --primitive-black-a5: rgba(0, 0, 0, 0.3);

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: use-override-breadcrumb
+slug: use-override-breadcrumb
 title: useOverrideBreadcrumb
 description: Hook for dynamically overriding breadcrumb titles from within page components
 sources:

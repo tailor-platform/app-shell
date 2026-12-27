@@ -55,7 +55,7 @@ function AutocompleteInput({
     <BaseAutocomplete.Input
       data-slot="autocomplete-input"
       className={cn(
-        "astw:border-input astw:bg-transparent astw:dark:bg-input/30 astw:text-foreground astw:placeholder:text-muted-foreground astw:flex astw:h-9 astw:w-full astw:rounded-md astw:border astw:px-3 astw:py-1 astw:text-body-md astw:outline-none astw:transition-colors",
+        "astw:border-input astw:bg-transparent astw:dark:bg-input/30 astw:text-foreground astw:placeholder:text-muted-foreground astw:flex astw:h-9 astw:w-full astw:rounded-md astw:border astw:px-3 astw:py-1 astw:text-body-md astw:text-ellipsis astw:outline-none astw:transition-colors",
         "astw:focus-visible:border-ring astw:focus-visible:ring-ring/50 astw:focus-visible:ring-[3px]",
         "astw:disabled:cursor-not-allowed astw:disabled:opacity-50",
         className,
@@ -96,7 +96,13 @@ function AutocompleteInputGroup({ className, children, ...props }: React.Compone
   return (
     <div
       data-slot="autocomplete-input-group"
-      className={cn("astw:relative astw:flex astw:items-center", className)}
+      className={cn(
+        "astw:relative astw:flex astw:items-center",
+        // The trigger and clear buttons sit on top of the input; keep its text clear of them
+        "astw:has-[>[data-slot=autocomplete-trigger]]:not-has-[>[data-slot=autocomplete-clear]]:[&>[data-slot=autocomplete-input]]:pr-8",
+        "astw:has-[>[data-slot=autocomplete-clear]]:[&>[data-slot=autocomplete-input]]:pr-12",
+        className,
+      )}
       {...props}
     >
       {children ?? (

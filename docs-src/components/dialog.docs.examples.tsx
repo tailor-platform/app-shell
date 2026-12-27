@@ -63,35 +63,34 @@ export function FormDialog() {
         <Dialog.Content>
           <Dialog.Header>
             <Dialog.Title>Edit item</Dialog.Title>
-            <Dialog.Description>
-              Save a new name, or cancel to keep the saved name.
-            </Dialog.Description>
           </Dialog.Header>
-          <Form<{ name: string }>
-            noValidate
-            onFormSubmit={(values) => {
-              setName(values.name.trim());
-              setOpen(false);
-            }}
-          >
-            <Field.Root
-              name="name"
-              className="py-4"
-              validate={(value) =>
-                typeof value === "string" && value.trim() ? undefined : "Name is required."
-              }
+          <Dialog.Body>
+            <Form<{ name: string }>
+              id="edit-item-form"
+              noValidate
+              onFormSubmit={(values) => {
+                setName(values.name.trim());
+                setOpen(false);
+              }}
             >
-              <Field.Label>Item name</Field.Label>
-              <Field.Control defaultValue={name} required />
-              <Field.Error>Name is required.</Field.Error>
-            </Field.Root>
-            <Dialog.Footer>
-              <Dialog.Close render={<Button type="button" variant="outline" />}>
-                Cancel
-              </Dialog.Close>
-              <Button type="submit">Save item</Button>
-            </Dialog.Footer>
-          </Form>
+              <Field.Root
+                name="name"
+                validate={(value) =>
+                  typeof value === "string" && value.trim() ? undefined : "Name is required."
+                }
+              >
+                <Field.Label>Item name</Field.Label>
+                <Field.Control defaultValue={name} required />
+                <Field.Error>Name is required.</Field.Error>
+              </Field.Root>
+            </Form>
+          </Dialog.Body>
+          <Dialog.Footer>
+            <Dialog.Close render={<Button type="button" variant="outline" />}>Cancel</Dialog.Close>
+            <Button type="submit" form="edit-item-form">
+              Save item
+            </Button>
+          </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Root>
     </div>
@@ -101,15 +100,15 @@ export function FormDialog() {
 export function BasicUsage() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger render={<Button />}>Open</Dialog.Trigger>
+      <Dialog.Trigger render={<Button />}>Archive</Dialog.Trigger>
       <Dialog.Content>
         <Dialog.Header>
-          <Dialog.Title>Confirm Action</Dialog.Title>
-          <Dialog.Description>Are you sure you want to proceed?</Dialog.Description>
+          <Dialog.Title>Archive ORD-1024?</Dialog.Title>
+          <Dialog.Description>Archived orders are hidden from the order list.</Dialog.Description>
         </Dialog.Header>
         <Dialog.Footer>
           <Dialog.Close render={<Button variant="outline" />}>Cancel</Dialog.Close>
-          <Button>Confirm</Button>
+          <Button>Archive</Button>
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>

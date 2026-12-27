@@ -9,7 +9,7 @@ description: Hook to access the configured IANA timezone from AppShell context
 
 React hook that returns a `TimeZone` object for the timezone configured on `AppShell`. Falls back to the user's local timezone when no timezone is configured.
 
-Date/time components (`DateField`, `DatePicker`, `Calendar`) consume this hook automatically — use it when you need the same timezone in custom components.
+Components that show dates consume this hook automatically: `DateField`, `DatePicker`, `Calendar`, `DataTable` cells, `DescriptionCard` date fields and `ActivityCard` timestamps. Use it when you need the same timezone in custom components.
 
 For the current date or time in React components, use `timeZone.today()` or `timeZone.now()` rather than importing standalone `today` or `now` helpers from AppShell. These methods respect AppShell's `timeZone` setting; calculating against the browser's timezone directly can produce a different date.
 

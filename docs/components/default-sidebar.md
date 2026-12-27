@@ -16,14 +16,13 @@ description: Built-in sidebar component for auto-generated or composed navigatio
 
 ## Props
 
-| Prop         | Type              | Default  | Description                                                                                             |
-| ------------ | ----------------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| `header`     | `React.ReactNode` | built-in | Replaces the sidebar header content.                                                                    |
-| `footer`     | `React.ReactNode` | -        | Footer content rendered after the navigation area.                                                      |
-| `children`   | `React.ReactNode` | -        | When provided, enables composition mode and disables auto-generation.                                   |
-| `hideHeader` | `boolean`         | `false`  | Hides the sidebar's own header row. Useful when a full-width top bar already owns the app title/toggle. |
-| `hideSearch` | `boolean`         | `false`  | Hides the built-in **Search** entry that opens the Command Palette.                                     |
-| `iconRail`   | `boolean`         | `false`  | Collapses to a persistent icon rail instead of sliding fully off-canvas.                                |
+| Prop         | Type              | Default  | Description                                                                                   |
+| ------------ | ----------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `header`     | `React.ReactNode` | built-in | Replaces the sidebar header content. Pass `null` to hide the whole row, including its toggle. |
+| `footer`     | `React.ReactNode` | -        | Footer content rendered after the navigation area.                                            |
+| `children`   | `React.ReactNode` | -        | When provided, enables composition mode and disables auto-generation.                         |
+| `hideSearch` | `boolean`         | `false`  | Hides the built-in **Search** entry that opens the Command Palette.                           |
+| `iconRail`   | `boolean`         | `false`  | Collapses to a persistent icon rail instead of sliding fully off-canvas.                      |
 
 ## Basic usage
 
@@ -85,8 +84,13 @@ With `iconRail`, collapsing the sidebar keeps icons visible at every width:
 When the app title and primary toggle live in a full-width top bar, hide the sidebar's own header:
 
 ```tsx
-<SidebarLayout topBar={<MyGlobalTopBar />} sidebar={<SidebarLayout.DefaultSidebar hideHeader />} />
+<SidebarLayout
+  topBar={<MyGlobalTopBar />}
+  sidebar={<SidebarLayout.DefaultSidebar header={null} />}
+/>
 ```
+
+A custom `header` replaces the title, not the toggle. On tablets, it appears above the navigation in the open drawer, not in the collapsed icon rail. Use [`GlobalHeaderLayout.DefaultSidebar`](./global-header-layout.md#custom-sidebar-header) to put custom content above the navigation without an adjacent stock toggle.
 
 ## Custom footer
 

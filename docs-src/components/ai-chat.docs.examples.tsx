@@ -12,6 +12,7 @@ import {
   AIChat,
   Button,
   Card,
+  Checkbox,
   Select,
   Text,
   useAIChat,
@@ -45,6 +46,12 @@ export function BasicUsage() {
     },
   }));
   const { messages, status, error, sendMessage, stop } = useAIChat({ client, model: "demo" });
+  const latestAssistant = messages.findLast((message) => message.role === "assistant");
+
+  function retryLastQuestion() {
+    const lastQuestion = messages.findLast((message) => message.role === "user");
+    if (lastQuestion) void sendMessage(lastQuestion.content);
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -56,17 +63,32 @@ export function BasicUsage() {
             {messages.length === 0 ? (
               <AIChat.EmptyState
                 title="Try the assistant"
-                description="Replies are simulated locally. Send a message, then try Stop."
-              />
+                description="Pick a suggestion or write a message. Replies are simulated locally."
+              >
+                <AIChat.Suggestions>
+                  <AIChat.Suggestion suggestion="Summarize my open orders" onSelect={sendMessage} />
+                </AIChat.Suggestions>
+              </AIChat.EmptyState>
             ) : (
               messages.map((message) => (
                 <AIChat.Message key={message.id} from={message.role}>
                   <AIChat.Response>{message.content}</AIChat.Response>
+                  {message.id === latestAssistant?.id && message.content && status === "ready" ? (
+                    <AIChat.Actions>
+                      <AIChat.Action label="Resend last question" onClick={retryLastQuestion}>
+                        <RotateCcwIcon aria-hidden />
+                      </AIChat.Action>
+                    </AIChat.Actions>
+                  ) : null}
                 </AIChat.Message>
               ))
             )}
           </AIChat.Conversation>
-          <AIChat.Composer onSubmit={sendMessage} onStop={stop} />
+          <AIChat.Composer
+            onSubmit={sendMessage}
+            onStop={stop}
+            actions={<Checkbox label="Search help articles (demo only)" />}
+          />
         </AIChat>
       </Card.Root>
     </div>

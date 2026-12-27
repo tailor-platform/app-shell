@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: graphql
+slug: graphql
 title: GraphQL Conventions
 description: Conventions for data access in AppShell apps — urql setup, fragment collocation, the connection pattern, and mutation cache invalidation
 ---

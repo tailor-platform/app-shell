@@ -1,6 +1,6 @@
 ---
 kind: prose
-group: design-philosophy
+slug: design-philosophy
 title: Design Philosophy
 description: The design principles and tradeoffs behind AppShell's architecture.
 ---

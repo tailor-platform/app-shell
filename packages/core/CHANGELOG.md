@@ -1,5 +1,246 @@
 # @tailor-platform/app-shell
 
+## 1.25.1
+
+### Patch Changes
+
+- 2199fbe: Update the CSV parser to fix a denial-of-service vulnerability when importing CSV files with quoted fields (GHSA-2m3w-6mh6-8j3w).
+- aecfd3e: Keep Inter and Noto Sans JP as separate WOFF2 assets instead of embedding them in the precompiled stylesheet. The existing `@tailor-platform/app-shell/styles` import still loads both fonts, but browsers can fetch only the subsets needed by the page.
+
+## 1.25.0
+
+### Minor Changes
+
+- 6a25ca3: Add `LineItems` and `useLineItems` for editing a document's rows in place, adding or removing rows, and reordering with drag handles or the keyboard.
+  Use `edit.validate(value, row)` to return a validation message or `null` before LineItems adopts a cell value. A validator that throws or rejects fails save preparation rather than reporting invalid input.
+  Inspect net changes with `getChanges()` or use `commitChanges()` to confirm cell drafts before saving through your own backend.
+  
+  ```tsx
+  import { LineItems, useLineItems } from "@tailor-platform/app-shell";
+  
+  type OrderLine = {
+    id?: string;
+    item: string;
+    quantity: number | null;
+    status: "open" | "fulfilled";
+  };
+  
+  function OrderLines({ rows }: { rows: OrderLine[] }) {
+    const items = useLineItems<OrderLine>({
+      defaultLines: rows,
+      columns: [
+        {
+          accessorKey: "item",
+          label: "Item",
+          edit: { editorType: "text", clearValue: false },
+        },
+        {
+          accessorKey: "quantity",
+          label: "Quantity",
+          type: "number",
+          typeOptions: { maxDecimals: 2 },
+          edit: {
+            editorType: "number",
+            validate: (value) => (value !== null && value < 0 ? "Quantity cannot be negative" : null),
+          },
+        },
+        {
+          accessorKey: "status",
+          label: "Status",
+          type: "badge",
+          typeOptions: { badgeVariantMap: { open: "info", fulfilled: "success" } },
+          edit: {
+            editorType: "combobox",
+            clearValue: false,
+            editorOptions: {
+              options: [
+                { value: "open", label: "Open" },
+                { value: "fulfilled", label: "Fulfilled" },
+              ],
+            },
+          },
+        },
+      ],
+    });
+  
+    return (
+      <LineItems.Root value={items}>
+        <LineItems.Table aria-label="Order lines" />
+      </LineItems.Root>
+    );
+  }
+  ```
+- dda4ad0: Add `DataCard` and `useDataCard` for showing one record's fields and, when you opt in, editing them in place. Describe fields with `DataCardFieldDefinition`: choose a built-in `type` and its `typeOptions`, or supply a custom `render`. Fields take an optional `edit: { editorType, editorOptions, canEdit, validate }` (`text`, `textarea`, `number`, `date`, `combobox`), and both modes share one grid, so nothing moves when editing starts. Fields are laid out with `Grid`: the card's `maxColumns` sets `columns={{ max }}`, and fields take `colSpan`.
+  
+  As in `DataTable`, a `money` field accepts `typeOptions.currency` as a currency code or a record callback. A `link` field requires `typeOptions.href`, a callback that can return `null` or `undefined` to show plain text.
+  
+  `DescriptionCard` now shows `meta.tooltip`, from an info icon next to the label. The setting was already accepted but never shown, so fields that set it gain the icon. Set `tooltip` directly on a `DataCard` field to show the same hint in both view and edit mode.
+  
+  The hook takes the record as `data` and follows it like `DescriptionCard`, so a refetch shows up; while editing it keeps the record that editing started from. It owns the unsaved changes: `isDirty`, `getChanges()`, `commitChanges()`, `isSaveLocked`, `savedData`, `replaceData()`, `finishSave()` and `revert()`. A card shows its record without buttons; `actions` adds your own to the header. For a card that saves itself, give the hook `onSave` and pass `actions={<DataCard.Actions />}` for the standard Edit / Save / Cancel, whose `editable` and `savable` enable Edit and Save; a Save button of your own calls the hook's `save()`. Or leave `onSave` out and let the page commit several cards and line items in one Save.
+  
+  ```tsx
+  import { DataCard, useDataCard, type DataCardFieldDefinition } from "@tailor-platform/app-shell";
+  
+  const details = useDataCard({
+    data: order,
+    fields: [
+      {
+        key: "status",
+        label: "Status",
+        tooltip: "Changes during workflow approval.",
+        type: "badge",
+        typeOptions: { badgeLabelMap: { CONFIRMED: "Confirmed" } },
+      },
+      {
+        key: "shipTo",
+        label: "Ship to",
+        edit: { editorType: "combobox", editorOptions: { options: warehouses, required: true } },
+      },
+    ] satisfies DataCardFieldDefinition<typeof order>[],
+    onSave: saveOrder,
+  });
+  
+  <DataCard value={details} title="Order details" actions={<DataCard.Actions />} />;
+  ```
+- 919b11a: `Input` now connects to `Field.Root` like every other AppShell control. Inside a field it links the label, description and error, takes the field's `disabled` state, and registers its value with `Form` under the field's `name`. An `Input` with its own `name`, such as one from React Hook Form's `register()`, keeps it on the element:
+  
+  ```tsx
+  <Field.Root name="email">
+    <Field.Label>Email</Field.Label>
+    <Input type="email" required />
+    <Field.Error match="valueMissing">Email is required.</Field.Error>
+  </Field.Root>
+  ```
+  
+  Before, an `Input` inside a field silently got none of this. Outside a `Field.Root` nothing changes.
+  
+  `<Field.Control render={<Input />} />` is deprecated. It keeps working with a single control and the same values, and logs a console warning once per mounted `Input`; place `<Input />` directly under `Field.Root` instead. `Input` also gains `onValueChange`.
+  
+  Check apps that render `Input` inside a `Field.Root`: inside a `Form`, constraint attributes such as `required`, `type="email"`, `min` or `max` now block `onFormSubmit` while the value is invalid, even with `noValidate`. Several `Input`s in one `Field.Root` now share one id. See the migrations guide.
+
+### Patch Changes
+
+- dda4ad0: `Combobox` and `Autocomplete` no longer draw long text under their clear and dropdown icons. The input keeps room for the icons it shows, and text that doesn't fit ends in an ellipsis.
+- 983e6c9: Replace the four form patterns in the shipped docs and the `app-shell-patterns` skill with one `forms` pattern (`patterns/forms.md`). It covers choosing a dialog, sheet or page, laying fields out with `Grid columns={{ max }}`, sections, dialog sizes and multi-step flows with `Stepper`. `form/composer` is unchanged. If you link to or cite an old pattern, update it:
+  
+  | Old                                       | New                                                      |
+  | ----------------------------------------- | -------------------------------------------------------- |
+  | `form/modal` (`patterns/form/modal.md`)   | `forms`, "Modal forms" (`patterns/forms.md#modal-forms`) |
+  | `form/single-page`, `form/sectioned`      | `forms`, "Page forms" (`patterns/forms.md#page-forms`)   |
+  | `form/wizard` (`patterns/form/wizard.md`) | `forms`, "Steps" (`patterns/forms.md#steps`)             |
+- 5c1d85c: Docs: added a `concepts/ux-writing` guide on what on-screen text should hold (labels, values, states and actions), with before/after examples. The agent guide (`dist/docs/AGENTS.md`) and the `app-shell-patterns` skill now point to it. Examples whose `description` or placeholder only restated or explained its title now use a value or leave it out.
+- 6a25ca3: Keep malformed numeric drafts visible in DataTable when focus leaves the cell, so users can correct them or press Escape to see the latest data.
+
+## 1.24.0
+
+### Minor Changes
+
+- 61b632d: Add `size` to `Dialog.Content` and a new `Dialog.Body` that scrolls long content while the header and footer stay in view.
+  
+  ```tsx
+  <Dialog.Content size="lg">
+    <Dialog.Header>
+      <Dialog.Title>New purchase order</Dialog.Title>
+    </Dialog.Header>
+    <Dialog.Body>
+      <Form id="po-form" onFormSubmit={save}>
+        …
+      </Form>
+    </Dialog.Body>
+    <Dialog.Footer>
+      <Button type="submit" form="po-form">
+        Save
+      </Button>
+    </Dialog.Footer>
+  </Dialog.Content>
+  ```
+  
+  `size` is `"sm" | "md" | "lg" | "xl"` (24, 32, 45 or 60rem, default `"md"`, the same steps as `Sheet.Content`), always leaving a 1rem margin on each side. The cap applies at every screen width, so on screens narrower than 640px a default dialog is now at most 32rem wide instead of spanning the screen.
+  
+  `Dialog.Content` is now a flex column instead of a grid. Direct children other than `Dialog.Body` don't shrink, so a tall dialog without a `Body` still scrolls as a whole; its height limit is unchanged and snapshots of open dialogs will show the new classes. If you made `Dialog.Content` a flex column yourself and gave a child `min-h-0 flex-1 overflow-y-auto`, wrap that content in `Dialog.Body` instead (see the migrations guide). `ActivityCard`'s "All activities" dialog now does this, so its list keeps scrolling under a fixed title. `Dialog.Footer` is unchanged.
+- c1cf761: Remove `hideHeader` from `DefaultSidebar`. Use `header={null}` to hide the whole row, including the stock toggle, or omit `header` to keep the default. `header={null}` no longer falls back to the built-in header.
+  
+  ```tsx
+  // Before
+  <SidebarLayout.DefaultSidebar hideHeader />
+  
+  // After
+  <SidebarLayout.DefaultSidebar header={null} />
+  ```
+  
+  `GlobalHeaderLayout.DefaultSidebar` now renders a custom `header` above navigation without bringing back the stock title and toggle row. On tablets, custom sidebar headers appear in the open drawer, not in the collapsed icon rail.
+- 45fd2ce: `Grid` `columns` takes two new sizing strategies, `{ max }` and `{ minWidth }`, and `minChildWidth` is deprecated.
+  
+  `columns={{ max }}` (`1 | 2 | 3 | 4`) shows up to that many equal columns that reflow by the grid's **own** width instead of the viewport, so the same markup fits a page, a `Dialog` or a `Sheet`. It shows fewer below 880, 640 and 400px of the grid's width and keeps empty tracks.
+  
+  ```tsx
+  <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
+    <Field.Root name="supplier">
+      <Field.Label>Supplier</Field.Label>
+      <Combobox items={suppliers} />
+    </Field.Root>
+    <Grid.Item colSpan="full">
+      <Field.Root name="notes">
+        <Field.Label>Notes</Field.Label>
+        <Textarea />
+      </Field.Root>
+    </Grid.Item>
+  </Grid>
+  ```
+  
+  In this mode, auto-placed numeric `Grid.Item` spans clamp to the columns shown (items with `colStart` or `colEnd` keep normal placement), a `Field.Root` in the grid stretches its control to the cell width, and the grid renders inside a `<div data-slot="grid-container">`.
+  
+  `columns={{ minWidth }}` (a number in pixels or a CSS length such as `"16rem"`) is shorthand for `columns="repeat(auto-fit, minmax(<minWidth>, 1fr))"`. TypeScript rejects mixed strategies such as `{ max: 3, md: 2 }`.
+  
+  `minChildWidth` is deprecated in favour of `columns={{ minWidth }}` and keeps working as before:
+  
+  ```tsx
+  // Before
+  <Grid minChildWidth={240} />
+  // After
+  <Grid columns={{ minWidth: 240 }} />
+  ```
+- 8588daf: Add `maxWidth` to `Layout` to centre a page and cap its width, header included, so forms and other reading-width pages don't stretch across wide screens.
+  
+  ```tsx
+  <Layout maxWidth="lg">
+    <Layout.Header title="New purchase order" />
+    <Layout.Column>…</Layout.Column>
+  </Layout>
+  ```
+  
+  `maxWidth` is `"md" | "lg" | "xl"` (48, 64 or 80rem). Without it, `Layout` stays full width.
+- 79d316f: Add `useDataTable({ rowInteraction })` to render a primary link or button as a right chevron in the pinned actions column, to the right of the optional secondary actions menu. Ordinary row clicks activate the same control using normal React event bubbling, without extra column interaction settings. Built-in controls and `edit` columns keep their clicks independent. Set `skipRowClick: true` to exclude an entire column's cells from the row shortcut without stopping event propagation, or stop propagation on a single custom control to keep the rest of its cell clickable. Primary controls remain independent of data-column layout. Tables using `rowInteraction` follow native Tab order while retaining editor confirmation and validation. Set `label` for the icon's tooltip and accessible name, with optional `getLabel` and `canApply` for per-row naming and eligibility.
+  
+  ```tsx
+  rowInteraction: {
+    type: "link",
+    label: "Open",
+    getLabel: (row) => row.orderNumber,
+    href: (row) => `/orders/${row.id}`,
+  }
+  ```
+  
+  For link rows, Cmd/Ctrl-click, Shift-click, and middle-click on ordinary row content open the primary destination in a new tab. The data-cell context menu also offers **Open row in new tab** for enabled link rows.
+  
+  The existing `onClickRow` input remains supported with its previous propagation behavior, including built-in links and badge overflow, but is deprecated and cannot be combined with `rowInteraction`.
+  
+  **Breaking for direct consumers of `UseDataTableReturn`:** Replace `table.onClickRow` with `table.rowActivation?.type === "legacy" ? table.rowActivation.onClick : undefined`. When configured, the new `rowInteraction` option is also returned under `rowActivation`. Apps that pass the hook's return value straight to `DataTable.Root` need no changes. The legacy `onClickRow` option and `useDataTableContext().onClickRow` still work.
+
+### Patch Changes
+
+- 3ba3599: Make the `DataTable` footer more compact at phone widths. When the footer is narrower than 480px, `DataTable.Pagination` hides the page-size switcher, shortens the page text to `1/5`, and shrinks the page buttons from 36px to 28px, so the row count and the page buttons fit on one line. The selection count is shortened to `3/240 selected` in the bulk-action bar and in `DataTable.Pagination`; screen readers still get the full text. With rows selected, the footer now takes two lines at 375px instead of three. The English row count now uses `row` or `rows` by count instead of `row(s)`.
+- 3a072b4: Updated [react-router](https://www.npmjs.com/package/react-router) (^8.5.1 -> ^8.5.4)
+- 09a6e6f: `DescriptionCard` date fields, `ActivityCard` timestamps and day groups, and `DataTable` cells that hold a raw `Date` now follow `<AppShell timeZone>`. Before, they used the browser's timezone, so an app that set `timeZone` could show the same instant on different dates in different components. A date-only `DescriptionCard` value such as `"2026-03-21"` now shows that day in every timezone, as `DataTable` does. Otherwise nothing changes when `timeZone` isn't set.
+- 88102a1: The document detail page guide no longer has open questions. It now says that `Layout.Header` carries the title only. The actions panel lists every action, and a related-records card may repeat the one that creates its own record type. A child record opens as a summary in a `Sheet`, and a parent or sibling opens in a new tab. Fields are edited in place unless the change must save or be re-approved as a whole, which uses an edit route. Related-records tables link first and show only the data that matters in context. The guide also notes that a `LineItems` component is coming.
+- 2763169: Use the same pattern identifiers in the documentation and the `app-shell-patterns` skill. If you link directly to a pattern doc, update paths such as `patterns/form-wizard.md` to `patterns/form/wizard.md`. Pattern citations such as `form/wizard` are unchanged.
+- e7471fc: `--secondary` now fills only the secondary `Button`. The `neutral` Badge and the selected chips of a multiple `Combobox` read `--neutral-solid` and `--neutral-contrast`, which default to `--secondary` and `--secondary-foreground`, so they look the same unless a theme sets those roles. `Badge` now has `data-slot="badge"` and `data-variant`.
+  
+  Two colours change: the ActivityCard "show more" hover uses `--accent`, and the DataTable filter input label uses `--foreground`. A theme that matched `bg-secondary` to restyle the Badge or the chip should set `--neutral-solid` or select `[data-slot="badge"][data-variant="neutral"]` instead.
+- eb09945: Make the default light palette's borders translucent so they adapt to the surface behind them. Standard borders, form controls, and sidebar separators keep the same shade on white cards and gain definition on the light gray page background. ActivityCard's default dot is now opaque, so the timeline connector no longer shows through it with translucent borders.
+- 9414970: Preserve explicit `caseSensitive` settings when saving and restoring collection filters through `useURLCollectionVariables` or `withURLCollectionState`.
+  Case-insensitive filters now keep the same query after a refresh or shared link, while existing URLs remain supported.
+
 ## 1.23.0
 
 ### Minor Changes

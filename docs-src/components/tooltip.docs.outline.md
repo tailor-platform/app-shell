@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: tooltip
+slug: tooltip
 title: Tooltip
 description: Hover/focus tooltip with configurable placement and shared delay via Tooltip.Provider
 sources:

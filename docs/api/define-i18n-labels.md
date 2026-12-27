@@ -169,7 +169,7 @@ These checks validate structure and call sites, not translation quality or langu
 
 ## Related
 
-- [i18n Labels Pattern](../patterns/i18n-labels.md) — UI language decisions, key naming, file splitting, and server-originated text
+- [i18n Labels Pattern](../patterns/i18n/labels.md) — UI language decisions, key naming, file splitting, and server-originated text
 - [defineModule](./define-module.md) — localized navigation metadata
 - [defineResource](./define-resource.md) — localized resource metadata
 - [useResolvedLocale](./use-resolved-locale.md) — full locale for formatting

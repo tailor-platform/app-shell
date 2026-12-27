@@ -1,4 +1,4 @@
-import { Input } from "@/components/input";
+import { UnwiredInput } from "@/components/input/unwired-input";
 import { cn } from "@/lib/utils";
 import { isComposing } from "@/lib/is-composing";
 import { Text } from "../../text";
@@ -23,7 +23,7 @@ function BetweenInputGroup({
   onChangeMin: (value: string) => void;
   onChangeMax: (value: string) => void;
   onSubmit: () => void;
-  inputProps?: React.ComponentProps<typeof Input>;
+  inputProps?: React.ComponentProps<typeof UnwiredInput>;
   /** Validation message shown below the inputs (e.g. a reversed range). */
   error?: string;
 }) {
@@ -33,14 +33,14 @@ function BetweenInputGroup({
     "astw:border-input astw:has-focus-visible:border-ring astw:has-focus-visible:ring-ring/50";
   const rowError = "astw:border-danger-solid astw:has-focus-visible:ring-danger-solid/30";
   const labelCell =
-    "astw:text-secondary-foreground astw:text-body-sm astw:px-2.5 astw:border-r astw:border-input astw:bg-muted astw:rounded-l-md astw:h-full astw:flex astw:items-center astw:justify-center astw:shrink-0 astw:min-w-14";
+    "astw:text-foreground astw:text-body-sm astw:px-2.5 astw:border-r astw:border-input astw:bg-muted astw:rounded-l-md astw:h-full astw:flex astw:items-center astw:justify-center astw:shrink-0 astw:min-w-14";
   const inputCell =
     "astw:h-full astw:text-body-md astw:border-0 astw:shadow-none astw:focus-visible:ring-0";
   return (
     <div className="astw:flex astw:flex-col astw:gap-1.5">
       <div className={cn(rowBase, rowOk)}>
         <span className={labelCell}>{labels[0]}</span>
-        <Input
+        <UnwiredInput
           {...inputProps}
           aria-label={labels[0]}
           value={values[0]}
@@ -54,7 +54,7 @@ function BetweenInputGroup({
       </div>
       <div className={cn(rowBase, error ? rowError : rowOk)}>
         <span className={labelCell}>{labels[1]}</span>
-        <Input
+        <UnwiredInput
           {...inputProps}
           aria-label={labels[1]}
           aria-invalid={error ? true : undefined}

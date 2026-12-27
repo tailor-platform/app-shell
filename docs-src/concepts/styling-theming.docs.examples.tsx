@@ -1,4 +1,11 @@
-import { AppearanceSwitcher, Button, Table, Text, useTheme } from "@tailor-platform/app-shell";
+import {
+  AppearanceSwitcher,
+  Button,
+  Menu,
+  Table,
+  Text,
+  useTheme,
+} from "@tailor-platform/app-shell";
 import { Check } from "lucide-react";
 
 export function ThemeToggle() {
@@ -115,6 +122,91 @@ export function SemanticColorRoles() {
     <Text.span className="rounded-md bg-success-surface px-2 py-0.5 text-success-text">
       Paid
     </Text.span>
+  );
+}
+
+export function ColorSwatches() {
+  const groups = [
+    { name: "Brand", tokens: ["primary", "secondary", "accent"] },
+    {
+      name: "Surfaces and outlines",
+      tokens: ["background", "card", "popover", "muted", "border", "input", "ring", "backdrop"],
+    },
+    {
+      name: "Sidebar",
+      tokens: ["sidebar", "sidebar-primary", "sidebar-accent", "sidebar-border", "sidebar-ring"],
+    },
+    {
+      name: "Status",
+      tokens: ["neutral-indicator", "info-solid", "success-solid", "warning-solid", "danger-solid"],
+    },
+    { name: "Charts", tokens: ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"] },
+    {
+      name: "Shell gradient (Cream and Bloom)",
+      tokens: ["shell-gradient-base", "shell-gradient-tint"],
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {groups.map(({ name, tokens }) => (
+        <section key={name} className="space-y-2">
+          <Text.p className="font-medium">{name}</Text.p>
+          <ul className="grid list-none grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-2">
+            {tokens.map((token) => (
+              <li key={token}>
+                <div
+                  aria-hidden="true"
+                  className="h-8 rounded border border-border"
+                  style={{ backgroundColor: `var(--${token}, var(--background))` }}
+                />
+                <code className="text-xs break-all">--{token}</code>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function LayeredSurfaces() {
+  return (
+    <div className="space-y-4 rounded-lg border border-border bg-background p-3 text-foreground">
+      Page background
+      <div className="space-y-3 rounded-md border border-border bg-card p-3 text-card-foreground">
+        <Text.p>Card surface</Text.p>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button">Primary</Button>
+          <Button type="button" variant="secondary">
+            Secondary
+          </Button>
+          <Menu.Root>
+            <Menu.Trigger render={<Button variant="outline" />}>Preview popover</Menu.Trigger>
+            <Menu.Content>
+              <Menu.Item>Move the pointer here</Menu.Item>
+              <Menu.Item>Or focus an item with the arrow keys</Menu.Item>
+            </Menu.Content>
+          </Menu.Root>
+        </div>
+        <div className="space-y-2 rounded-md border border-border bg-popover p-3 text-popover-foreground">
+          <Text.p>Popover surface</Text.p>
+          <div className="rounded bg-accent px-2 py-1 text-accent-foreground">Highlight</div>
+        </div>
+      </div>
+      <div
+        className="space-y-2 rounded-md border border-sidebar-border p-3 text-sidebar-foreground"
+        style={{
+          background:
+            "linear-gradient(var(--shell-gradient-base, var(--sidebar)), var(--shell-gradient-tint, var(--sidebar)))",
+        }}
+      >
+        <Text.p>Sidebar over shell gradient</Text.p>
+        <div className="rounded bg-sidebar-accent px-2 py-1 text-sidebar-accent-foreground">
+          Selected item
+        </div>
+      </div>
+    </div>
   );
 }
 

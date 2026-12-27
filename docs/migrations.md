@@ -15,6 +15,9 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 
 | Version       | Change                                                                                                                       |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1.25.0        | [`Input` connects to `Field.Root`](#1250-input-connects-to-fieldroot)                                                        |
+| 1.24.0        | [`DefaultSidebar` removes `hideHeader`](#1240-defaultsidebar-removes-hideheader)                                             |
+| 1.24.0        | [Scroll a dialog's content in `Dialog.Body`](#1240-scroll-a-dialogs-content-in-dialogbody)                                   |
 | 1.24.0        | [DataTable returns `rowActivation` instead of `onClickRow`](#1240-datatable-returns-rowactivation-instead-of-onclickrow)     |
 | 1.22.0        | [DataTable sorting uses one ordered-state callback](#1220-datatable-sorting-uses-one-ordered-state-callback)                 |
 | 1.22.0        | [ActionPanel no longer registers CommandPalette actions](#1220-actionpanel-no-longer-registers-commandpalette-actions)       |
@@ -33,6 +36,81 @@ Each entry states which versions are affected, what breaks, how to detect it, an
 | 1.3.0         | [Column inference and badge defaults changed](#130-column-inference-and-badge-defaults-changed)                              |
 | 1.0.2         | [`Toaster` no longer accepts `richColors`](#102-toaster-no-longer-accepts-richcolors)                                        |
 | before 1.0    | [Pre-1.0 breaking changes](#before-10)                                                                                       |
+
+## 1.25.0: `Input` connects to `Field.Root`
+
+**Applies to:** apps that render `Input` inside a `Field.Root`, directly or through a component of their own, or wrap it in `Field.Control` (`<Field.Control render={<Input />} />`).
+
+`Input` now connects to the nearest `Field.Root`, like `Select`, `Textarea` and the other AppShell controls. Inside a field it gets the label, description and error wiring, inherits the field's `disabled` state, and registers its value with `Form` under the field's `name`. An `Input` with its own `name`, such as one from React Hook Form's `register()`, keeps that name on the element. Outside a `Field.Root` nothing changes. Most apps need no change; check these cases:
+
+- **`<Field.Control render={<Input />} />` is deprecated.** It still works: the field keeps one control and the same values. It logs a console warning once per mounted `Input`. Replace it with `<Input />` directly under `Field.Root`, moving the `Field.Control` props onto it. The `no-field-control-input` rule in `@tailor-platform/eslint-plugin-app-shell` finds these.
+- **Constraints now block `onFormSubmit`.** Inside a `Form`, an `Input` with `required`, `type="email"`, `type="url"`, `min`, `max`, `step` or `pattern` blocks submission while its value is invalid, even with `noValidate`. A `type="number"` input without `step` rejects decimals. Add `step` or remove a constraint you don't mean to enforce, and show the reason with `Field.Error`.
+- **Values you mirrored in state now also reach `onFormSubmit`.** If your submit handler merged `onFormSubmit` values with state, or fell back to the old value (`values.name ?? record.name`), the typed value now wins.
+- **Several `Input`s in one `Field.Root` share one id**, and only the last one's value is submitted. Give each input its own `Field.Root`, or move the list out of the `Field.Root` and label it with `aria-labelledby`.
+- **An `Input` inside another control's `Field.Root` takes over the field.** For example, a search box inside your own picker: the field's label points at the search box and its value is the search text. Move the search box out of the `Field.Root`.
+- **Tests that mock `@tailor-platform/app-shell`** and render `Input` as a plain `<input>` no longer match the real behaviour. Update the mock, or render the real `Input`.
+
+To find these, search for `<Input` inside `Field.Root`, and for `render={<Input`.
+
+Before:
+
+```tsx
+<Field.Root name="email">
+  <Field.Label>Email</Field.Label>
+  <Field.Control render={<Input />} type="email" />
+</Field.Root>
+```
+
+After:
+
+```tsx
+<Field.Root name="email">
+  <Field.Label>Email</Field.Label>
+  <Input type="email" />
+</Field.Root>
+```
+
+## 1.24.0: `DefaultSidebar` removes `hideHeader`
+
+**Applies to:** apps passing `hideHeader` or `header={null}` to `DefaultSidebar`, `SidebarLayout.DefaultSidebar`, or `GlobalHeaderLayout.DefaultSidebar`.
+
+Search for `hideHeader` on these components. Replace it with `header={null}` to hide the entire header row, including its toggle. If visibility is conditional, pass `null` when hidden and your custom header (or `undefined` for the default) otherwise.
+
+```tsx
+// Before
+<SidebarLayout.DefaultSidebar hideHeader />
+
+// After
+<SidebarLayout.DefaultSidebar header={null} />
+```
+
+`header={null}` no longer falls back to the built-in title and toggle. If you relied on that fallback, omit `header` or pass `undefined`. `GlobalHeaderLayout.DefaultSidebar` still omits the stock row by default; pass `header` to render custom content above the navigation. On tablets, a custom sidebar header appears in the open drawer, not in the collapsed icon rail.
+
+## 1.24.0: scroll a dialog's content in `Dialog.Body`
+
+**Applies to:** dialogs that made `Dialog.Content` a flex column themselves (for example `className="flex flex-col max-h-[85vh]"`) and gave a direct child its own scroll area (`min-h-0 flex-1 overflow-y-auto`) to keep the header and footer in view.
+
+`Dialog.Content` is now a flex column by default, and only `Dialog.Body` shrinks in it: every other direct child keeps its full height. A hand-made scroll area therefore grows to fit its content, and the whole dialog scrolls instead, header and footer included. Nothing errors.
+
+To find these, search for `Dialog.Content` with `flex-col` in its `className`, or for `overflow-y-auto` on a direct child of `Dialog.Content`.
+
+Before:
+
+```tsx
+<Dialog.Content className="flex max-h-[85vh] flex-col">
+  <Dialog.Header>…</Dialog.Header>
+  <div className="min-h-0 flex-1 overflow-y-auto">{list}</div>
+</Dialog.Content>
+```
+
+After:
+
+```tsx
+<Dialog.Content className="max-h-[85vh]">
+  <Dialog.Header>…</Dialog.Header>
+  <Dialog.Body>{list}</Dialog.Body>
+</Dialog.Content>
+```
 
 ## 1.24.0: DataTable returns `rowActivation` instead of `onClickRow`
 
@@ -390,7 +468,7 @@ To find it, search every CSS file the app loads — not just the entry point, si
 grep -rnE "@theme inline|@custom-variant|app-shell/theme\.css|--(card|popover|muted|sidebar|destructive|accent)(-foreground)?:" --include="*.css" --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=.next .
 ```
 
-Excluding `node_modules` matters: AppShell's own palette files declare these tokens too, and they must not be touched. In your own CSS, hits are either the workaround, which goes, or deliberate overrides, which should take the `:root` / `:root.dark` form described in [Overriding tokens](./concepts/styling-theming.md#overriding-tokens).
+Excluding `node_modules` matters: AppShell's own palette files declare these tokens too, and they must not be touched. In your own CSS, hits are either the workaround, which goes, or deliberate overrides, which should take the `:root` / `:root.dark` form described in [Theming with CSS variables](./concepts/styling-theming.md#theming-with-css-variables).
 
 What remains is short — [`examples/vite-app/src/index.css`](../examples/vite-app/src/index.css) is a working reference for the shape (it also imports a branded palette, which is optional):
 

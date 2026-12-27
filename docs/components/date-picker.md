@@ -393,21 +393,68 @@ function StandaloneDateRange() {
 }
 ```
 
+Use `minValue` for ranges that start no earlier than tomorrow, or `isDateUnavailable` to keep a continuous range from crossing a weekend. Try selecting a Friday and the following Monday in the second picker.
+
+<example-preview name="constrained-date-ranges"></example-preview>
+
+```tsx
+function ConstrainedDateRanges() {
+  const timeZone = useTimeZone();
+  const tomorrow = timeZone.today().add({ days: 1 });
+
+  return (
+    <div className="max-w-md space-y-3">
+      <DateRangePicker
+        aria-label="Future dates only"
+        minValue={tomorrow}
+        placeholderValue={tomorrow}
+      />
+      <DateRangePicker
+        aria-label="Weekday range"
+        isDateUnavailable={(date) => {
+          const day = date.toDate("UTC").getUTCDay();
+          return day === 0 || day === 6;
+        }}
+      />
+    </div>
+  );
+}
+```
+
 Inside `Form`, the field owns the input value. Try submitting an empty range or only its start, then type an end date earlier than the start to see the built-in reversed-range error. Calendar selections normalize the endpoint order instead. Complete an ordered range to submit successfully.
 
-`onChange` exposes a `DateRange`, while `Form.onFormSubmit` receives the combined serialized string, for example `{ "period": "2026-04-09/2026-04-12" }`. The example displays that actual form payload without duplicating the input in string state.
+`onChange` exposes a `DateRange`, while `Form.onFormSubmit` receives the combined serialized string, for example `{ "period": "2026-04-09/2026-04-12" }`. The example also shows the individual `start` and `end` fields read from native `FormData`.
 
 <example-preview name="date-range-with-field"></example-preview>
 
 ```tsx
 function DateRangeWithField() {
-  const [submitted, setSubmitted] = useState<{ period: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [submitted, setSubmitted] = useState<Record<string, string> | null>(null);
 
   return (
-    <Form<{ period: string }> noValidate className="max-w-md space-y-3" onFormSubmit={setSubmitted}>
+    <Form<{ period: string }>
+      ref={formRef}
+      noValidate
+      className="max-w-md space-y-3"
+      onFormSubmit={({ period }) => {
+        if (!formRef.current) return;
+        const formData = new FormData(formRef.current);
+        setSubmitted({
+          period,
+          start: String(formData.get("start") ?? ""),
+          end: String(formData.get("end") ?? ""),
+        });
+      }}
+    >
       <Field.Root name="period">
         <Field.Label>Billing period</Field.Label>
-        <DateRangePicker isRequired placeholderValue={parseDate("2026-04-09")} />
+        <DateRangePicker
+          isRequired
+          startName="start"
+          endName="end"
+          placeholderValue={parseDate("2026-04-09")}
+        />
         <Field.Description>
           Both dates are required. Type an end before the start to try the reversed-range error.
         </Field.Description>
@@ -424,6 +471,41 @@ function DateRangeWithField() {
 ```
 
 A single combined proxy input is registered as the one Field control — its value is empty until **both** ends are complete, so `isRequired` blocks a partial range. Give that combined input a `name` for a single `start/end` native-POST field (a wrapping `Field.Root` name wins), or use `startName` / `endName` to emit two plain hidden inputs for classic form-POST.
+
+### Pickers inside a dialog
+
+Both picker popovers can open above `Dialog.Content`. Open **Schedule delivery**, then use either calendar without closing the dialog.
+
+<example-preview name="pickers-in-dialog"></example-preview>
+
+```tsx
+function PickersInDialog() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger render={<Button variant="outline" />}>Schedule delivery</Dialog.Trigger>
+      <Dialog.Content>
+        <Dialog.Header>
+          <Dialog.Title>Schedule delivery</Dialog.Title>
+          <Dialog.Description>Open either calendar without leaving this dialog.</Dialog.Description>
+        </Dialog.Header>
+        <div className="space-y-3">
+          <Field.Root>
+            <Field.Label>Dispatch date</Field.Label>
+            <DatePicker />
+          </Field.Root>
+          <Field.Root>
+            <Field.Label>Delivery window</Field.Label>
+            <DateRangePicker />
+          </Field.Root>
+        </div>
+        <Dialog.Footer>
+          <Dialog.Close render={<Button />}>Done</Dialog.Close>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+}
+```
 
 ## RangeCalendar
 

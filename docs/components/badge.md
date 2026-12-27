@@ -88,6 +88,10 @@ function OutlineVariants() {
 }
 ```
 
+### Theming
+
+The `neutral` variant reads `--neutral-solid` and `--neutral-contrast`, not `--secondary`. A theme can change it without changing the secondary `Button`. Every Badge has `data-slot="badge"` and `data-variant` (the variant name, `default` when none is given), so a theme can select one variant, for example `[data-slot="badge"][data-variant="neutral"]`.
+
 ## Props
 
 _Generated from the type surface — first-party props only._
@@ -115,7 +119,7 @@ type BadgeVariant =
   | "success" // Green
   | "warning" // Yellow
   | "error" // Red/destructive
-  | "neutral" // Gray/secondary
+  | "neutral" // Neutral solid (`--neutral-solid`)
   | "info" // Blue
   | "subtle-success" // Low-emphasis green
   | "subtle-warning" // Low-emphasis yellow

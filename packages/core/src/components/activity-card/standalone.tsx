@@ -3,6 +3,7 @@ import { Root, Items, Item, formatTimestamp, getInitials } from "./activity-card
 
 import type { ActivityCardProps, ActivityCardItem } from "./types";
 import { Text } from "../text";
+import { useTimeZone } from "@/contexts/appshell-context";
 
 // ============================================================================
 // STANDALONE (pre-assembled) — backwards-compatible with the original API
@@ -20,6 +21,7 @@ function ActivityCardStandalone({
   groupBy = "none",
   className,
 }: ActivityCardProps) {
+  const { value: timeZone } = useTimeZone();
   return (
     <Root
       items={items}
@@ -51,7 +53,7 @@ function ActivityCardStandalone({
                 <span className="astw:text-muted-foreground">{item.description}</span>
               </Text.p>
               <Text variant="body-sm" className="astw:leading-none astw:text-muted-foreground">
-                {formatTimestamp(item.timestamp)}
+                {formatTimestamp(item.timestamp, timeZone)}
               </Text>
             </Item>
           );

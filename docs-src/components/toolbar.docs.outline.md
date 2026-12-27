@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: toolbar
+slug: toolbar
 title: Toolbar
 description: Full-width action bars with composable rows, grouped controls, and keyboard navigation
 sources:
@@ -56,6 +56,18 @@ Every row has `role="toolbar"` and supports `ArrowLeft`, `ArrowRight`, `Home`, a
 AppShell `Button`, `Input`, `Select`, `Combobox`, and `Tabs.Tab` register automatically when rendered inside a row. Composite controls retain their own directional keys: arrows move the caret in an input, move between tabs, or navigate an open select/combobox. Use `Tab` to leave a composite control.
 
 Each row should have an accessible name via `aria-label` or `aria-labelledby`.
+
+### Stateful editor controls
+
+Use `aria-pressed` for toggles so that their state is available without relying on color. A status region can announce the result of an action without moving focus.
+
+<!-- example: editor-controls -->
+
+### List filters across multiple rows
+
+Give views, inputs, and active filters separate rows. This example applies each control to a small local list and lets users remove filters individually or clear them together.
+
+<!-- example: list-controls -->
 
 ## DataTable example
 

@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: layout
+slug: layout
 title: Layout
 description: Responsive column layout component for organizing page content in 1, 2, or 3 columns
 sources:
@@ -29,16 +29,17 @@ The column count is auto-detected from the number of `Layout.Column` children:
 
 ### Layout Props
 
-| Prop        | Type                | Default      | Description                                                                             |
-| ----------- | ------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| `className` | `string`            | -            | Additional CSS classes for container                                                    |
-| `style`     | `CSSProperties`     | -            | Inline styles for the layout container                                                  |
-| `children`  | `Layout.Column[]`   | **Required** | `Layout.Header` and/or `Layout.Column` components                                       |
-| `fill`      | `boolean`           | `false`      | Fill the available height instead of growing with content (see [Fill Mode](#fill-mode)) |
-| `columns`   | `1 \| 2 \| 3`       | -            | **(Deprecated)** Auto-detected from `Layout.Column` children count when omitted         |
-| `title`     | `string`            | -            | **(Deprecated)** Use `<Layout.Header title="...">` instead                              |
-| `actions`   | `React.ReactNode[]` | -            | **(Deprecated)** Use `<Layout.Header actions={[...]}>` instead                          |
-| `gap`       | `number`            | `4`          | **(Deprecated)** Use `className` (e.g. `className="gap-6"`) instead                     |
+| Prop        | Type                   | Default      | Description                                                                             |
+| ----------- | ---------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| `className` | `string`               | -            | Additional CSS classes for container                                                    |
+| `style`     | `CSSProperties`        | -            | Inline styles for the layout container                                                  |
+| `children`  | `Layout.Column[]`      | **Required** | `Layout.Header` and/or `Layout.Column` components                                       |
+| `fill`      | `boolean`              | `false`      | Fill the available height instead of growing with content (see [Fill Mode](#fill-mode)) |
+| `maxWidth`  | `"md" \| "lg" \| "xl"` | -            | Centre the page and cap its width (see [Max Width](#max-width))                         |
+| `columns`   | `1 \| 2 \| 3`          | -            | **(Deprecated)** Auto-detected from `Layout.Column` children count when omitted         |
+| `title`     | `string`               | -            | **(Deprecated)** Use `<Layout.Header title="...">` instead                              |
+| `actions`   | `React.ReactNode[]`    | -            | **(Deprecated)** Use `<Layout.Header actions={[...]}>` instead                          |
+| `gap`       | `number`               | `4`          | **(Deprecated)** Use `className` (e.g. `className="gap-6"`) instead                     |
 
 ### Layout.Header Props
 
@@ -218,6 +219,38 @@ Use `fill` for pages whose main content manages its own scrolling (typically a `
 
 > Because the shell is viewport-bounded, page content scrolls inside the content area rather than on the document. If you have code that read `window`/document scroll, reach for the content scroll container instead — see [Accessing the content scroll container](./sidebar-layout.md#accessing-the-content-scroll-container).
 
+## Max Width
+
+By default a layout spans the whole content area. On wide screens a form stretched that far leaves long empty rows and puts Save far from the fields. Set `maxWidth` to centre the page and cap its width — the header and the columns together, so the title and actions line up with the content:
+
+| Value  | Width          | Use for                                                                                       |
+| ------ | -------------- | --------------------------------------------------------------------------------------------- |
+| `"md"` | 48rem (768px)  | Single-column forms, settings pages                                                           |
+| `"lg"` | 64rem (1024px) | Two-column forms                                                                              |
+| `"xl"` | 80rem (1280px) | Document forms with line items (PO, invoice), and forms with a section nav column beside them |
+
+```tsx
+<Layout maxWidth="lg">
+  <Layout.Header
+    title="New purchase order"
+    actions={[
+      <Button key="save" type="submit" form="po-form">
+        Create
+      </Button>,
+    ]}
+  />
+  <Layout.Column>
+    <Form id="po-form" onFormSubmit={save}>
+      {/* fields */}
+    </Form>
+  </Layout.Column>
+</Layout>
+```
+
+> These names are page widths, not the `size` steps of `Sheet`: `Layout maxWidth="md"` is 48rem, while `Sheet.Content size="md"` is 32rem.
+
+Leave it off for lists and dashboards, which use the full width. Document forms with line items use `"xl"`: wide enough for the line-item table, without stretching the header fields across a wide screen.
+
 ## Gap Spacing
 
 Use the `gap` prop to control the space between columns. Supported steps are `4`, `6` and `8`:
@@ -228,50 +261,9 @@ Use the `gap` prop to control the space between columns. Supported steps are `4`
 
 ### Order Detail Page
 
-```tsx
-function OrderDetailPage() {
-  const { id } = useParams();
-  const order = useOrder(id);
+Put the order fields in the main column and actions and activity in the side column. This example stacks the columns based on the preview width. Try **Delete demo order** to scroll through the confirmation and see a toast after the simulated request. No data is deleted.
 
-  return (
-    <Layout>
-      <Layout.Header
-        title={`Order #${order.orderNumber}`}
-        actions={[
-          <Button key="print" variant="outline">
-            Print
-          </Button>,
-          <Button key="edit">Edit Order</Button>,
-        ]}
-      />
-      <Layout.Column>
-        <DescriptionCard
-          data={order}
-          fields={[
-            { key: "customer.name", label: "Customer" },
-            { key: "orderDate", label: "Order Date", type: "date" },
-            { key: "status", label: "Status", type: "badge" },
-            { type: "divider" },
-            { key: "total", label: "Total", type: "money" },
-            { key: "shippingAddress", label: "Shipping", type: "address" },
-          ]}
-        />
-      </Layout.Column>
-      <Layout.Column>
-        <Card>
-          <Text.h3>Quick Actions</Text.h3>
-          <Button fullWidth>Mark as Shipped</Button>
-          <Button fullWidth>Send Invoice</Button>
-        </Card>
-        <Card>
-          <Text.h3>Order History</Text.h3>
-          <Timeline events={order.history} />
-        </Card>
-      </Layout.Column>
-    </Layout>
-  );
-}
-```
+<!-- example: order-detail-page -->
 
 ### Dashboard with 3 Columns
 

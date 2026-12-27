@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: textarea
+slug: textarea
 title: Textarea
 description: Styled multi-line text input sized by rows, with automatic Field / React Hook Form integration
 sources:
@@ -50,7 +50,7 @@ Accepts Base UI's field-control props plus the standard HTML `<textarea>` props,
 ```tsx
 const [note, setNote] = useState("");
 
-<Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note…" />;
+<Textarea value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note" />;
 ```
 
 ### Height

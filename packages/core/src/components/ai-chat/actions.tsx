@@ -11,7 +11,7 @@ function Actions({ className, ...props }: ActionsProps) {
   return (
     <div
       data-slot="ai-chat-actions"
-      className={cn("astw:flex astw:items-center astw:gap-0.5", className)}
+      className={cn("astw:flex astw:items-center astw:gap-1", className)}
       {...props}
     />
   );

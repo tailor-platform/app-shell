@@ -48,7 +48,7 @@ function ChatHistory({
       {groups
         .filter((group) => group.items.length > 0)
         .map((group) => (
-          <div key={group.title} className="astw:space-y-0.5">
+          <div key={group.title} className="astw:space-y-1">
             <div className="astw:px-2 astw:pb-1 astw:text-label-sm astw:uppercase astw:tracking-wide astw:text-muted-foreground">
               {group.title}
             </div>

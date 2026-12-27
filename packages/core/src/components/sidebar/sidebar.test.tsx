@@ -460,8 +460,11 @@ describe("SidebarSeparator", () => {
     const separator = screen
       .getByTestId("sidebar-menu")
       .querySelector('[data-sidebar="separator"]');
-    expect(separator?.className).toContain("astw:mt-1");
-    expect(separator?.className).toContain("astw:mb-2");
+    // The space is the separator's own padding, not a margin on its root.
+    expect(separator?.className).toContain("astw:pt-1");
+    expect(separator?.className).toContain("astw:pb-2");
+    expect(separator?.className).toContain("astw:bg-clip-content");
+    expect(separator?.className).not.toMatch(/astw:m[tb]-/);
   });
 });
 

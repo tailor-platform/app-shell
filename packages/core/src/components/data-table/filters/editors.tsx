@@ -712,7 +712,7 @@ function TemporalFilterEditor({
   if (localOp === "between") {
     valueInput =
       isDate || isDateTime ? (
-        <div className="astw:flex astw:flex-col astw:gap-1.5">
+        <div className="astw:flex astw:flex-col astw:gap-2">
           <Picker
             ariaLabel={`${label} — ${t("filterBetweenFrom")}`}
             value={localValue}

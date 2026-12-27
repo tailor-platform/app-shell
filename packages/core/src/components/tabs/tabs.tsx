@@ -78,11 +78,7 @@ function Root({ className, children, variant = "default", size = "default", ...p
   return (
     <TabsVariantContext.Provider value={variant}>
       <TabsSizeContext.Provider value={size}>
-        <BaseTabs.Root
-          data-slot="tabs"
-          className={cn("astw:flex astw:flex-col astw:gap-2", className)}
-          {...props}
-        >
+        <BaseTabs.Root data-slot="tabs" className={className} {...props}>
           {children}
         </BaseTabs.Root>
       </TabsSizeContext.Provider>
@@ -169,7 +165,7 @@ function Panel({ className, children, ...props }: React.ComponentProps<typeof Ba
     <BaseTabs.Panel
       data-slot="tabs-panel"
       className={cn(
-        "astw:focus-visible:outline-ring/70 astw:focus-visible:ring-ring/50 astw:focus-visible:outline-1 astw:focus-visible:ring-[3px]",
+        "astw:mt-2 astw:focus-visible:outline-ring/70 astw:focus-visible:ring-ring/50 astw:focus-visible:outline-1 astw:focus-visible:ring-[3px]",
         className,
       )}
       {...props}

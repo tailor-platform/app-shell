@@ -24,6 +24,7 @@ design guidance. Follow their links rather than duplicating those instructions h
 | Change documentation or resolve docs drift                                 | [Resync Docs](./.agents/skills/resync-docs/SKILL.md)                         |
 | Run formatting, type-check, lint, and tests                                | [Quality Check](./.agents/skills/quality-check/SKILL.md)                     |
 | Create a changeset for user-facing changes                                 | [Create Changeset](./.agents/skills/create-changeset/SKILL.md)               |
+| Open a PR, respond to the review bot, mark the PR ready for review         | [Push for Review](./.agents/skills/push-for-review/SKILL.md)                 |
 
 Shared package/component references are indexed in
 [`.agents/references/README.md`](./.agents/references/README.md); load the relevant ones as directed

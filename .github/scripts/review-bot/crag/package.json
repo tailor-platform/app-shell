@@ -1,0 +1,8 @@
+{
+  "name": "review-bot-crag",
+  "private": true,
+  "description": "Pins crag and its dependencies for the review bot workflow.",
+  "dependencies": {
+    "@izumisy-tailor/copilot-review-agent": "0.1.1"
+  }
+}

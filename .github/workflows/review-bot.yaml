@@ -1,0 +1,182 @@
+name: Review bot
+
+# Reviews draft PRs with copilot-review-agent (crag) and posts the report as
+# one review. `push-for-review` (.agents/skills) drives the author's side.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, converted_to_draft]
+  # A round of replies without a push does not fire `synchronize`; the author
+  # asks for another pass with `gh workflow run review-bot.yaml -f pr=<number>`.
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the draft pull request to review again
+        required: true
+        type: number
+
+permissions: {}
+
+concurrency:
+  group: review-bot-${{ github.event.pull_request.number || inputs.pr }}
+  # crag fails when the PR changes under it, and only the latest commit matters.
+  cancel-in-progress: true
+
+env:
+  PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+jobs:
+  start:
+    # Fork PRs get no write token, so they are not reviewed.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type != 'Bot')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    outputs:
+      run: ${{ steps.pr.outputs.run }}
+      sha: ${{ steps.pr.outputs.sha }}
+    steps:
+      - name: Resolve the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          reviewable=$(jq -r --arg repo "$GITHUB_REPOSITORY" \
+            '.state == "open" and .draft and .head.repo.full_name == $repo' <<< "$pr")
+          {
+            echo "run=$reviewable"
+            echo "sha=$(jq -r '.head.sha' <<< "$pr")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the bot scripts
+        if: steps.pr.outputs.run == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/scripts/review-bot/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.pr.outputs.run == 'true'
+        with:
+          node-version: 24
+
+      - name: Mark the review as started
+        if: steps.pr.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.pr.outputs.sha }}
+        run: node .github/scripts/review-bot/cli.mjs start
+
+  # The model reads untrusted PR content here, so this job's token cannot write
+  # to the repository. `post` publishes the result.
+  review:
+    needs: start
+    if: needs.start.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      # Copilot usage is billed to the organization, so no personal token is stored.
+      copilot-requests: write
+    steps:
+      - name: Check out the bot scripts and review checklist
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /package.json
+            /.github/scripts/review-bot/
+            /.agents/skills/code-review/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Install crag
+        working-directory: .github/scripts/review-bot/crag
+        run: pnpm install --frozen-lockfile
+
+      - name: Write the review instructions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node .github/scripts/review-bot/cli.mjs instructions \
+            --checklist .agents/skills/code-review/SKILL.md \
+            --out "$RUNNER_TEMP/instructions.md"
+
+      - name: Review with crag
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # crag's own default is not enabled for the organization. An override has
+          # to be, and must support crag's fixed `xhigh` reasoning effort.
+          REVIEW_MODEL: ${{ vars.REVIEW_BOT_MODEL || 'gpt-5.3-codex' }}
+        run: |
+          .github/scripts/review-bot/crag/node_modules/.bin/crag \
+            --instructions "$RUNNER_TEMP/instructions.md" \
+            --model "$REVIEW_MODEL" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/pull/$PR_NUMBER" > "$RUNNER_TEMP/report.json"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-report
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: error
+          retention-days: 1
+
+  post:
+    needs: [start, review]
+    # Not on cancel: a newer push has its own run and its own status.
+    if: ${{ !cancelled() && needs.start.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out the bot scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /.github/scripts/review-bot/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.review.result == 'success'
+        with:
+          name: review-report
+          path: ${{ runner.temp }}
+
+      - name: Post the review
+        if: needs.review.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/review-bot/cli.mjs post --report "$RUNNER_TEMP/report.json"
+
+      - name: Mark the review as failed
+        if: ${{ !cancelled() && (failure() || needs.review.result != 'success') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ needs.start.outputs.sha }}
+        run: node .github/scripts/review-bot/cli.mjs fail

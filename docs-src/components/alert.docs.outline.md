@@ -41,13 +41,15 @@ Each variant automatically renders a contextual icon:
 
 <!-- example: variants -->
 
-| Variant   | Automatic Icon      | Color palette   |
-| --------- | ------------------- | --------------- |
-| `neutral` | Message circle icon | Muted surface   |
-| `success` | Check circle icon   | Green           |
-| `warning` | Alert triangle icon | Yellow          |
-| `error`   | X circle icon       | Red/destructive |
-| `info`    | Info icon           | Blue            |
+| Variant   | Automatic Icon      | Color palette |
+| --------- | ------------------- | ------------- |
+| `neutral` | Message circle icon | Muted surface |
+| `success` | Check circle icon   | Green         |
+| `warning` | Alert triangle icon | Yellow        |
+| `danger`  | X circle icon       | Red           |
+| `info`    | Info icon           | Blue          |
+
+**Deprecated name.** `error` is the old name of `danger`. It renders the same and is removed in the next major.
 
 ## With Action Button
 

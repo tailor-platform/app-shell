@@ -18,11 +18,13 @@ const bridge = readFileSync(
 const variants = [
   "success",
   "warning",
+  "danger",
   "error",
   "info",
   "neutral",
   "subtle-success",
   "subtle-warning",
+  "subtle-danger",
   "subtle-error",
   "subtle-info",
   "subtle-neutral",
@@ -45,6 +47,24 @@ describe("badgeVariants semantic colour classes", () => {
       expect(bridge).toContain(`--color-${token}:`);
     }
   });
+});
+
+describe("badgeVariants danger names", () => {
+  it.each([
+    ["danger", "error"],
+    ["subtle-danger", "subtle-error"],
+    ["outline-danger", "outline-error"],
+  ] as const)("%s renders the same classes as the deprecated %s", (current, deprecated) => {
+    expect(badgeVariants({ variant: current })).toBe(badgeVariants({ variant: deprecated }));
+  });
+
+  it.each(["outline-danger", "outline-error"] as const)(
+    "%s shows the danger status dot",
+    (variant) => {
+      const { container } = render(<Badge variant={variant}>Failed</Badge>);
+      expect(container.querySelector(".astw\\:bg-danger-indicator")).not.toBeNull();
+    },
+  );
 });
 
 describe("Badge data attributes", () => {

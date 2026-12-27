@@ -186,7 +186,7 @@ function CompoundItems() {
               <div className="flex flex-wrap items-center gap-2">
                 <Text.span>{item.label}</Text.span>
                 {item.id === "rejected" && (
-                  <Badge variant={submitted ? "outline-info" : "error"}>
+                  <Badge variant={submitted ? "outline-info" : "danger"}>
                     {submitted ? "Awaiting review" : "Action required"}
                   </Badge>
                 )}

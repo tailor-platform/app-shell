@@ -71,7 +71,7 @@ export function OrderDetailPage() {
                 key: "delete",
                 label: "Delete demo order",
                 icon: <Trash2 />,
-                variant: "destructive",
+                variant: "danger",
                 confirmation: {
                   title: `Delete order ${order.number}?`,
                   description: (
@@ -143,7 +143,7 @@ export function PageHeader() {
         title="Order #12345"
         actions={[
           <Button key="edit">Edit</Button>,
-          <Button key="delete" variant="destructive">
+          <Button key="delete" variant="danger">
             Delete
           </Button>,
         ]}

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Button } from "./button";
+import { Button, buttonVariants } from "./button";
 import { Link, MemoryRouter } from "react-router";
 
 afterEach(() => {
@@ -128,6 +128,31 @@ describe("Button", () => {
     for (const token of tokens) {
       expect(bridge).toContain(`--color-${token}:`);
     }
+  });
+
+  it("danger renders the same classes as the deprecated destructive", () => {
+    expect(buttonVariants({ variant: "danger" })).toBe(buttonVariants({ variant: "destructive" }));
+  });
+
+  it("subtle reads the neutral roles and the deprecated secondary still reads --secondary", () => {
+    const bridge = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "../../assets/theme.bridge.css"),
+      "utf8",
+    );
+    const subtle = buttonVariants({ variant: "subtle" }).split(/\s+/);
+    expect(subtle).toContain("astw:bg-neutral-solid");
+    expect(subtle).toContain("astw:text-neutral-contrast");
+    expect(subtle).toContain("astw:hover:bg-neutral-solid/80");
+    expect(subtle.some((c) => c.includes("secondary"))).toBe(false);
+    for (const token of ["neutral-solid", "neutral-contrast"]) {
+      expect(bridge).toContain(`--color-${token}:`);
+    }
+
+    // A theme can still tune the secondary Button alone through `--secondary`.
+    const secondary = buttonVariants({ variant: "secondary" }).split(/\s+/);
+    expect(secondary).toContain("astw:bg-secondary");
+    expect(secondary).toContain("astw:text-secondary-foreground");
+    expect(secondary.some((c) => c.includes("neutral"))).toBe(false);
   });
 
   it("renders different variants", () => {

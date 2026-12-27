@@ -25,7 +25,7 @@ export function Variants() {
         <Alert.Title>Low stock</Alert.Title>
         <Alert.Description>12 units left at Tokyo DC.</Alert.Description>
       </Alert.Root>
-      <Alert.Root variant="error">
+      <Alert.Root variant="danger">
         <Alert.Title>Sync failed</Alert.Title>
         <Alert.Description>3 of 20 orders were not sent.</Alert.Description>
       </Alert.Root>
@@ -126,12 +126,14 @@ export function LegacyTokenComparison() {
 
   return (
     <div className="space-y-3">
-      {(["neutral", "info", "success", "warning", "error"] as const).map((variant) => {
-        const [surface, description] = legacyClasses[variant];
+      {(["neutral", "info", "success", "warning", "error"] as const).map((legacy) => {
+        const [surface, description] = legacyClasses[legacy];
+        // The deprecated utilities keep the `error` name. The Alert variant is `danger`.
+        const variant = legacy === "error" ? "danger" : legacy;
         return (
-          <div key={variant} className="grid gap-2 sm:grid-cols-2">
+          <div key={legacy} className="grid gap-2 sm:grid-cols-2">
             <div className={`rounded-lg border p-3 ${surface}`}>
-              <Text.p className="font-medium capitalize">{variant}</Text.p>
+              <Text.p className="font-medium capitalize">{legacy}</Text.p>
               <Text.p className={`text-sm ${description}`}>Legacy utilities (deprecated)</Text.p>
             </div>
             <Alert.Root variant={variant}>

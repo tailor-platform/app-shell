@@ -79,6 +79,22 @@ describe("Alert", () => {
     });
   });
 
+  it("danger renders the same markup as the deprecated error", () => {
+    const content = (
+      <>
+        <Alert.Title>Error</Alert.Title>
+        <Alert.Description>Something went wrong</Alert.Description>
+      </>
+    );
+    const danger = render(<Alert.Root variant="danger">{content}</Alert.Root>);
+    const dangerHtml = danger.container.innerHTML;
+    danger.unmount();
+    const error = render(<Alert.Root variant="error">{content}</Alert.Root>);
+
+    expect(dangerHtml).toContain("astw:bg-danger-surface");
+    expect(dangerHtml).toBe(error.container.innerHTML);
+  });
+
   it("renders with role=alert", () => {
     render(<Alert.Root>Content</Alert.Root>);
     expect(screen.getByRole("alert")).toBeDefined();

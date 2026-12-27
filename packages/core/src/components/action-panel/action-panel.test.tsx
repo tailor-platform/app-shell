@@ -221,6 +221,25 @@ describe("ActionPanel", () => {
     expect(button).toHaveProperty("disabled", true);
   });
 
+  it.each(["danger", "destructive"] as const)(
+    "gives a %s action the danger text colour",
+    (variant) => {
+      renderActionPanel({
+        title: "Actions",
+        actions: [
+          { key: "print", label: "Print", icon: <MockIcon />, onClick: vi.fn() },
+          { key: "delete", label: "Delete", icon: <MockIcon />, onClick: vi.fn(), variant },
+        ],
+      });
+      expect(screen.getByRole("button", { name: "Delete" }).className).toContain(
+        "astw:text-danger-text",
+      );
+      expect(screen.getByRole("button", { name: "Print" }).className).not.toContain(
+        "astw:text-danger-text",
+      );
+    },
+  );
+
   it("accepts custom className", () => {
     const { container } = renderActionPanel({
       title: "Actions",

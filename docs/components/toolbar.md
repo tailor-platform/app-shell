@@ -59,7 +59,7 @@ function Structure() {
       </Toolbar.Row>
       <Toolbar.Row aria-label="Active filters">
         <Toolbar.Group>
-          <Button variant="secondary">Status: Open</Button>
+          <Button variant="subtle">Status: Open</Button>
         </Toolbar.Group>
       </Toolbar.Row>
     </Toolbar.Root>
@@ -135,7 +135,7 @@ function EditorControls() {
         <Toolbar.Row aria-label="Text formatting">
           <Toolbar.Group>
             <Button
-              variant={bold ? "secondary" : "outline"}
+              variant={bold ? "subtle" : "outline"}
               aria-pressed={bold}
               onClick={() => {
                 setBold(!bold);
@@ -238,7 +238,7 @@ function ListControls() {
             {assignee && (
               <Button
                 size="sm"
-                variant="secondary"
+                variant="subtle"
                 aria-label={`Remove assignee filter: ${assignee}`}
                 onClick={() => {
                   setAssignee(null);
@@ -251,7 +251,7 @@ function ListControls() {
             {view !== "All" && (
               <Button
                 size="sm"
-                variant="secondary"
+                variant="subtle"
                 aria-label={`Remove status filter: ${view}`}
                 onClick={() => {
                   setView("All");

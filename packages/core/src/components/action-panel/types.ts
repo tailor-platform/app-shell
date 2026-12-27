@@ -28,8 +28,11 @@ export interface ActionItem {
   disabled?: boolean;
   /** When true, show loading indicator in the row and make it non-interactive */
   loading?: boolean;
-  /** Visual variant. Use "destructive" for dangerous actions like delete. */
-  variant?: "default" | "destructive";
+  /**
+   * Visual variant. Use "danger" for dangerous actions like delete.
+   * "destructive" is a deprecated name for "danger".
+   */
+  variant?: "default" | "danger" | "destructive";
 }
 
 /** Options for a confirmation dialog. */

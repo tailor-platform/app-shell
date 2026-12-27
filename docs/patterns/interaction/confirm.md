@@ -21,7 +21,7 @@ description: Confirmation dialog before destructive or irreversible actions
 function InteractionConfirm() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger render={<Button variant="destructive" />}>Delete</Dialog.Trigger>
+      <Dialog.Trigger render={<Button variant="danger" />}>Delete</Dialog.Trigger>
       <Dialog.Content>
         <Dialog.Header>
           <Dialog.Title>Delete order ORD-1024?</Dialog.Title>
@@ -31,7 +31,7 @@ function InteractionConfirm() {
         </Dialog.Header>
         <Dialog.Footer>
           <Dialog.Close render={<Button variant="outline" />}>Cancel</Dialog.Close>
-          <Dialog.Close render={<Button variant="destructive" />}>Delete</Dialog.Close>
+          <Dialog.Close render={<Button variant="danger" />}>Delete</Dialog.Close>
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>
@@ -50,10 +50,10 @@ function InteractionConfirm() {
 ## Constraints
 
 - Dialog renders as bottom sheet below 1024px; centered max-w-sm at 1024+
-- Confirm button must use `variant="destructive"` for destructive actions
+- Confirm button must use `variant="danger"` for destructive actions
 
 ## Anti-patterns
 
 - Vague titles like "Are you sure?" — gives users nothing to evaluate
 - Cancel rendered as the primary visual treatment — promotes the wrong default
-- Confirm button without `variant="destructive"` for destructive actions — no visual signal
+- Confirm button without `variant="danger"` for destructive actions — no visual signal

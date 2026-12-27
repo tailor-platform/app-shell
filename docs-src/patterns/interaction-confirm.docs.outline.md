@@ -38,10 +38,10 @@ dont:
 ## Constraints
 
 - Dialog renders as bottom sheet below 1024px; centered max-w-sm at 1024+
-- Confirm button must use `variant="destructive"` for destructive actions
+- Confirm button must use `variant="danger"` for destructive actions
 
 ## Anti-patterns
 
 - Vague titles like "Are you sure?" — gives users nothing to evaluate
 - Cancel rendered as the primary visual treatment — promotes the wrong default
-- Confirm button without `variant="destructive"` for destructive actions — no visual signal
+- Confirm button without `variant="danger"` for destructive actions — no visual signal

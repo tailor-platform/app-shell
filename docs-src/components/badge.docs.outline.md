@@ -40,7 +40,7 @@ Outlined badges with colored status dots for subtle emphasis:
 
 ### Theming
 
-The `neutral` variant reads `--neutral-solid` and `--neutral-contrast`, not `--secondary`. A theme can change it without changing the secondary `Button`. Every Badge has `data-slot="badge"` and `data-variant` (the variant name, `default` when none is given), so a theme can select one variant, for example `[data-slot="badge"][data-variant="neutral"]`.
+The `neutral` variant reads `--neutral-solid` and `--neutral-contrast`, the same roles as the `subtle` `Button`. It does not read `--secondary`, so a theme can change it without changing the deprecated `secondary` `Button`. Every Badge has `data-slot="badge"` and `data-variant` (the variant name, `default` when none is given), so a theme can select one variant, for example `[data-slot="badge"][data-variant="neutral"]`.
 
 <!-- api -->
 
@@ -52,21 +52,23 @@ type BadgeVariant =
   | "default" // Primary color
   | "success" // Green
   | "warning" // Yellow
-  | "error" // Red/destructive
+  | "danger" // Red
   | "neutral" // Neutral solid (`--neutral-solid`)
   | "info" // Blue
   | "subtle-success" // Low-emphasis green
   | "subtle-warning" // Low-emphasis yellow
-  | "subtle-error" // Low-emphasis red/destructive
+  | "subtle-danger" // Low-emphasis red
   | "subtle-info" // Low-emphasis blue
   | "subtle-neutral" // Low-emphasis gray
   // Outline variants with status dots
   | "outline-success"
   | "outline-warning"
-  | "outline-error"
+  | "outline-danger"
   | "outline-info"
   | "outline-neutral";
 ```
+
+**Deprecated names.** `error`, `subtle-error` and `outline-error` are the old names of `danger`, `subtle-danger` and `outline-danger`. They render the same and are removed in the next major.
 
 ### BadgeOptions
 
@@ -96,7 +98,7 @@ const priorities = [
   { label: "Low", variant: "outline-neutral" },
   { label: "Medium", variant: "outline-info" },
   { label: "High", variant: "outline-warning" },
-  { label: "Critical", variant = "error" },
+  { label: "Critical", variant = "danger" },
 ];
 
 <div className="flex gap-2">
@@ -129,12 +131,12 @@ const priorities = [
 | `default`        | ![Blue badge]          | Primary actions, default status            |
 | `success`        | ![Green badge]         | Completed, approved, active                |
 | `warning`        | ![Yellow badge]        | Pending, in progress, attention needed     |
-| `error`          | ![Red badge]           | Failed, rejected, critical                 |
+| `danger`         | ![Red badge]           | Failed, rejected, critical                 |
 | `neutral`        | ![Gray badge]          | Draft, inactive, disabled                  |
 | `info`           | ![Blue badge]          | Informational, new, in-progress            |
 | `subtle-success` | ![Subtle green badge]  | Low-emphasis completed or matched statuses |
 | `subtle-warning` | ![Subtle yellow badge] | Low-emphasis pending or attention states   |
-| `subtle-error`   | ![Subtle red badge]    | Low-emphasis failures or exceptions        |
+| `subtle-danger`  | ![Subtle red badge]    | Low-emphasis failures or exceptions        |
 | `subtle-info`    | ![Subtle blue badge]   | Low-emphasis informational or in-progress  |
 | `subtle-neutral` | ![Subtle gray badge]   | Low-emphasis tags with no status           |
 
@@ -144,7 +146,7 @@ const priorities = [
 | ----------------- | ----------------------- | -------------------------- |
 | `outline-success` | ![Green dot + outline]  | Active, available, healthy |
 | `outline-warning` | ![Orange dot + outline] | In progress, scheduled     |
-| `outline-error`   | ![Red dot + outline]    | Error, unavailable, down   |
+| `outline-danger`  | ![Red dot + outline]    | Error, unavailable, down   |
 | `outline-info`    | ![Blue dot + outline]   | Information, processing    |
 | `outline-neutral` | ![Gray dot + outline]   | Neutral state, inactive    |
 

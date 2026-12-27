@@ -11,7 +11,7 @@ export function DeleteConfirmation() {
       <Text.p role="status">{deleted ? "Demo order deleted." : "Demo order: ORD-1001"}</Text.p>
       <div className="flex gap-2">
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger disabled={deleted} render={<Button variant="destructive" />}>
+          <Dialog.Trigger disabled={deleted} render={<Button variant="danger" />}>
             Delete demo order
           </Dialog.Trigger>
           <Dialog.Content>
@@ -27,7 +27,7 @@ export function DeleteConfirmation() {
               </Dialog.Close>
               <Button
                 type="button"
-                variant="destructive"
+                variant="danger"
                 onClick={() => {
                   setDeleted(true);
                   setOpen(false);

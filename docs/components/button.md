@@ -27,7 +27,7 @@ function BasicUsage() {
     <div className="flex gap-2">
       <Button>Click me</Button>
       <Button variant="outline">Outline</Button>
-      <Button variant="destructive">Delete</Button>
+      <Button variant="danger">Delete</Button>
     </div>
   );
 }
@@ -39,11 +39,11 @@ _Generated from the type surface — first-party props only._
 
 ### ButtonProps
 
-| Prop       | Type                                                                                  | Default     | Description                                       |
-| ---------- | ------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------- |
-| `render?`  | `React.ReactElement`                                                                  | -           | Custom element to render as (Base UI render prop) |
-| `size?`    | `"default" \| "sm" \| "lg" \| "xs" \| "icon" \| null`                                 | `"default"` | Button size                                       |
-| `variant?` | `"link" \| "default" \| "destructive" \| "outline" \| "secondary" \| "ghost" \| null` | `"default"` | Visual style variant                              |
+| Prop       | Type                                                                                                          | Default     | Description                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------- |
+| `render?`  | `React.ReactElement`                                                                                          | -           | Custom element to render as (Base UI render prop) |
+| `size?`    | `"default" \| "sm" \| "lg" \| "xs" \| "icon" \| null`                                                         | `"default"` | Button size                                       |
+| `variant?` | `"link" \| "danger" \| "default" \| "destructive" \| "outline" \| "subtle" \| "secondary" \| "ghost" \| null` | `"default"` | Visual style variant                              |
 
 ## Exports
 
@@ -62,15 +62,28 @@ function Variants() {
   return (
     <div className="flex flex-wrap gap-2">
       <Button variant="default">Primary Action</Button>
-      <Button variant="destructive">Delete</Button>
+      <Button variant="danger">Delete</Button>
       <Button variant="outline">Secondary Action</Button>
-      <Button variant="secondary">Tertiary</Button>
+      <Button variant="subtle">Tertiary</Button>
       <Button variant="ghost">Ghost</Button>
       <Button variant="link">Link Style</Button>
     </div>
   );
 }
 ```
+
+| Variant   | Colour                       | Use                                         |
+| --------- | ---------------------------- | ------------------------------------------- |
+| `default` | `--primary` fill             | The main action of a view                   |
+| `danger`  | danger `solid` fill          | An action that deletes or cannot be undone  |
+| `outline` | neutral, border only         | Actions next to the main action             |
+| `subtle`  | neutral `solid` fill         | Low-emphasis actions that still need a fill |
+| `ghost`   | neutral, no fill until hover | Toolbar and icon actions                    |
+| `link`    | `--primary` text             | An action that reads as inline text         |
+
+`subtle`, `outline` and `ghost` are the three neutral variants. They differ only in how they are filled.
+
+**Deprecated names.** `destructive` is the old name of `danger` and renders the same. `secondary` is the old name of `subtle`. It still reads `--secondary` and `--secondary-foreground`, and `subtle` reads `--neutral-solid` and `--neutral-contrast`. The two look the same unless a theme sets these tokens to different colours. Both old names are removed in the next major.
 
 ## Sizes
 
@@ -127,10 +140,10 @@ function FormActions() {
 }
 ```
 
-### Destructive Confirmation
+### Danger Action
 
 ```tsx
-<Button variant="destructive" onClick={handleDelete}>
+<Button variant="danger" onClick={handleDelete}>
   Delete Order
 </Button>
 ```

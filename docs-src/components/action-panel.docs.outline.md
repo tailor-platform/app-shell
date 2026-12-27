@@ -27,16 +27,16 @@ The loading example also imports `useEffect` and `useState` from `react`, `Text`
 
 ### ActionItem
 
-| Property       | Type                          | Default      | Description                                                           |
-| -------------- | ----------------------------- | ------------ | --------------------------------------------------------------------- |
-| `key`          | `string`                      | **Required** | Unique key for stable rendering                                       |
-| `label`        | `string`                      | **Required** | Action label shown to users                                           |
-| `icon`         | `ReactNode`                   | **Required** | Icon rendered in a fixed 16px slot                                    |
-| `onClick`      | `() => void \| Promise<void>` | -            | Runs immediately, or after confirmation when configured               |
-| `confirmation` | `ConfirmationDialogOptions`   | -            | Optional confirmation before executing `onClick`                      |
-| `disabled`     | `boolean`                     | `false`      | Disables interaction and applies disabled styling                     |
-| `loading`      | `boolean`                     | `false`      | Shows spinner, disables interaction, sets busy UI                     |
-| `variant`      | `"default" \| "destructive"`  | `"default"`  | Visual variant; use `"destructive"` for dangerous actions like delete |
+| Property       | Type                          | Default      | Description                                                                                                           |
+| -------------- | ----------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `key`          | `string`                      | **Required** | Unique key for stable rendering                                                                                       |
+| `label`        | `string`                      | **Required** | Action label shown to users                                                                                           |
+| `icon`         | `ReactNode`                   | **Required** | Icon rendered in a fixed 16px slot                                                                                    |
+| `onClick`      | `() => void \| Promise<void>` | -            | Runs immediately, or after confirmation when configured                                                               |
+| `confirmation` | `ConfirmationDialogOptions`   | -            | Optional confirmation before executing `onClick`                                                                      |
+| `disabled`     | `boolean`                     | `false`      | Disables interaction and applies disabled styling                                                                     |
+| `loading`      | `boolean`                     | `false`      | Shows spinner, disables interaction, sets busy UI                                                                     |
+| `variant`      | `"default" \| "danger"`       | `"default"`  | Visual variant; use `"danger"` for dangerous actions like delete. `"destructive"` is a deprecated name for `"danger"` |
 
 ## Behavior
 
@@ -61,7 +61,7 @@ Use parent state to control which row is loading. This example simulates confirm
 
 ## Confirmation
 
-Add `confirmation` to an action to show a dialog before executing its `onClick`. Actions without it keep their immediate click behavior. `variant: "destructive"` styles both the row and its confirm button; irreversible constructive actions can keep the default variant.
+Add `confirmation` to an action to show a dialog before executing its `onClick`. Actions without it keep their immediate click behavior. `variant: "danger"` styles both the row and its confirm button; irreversible constructive actions can keep the default variant.
 
 <!-- example: confirmation -->
 

@@ -70,7 +70,7 @@ function InteractionMultiSelect() {
       // 4th action: lands in the More actions menu.
       id: "cancel",
       label: "Cancel",
-      variant: "destructive",
+      variant: "danger",
       onClick: (ids, { run }) => {
         setCancelError(null);
         setPendingCancel({ ids: [...ids], run });
@@ -118,7 +118,7 @@ function InteractionMultiSelect() {
               Keep orders
             </Dialog.Close>
             <Button
-              variant="destructive"
+              variant="danger"
               disabled={cancelling || cancellableCount === 0}
               onClick={async () => {
                 if (!pendingCancel || cancelling) return;

@@ -202,7 +202,7 @@ function DeleteButton() {
     return null;
   }
 
-  return <Button variant="destructive">Delete</Button>;
+  return <Button variant="danger">Delete</Button>;
 }
 ```
 

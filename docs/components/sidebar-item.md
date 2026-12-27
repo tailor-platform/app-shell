@@ -192,7 +192,7 @@ For full control, use the `render` prop:
       {icon}
       <span>{title}</span>
       {isActive && <Badge>New</Badge>}
-      <Badge variant="error">5</Badge>
+      <Badge variant="danger">5</Badge>
     </div>
   )}
 />
@@ -260,7 +260,7 @@ import { HelpCircle, FileText, ExternalLink } from "lucide-react";
     <>
       {icon}
       <span>{title}</span>
-      <Badge variant="error">12</Badge>
+      <Badge variant="danger">12</Badge>
     </>
   )}
 />

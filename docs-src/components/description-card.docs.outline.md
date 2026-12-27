@@ -57,7 +57,7 @@ Displays value as a Badge component with variant mapping. Accepts a single value
       pending: "subtle-warning",
       approved: "subtle-success",
       shipped: "success",
-      cancelled: "subtle-error",
+      cancelled: "subtle-danger",
     },
   },
 }

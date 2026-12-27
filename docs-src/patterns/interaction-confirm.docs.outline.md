@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/interaction/confirm
 name: Confirm
-group: interaction-confirm
+slug: interaction/confirm
 title: Confirm
-category: pattern
-subcategory: interaction
 description: Confirmation dialog before destructive or irreversible actions
 requiredImports: [Dialog, Button, Input]
 tags: [dialog, confirm, destructive, delete, irreversible]

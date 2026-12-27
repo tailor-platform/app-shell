@@ -57,7 +57,7 @@ function ComboboxInput({
       ref={mergeRefs(ref, forwardedRef)}
       data-slot="combobox-input"
       className={cn(
-        "astw:border-input astw:bg-transparent astw:dark:bg-input/30 astw:text-foreground astw:placeholder:text-muted-foreground astw:flex astw:h-9 astw:w-full astw:rounded-md astw:border astw:px-3 astw:py-1 astw:text-body-md astw:outline-none astw:transition-colors",
+        "astw:border-input astw:bg-transparent astw:dark:bg-input/30 astw:text-foreground astw:placeholder:text-muted-foreground astw:flex astw:h-9 astw:w-full astw:rounded-md astw:border astw:px-3 astw:py-1 astw:text-body-md astw:text-ellipsis astw:outline-none astw:transition-colors",
         "astw:focus-visible:border-ring astw:focus-visible:ring-ring/50 astw:focus-visible:ring-[3px]",
         "astw:disabled:cursor-not-allowed astw:disabled:opacity-50",
         className,
@@ -102,7 +102,13 @@ function ComboboxInputGroup({
   return (
     <BaseCombobox.InputGroup
       data-slot="combobox-input-group"
-      className={cn("astw:relative astw:flex astw:items-center", className)}
+      className={cn(
+        "astw:relative astw:flex astw:items-center",
+        // The trigger and clear buttons sit on top of the input; keep its text clear of them
+        "astw:has-[>[data-slot=combobox-trigger]]:not-has-[>[data-slot=combobox-clear]]:[&>[data-slot=combobox-input]]:pr-8",
+        "astw:has-[>[data-slot=combobox-clear]]:[&>[data-slot=combobox-input]]:pr-12",
+        className,
+      )}
       {...props}
     >
       {children ?? (
@@ -263,7 +269,7 @@ function ComboboxChip({ className, ...props }: React.ComponentProps<typeof BaseC
     <BaseCombobox.Chip
       data-slot="combobox-chip"
       className={cn(
-        "astw:bg-secondary astw:text-secondary-foreground astw:flex astw:cursor-default astw:items-center astw:gap-1 astw:rounded-md astw:px-1.5 astw:py-0.5 astw:text-body-md astw:outline-none",
+        "astw:bg-neutral-solid astw:text-neutral-contrast astw:flex astw:cursor-default astw:items-center astw:gap-1 astw:rounded-md astw:px-1.5 astw:py-0.5 astw:text-body-md astw:outline-none",
         "astw:data-highlighted:bg-primary astw:data-highlighted:text-primary-foreground",
         "astw:focus-within:bg-primary astw:focus-within:text-primary-foreground",
         className,
@@ -287,7 +293,7 @@ function ComboboxChipRemove({
         // target size) that stays inside the 24px chip; the button's box, hover
         // background and focus ring keep their size.
         "astw:relative astw:after:absolute astw:after:-inset-1 astw:rounded-sm astw:p-0.5 astw:text-inherit astw:outline-none",
-        "astw:hover:bg-secondary-foreground/20",
+        "astw:hover:bg-neutral-contrast/20",
         className,
       )}
       {...props}

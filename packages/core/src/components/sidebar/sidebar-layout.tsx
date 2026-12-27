@@ -33,7 +33,7 @@ type SidebarLayoutCommonProps = SidebarBehaviourProps & {
    *
    * This is distinct from the content `header` (which sits above the content
    * column only): use `topBar` when you want a single app-wide bar over the
-   * whole layout. Pair it with `<SidebarLayout.DefaultSidebar hideHeader />`
+   * whole layout. Pair it with `<SidebarLayout.DefaultSidebar header={null} />`
    * (and often `iconRail`) so the sidebar defers its own header to the bar.
    *
    * The bar should be `3.5rem` (h-14) tall: the fixed sidebar is offset to start

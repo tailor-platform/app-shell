@@ -5,6 +5,7 @@ import { BadgeList, toValueArray } from "@/components/badge-list";
 import type { SelectOption } from "@/types/collection";
 import { optionLabel, resolveBadgeOptions } from "./cell-values";
 import { normalizeTemporalFilterValue } from "@/lib/temporal-filter-values";
+import { formatMoneyValue } from "@/lib/format-money";
 import type {
   BadgeCellOptions,
   Column,
@@ -55,14 +56,14 @@ function isEmpty(value: unknown): boolean {
   return value == null || value === "";
 }
 
-function renderText(value: unknown): ReactNode {
+function renderText(value: unknown, timeZone: string): ReactNode {
   switch (true) {
     case isEmpty(value):
       return PLACEHOLDER;
     case typeof value === "boolean":
       return value ? "✓" : "✗";
     case value instanceof Date:
-      return value.toLocaleDateString();
+      return value.toLocaleDateString(undefined, { timeZone });
     case typeof value === "object":
       return JSON.stringify(value);
     default:
@@ -87,35 +88,8 @@ function renderMoney<TRow extends Record<string, unknown>>(
   row: TRow,
   options: MoneyCellOptions<TRow> | undefined,
 ): ReactNode {
-  if (isEmpty(value)) return PLACEHOLDER;
-  const num = Number(value);
-  if (Number.isNaN(num)) return PLACEHOLDER;
-  const currency =
-    (typeof options?.currency === "function" ? options.currency(row) : options?.currency) || "USD";
-
-  // `maxDecimals` raises the cap above the currency default while keeping the
-  // minimum at the currency default (e.g. 2 for USD). Lets a JPY column stay
-  // at 0 decimals while a USD price-detail column shows up to 4.
-  const formatOptions: Intl.NumberFormatOptions = {
-    style: "currency",
-    currency,
-    currencySign: options?.currencySign,
-  };
-  if (options?.maxDecimals != null) {
-    formatOptions.maximumFractionDigits = options.maxDecimals;
-  }
-  let formatted: string;
-  try {
-    formatted = new Intl.NumberFormat(options?.locale, formatOptions).format(num);
-  } catch {
-    // Fall back to USD if the currency code is invalid — Intl throws on bad ISO codes.
-    formatted = new Intl.NumberFormat(options?.locale, {
-      style: "currency",
-      currency: "USD",
-      currencySign: options?.currencySign,
-    }).format(num);
-  }
-  return <span className="astw:tabular-nums">{formatted}</span>;
+  const formatted = formatMoneyValue(value, row, options);
+  return formatted == null ? PLACEHOLDER : <span className="astw:tabular-nums">{formatted}</span>;
 }
 
 function createDateRenderer(
@@ -212,7 +186,7 @@ export function createTypedCellRenderer<TRow extends Record<string, unknown>>(
     const renderDate = createDateRenderer(col.typeOptions, timeZone);
     return (row) => renderDate(getCellValue(row, col));
   }
-  return (row) => renderTypedValue(row, col, getCellValue(row, col), { onControlClick });
+  return (row) => renderTypedValue(row, col, getCellValue(row, col), { timeZone, onControlClick });
 }
 
 /**
@@ -226,9 +200,9 @@ export function renderTypedValue<TRow extends Record<string, unknown>>(
   row: TRow,
   col: Column<TRow>,
   value: unknown,
-  options?: {
+  options: {
     linkAsText?: boolean;
-    timeZone?: string;
+    timeZone: string;
     onControlClick?: MouseEventHandler<HTMLElement>;
   },
 ): ReactNode {
@@ -238,27 +212,24 @@ export function renderTypedValue<TRow extends Record<string, unknown>>(
     case "money":
       return renderMoney(value, row, col.typeOptions);
     case "date":
-      return createDateRenderer(
-        col.typeOptions,
-        options?.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-      )(value);
+      return createDateRenderer(col.typeOptions, options.timeZone)(value);
     case "badge":
       return renderBadge(
         value,
         col.typeOptions,
         col.edit ? resolveBadgeOptions(col.edit.options, col.typeOptions, col.filter) : undefined,
-        options?.onControlClick,
+        options.onControlClick,
       );
     case "link": {
       // A column with dropdown choices stores an option's value and shows its label.
       const label = optionLabel(col.edit?.options, value);
-      return options?.linkAsText
-        ? renderText(label)
-        : renderLink(label, row, col.typeOptions, options?.onControlClick);
+      return options.linkAsText
+        ? renderText(label, options.timeZone)
+        : renderLink(label, row, col.typeOptions, options.onControlClick);
     }
     case "text":
-      return renderText(optionLabel(col.edit?.options, value));
+      return renderText(optionLabel(col.edit?.options, value), options.timeZone);
     default:
-      return renderText(value);
+      return renderText(value, options.timeZone);
   }
 }

@@ -1,11 +1,8 @@
 ---
 kind: prose
-slug: pattern/interaction/toast
 name: Toast
-group: interaction-toast
+slug: interaction/toast
 title: Toast
-category: pattern
-subcategory: interaction
 description: Lightweight feedback after mutations — success or error notifications
 requiredImports: [Button]
 tags: [toast, feedback, notification, mutation, success, error]

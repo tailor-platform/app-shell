@@ -1,6 +1,8 @@
 import * as React from "react";
 import { Dialog } from "../dialog";
 import { cn } from "../../lib/utils";
+import { fromDate, toCalendarDate, today } from "@internationalized/date";
+import { useTimeZone } from "@/contexts/appshell-context";
 
 import type {
   ActivityCardBaseItem,
@@ -14,27 +16,30 @@ import { Text } from "../text";
 // HELPERS (exported for standalone wrapper)
 // ============================================================================
 
-export function getDayKey(ts: Date | string): string {
+export function getDayKey(ts: Date | string, timeZone: string): string {
   const d = typeof ts === "string" ? new Date(ts) : ts;
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const t = d.toDateString();
-  if (t === today.toDateString()) return "TODAY";
-  if (t === yesterday.toDateString()) return "YESTERDAY";
+  if (Number.isNaN(d.getTime())) {
+    return typeof ts === "string" ? ts : "";
+  }
+  const day = toCalendarDate(fromDate(d, timeZone));
+  const todayInZone = today(timeZone);
+  if (day.compare(todayInZone) === 0) return "TODAY";
+  if (day.compare(todayInZone.subtract({ days: 1 })) === 0) return "YESTERDAY";
   return d.toLocaleDateString(undefined, {
+    timeZone,
     day: "numeric",
     month: "short",
     year: "numeric",
   });
 }
 
-export function formatTimestamp(ts: Date | string): string {
+export function formatTimestamp(ts: Date | string, timeZone: string): string {
   const d = typeof ts === "string" ? new Date(ts) : ts;
   if (Number.isNaN(d.getTime())) {
     return typeof ts === "string" ? ts : "";
   }
   return d.toLocaleDateString(undefined, {
+    timeZone,
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -163,11 +168,12 @@ function renderList<T extends ActivityCardBaseItem>(
   items: T[],
   renderItem: (item: T) => React.ReactNode,
   groupBy: "none" | "day",
+  timeZone: string,
 ) {
   if (groupBy === "day") {
     const byDay = new Map<string, T[]>();
     for (const a of items) {
-      const key = getDayKey(a.timestamp);
+      const key = getDayKey(a.timestamp, timeZone);
       if (!byDay.has(key)) byDay.set(key, []);
       byDay.get(key)!.push(a);
     }
@@ -187,6 +193,7 @@ function renderList<T extends ActivityCardBaseItem>(
 
 function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsProps<T>) {
   const { items, maxVisible, overflowLabel, groupBy } = useActivityCardContext<T>();
+  const { value: timeZone } = useTimeZone();
 
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [isScrolling, setIsScrolling] = React.useState(false);
@@ -220,7 +227,7 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
               No activities yet
             </Text>
           ) : (
-            renderList(visible, children, groupBy)
+            renderList(visible, children, groupBy, timeZone)
           )}
         </div>
       </div>
@@ -228,21 +235,23 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
-          className="astw:cursor-pointer astw:w-full astw:border-t astw:border-border astw:py-4 astw:text-label-md astw:text-center astw:text-foreground astw:opacity-60 astw:transition-colors astw:hover:opacity-100 astw:hover:bg-secondary/50 astw:focus:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-inset"
+          className="astw:cursor-pointer astw:w-full astw:border-t astw:border-border astw:py-4 astw:text-label-md astw:text-center astw:text-foreground astw:opacity-60 astw:transition-colors astw:hover:opacity-100 astw:hover:bg-accent astw:focus:outline-none astw:focus-visible:ring-2 astw:focus-visible:ring-ring astw:focus-visible:ring-inset"
         >
           {overflowLabel === "count" ? `+${overflowCount}` : `${overflowCount} more activities`}
         </button>
       )}
 
       <Dialog.Root open={dialogOpen} onOpenChange={setDialogOpen}>
-        <Dialog.Content className="astw:max-w-md astw:max-h-[85vh] astw:flex astw:flex-col">
+        <Dialog.Content className="astw:max-h-[85vh] astw:flex astw:flex-col">
           <Dialog.Header>
             <Dialog.Title>All activities</Dialog.Title>
           </Dialog.Header>
-          <div
+          {/* `Dialog.Body` scrolls the list while the title stays in view.
+              Its left edge is pulled back in to keep the list where it was. */}
+          <Dialog.Body
             onScroll={handleScroll}
             className={cn(
-              "astw:overflow-y-auto astw:flex-1 astw:min-h-0 astw:-mr-6 astw:pr-6 astw:pl-1",
+              "astw:ml-0 astw:pl-1",
               "astw:[scrollbar-width:thin]",
               "astw:[&::-webkit-scrollbar]:w-1.5",
               "astw:[&::-webkit-scrollbar-track]:bg-transparent",
@@ -253,8 +262,8 @@ function Items<T extends ActivityCardBaseItem>({ children }: ActivityCardItemsPr
                 : "astw:[&::-webkit-scrollbar-thumb]:opacity-0 astw:hover:[&::-webkit-scrollbar-thumb]:opacity-100",
             )}
           >
-            {renderList(items, children, groupBy)}
-          </div>
+            {renderList(items, children, groupBy, timeZone)}
+          </Dialog.Body>
         </Dialog.Content>
       </Dialog.Root>
     </>
@@ -283,7 +292,11 @@ function Item({ indicator, children, className }: ActivityCardItemProps) {
             : "astw:items-start astw:pt-1.5 astw:bg-transparent",
         )}
       >
-        {indicator ?? <div className="astw:size-2.5 astw:rounded-full astw:bg-border" />}
+        {indicator ?? (
+          // Opaque dot: paint --border over --card so translucent borders
+          // don't let the connector line show through.
+          <div className="astw:size-2.5 astw:rounded-full astw:bg-card astw:[background-image:linear-gradient(var(--border),var(--border))]" />
+        )}
       </div>
       <div className="astw:flex astw:min-w-0 astw:flex-1 astw:flex-col astw:gap-1">{children}</div>
     </div>

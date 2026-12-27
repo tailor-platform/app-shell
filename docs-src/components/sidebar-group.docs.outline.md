@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: sidebar-group
+slug: sidebar-group
 title: SidebarGroup
 description: Collapsible group component for organizing sidebar navigation items with icons and nested structure
 sources:

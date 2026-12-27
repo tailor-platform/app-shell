@@ -3,7 +3,11 @@
  *
  * - `theme.css` restores the consumer-facing Tailwind token bridge while
  *   remaining compatible with apps that stopped importing the legacy export.
+ * - Font faces reference the packaged WOFF2 files. Import them here, outside the
+ *   library build, so fonts are not inlined into the component stylesheet.
  * - `app-shell-core.css` is the library's precompiled, prefixed component CSS.
  */
 @import "./theme.css";
+@import "./fonts/inter.css";
+@import "./fonts/noto-sans-jp.css";
 @import "./app-shell-core.css";

@@ -8,6 +8,7 @@ import { Copy, Check, ExternalLink } from "lucide-react";
 import type { ResolvedField, DateFormat } from "./types";
 import { useDescriptionCardT } from "./i18n";
 import { Text } from "../text";
+import { useTimeZone } from "@/contexts/appshell-context";
 
 // ============================================================================
 // UTILITIES
@@ -67,7 +68,8 @@ function toSentenceCase(str: string): string {
 function formatDate(
   value: unknown,
   format: DateFormat = "medium",
-  t?: ReturnType<typeof useDescriptionCardT>,
+  t: ReturnType<typeof useDescriptionCardT> | undefined,
+  timeZone: string,
 ): string {
   if (isEmpty(value)) return "";
 
@@ -75,21 +77,30 @@ function formatDate(
 
   if (isNaN(date.getTime())) return String(value);
 
+  // `new Date("2026-03-21")` is UTC midnight, so a calendar date is formatted
+  // in UTC to keep its day in every zone, as DataTable does.
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) {
+    timeZone = "UTC";
+  }
+
   switch (format) {
     case "short":
       return date.toLocaleDateString(undefined, {
+        timeZone,
         month: "numeric",
         day: "numeric",
         year: "2-digit",
       });
     case "medium":
       return date.toLocaleDateString(undefined, {
+        timeZone,
         month: "short",
         day: "numeric",
         year: "numeric",
       });
     case "long":
       return date.toLocaleDateString(undefined, {
+        timeZone,
         weekday: "long",
         month: "long",
         day: "numeric",
@@ -148,7 +159,7 @@ function formatDate(
         : `${Math.floor(diffDays / 365)} years ago`;
     }
     default:
-      return date.toLocaleDateString();
+      return date.toLocaleDateString(undefined, { timeZone });
   }
 }
 
@@ -234,6 +245,7 @@ function CopyButton({ value }: { value: string }) {
       <Tooltip.Trigger
         render={
           <button
+            type="button"
             onClick={handleCopy}
             // The `::after` extends the 20×20 button to a 24×24 hit area (WCAG 2.5.8
             // target size) without changing its box, hover background or focus ring.
@@ -404,6 +416,7 @@ function MoneyFieldRenderer({ field }: { field: ResolvedField }) {
  */
 function DateFieldRenderer({ field }: { field: ResolvedField }) {
   const t = useDescriptionCardT();
+  const { value: timeZone } = useTimeZone();
 
   if (isEmpty(field.value)) {
     return (
@@ -414,7 +427,7 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
   }
 
   const format = field.meta?.dateFormat || "medium";
-  const formatted = formatDate(field.value, format, t);
+  const formatted = formatDate(field.value, format, t, timeZone);
 
   return (
     <Text.span variant="body-md" className="astw:text-foreground">
@@ -427,7 +440,20 @@ function DateFieldRenderer({ field }: { field: ResolvedField }) {
  * Render a link field
  */
 function LinkFieldRenderer({ field }: { field: ResolvedField }) {
-  if (isEmpty(field.value)) {
+  const hrefKey = field.meta?.hrefKey;
+  return renderLinkField(
+    field.value,
+    () => (hrefKey ? (getNestedValue(field.data, hrefKey) as string) : undefined),
+    field.meta?.external,
+  );
+}
+
+export function renderLinkField(
+  rawValue: unknown,
+  getHref: () => string | null | undefined,
+  external = false,
+): React.ReactNode {
+  if (isEmpty(rawValue)) {
     return (
       <Text.span variant="body-md" className="astw:text-foreground">
         {EMPTY_DASH}
@@ -435,10 +461,8 @@ function LinkFieldRenderer({ field }: { field: ResolvedField }) {
     );
   }
 
-  const hrefKey = field.meta?.hrefKey;
-  const href = hrefKey ? (getNestedValue(field.data, hrefKey) as string) : undefined;
-  const isExternal = field.meta?.external ?? false;
-  const value = String(field.value);
+  const href = getHref();
+  const value = String(rawValue);
 
   if (!href) {
     return (
@@ -448,7 +472,7 @@ function LinkFieldRenderer({ field }: { field: ResolvedField }) {
     );
   }
 
-  if (isExternal) {
+  if (external) {
     return (
       <Text
         variant="body-md"

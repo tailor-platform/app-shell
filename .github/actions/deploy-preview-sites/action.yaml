@@ -1,0 +1,74 @@
+name: Deploy preview sites
+description: Deploy the docs browser and Vite example build artifacts to Tailor static websites.
+
+inputs:
+  docs-site-name:
+    description: Tailor static website name for the docs browser.
+    required: true
+  vite-site-name:
+    description: Tailor static website name for the Vite example.
+    required: true
+  client-id:
+    description: Preview workspace machine user client ID.
+    required: true
+  client-secret:
+    description: Preview workspace machine user client secret.
+    required: true
+  workspace-id:
+    description: Tailor workspace hosting the preview sites.
+    required: true
+
+outputs:
+  docs_url:
+    description: URL of the deployed docs browser.
+    value: ${{ steps.host.outputs.docs_url }}
+  vite_url:
+    description: URL of the deployed Vite example.
+    value: ${{ steps.host.outputs.vite_url }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: preview-sites
+        path: preview-dist
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24"
+        package-manager-cache: false
+    - name: Deploy the Tailor static websites
+      id: host
+      shell: bash
+      env:
+        DOCS_SITE_NAME: ${{ inputs.docs-site-name }}
+        VITE_SITE_NAME: ${{ inputs.vite-site-name }}
+        TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID: ${{ inputs.client-id }}
+        TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET: ${{ inputs.client-secret }}
+        TAILOR_PLATFORM_WORKSPACE_ID: ${{ inputs.workspace-id }}
+        SDK_VERSION: 2.49.0
+        npm_config_ignore_scripts: "true"
+      run: |
+        set -euo pipefail
+        : "${DOCS_SITE_NAME:?Missing docs browser site name}"
+        : "${VITE_SITE_NAME:?Missing Vite example site name}"
+        : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID:?Missing preview client ID}"
+        : "${TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET:?Missing preview client secret}"
+        : "${TAILOR_PLATFORM_WORKSPACE_ID:?Missing preview workspace ID}"
+        tailor() { npm exec --yes --package="@tailor-platform/sdk@$SDK_VERSION" -- tailor "$@"; }
+        tailor login --machine-user >/dev/null
+        unset TAILOR_PLATFORM_MACHINE_USER_CLIENT_ID TAILOR_PLATFORM_MACHINE_USER_CLIENT_SECRET
+
+        sites=$(tailor staticwebsite list --json)
+        deploy_site() {
+          local output=$1 name=$2 dist=$3 exists url
+          exists=$(jq -r --arg name "$name" 'any(.[]; .name == $name)' <<< "$sites")
+          if [[ "$exists" == false ]]; then
+            tailor api CreateStaticWebsite -f "staticwebsite.name=$name" >/dev/null
+          fi
+          url=$(tailor staticwebsite deploy -n "$name" -d "$dist" --json \
+            | jq -er '.url | select(type == "string" and test("^https://[^[:space:]]+$"))')
+          echo "$output=$url" >> "$GITHUB_OUTPUT"
+        }
+        deploy_site docs_url "$DOCS_SITE_NAME" preview-dist/docs-browser/dist
+        deploy_site vite_url "$VITE_SITE_NAME" preview-dist/examples/vite-app/dist

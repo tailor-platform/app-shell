@@ -1,6 +1,6 @@
 ---
 kind: code-backed
-group: autocomplete
+slug: autocomplete
 title: Autocomplete
 description: Text input with a suggestion list — value is the raw input string, not a discrete item selection
 sources:
@@ -78,6 +78,10 @@ Use `Autocomplete.Async` to fetch suggestions as the user types. The fetcher is 
 Type **ap** or **ba** to try debounced lookups, a short loading state, and suggestion selection. The example filters local fixtures after a delay and checks the supplied `AbortSignal`; no network request is made. Its value remains the input text, including text that does not match a suggestion. In an application, replace the fixture lookup with your API and forward `signal` to `fetch`.
 
 <!-- example: async-suggestions -->
+
+Use the built-in retry action for transient failures. Type `To` to trigger the simulated first failure, then choose **Retry lookup**. `onFetchError` can report the outage separately from the inline error.
+
+<!-- example: async-retry -->
 
 ### Autocomplete.Async Props
 

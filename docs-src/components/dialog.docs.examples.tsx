@@ -63,9 +63,6 @@ export function FormDialog() {
         <Dialog.Content>
           <Dialog.Header>
             <Dialog.Title>Edit item</Dialog.Title>
-            <Dialog.Description>
-              Save a new name, or cancel to keep the saved name.
-            </Dialog.Description>
           </Dialog.Header>
           <Dialog.Body>
             <Form<{ name: string }>
@@ -103,15 +100,15 @@ export function FormDialog() {
 export function BasicUsage() {
   return (
     <Dialog.Root>
-      <Dialog.Trigger render={<Button />}>Open</Dialog.Trigger>
+      <Dialog.Trigger render={<Button />}>Archive</Dialog.Trigger>
       <Dialog.Content>
         <Dialog.Header>
-          <Dialog.Title>Confirm Action</Dialog.Title>
-          <Dialog.Description>Are you sure you want to proceed?</Dialog.Description>
+          <Dialog.Title>Archive ORD-1024?</Dialog.Title>
+          <Dialog.Description>Archived orders are hidden from the order list.</Dialog.Description>
         </Dialog.Header>
         <Dialog.Footer>
           <Dialog.Close render={<Button variant="outline" />}>Cancel</Dialog.Close>
-          <Button>Confirm</Button>
+          <Button>Archive</Button>
         </Dialog.Footer>
       </Dialog.Content>
     </Dialog.Root>

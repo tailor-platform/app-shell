@@ -75,7 +75,7 @@ This control is found with `screen.getByRole("textbox", { name: "Email" })`:
 - `Field.Root name="email"` identifies the submitted value and error key. It is **not** the accessible name.
 - A placeholder is not a replacement for a label. Standalone controls can use an explicit linked label, `aria-label`, or `aria-labelledby`; `Checkbox` also accepts `label`.
 
-For text inputs inside a field, use `Field.Control`. Plain `Input` does not automatically connect to `Field.Root`; give a standalone `Input` an explicit label. `Textarea`, `Select`, `Combobox`, `Autocomplete`, `Checkbox`, and date controls connect themselves: place them directly under `Field.Root`, not inside `Field.Control render={...}`. See [Form, Field, and Fieldset](../components/form.md#using-another-appshell-component-as-the-control).
+`Input`, `Textarea`, `Select`, `Combobox`, `Autocomplete`, `Checkbox`, and date controls connect themselves: place them directly under `Field.Root`, not inside `Field.Control render={...}`, and query them by the field's label. Give a standalone `Input`, outside any field, an explicit label. See [Form, Field, and Fieldset](../components/form.md#using-another-appshell-component-as-the-control).
 
 | Control                                               | Query                                                          | User operation                                              |
 | ----------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |

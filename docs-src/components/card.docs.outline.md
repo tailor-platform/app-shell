@@ -43,13 +43,13 @@ The examples below also import `Button`, `Table`, and `Text` from `@tailor-platf
 
 ## Card.Header Props
 
-| Prop          | Type              | Default | Description                                                 |
-| ------------- | ----------------- | ------- | ----------------------------------------------------------- |
-| `title`       | `React.ReactNode` | -       | Card title rendered in a `<h3>`.                            |
-| `description` | `React.ReactNode` | -       | Supplementary text rendered full-width below the title row. |
-| `action`      | `React.ReactNode` | -       | Actions aligned to the right of the title.                  |
-| `children`    | `React.ReactNode` | -       | Full-width content rendered after the title/description.    |
-| `className`   | `string`          | -       | Additional CSS classes.                                     |
+| Prop          | Type              | Default | Description                                                                             |
+| ------------- | ----------------- | ------- | --------------------------------------------------------------------------------------- |
+| `title`       | `React.ReactNode` | -       | Card title rendered in a `<h3>`.                                                        |
+| `description` | `React.ReactNode` | -       | A value rendered full-width below the title row: a count, a period, an updated-at time. |
+| `action`      | `React.ReactNode` | -       | Actions aligned to the right of the title.                                              |
+| `children`    | `React.ReactNode` | -       | Full-width content rendered after the title/description.                                |
+| `className`   | `string`          | -       | Additional CSS classes.                                                                 |
 
 ## Card.Content Props
 

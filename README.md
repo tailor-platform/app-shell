@@ -17,10 +17,10 @@ AppShell is an opinionated React application framework for creating applications
 
 ## Examples
 
-| Example                           | Description                                                 |
-| --------------------------------- | ----------------------------------------------------------- |
-| [`vite-app`](./examples/vite-app) | Vite reference app with file-based routing                  |
-| [`docs-browser`](./docs-browser)  | Documentation and interactive UI examples (`pnpm docs:dev`) |
+| Example                           | Description                                                                    |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| [`vite-app`](./examples/vite-app) | Vite reference app with file-based routing                                     |
+| [`docs-browser`](./docs-browser)  | Documentation, interactive UI examples, and the Theme Studio (`pnpm docs:dev`) |
 
 Next.js App Router compatibility is covered by the minimal smoke fixture under [`e2e/tests/nextjs-smoke`](./e2e/tests/nextjs-smoke).
 
@@ -34,10 +34,10 @@ For users building applications with AppShell, see the detailed guides in `docs/
 
 Hosted references, no checkout required:
 
-| Site                                                    | Description                                                                            |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [UI Catalogue](https://ui.tailor.tech)                  | Live component previews, full-page samples, composite UI patterns, and routing recipes |
-| [Theme Generator](https://theme.tailor.tech/playground) | Generate an AppShell palette CSS file from a primary color                             |
+| Site                                                    | Description                                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [AppShell docs](https://ui.tailor.tech)                 | Guides and API reference with every component, UI pattern and page template rendered live |
+| [Theme Generator](https://theme.tailor.tech/playground) | Generate an AppShell palette CSS file from a primary color                                |
 
 ## Development
 

@@ -7,6 +7,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 import { parseReleases } from "./src/home/releases";
+import { themeStudioInputs, themeStudioNotices } from "./theme-studio-plugin.ts";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const appRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -49,7 +50,12 @@ function recentReleases(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [resolveExampleDeps(), recentReleases(), react(), tailwindcss()],
+  plugins: [resolveExampleDeps(), recentReleases(), themeStudioNotices(), react(), tailwindcss()],
+  build: {
+    rolldownOptions: {
+      input: { main: "index.html", ...themeStudioInputs },
+    },
+  },
   resolve: {
     // Core's runtime imports `@tailor-platform/vite-plugin-app-shell/parser`, a
     // dependency of core that resolves via the workspace symlink — no alias

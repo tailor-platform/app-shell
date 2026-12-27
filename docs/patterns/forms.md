@@ -202,7 +202,7 @@ function FieldTypes() {
         <Grid.Item colSpan="full">
           <Field.Root name="notes">
             <Field.Label>Notes</Field.Label>
-            <Textarea placeholder="Anything the warehouse should know" />
+            <Textarea />
           </Field.Root>
         </Grid.Item>
       </Grid>
@@ -601,12 +601,9 @@ function PageForm() {
           <Card.Root id={anchorIdFor("supplier")}>
             <Card.Content>
               <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{SECTIONS[0].title}</Text.h3>
-                  </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">{SECTIONS[0].description}</Text.p>
-                </div>
+                <Fieldset.Legend>
+                  <Text.h3 variant="heading-md">{SECTIONS[0].title}</Text.h3>
+                </Fieldset.Legend>
                 <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Field.Root name="supplier">
                     <Field.Label>Supplier</Field.Label>
@@ -637,12 +634,9 @@ function PageForm() {
           <Card.Root id={anchorIdFor("delivery")}>
             <Card.Content>
               <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{SECTIONS[1].title}</Text.h3>
-                  </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">{SECTIONS[1].description}</Text.p>
-                </div>
+                <Fieldset.Legend>
+                  <Text.h3 variant="heading-md">{SECTIONS[1].title}</Text.h3>
+                </Fieldset.Legend>
                 <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Field.Root name="deliveryDate">
                     <Field.Label>Delivery date</Field.Label>
@@ -672,12 +666,9 @@ function PageForm() {
           <Card.Root id={anchorIdFor("notes")}>
             <Card.Content>
               <Fieldset.Root className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1">
-                  <Fieldset.Legend>
-                    <Text.h3 variant="heading-md">{SECTIONS[2].title}</Text.h3>
-                  </Fieldset.Legend>
-                  <Text.p className="text-muted-foreground">{SECTIONS[2].description}</Text.p>
-                </div>
+                <Fieldset.Legend>
+                  <Text.h3 variant="heading-md">{SECTIONS[2].title}</Text.h3>
+                </Fieldset.Legend>
                 <Grid columns={{ max: 2 }} gapX={6} gapY={4}>
                   <Grid.Item colSpan="full">
                     <Field.Root name="notes">
@@ -858,9 +849,10 @@ render to gate its submit.
   of its own and no `useState`. Mirroring field values into React state is the most common
   mistake. The exception is a value the component reads _during render_ (a submit gate, a
   dependent placeholder, a live count).
-- **`Field.Control` is already a styled input.** Every other control (`Select`, `Combobox`,
-  `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`) goes directly under
-  `Field.Root`, not in `Field.Control`'s `render`.
+- **Every control goes directly under `Field.Root`**: `Input`, `Select`, `Combobox`,
+  `Autocomplete`, `Checkbox`, `Textarea`, `DateField`, `DatePicker`. Never pass one to
+  `Field.Control`'s `render`: `render={<Input />}` is deprecated, and a select or picker gets a
+  second frame around it.
 - **Object items need `itemToStringValue`.** Items shaped `{ value, label }` submit `value`; any
   other object submits as JSON unless you supply it.
 - **Server errors go through `Form`'s `errors` prop**, keyed by field `name`, not a toast or a
@@ -881,6 +873,7 @@ render to gate its submit.
 - Errors in a banner or toast instead of under the field
 - Holding a `Select` or `Combobox` value in `useState` just to submit it
 - Wrapping a `Select` or `Combobox` in `Field.Control` (`render={<Select />}`) — a double frame
+- Wrapping `Input` in `Field.Control` (`render={<Input />}`) — deprecated; `Input` goes directly under `Field.Root`
 - A third level of modal, or a form inside the form modal
 - Steps inside a dialog
 - One `<Form>` around every step with the inactive steps hidden — hidden required fields block submit

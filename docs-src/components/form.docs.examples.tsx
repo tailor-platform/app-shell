@@ -7,6 +7,7 @@ import {
   Field,
   Fieldset,
   Form,
+  Input,
   Select,
   Text,
   useAttachment,
@@ -26,8 +27,8 @@ export function BasicUsage() {
     >
       <Field.Root name="email">
         <Field.Label>Email</Field.Label>
-        <Field.Control type="email" required />
-        <Field.Description>We'll never share your email.</Field.Description>
+        <Input type="email" required />
+        <Field.Description>Must end in @example.com.</Field.Description>
         <Field.Error match="valueMissing">Email is required.</Field.Error>
         <Field.Error match="typeMismatch">Enter a valid email address.</Field.Error>
       </Field.Root>
@@ -107,7 +108,7 @@ export function WithSelect() {
       <Field.Root name="country">
         <Field.Label>Country</Field.Label>
         <Select items={["Japan", "United States"]} placeholder="Select a country" required />
-        <Field.Description>The field supplies the label and submitted name.</Field.Description>
+        {/* Select takes its label and submitted name from the surrounding Field.Root. */}
         <Field.Error match="valueMissing">Please select a country.</Field.Error>
       </Field.Root>
       <Button type="submit">Submit country</Button>
@@ -136,13 +137,11 @@ export function SubmittedValues() {
         <Combobox
           items={warehouses}
           mapItem={(warehouse) => ({ label: warehouse.name, key: String(warehouse.id) })}
+          // The name is displayed; itemToStringValue submits the ID.
           itemToStringValue={(warehouse) => String(warehouse.id)}
           placeholder="Select a warehouse"
           required
         />
-        <Field.Description>
-          The warehouse name is displayed, but its ID is submitted.
-        </Field.Description>
         <Field.Error match="valueMissing">Please select a warehouse.</Field.Error>
       </Field.Root>
       <Button type="submit">Submit warehouse</Button>
@@ -252,8 +251,8 @@ export function WithAttachment() {
       }
     >
       <Field.Root name="note">
-        <Field.Label>Order note</Field.Label>
-        <Field.Control placeholder="Optional packing instructions" />
+        <Field.Label>Packing instructions</Field.Label>
+        <Field.Control />
       </Field.Root>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Supporting documents</legend>

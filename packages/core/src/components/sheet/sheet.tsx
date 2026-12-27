@@ -64,7 +64,6 @@ type SheetRootProps = Pick<
  *   <Sheet.Content>
  *     <Sheet.Header>
  *       <Sheet.Title>Settings</Sheet.Title>
- *       <Sheet.Description>Manage your preferences.</Sheet.Description>
  *     </Sheet.Header>
  *     <Sheet.Footer>
  *       <Button>Save</Button>
